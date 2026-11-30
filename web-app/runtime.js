@@ -192,12 +192,25 @@
     var type = opts.carnetType || window.__carnetIA;
     if (type !== "coaching" && type !== "seances") return Promise.reject(err("not_granted", "Le résumé du jour est préparé chaque nuit par le serveur."));
     var texte = typeof input === "string" ? input : (input || []).map(function (m) { return m.content; }).join("\n\n");
-    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || 3000 }).then(function (r) {
+    // L'IA native lit dans une file sur le serveur : on suit la demande jusqu'au résultat.
+    // Si l'app est fermée, le résultat attend sur le serveur et revient à la prochaine demande du mois.
+    function attends(r, essai) {
+      if (r.etat === "fait") return { text: r.text, truncated: false };
+      if (r.etat === "echec") return Promise.reject(err("unavailable", "L'IA n'a pas pu lire ton coaching. Réessaie plus tard."));
+      if (opts.onText && essai === 0) opts.onText({ text: "", delta: "", attente: true });
+      if (essai > 240) return Promise.reject(err("timeout", "Lecture toujours en cours. Reviens plus tard, le résultat t'attendra."));
+      return new Promise(function (ok) { setTimeout(ok, essai < 4 ? 5000 : 15000); }).then(function () {
+        return api("GET", "/api/carnet/ia/" + r.id).then(function (n) { return attends(n, essai + 1); });
+      });
+    }
+    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || 3000, json: !!opts.json }).then(function (r) {
+      return attends(r, 0);
+    }).then(function (r) {
       if (opts.onText) opts.onText({ text: r.text, delta: r.text });
-      return { text: r.text, truncated: false };
+      return r;
     });
   }
-  sample.json = function (input, opts) { return sample(input, opts).then(function (r) { var t = r.text.replace(/^```(json)?|```$/g, "").trim(); return JSON.parse(t); }); };
+  sample.json = function (input, opts) { opts = Object.assign({}, opts || {}, { json: true }); return sample(input, opts).then(function (r) { var t = r.text.replace(/^```(json)?|```$/g, "").trim(); return JSON.parse(t); }); };
   sample.limits = function () { return Promise.resolve({ images: false }); };
 
   /* ---------- mcp : seule action gardée, envoyer la fiche au coach (adresse fixée par le serveur) ---------- */

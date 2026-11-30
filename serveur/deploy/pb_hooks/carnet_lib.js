@@ -1,7 +1,11 @@
 // Carnet de Suivi : fonctions du serveur (chargées par carnet.pb.js avec require).
+// Moteur de l'IA : "natif" (modèle libre sur ce serveur, par défaut, décision du 30/11/2026)
+// ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
 const QUOTA_MOIS = { coaching: 1, seances: 1 };
+function moteur() { return ($os.getenv("IA_MOTEUR") || "natif") === "claude" ? "claude" : "natif"; }
+const IA_NATIF_URL = "http://127.0.0.1:8091/v1/chat/completions";
 
 // Droits d'un chemin : seuls ces chemins existent. Calculés ici, jamais par l'app.
 function analyseChemin(path, auth) {
@@ -31,14 +35,71 @@ function compteMois(app, ownerId, type) {
   return recs.length;
 }
 
-function journalIA(app, ownerId, type, entree, sortie, echec) {
+function journalIA(app, ownerId, type, entree, sortie, echec, rep) {
   const col = app.findCollectionByNameOrId("ia_journal");
   const r = new Record(col);
+  const m = (rep && rep.moteur) || moteur();
   r.set("owner", ownerId); r.set("type", type); r.set("mois", moisDe(new Date()));
   r.set("entree", entree || 0); r.set("sortie", sortie || 0);
-  r.set("cout", Math.round(((entree || 0) * PRIX_ENTREE + (sortie || 0) * PRIX_SORTIE) * 1e6) / 1e6);
-  r.set("echec", !!echec);
+  r.set("cout", m === "claude" ? Math.round(((entree || 0) * PRIX_ENTREE + (sortie || 0) * PRIX_SORTIE) * 1e6) / 1e6 : 0);
+  r.set("echec", !!echec); r.set("moteur", m); r.set("secondes", (rep && rep.secondes) || 0);
   app.save(r);
+}
+
+// Appel au modèle libre du serveur (llama.cpp). Une demande à la fois, réflexion coupée pour aller vite.
+function appelNatif(systeme, texte, maxSortie, json) {
+  const t0 = Date.now();
+  const corps = {
+    messages: [{ role: "system", content: systeme }, { role: "user", content: texte }],
+    max_tokens: maxSortie || 800,
+    temperature: json ? 0.1 : 0.4,
+    top_p: 0.9,
+    cache_prompt: true, // la consigne, identique d'un élève à l'autre, n'est lue qu'une fois
+    chat_template_kwargs: { enable_thinking: false },
+  };
+  if (json) corps.response_format = { type: "json_object" }; // le modèle ne peut écrire que du JSON valide
+  const res = $http.send({
+    url: IA_NATIF_URL, method: "POST", timeout: 1800,
+    headers: { "content-type": "application/json" }, body: JSON.stringify(corps),
+  });
+  if (res.statusCode !== 200) throw new Error("IA native " + res.statusCode + " " + toString(res.body, 300));
+  const j = res.json || {};
+  let t = (((j.choices || [])[0] || {}).message || {}).content || "";
+  t = String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  if (!t) throw new Error("réponse vide");
+  return { texte: t, entree: (j.usage || {}).prompt_tokens || 0, sortie: (j.usage || {}).completion_tokens || 0,
+    moteur: "natif", secondes: Math.round((Date.now() - t0) / 1000) };
+}
+
+// Point d'entrée unique : choisit le moteur.
+function appelIA(systeme, texte, maxSortie, json) {
+  if (moteur() === "claude") {
+    const t0 = Date.now();
+    const r = appelClaude(systeme + (json ? "\nRéponds uniquement par un objet JSON valide." : ""), texte, maxSortie);
+    r.moteur = "claude"; r.secondes = Math.round((Date.now() - t0) / 1000);
+    return r;
+  }
+  return appelNatif(systeme, texte, maxSortie, json);
+}
+
+// Garde-fou du résumé : un petit modèle peut se tromper de chiffre. Tout nombre écrit doit exister dans les données.
+function nombresDe(o, acc) {
+  acc = acc || new Set();
+  if (typeof o === "number") { acc.add(o); acc.add(Math.round(o)); acc.add(Math.round(o * 10) / 10); acc.add(Math.abs(Math.round(o * 10) / 10)); }
+  else if (o && typeof o === "object") for (const k in o) nombresDe(o[k], acc);
+  return acc;
+}
+function resumeSur(texte, d) {
+  let t = String(texte).replace(/—|–/g, ",").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
+  if (!t || t.split(" ").length > 90) return null;
+  const permis = nombresDe(d);
+  permis.add(d.jours.length); for (let i = 0; i <= 7; i++) permis.add(i); // compter les jours de la semaine
+  // différences de poids calculées par le serveur
+  const pesees = d.corps.map((c) => (c.balance && c.balance.kg) || c.poids).filter((x) => typeof x === "number");
+  if (pesees.length >= 2) { const e = Math.round((pesees[pesees.length - 1] - pesees[0]) * 10) / 10; permis.add(e); permis.add(Math.abs(e)); }
+  const vus = t.replace(/(\d),(\d)/g, "$1.$2").match(/\d+(\.\d+)?/g) || [];
+  for (const v of vus) if (!permis.has(Number(v))) return null;
+  return t;
 }
 
 // Appel à Claude. Lance une erreur si la clé manque ou si l'appel échoue (l'appelant prévoit le repli).
@@ -87,6 +148,7 @@ function donneesAnonymes(app, ownerId, jourISO) {
     else if (/^coaching-ia/.test(cle) && !coaching) coaching = nettoie(d);
   }
   jours.sort((a, b) => (a.jour < b.jour ? -1 : 1));
+  corps.sort((a, b) => (a.jour < b.jour ? -1 : 1)); // du plus ancien au plus récent (sinon l'écart de poids est inversé)
   return { periode: { du: debut, au: jourISO }, jours, corps, bilans, coaching };
 }
 
@@ -130,11 +192,23 @@ const SYSTEME_RESUME = [
   "Ne nomme aucun trouble ni maladie. Face à un signal de santé inquiétant, conseille d'en parler à son coach.",
   "Aucune citation religieuse. Termine par un conseil concret pour aujourd'hui.",
   "Tu reçois seulement des chiffres et des états, au format JSON.",
+  "Les chiffres utiles sont dans « calculs » : recopie-les tels quels, n'en calcule aucun toi-même.",
+  "Écris seulement le résumé, sans titre ni introduction.",
 ].join("\n");
 
+// Chiffres préparés par le serveur : l'IA n'a rien à calculer, seulement à écrire.
+function calculs(d) {
+  const pesees = d.corps.map((c) => (c.balance && c.balance.kg) || c.poids).filter((x) => typeof x === "number");
+  const c = { jours_pointes_sur_7: d.jours.length };
+  if (pesees.length >= 2) c.ecart_poids_kg_semaine = Math.round((pesees[pesees.length - 1] - pesees[0]) * 10) / 10;
+  if (pesees.length) c.dernier_poids_kg = pesees[pesees.length - 1];
+  return c;
+}
+
+// À minuit (heure de l'élève) : le résumé calculé est posé tout de suite, l'élève a toujours quelque chose.
+// S'il a accepté l'IA, la version IA est mise en file et remplace le texte dans la nuit (traiterFile).
 function genererResumes(app) {
   const maintenant = Date.now();
-  let echecs = 0;
   for (const u of app.findAllRecords("users")) {
     const decalage = u.getInt("decalage"); // getTimezoneOffset() de l'élève : minutes
     const local = new Date(maintenant - decalage * 60000);
@@ -153,30 +227,83 @@ function genererResumes(app) {
     if (dernier) {
       const neufs = app.findRecordsByFilter("docs", "owner = {:o} && updated > {:t}", "", 1, 0, { o: u.id, t: dernier.getString("created") });
       if (neufs.length === 0) {
-        r.set("texte", dernier.getString("texte")); r.set("source", "repris");
+        r.set("texte", dernier.getString("texte")); r.set("source", "repris"); r.set("etat", "fait");
         app.save(r); continue;
       }
     }
 
-    const d = donneesAnonymes(app, u.id, veille);
+    r.set("texte", resumeCalcule(donneesAnonymes(app, u.id, veille))); r.set("source", "calcul");
     let consent = {};
     try { consent = JSON.parse(toString(u.get("consentement"))) || {}; } catch (_) {}
-    if (consent.ia === true) {
-      try {
-        const rep = appelClaude(SYSTEME_RESUME, JSON.stringify(d), 300);
-        journalIA(app, u.id, "resume", rep.entree, rep.sortie, false);
-        r.set("texte", rep.texte); r.set("source", "ia");
-        app.save(r); continue;
-      } catch (err) {
-        echecs++;
-        journalIA(app, u.id, "resume", 0, 0, true);
-        console.log("résumé IA en échec : " + err);
-      }
-    }
-    r.set("texte", resumeCalcule(d)); r.set("source", "calcul");
+    r.set("etat", consent.ia === true ? "attente" : "fait");
     app.save(r);
   }
-  if (echecs > 0) alerte(app, "IA indisponible", echecs + " résumé(s) du jour faits sans IA. Vérifie le crédit de l'API Claude.");
 }
 
-module.exports = { genererResumes, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };
+// File de l'IA : une seule demande à la fois, appelée chaque minute.
+// Priorité aux demandes de l'élève (coaching, séances), puis aux résumés de la nuit.
+// Une demande bloquée plus de 40 minutes (serveur redémarré) est remise en file.
+function traiterFile(app) {
+  const bloque = new Date(Date.now() - 40 * 60000).toISOString().replace("T", " ");
+  for (const c of ["ia_taches", "resumes"]) {
+    for (const r of app.findRecordsByFilter(c, "etat = 'en_cours' && updated < {:t}", "", 20, 0, { t: bloque })) { r.set("etat", "attente"); app.save(r); }
+  }
+  if (app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length) return;
+  if (app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) return;
+
+  const t = app.findRecordsByFilter("ia_taches", "etat = 'attente'", "created", 1, 0)[0];
+  if (t) { traiterTache(app, t); return; }
+  const r = app.findRecordsByFilter("resumes", "etat = 'attente'", "created", 1, 0)[0];
+  if (r) traiterResume(app, r);
+}
+
+function traiterTache(app, t) {
+  t.set("etat", "en_cours"); t.set("essais", t.getInt("essais") + 1); app.save(t);
+  const type = t.getString("type");
+  try {
+    const rep = appelIA(t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
+      t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
+    if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
+    journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
+    t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
+  } catch (err) {
+    journalIA(app, t.getString("owner"), type, 0, 0, true);
+    if (t.getInt("essais") < 2) { t.set("etat", "attente"); app.save(t); return; } // une seconde chance
+    t.set("etat", "echec"); t.set("texte", ""); app.save(t);
+    alerte(app, "IA indisponible", "Une demande « " + type + " » a échoué deux fois : " + err);
+  }
+}
+
+function traiterResume(app, r) {
+  r.set("etat", "en_cours"); app.save(r);
+  const veille = new Date(new Date(r.getString("jour") + "T00:00:00Z").getTime() - 86400000).toISOString().slice(0, 10);
+  const d = donneesAnonymes(app, r.getString("owner"), veille);
+  d.calculs = calculs(d);
+  try {
+    const rep = appelIA(SYSTEME_RESUME, JSON.stringify(d), 220, false);
+    const sur = resumeSur(rep.texte, d);
+    journalIA(app, r.getString("owner"), "resume", rep.entree, rep.sortie, !sur, rep);
+    if (sur) { r.set("texte", sur); r.set("source", "ia"); }
+    r.set("etat", sur ? "fait" : "echec"); // échec : le résumé calculé reste, rien de faux n'est montré
+    app.save(r);
+  } catch (err) {
+    journalIA(app, r.getString("owner"), "resume", 0, 0, true);
+    r.set("etat", "echec"); app.save(r);
+    console.log("résumé IA en échec : " + err);
+  }
+}
+
+// Chaque matin à 7 h (heure du serveur) : un seul mail si des résumés sont restés sans IA.
+function bilanNuit(app) {
+  const hier = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const n = app.findRecordsByFilter("resumes", "etat = 'echec' && jour >= {:j}", "", 500, 0, { j: hier }).length;
+  const reste = app.findRecordsByFilter("resumes", "etat = 'attente' && jour < {:j}", "", 500, 0, { j: hier }).length;
+  if (n + reste > 0) alerte(app, "IA de la nuit", n + " résumé(s) gardé(s) en version calculée, " + reste + " encore en attente. Rien de faux n'a été montré aux élèves.");
+}
+
+// Ce que l'app voit d'une demande : son état, et le résultat quand il est prêt.
+function tacheVue(t) {
+  return { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "" };
+}
+
+module.exports = { tacheVue, genererResumes, traiterFile, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };

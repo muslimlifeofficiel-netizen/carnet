@@ -7,13 +7,19 @@ DOMAINE="${1:?Donne le nom de domaine, ex. carnet.muslimlifefitness.com}"
 CLE="${2:?Donne ta clé publique SSH (ligne qui commence par ssh-ed25519)}"
 PB_VERSION="0.40.6"
 PB_SHA256="0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f"
+# IA native (Sami, 30/11/2026) : llama.cpp figé sur une version et vérifié par son empreinte git,
+# compilé sur le serveur pour son processeur ; modèle libre Qwen3.5 4B (Apache 2.0), quantifié Q4_K_M.
+LLAMA_TAG="b11716"
+LLAMA_COMMIT="797de63b2fa7396dcc8caca76834c699ac84e1c3"
+MODELE_DEPOT="bartowski/Qwen_Qwen3.5-4B-GGUF"
+MODELE_QUANT="Q4_K_M"
 UTIL="${SUDO_USER:-ubuntu}"
 
 echo "== 1/7 Mises à jour du système"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get -y -q upgrade
-apt-get -y -q install ufw fail2ban unattended-upgrades unzip curl caddy sqlite3 git rsync poppler-utils
+apt-get -y -q install ufw fail2ban unattended-upgrades unzip curl caddy sqlite3 git rsync poppler-utils build-essential cmake python3
 
 echo "== 2/7 Clé SSH de Sami (la connexion par mot de passe sera coupée à l'étape suivante, après ton test)"
 install -d -m 700 -o "$UTIL" -g "$UTIL" "/home/$UTIL/.ssh"
@@ -92,6 +98,78 @@ systemctl daemon-reload
 systemctl enable --now carnet
 systemctl restart carnet
 
+echo "== 5 bis/7 IA native : rien ne quitte le serveur"
+id carnetia >/dev/null 2>&1 || useradd --system --home /opt/carnet-ia --shell /usr/sbin/nologin carnetia
+install -d -m 750 -o carnetia -g carnetia /opt/carnet-ia /opt/carnet-ia/modeles
+if [ ! -x /opt/carnet-ia/llama-server ] || [ "$(cat /opt/carnet-ia/VERSION 2>/dev/null)" != "$LLAMA_TAG" ]; then
+  SRC=$(mktemp -d)
+  git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$SRC/llama.cpp"
+  [ "$(git -C "$SRC/llama.cpp" rev-parse HEAD)" = "$LLAMA_COMMIT" ] || { echo "Empreinte de llama.cpp inattendue : arrêt."; exit 1; }
+  # GGML_NATIVE : compilé pour le processeur exact du VPS (AVX2/AVX-512), le plus rapide possible.
+  cmake -S "$SRC/llama.cpp" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_OPENSSL=OFF \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DBUILD_SHARED_LIBS=OFF >/dev/null
+  cmake --build "$SRC/build" --target llama-server -j "$(nproc)" >/dev/null
+  install -m 755 "$SRC/build/bin/llama-server" /opt/carnet-ia/llama-server
+  echo "$LLAMA_TAG" > /opt/carnet-ia/VERSION
+  rm -rf "$SRC"
+fi
+MODELE=/opt/carnet-ia/modeles/modele.gguf
+if [ ! -f "$MODELE.ok" ]; then
+  # Nom, taille et empreinte SHA-256 lus chez Hugging Face ; le fichier est refusé s'il ne correspond pas.
+  read -r FICHIER SHA REV < <(curl -fsSL "https://huggingface.co/api/models/$MODELE_DEPOT?blobs=true" | python3 -c '
+import json,sys
+j=json.load(sys.stdin); q=sys.argv[1]
+f=[s for s in j["siblings"] if s["rfilename"].endswith("-"+q+".gguf") and "/" not in s["rfilename"]][0]
+print(f["rfilename"], f["lfs"]["sha256"], j["sha"])' "$MODELE_QUANT")
+  echo "Modèle : $MODELE_DEPOT/$FICHIER (révision $REV)"
+  curl -fL --retry 3 -o "$MODELE.part" "https://huggingface.co/$MODELE_DEPOT/resolve/$REV/$FICHIER"
+  echo "$SHA  $MODELE.part" | sha256sum -c -
+  mv "$MODELE.part" "$MODELE"; chown carnetia:carnetia "$MODELE"; chmod 640 "$MODELE"
+  echo "$MODELE_DEPOT $FICHIER $REV $SHA" > "$MODELE.ok"
+fi
+NC=$(nproc); TG=$(( NC > 2 ? NC - 1 : 1 ))
+cat > /etc/systemd/system/carnet-ia.service <<CONF
+[Unit]
+Description=Carnet de Suivi : IA native (llama.cpp, local uniquement)
+After=network.target
+
+[Service]
+User=carnetia
+Group=carnetia
+# Écoute seulement sur la machine elle-même : inaccessible depuis internet.
+# Réflexion du modèle coupée, une demande à la fois, contexte de 16 000 jetons (PDF de coaching).
+ExecStart=/opt/carnet-ia/llama-server -m $MODELE --host 127.0.0.1 --port 8091 --jinja --reasoning-budget 0 \\
+  --parallel 1 --ctx-size 16384 --threads $TG --threads-batch $NC --flash-attn on \\
+  --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mlock --no-webui --metrics
+# L'app passe avant l'IA : l'IA prend ce qui reste du processeur.
+Nice=10
+CPUWeight=20
+IOWeight=20
+MemoryMax=6G
+LimitMEMLOCK=infinity
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+IPAddressDeny=any
+IPAddressAllow=localhost
+ReadOnlyPaths=/opt/carnet-ia
+
+[Install]
+WantedBy=multi-user.target
+CONF
+systemctl daemon-reload
+systemctl enable --now carnet-ia
+systemctl restart carnet-ia
+
 echo "== 6/7 HTTPS automatique (Caddy) ; l'administration n'est pas accessible depuis internet"
 cat > /etc/caddy/Caddyfile <<CONF
 $DOMAINE {
@@ -159,7 +237,8 @@ fi
 
 echo "== 7/7 Contrôle"
 sleep 2
-systemctl is-active carnet caddy fail2ban
+systemctl is-active carnet carnet-ia caddy fail2ban
+for i in $(seq 1 30); do curl -fs http://127.0.0.1:8091/health >/dev/null && { echo "IA native : prête"; break; }; sleep 4; done
 ufw status | head -8
 echo
 echo "FINI. Teste maintenant, depuis ton PC, dans une NOUVELLE fenêtre : ssh $UTIL@<IP>"

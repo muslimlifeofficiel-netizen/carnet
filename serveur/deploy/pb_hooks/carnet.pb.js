@@ -37,18 +37,39 @@ onRecordUpdateRequest((e) => {
   e.next();
 }, "users");
 
-// ---- Résumé du jour : chaque heure, pour les élèves dont il est minuit ----
-cronAdd("carnet_resume_du_jour", "7 * * * *", () => {
+// ---- Résumé du jour : chaque heure, pour les élèves dont il est minuit (version calculée tout de suite) ----
+cronAdd("carnet_resume_du_jour", "2 * * * *", () => {
   require(`${__hooks}/carnet_lib.js`).genererResumes($app);
+});
+
+// ---- File de l'IA native : une demande à la fois, chaque minute ----
+cronAdd("carnet_ia_file", "* * * * *", () => {
+  require(`${__hooks}/carnet_lib.js`).traiterFile($app);
+});
+
+// ---- Un seul mail le matin si des résumés sont restés sans IA ----
+cronAdd("carnet_ia_bilan", "0 7 * * *", () => {
+  require(`${__hooks}/carnet_lib.js`).bilanNuit($app);
 });
 
 // Lancement à la main par Sami (administrateur seulement), pour tester.
 routerAdd("POST", "/api/carnet/resumes-maintenant", (e) => {
-  require(`${__hooks}/carnet_lib.js`).genererResumes(e.app);
+  const L = require(`${__hooks}/carnet_lib.js`);
+  L.genererResumes(e.app);
   return e.json(200, { ok: true });
 }, $apis.requireSuperuserAuth());
 
+// Test côte à côte (Sami seulement) : un texte et une consigne, la réponse du moteur choisi et son temps.
+routerAdd("POST", "/api/carnet/ia-essai", (e) => {
+  const L = require(`${__hooks}/carnet_lib.js`);
+  const b = e.requestInfo().body || {};
+  const rep = L.appelIA(String(b.consigne || L.SYSTEME_RESUME), String(b.texte || ""), Number(b.max) || 300, !!b.json);
+  return e.json(200, rep);
+}, $apis.requireSuperuserAuth());
+
 // ---- IA à la demande : lecture du coaching et import des séances (1 fois par mois chacun) ----
+// La demande part en file ; l'app suit son état. Si l'élève ferme l'app, le résultat l'attend :
+// redemander le même mois rend le résultat déjà prêt, sans compter une seconde fois.
 routerAdd("POST", "/api/carnet/ia", (e) => {
   const L = require(`${__hooks}/carnet_lib.js`);
   const b = e.requestInfo().body || {};
@@ -57,19 +78,26 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   let consent = {};
   try { consent = JSON.parse(toString(e.auth.get("consentement"))) || {}; } catch (_) {}
   if (consent.ia !== true) throw new ForbiddenError("L'IA est désactivée dans ton profil.");
-  if (L.compteMois(e.app, e.auth.id, type) >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError("Déjà fait ce mois-ci. Prochain le mois prochain.");
-  const texte = String(b.texte || "").slice(0, 300000);
-  const consigne = String(b.consigne || "").slice(0, 20000);
-  if (!texte) throw new BadRequestError("texte vide");
-  try {
-    const rep = L.appelClaude(consigne || "Tu aides le Carnet de Suivi. Réponds en français.", texte, Math.min(Number(b.max) || 3000, 6000));
-    L.journalIA(e.app, e.auth.id, type, rep.entree, rep.sortie, false);
-    return e.json(200, { text: rep.texte });
-  } catch (err) {
-    L.journalIA(e.app, e.auth.id, type, 0, 0, true);
-    L.alerte(e.app, "IA indisponible", "Une demande « " + type + " » a échoué : " + err);
-    return e.json(503, { message: "L'IA est indisponible pour l'instant. Ton coaching sera relu plus tard." });
-  }
+  const mois = new Date().toISOString().slice(0, 7);
+  const deja = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = {:t} && mois = {:m} && etat != 'echec'", "-created", 1, 0,
+    { o: e.auth.id, t: type, m: mois })[0];
+  if (deja) return e.json(200, L.tacheVue(deja));
+  const texte = String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000); // moins de texte, lecture plus rapide
+  if (!texte.trim()) throw new BadRequestError("texte vide");
+  const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
+  t.set("owner", e.auth.id); t.set("type", type); t.set("mois", mois);
+  t.set("consigne", String(b.consigne || "").slice(0, 20000)); t.set("texte", texte);
+  t.set("max", Math.min(Number(b.max) || 3000, 6000)); t.set("json", !!b.json);
+  t.set("etat", "attente"); t.set("essais", 0);
+  e.app.save(t);
+  return e.json(202, L.tacheVue(t));
+}, $apis.requireAuth("users"));
+
+routerAdd("GET", "/api/carnet/ia/{id}", (e) => {
+  const L = require(`${__hooks}/carnet_lib.js`);
+  const t = e.app.findRecordById("ia_taches", e.request.pathValue("id"));
+  if (t.getString("owner") !== e.auth.id) throw new ForbiddenError("interdit");
+  return e.json(200, L.tacheVue(t));
 }, $apis.requireAuth("users"));
 
 // ---- Texte d'un PDF de l'élève (extrait sur le serveur, rien n'est envoyé ailleurs) ----
