@@ -22,7 +22,7 @@
     ".slide .num{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;font-weight:800;font-size:13px;letter-spacing:2px}.slide h3{font-size:28px;line-height:1.15;margin:10px 0 16px}",
     ".slide p{margin:0 0 8px;font-size:17px;color:#D9D5CC}.slide ul{padding-left:20px;margin:6px 0}.slide li{margin:6px 0;font-size:16px}",
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
-    ".tuto .bas{padding:0 20px 28px}.passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
+    ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -126,6 +126,48 @@
   }
   window.__tutorielML = tutoriel; // « Comment ça marche »
 
+
+  /* ---------- Importer mes données (Carnet de claude.ai → serveur) : adresse …/#importer ---------- */
+  // Lit le fichier d'export, écrit chaque document dans TON espace ; ne remplace jamais ce qui existe déjà sur le serveur.
+  function ecranImport() {
+    var e = el('<div class="ecran"><h2>Importer mes données</h2><p class="gris">Choisis le fichier d\'export de ton ancien Carnet. Ce qui existe déjà ici n\'est jamais remplacé.</p>'
+      + '<input id="iFic" type="file" accept=".json,application/json"><button id="bImp" disabled>Importer</button><div class="etat" id="eImp"></div>'
+      + '<button id="bFin" hidden>Ouvrir mon Carnet</button></div>');
+    document.body.appendChild(e);
+    var donnees = null;
+    $("iFic").onchange = function () {
+      var f = $("iFic").files[0]; if (!f) return;
+      f.text().then(function (t) {
+        try { donnees = JSON.parse(t); } catch (x) { donnees = null; }
+        var ok = donnees && donnees.format === "carnet-export-1" && Array.isArray(donnees.docs);
+        $("eImp").textContent = ok ? donnees.docs.length + " éléments trouvés." : "Ce fichier n'est pas un export du Carnet.";
+        $("bImp").disabled = !ok;
+      });
+    };
+    $("bImp").onclick = function () {
+      $("bImp").disabled = true;
+      Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
+        var db = r[0]; return r[1].id().then(function (uid) {
+          var faits = 0, gardes = 0, erreurs = 0, i = 0;
+          function suivant() {
+            if (i >= donnees.docs.length) return { faits: faits, gardes: gardes, erreurs: erreurs };
+            var d = donnees.docs[i++], ref = db.doc("data/users/" + uid + "/" + d.id);
+            $("eImp").textContent = "Import… " + i + " / " + donnees.docs.length;
+            return ref.get().then(function (s) {
+              if (s.exists) { gardes++; return; }
+              return ref.set(d.data).then(function () { faits++; });
+            }).catch(function () { erreurs++; }).then(suivant);
+          }
+          return suivant();
+        });
+      }).then(function (b) {
+        $("eImp").textContent = b.faits + " importés, " + b.gardes + " déjà présents (gardés), " + b.erreurs + " en erreur.";
+        $("bFin").hidden = false;
+      }, function () { $("eImp").textContent = "Import impossible : connecte-toi d'abord."; $("bImp").disabled = false; });
+    };
+    $("bFin").onclick = function () { location.replace(location.pathname); };
+  }
+
   /* ---------- Enchaînement à la première ouverture ---------- */
   // Connexion → accord → inscription → tutoriel. Un élève déjà inscrit sur un autre téléphone retrouve son profil.
   function suite() {
@@ -139,6 +181,7 @@
   }
   function demarrer() {
     if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) return ecranConnexion(function () {});
+    if (/importer/.test(location.hash)) return ecranImport();
     suite();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
