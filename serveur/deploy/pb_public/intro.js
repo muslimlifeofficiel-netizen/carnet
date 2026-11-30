@@ -12,7 +12,7 @@
   css.textContent = [
     ".ecran{position:fixed;inset:0;background:#0B0B0A;color:#F2EFE8;z-index:20;overflow:auto;padding:32px 20px 40px;font:15px/1.5 -apple-system,Roboto,sans-serif}",
     ".ecran h2{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:.03em;line-height:1;margin:8px 0 10px}.ecran .logo{display:block;width:72px;height:72px;border-radius:18px;margin:8px 0 22px}.ecran.centre{display:flex;flex-direction:column;justify-content:center}",
-    ".slide h3{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em}.slide h3{font-size:44px!important;line-height:1!important}.slide .logo{width:84px;height:84px;border-radius:20px;margin:0 0 26px}.slide.avecImage{justify-content:flex-start;padding-top:48px}.slide.avecImage h3{font-size:38px!important;margin:6px 0 8px!important}.slide.avecImage p{font-size:16px}.capture{flex:0 1 auto;max-height:52vh;overflow:hidden;border-radius:18px;border:1px solid #2E2D2A;box-shadow:0 18px 40px rgba(0,0,0,.6);margin:0 0 22px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.capture img{display:block;width:100%}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
+    ".slide h3{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em}.slide h3{font-size:44px!important;line-height:1!important}.slide .ar{font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',serif;font-size:46px;letter-spacing:0;direction:rtl;unicode-bidi:isolate}.slide .logo{width:84px;height:84px;border-radius:20px;margin:0 0 26px}.slide.avecImage{justify-content:flex-start;padding-top:48px}.slide.avecImage h3{font-size:38px!important;margin:6px 0 8px!important}.slide.avecImage p{font-size:16px}.capture{flex:0 1 auto;max-height:52vh;overflow:hidden;border-radius:18px;border:1px solid #2E2D2A;box-shadow:0 18px 40px rgba(0,0,0,.6);margin:0 0 22px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.capture img{display:block;width:100%}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
     ".ecran input{width:100%;box-sizing:border-box;background:#1A1A18;color:#F2EFE8;border:1px solid #2E2D2A;border-radius:12px;padding:14px;font-size:16px;margin:6px 0 14px}",
     ".ecran button{display:block;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:12px;font:700 16px -apple-system,Roboto,sans-serif;color:#0B0B0A;background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);margin-top:8px;cursor:pointer}.ecran button:disabled{opacity:.4}.ecran .etat{color:#9A968D;font-size:14px;margin-top:10px;min-height:20px}",
     ".ecran label.t{font-size:13px;color:#9A968D}.choix{display:flex;gap:10px;margin:6px 0 16px}",
@@ -172,11 +172,13 @@
 
   /* ---------- Bienvenue : 5 pages avant la connexion (Sami, 30/11) ---------- */
   var BIENVENUE = [
-    ["Bienvenue", "Salam aleykoum.", "<p>Voici ton Carnet de Suivi.</p><p>Ta santé, ton sport, ta nutrition.</p><p>Dans cet ordre. Avec ton coach.</p>", true],
-    ["Chaque jour", "Tu pointes.", "<p>Santé, sport, nutrition : bien, moyen ou mal. 30 secondes.</p>", false, "pointage"],
-    ["Le vendredi", "Ton bilan.", "<p>Ton poids, tes réponses, tes photos (frères seulement). Ta fiche part à ton coach.</p>", false, "bilan"],
-    ["Les rangs", "Ça se mérite.", "<p>Chaque jour pointé te donne des points. De Wood à Prisme.</p>", false, "rangs"],
-    ["Ton Résumé ML", "Chaque jour.", "<p>Le point sur ta semaine et un conseil. Tes données restent à toi : seul ton coach les voit.</p>", false, "resume"]
+    ["Bienvenue", "<span class=\"ar\">السلام عليكم</span>", "<p>Voici ton Carnet de Suivi.</p><p>La fusion des meilleures apps santé, tout en un.</p><p>Ta santé, ton sport et ta nutrition, lisibles au même endroit.</p>", true],
+    ["Engagement", "Tu tiens parole.", "<p>Le pointage de chaque jour t'oblige à rester discipliné.</p><p>Tu vois comment se passe chacune de tes journées.</p>", false, "pointage"],
+    ["Le vendredi", "Ton bilan.", "<p>Tu fais le point sur ta semaine. Tu vois ton évolution et tu gardes une trace écrite de chaque bilan.</p><p>Ta fiche part automatiquement à ton coach.</p>", false, "bilan"],
+    ["Tout se mérite", "Chaque effort compte.", "<p>Tout ce que tu fais te rapporte des points.</p><p>Ton rang monte, ton app change et tu grimpes au classement.</p>", false, "rangs"],
+    ["Ton coaching", "Infuse-le.", "<p>Mets ton Coaching Premium dans l'app.</p><p>Elle lit ta partie santé, ta partie sport et ta partie nutrition pour te faciliter la vie.</p>", false, "infusion"],
+    ["L'IA t'accompagne", "Elle te suit.", "<p>Elle lit ton coaching, tes pointages, tes bilans du vendredi et tout le reste.</p><p>Elle te conseille, te met en garde et t'encourage.</p><p>Elle tourne sur notre serveur : personne d'autre ne voit tes données.</p>", false, "resume"],
+    ["Des outils", "Pour t'aider.", "<p>Un carnet de sport, un chrono, ta balance et ta montre connectées, et plein d'autres outils.</p><p>Pour profiter au maximum de ton aventure chez Muslim Life.</p>", false, "outils"]
   ];
   function bienvenue(fini) {
     var e = el('<div class="ecran tuto"><button class="passer">Passer</button><div class="pistes"></div><div class="points"></div><div class="bas"><button id="bBv">Suivant</button></div></div>');
