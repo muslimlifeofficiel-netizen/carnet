@@ -23,6 +23,7 @@
     ".slide .num{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;font-weight:800;font-size:13px;letter-spacing:2px}.slide h3{font-size:28px;line-height:1.15;margin:10px 0 16px}",
     ".slide p{margin:0 0 8px;font-size:17px;color:#D9D5CC}.slide ul{padding-left:20px;margin:6px 0}.slide li{margin:6px 0;font-size:16px}",
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
+    "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
   document.head.appendChild(css);
@@ -172,19 +173,19 @@
 
   /* ---------- Bienvenue : 5 pages avant la connexion (Sami, 30/11) ---------- */
   var BIENVENUE = [
-    ["Bienvenue", "<span class=\"ar\">السلام عليكم</span>", "<p>Voici ton Carnet de Suivi.</p><p>La fusion des meilleures apps santé, tout en un.</p><p>Ta santé, ton sport et ta nutrition, lisibles au même endroit.</p>", true],
-    ["Engagement", "Tu tiens parole.", "<p>Le pointage de chaque jour t'oblige à rester discipliné.</p><p>Tu vois comment se passe chacune de tes journées.</p>", false, "pointage"],
-    ["Le vendredi", "Ton bilan.", "<p>Tu fais le point sur ta semaine. Tu vois ton évolution et tu gardes une trace écrite de chaque bilan.</p><p>Ta fiche part automatiquement à ton coach.</p>", false, "bilan"],
-    ["Tout se mérite", "Chaque effort compte.", "<p>Tout ce que tu fais te rapporte des points.</p><p>Ton rang monte, ton app change et tu grimpes au classement.</p>", false, "rangs"],
-    ["Ton coaching", "Infuse-le.", "<p>Mets ton Coaching Premium dans l'app.</p><p>Elle lit ta partie santé, ta partie sport et ta partie nutrition pour te faciliter la vie.</p>", false, "infusion"],
-    ["L'IA t'accompagne", "Elle te suit.", "<p>Elle lit ton coaching, tes pointages, tes bilans du vendredi et tout le reste.</p><p>Elle te conseille, te met en garde et t'encourage.</p><p>Elle tourne sur notre serveur : personne d'autre ne voit tes données.</p>", false, "resume"],
-    ["Des outils", "Pour t'aider.", "<p>Un carnet de sport, un chrono, ta balance et ta montre connectées, et plein d'autres outils.</p><p>Pour profiter au maximum de ton aventure chez Muslim Life.</p>", false, "outils"]
+    ["Bienvenue", "<span class=\"ar\">السلام عليكم</span>", "<p>Voici ton Carnet de Suivi !</p><p>La fusion des meilleures apps santé, tout en un. Ta santé, ton sport et ta nutrition, enfin lisibles au même endroit.</p>", true],
+    ["Engagement", "Ici, tu tiens ta parole", "<p>Chaque jour, tu fais ton pointage. C'est ce qui t'oblige à rester discipliné, même quand la motivation baisse.</p><p>Et d'un coup d'œil, tu vois comment s'est passée chacune de tes journées.</p>", false, "pointage"],
+    ["Le vendredi", "Chaque vendredi, ton bilan", "<p>Le vendredi, tu fais le point sur ta semaine. Tu vois ton évolution, et chaque bilan reste écrit dans l'app.</p><p>Ta fiche part automatiquement à ton coach, tu n'as rien à envoyer.</p>", false, "bilan"],
+    ["Tout se mérite", "Chaque effort te rapporte", "<p>Tout ce que tu fais te rapporte des points !</p><p>Plus tu en gagnes, plus ton rang monte. Ton app change avec toi, et tu grimpes au classement.</p>", false, "rangs"],
+    ["Ton coaching", "Infuse ton coaching !", "<p>Mets ton Coaching Premium dans l'app. Elle lit ta partie santé, ta partie sport et ta partie nutrition, et range tout au bon endroit.</p><p>Tu sais quoi faire sans fouiller dans le document.</p>", false, "infusion"],
+    ["L'IA t'accompagne", "Une IA qui te suit", "<p>Elle lit ton coaching, tes pointages, tes bilans du vendredi et tout le reste. Elle te conseille, te met en garde et t'encourage !</p><p>Et elle tourne sur notre propre serveur : personne d'autre ne voit tes données.</p>", false, "resume"],
+    ["Des outils", "Des outils pour t'aider", "<p>En plus de tout ça, tu as un carnet de sport, un chrono, ta balance et ta montre connectées, et plein d'autres outils.</p><p>De quoi profiter à fond de ton aventure chez Muslim Life !</p>", false, "outils"]
   ];
   function bienvenue(fini) {
     var e = el('<div class="ecran tuto"><button class="passer">Passer</button><div class="pistes"></div><div class="points"></div><div class="bas"><button id="bBv">Suivant</button></div></div>');
     var pistes = e.querySelector(".pistes"), pts = e.querySelector(".points");
     BIENVENUE.forEach(function (s, i) {
-      pistes.appendChild(el('<section class="slide' + (s[4] ? ' avecImage' : '') + '">' + (s[3] ? '<img class="logo" src="icone-192.png" alt="">' : '') + (s[4] ? '<div class="capture"><img src="bienvenue/' + s[4] + '.webp" alt=""></div>' : '') + '<div class="num">' + String(i + 1).padStart(2, "0") + " · " + s[0].toUpperCase() + "</div><h3>" + s[1] + "</h3>" + s[2] + "</section>"));
+      pistes.appendChild(el('<section class="slide' + (s[4] ? ' avecImage' : '') + '">' + (s[3] ? '<img class="logo" src="icone-192.png" alt="">' : '') + (s[4] ? '<div class="capture"><img src="bienvenue/' + s[4] + '.webp" alt=""></div>' : '') + '<div class="txt"><div class="num">' + String(i + 1).padStart(2, "0") + " · " + s[0].toUpperCase() + "</div><h3>" + s[1] + "</h3>" + s[2] + "</div></section>"));
       pts.appendChild(document.createElement("i"));
     });
     document.body.appendChild(e);
