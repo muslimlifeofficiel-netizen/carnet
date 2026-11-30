@@ -107,7 +107,8 @@ if [ ! -x /opt/carnet-ia/llama-server ] || [ "$(cat /opt/carnet-ia/VERSION 2>/de
   [ "$(git -C "$SRC/llama.cpp" rev-parse HEAD)" = "$LLAMA_COMMIT" ] || { echo "Empreinte de llama.cpp inattendue : arrêt."; exit 1; }
   # GGML_NATIVE : compilé pour le processeur exact du VPS (AVX2/AVX-512), le plus rapide possible.
   cmake -S "$SRC/llama.cpp" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_OPENSSL=OFF \
-    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DBUILD_SHARED_LIBS=OFF >/dev/null
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DBUILD_SHARED_LIBS=OFF \
+    -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF >/dev/null  # sans interface web : rien d'autre à télécharger
   cmake --build "$SRC/build" --target llama-server -j "$(nproc)" >/dev/null
   install -m 755 "$SRC/build/bin/llama-server" /opt/carnet-ia/llama-server
   echo "$LLAMA_TAG" > /opt/carnet-ia/VERSION
