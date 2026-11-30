@@ -4,7 +4,10 @@
 set -euo pipefail
 UTIL="${SUDO_USER:-ubuntu}"
 [ -s "/home/$UTIL/.ssh/authorized_keys" ] || { echo "Aucune clé installée : arrêt."; exit 1; }
-cat > /etc/ssh/sshd_config.d/99-carnet.conf <<CONF
+# Fichier en tête de liste : sshd garde la première valeur lue, et Ubuntu ajoute parfois
+# un fichier cloud-init qui réautorise les mots de passe.
+rm -f /etc/ssh/sshd_config.d/99-carnet.conf
+cat > /etc/ssh/sshd_config.d/01-carnet.conf <<CONF
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
@@ -15,4 +18,5 @@ AllowUsers $UTIL
 CONF
 sshd -t
 systemctl reload ssh
+sshd -T 2>/dev/null | grep -qx "passwordauthentication no" || { echo "Le mot de passe est encore accepté : vérifie /etc/ssh/sshd_config.d."; exit 1; }
 echo "SSH verrouillé : clé seulement, pas de root, pas de mot de passe."
