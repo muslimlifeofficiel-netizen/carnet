@@ -11,7 +11,8 @@
   var css = document.createElement("style");
   css.textContent = [
     ".ecran{position:fixed;inset:0;background:#0B0B0A;color:#F2EFE8;z-index:20;overflow:auto;padding:32px 20px 40px;font:15px/1.5 -apple-system,Roboto,sans-serif}",
-    ".ecran h2{font-size:24px;margin:8px 0 6px}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
+    ".ecran h2{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:.03em;line-height:1;margin:8px 0 10px}.ecran .logo{display:block;width:72px;height:72px;border-radius:18px;margin:8px 0 22px}.ecran.centre{display:flex;flex-direction:column;justify-content:center}",
+    ".slide h3{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em}.slide h3{font-size:44px!important;line-height:1!important}.slide .logo{width:84px;height:84px;border-radius:20px;margin:0 0 26px}.slide.avecImage{justify-content:flex-start;padding-top:48px}.slide.avecImage h3{font-size:38px!important;margin:6px 0 8px!important}.slide.avecImage p{font-size:16px}.capture{flex:0 1 auto;max-height:52vh;overflow:hidden;border-radius:18px;border:1px solid #2E2D2A;box-shadow:0 18px 40px rgba(0,0,0,.6);margin:0 0 22px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.capture img{display:block;width:100%}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
     ".ecran input{width:100%;box-sizing:border-box;background:#1A1A18;color:#F2EFE8;border:1px solid #2E2D2A;border-radius:12px;padding:14px;font-size:16px;margin:6px 0 14px}",
     ".ecran button{display:block;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:12px;font:700 16px -apple-system,Roboto,sans-serif;color:#0B0B0A;background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);margin-top:8px;cursor:pointer}.ecran button:disabled{opacity:.4}.ecran .etat{color:#9A968D;font-size:14px;margin-top:10px;min-height:20px}",
     ".ecran label.t{font-size:13px;color:#9A968D}.choix{display:flex;gap:10px;margin:6px 0 16px}",
@@ -28,7 +29,7 @@
 
   /* ---------- Connexion (code par e-mail) ---------- */
   function ecranConnexion(fini) {
-    var e = el('<div class="ecran"><h2>Ton Carnet</h2><p class="gris">Entre l\'e-mail que tu as donné à ton coach. Tu reçois un code. Pas de mot de passe.</p>'
+    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>Connexion</h2><p class="gris">Entre l\'e-mail que tu as donné à ton coach.<br>Tu reçois un code à 6 chiffres. Pas de mot de passe.</p>'
       + '<label class="t">Ton e-mail</label><input id="iMail" type="email" autocomplete="email">'
       + '<div id="zCode" hidden><label class="t">Le code reçu</label><input id="iCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>'
       + '<button id="bCo">Recevoir mon code</button><div class="etat" id="eCo"></div></div>');
@@ -101,7 +102,7 @@
         : "<p>Ton poids, tes 4 photos, tes réponses, ce que tu as à dire.</p><p><b>En enregistrant ton bilan, ta fiche part à ton coach.</b></p>"],
       ["Ton coaching", "Dépose ton PDF.", "<p>Chaque mois, dépose ton coaching dans l'app.</p><p>Le Carnet le lit et en tire l'essentiel : ton objectif, tes calories, ton planning.</p>"],
       ["Les rangs", "Ça se mérite.", "<p>Chaque jour pointé te donne des points.</p><p>De Wood à Prisme.</p><p>Ton rang ne redescend jamais.</p>"],
-      ["Ton corps", "Montre et balance.", "<p>Branche-les une fois.</p><p>Le Carnet lit tes pas, ton sommeil, ton cœur et ta composition.</p><p>Chaque nuit, ton résumé du jour t'attend.</p>"],
+      ["Ton corps", "Montre et balance.", "<p>Branche-les une fois.</p><p>Le Carnet lit tes pas, ton sommeil, ton cœur et ta composition.</p><p>Chaque jour, ton Résumé ML fait le point sur ta semaine.</p>"],
       ["Tes données", "Sont à toi.", "<p>Seul ton coach les voit.</p><p>Aucun autre élève. Rien n'est vendu.</p><p>Les autres voient seulement ton étendard : pseudo, rang, points.</p>"],
       ["Ta première mission", "Débloque ton rang.", "<ul><li>Choisis ton pseudo" + (soeur ? "" : " et ta photo") + "</li><li>Dépose ton coaching</li><li>Pointe aujourd'hui</li><li>Fais ton premier bilan vendredi</li></ul><p>Tout fait : rang Wood.</p>"]
     ];
@@ -168,6 +169,32 @@
     $("bFin").onclick = function () { location.replace(location.pathname); };
   }
 
+
+  /* ---------- Bienvenue : 5 pages avant la connexion (Sami, 30/11) ---------- */
+  var BIENVENUE = [
+    ["Bienvenue", "Salam aleykoum.", "<p>Voici ton Carnet de Suivi.</p><p>Ta santé, ton sport, ta nutrition.</p><p>Dans cet ordre. Avec ton coach.</p>", true],
+    ["Chaque jour", "Tu pointes.", "<p>Santé, sport, nutrition : bien, moyen ou mal. 30 secondes.</p>", false, "pointage"],
+    ["Le vendredi", "Ton bilan.", "<p>Ton poids, tes réponses, tes photos (frères seulement). Ta fiche part à ton coach.</p>", false, "bilan"],
+    ["Les rangs", "Ça se mérite.", "<p>Chaque jour pointé te donne des points. De Wood à Prisme.</p>", false, "rangs"],
+    ["Ton Résumé ML", "Chaque jour.", "<p>Le point sur ta semaine et un conseil. Tes données restent à toi : seul ton coach les voit.</p>", false, "resume"]
+  ];
+  function bienvenue(fini) {
+    var e = el('<div class="ecran tuto"><button class="passer">Passer</button><div class="pistes"></div><div class="points"></div><div class="bas"><button id="bBv">Suivant</button></div></div>');
+    var pistes = e.querySelector(".pistes"), pts = e.querySelector(".points");
+    BIENVENUE.forEach(function (s, i) {
+      pistes.appendChild(el('<section class="slide' + (s[4] ? ' avecImage' : '') + '">' + (s[3] ? '<img class="logo" src="icone-192.png" alt="">' : '') + (s[4] ? '<div class="capture"><img src="bienvenue/' + s[4] + '.webp" alt=""></div>' : '') + '<div class="num">' + String(i + 1).padStart(2, "0") + " · " + s[0].toUpperCase() + "</div><h3>" + s[1] + "</h3>" + s[2] + "</section>"));
+      pts.appendChild(document.createElement("i"));
+    });
+    document.body.appendChild(e);
+    function idx() { return Math.round(pistes.scrollLeft / Math.max(1, pistes.clientWidth)); }
+    function maj() { var i = idx(); [].forEach.call(pts.children, function (p, k) { p.classList.toggle("on", k === i); }); $("bBv").textContent = i >= BIENVENUE.length - 1 ? "Commencer" : "Suivant"; }
+    pistes.addEventListener("scroll", function () { window.requestAnimationFrame(maj); });
+    function fermer() { ecrire("carnet_bienvenue_vue", { date: new Date().toISOString() }); ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "bienvenue" }); e.remove(); fini && fini(); }
+    $("bBv").onclick = function () { var i = idx(); if (i >= BIENVENUE.length - 1) fermer(); else pistes.scrollTo({ left: (i + 1) * pistes.clientWidth, behavior: "smooth" }); };
+    e.querySelector(".passer").onclick = fermer;
+    maj();
+  }
+
   /* ---------- Enchaînement à la première ouverture ---------- */
   // Connexion → accord → inscription → tutoriel. Un élève déjà inscrit sur un autre téléphone retrouve son profil.
   function suite() {
@@ -180,7 +207,10 @@
     if (!lire("carnet_tuto_vu")) return tutoriel();
   }
   function demarrer() {
-    if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) return ecranConnexion(function () {});
+    if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) {
+      if (!lire("carnet_bienvenue_vue")) return bienvenue(function () { ecranConnexion(function () {}); });
+      return ecranConnexion(function () {});
+    }
     if (/importer/.test(location.hash)) return ecranImport();
     suite();
   }

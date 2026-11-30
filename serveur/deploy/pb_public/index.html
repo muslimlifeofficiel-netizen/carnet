@@ -25,8 +25,8 @@
 #ecranDemarrage .lueur{--p:0%;background:radial-gradient(circle at 50% 45%,transparent calc(var(--p) - 18%),rgba(255,236,170,.45) calc(var(--p) - 9%),rgba(255,250,225,.85) calc(var(--p) - 4%),transparent var(--p));mix-blend-mode:screen;filter:blur(1.5px);animation:mkMonte .5s cubic-bezier(.4,0,.2,1) .4s forwards,mkLueurOff .2s ease-out .85s forwards}
 </style><div class="mk"><span class="blanc"></span><div class="orw"><span class="or"></span></div><span class="lueur"></span><span class="prisme"></span><span class="final"></span></div>
 <div class="sl">LE <i>F</i>ITNESS SANS <i>F</i>ITNAH</div></div>
-<script>(function(){var t0=Date.now();function fin(){var r=Math.max(0,1750-(Date.now()-t0));setTimeout(function(){var e=document.getElementById("ecranDemarrage");if(!e)return;e.style.transition="opacity .3s";e.style.opacity="0";setTimeout(function(){e.remove();},320);},r);}
-if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(function(){var e=document.getElementById("ecranDemarrage");if(e)e.remove();},6000);})();</script>
+<script>(function(){var t0=Date.now();function fin(){var r=Math.max(0,1750-(Date.now()-t0));setTimeout(function(){var e=document.getElementById("ecranDemarrage");if(!e)return;var st=e.querySelector("style");if(st)document.head.appendChild(st);e.style.transition="opacity .3s";e.style.opacity="0";setTimeout(function(){e.remove();},320);},r);}
+if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(function(){var e=document.getElementById("ecranDemarrage");if(e){var st=e.querySelector("style");if(st)document.head.appendChild(st);e.remove();}},6000);})();</script>
 
 <title>Carnet de Suivi</title>
 <link rel="stylesheet" href="saphir/saphir.css">
