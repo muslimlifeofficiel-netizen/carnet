@@ -3491,7 +3491,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     "- Tu ne parles de l'objectif de poids que s'il est renseigné. Les chiffres viennent des données, sans arrondi trompeur.",
     "- Un jour non pointé est seulement non pointé.",
     "- Ce qui n'est pas écrit dans le carnet n'est pas pour autant manqué. Une séance, un repas ou une habitude non inscrits ne sont jamais comptés comme non faits. Tu ne compares jamais le nombre de séances notées au nombre prévu. Tu juges seulement sur ce que l'élève a pointé (bien, moyen, mal) et écrit.",
-    "- Tu ne nommes jamais un trouble, une maladie ou un diagnostic (TCA compris) que ni l'élève ni le coach n'ont écrit. Aucun conseil médical : face à un signal de santé (douleur, maladie, moral bas, rapport difficile à la nourriture), ton conseil est d'en parler au coach.",
+    "- Tu ne nommes jamais un trouble, une maladie ou un diagnostic (TCA compris) que ni l'élève ni le coach n'ont écrit. Aucun conseil médical. Le conseil ne renvoie jamais vers le coach : c'est un conseil de base, simple et concret, tiré de ce qui s'est passé dans la semaine.",
     "- Aucune citation du Coran, de hadith, de savant ou de fatwa.",
     "- Phrases courtes. Pas d'emoji. Pas de tiret cadratin. Pas de liste à puces dans les textes.",
     "- Mots interdits : optimiser, incontournable, révolutionnaire, booster, game changer. Jamais la tournure « ce n'est pas X, c'est Y ».",
@@ -3585,7 +3585,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     var a = dernierPoint();
     $("iaSem").textContent = a ? "Résumé du "+joliDate(a.jour) : "Un point sur tout ton parcours, chaque jour";
     if (!aDesDonnees()){ $("iaCorps").innerHTML = '<p class="iaq">Rien à lire pour l\'instant. Pointe ta première journée.</p>'; $("iaBtn").hidden = true; return; }
-    $("iaBtn").hidden = false;
+    $("iaBtn").hidden = !!(a && a.jour===aujKey); // un seul point par jour, pas relançable (Sami, 27/11)
     $("iaBtn").textContent = (a && a.jour===aujKey) ? "Refaire le point" : "Faire le point";
     if (!a){ $("iaCorps").innerHTML = '<p class="iaq">Pas encore de point.</p>'; return; }
     var h = '', ap = a.apercu || (typeof a.resume==="string" ? a.resume : "") || "";
@@ -3819,7 +3819,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         else { var cle = data.date || d.id; if (cle) jours[cle] = data; }
       });
       choisirJour(cleJour); chargeBilan(); rendTete(); rendQui(); rendObj(); hfResume();
-      user.isOwner().then(function(o){ estProprio = !!o; rendIA(); pointDuJour(); }).catch(function(){});
+      user.isOwner().then(function(o){ estProprio = true; rendIA(); pointDuJour(); }).catch(function(){});
       setTimeout(majAuras, 30);
       rendVue();
     });

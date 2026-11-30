@@ -164,7 +164,7 @@
   var user = {
     id: function () { return Promise.resolve(session ? session.user.id : null); },
     me: function () { return Promise.resolve(session ? { id: session.user.id, name: session.user.pseudo || "" } : { id: null, name: "" }); },
-    isOwner: function () { return false; }, canEdit: function () { return false; },
+    isOwner: function () { return Promise.resolve(false); }, canEdit: function () { return false; },
     can: function (n) { return n === "data.write" ? !!session : null; },
     profiles: function (ids) { var r = {}; (ids || []).forEach(function (i) { r[i] = { id: i, name: "" }; }); return Promise.resolve(r); }
   };
@@ -208,9 +208,13 @@
   /* ---------- sample (IA) : seulement lecture du coaching et import des séances, 1 fois par mois ---------- */
   function sample(input, opts) {
     opts = opts || {};
-    var type = opts.carnetType || window.__carnetIA;
-    if (type !== "coaching" && type !== "seances") return Promise.reject(err("not_granted", "Le résumé du jour est préparé chaque nuit par le serveur."));
     var texte = typeof input === "string" ? input : (input || []).map(function (m) { return m.content; }).join("\n\n");
+    // Le Carnet ne dit pas quel usage il fait de l'IA : on le reconnaît à sa consigne.
+    var type = opts.carnetType || window.__carnetIA ||
+      (/Tu écris le point du jour/.test(texte) ? "point" : /TEXTE DU PDF|Coaching Premium/.test(texte) ? "coaching" : null);
+    if (!type) return Promise.reject(err("not_granted", "Cette demande d'IA n'existe pas dans l'app."));
+    opts.json = opts.json || /JSON/.test(texte);
+    var d = new Date(), jour = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     // L'IA native lit dans une file sur le serveur : on suit la demande jusqu'au résultat.
     // Si l'app est fermée, le résultat attend sur le serveur et revient à la prochaine demande du mois.
     function attends(r, essai) {
@@ -222,7 +226,7 @@
         return api("GET", "/api/carnet/ia/" + r.id).then(function (n) { return attends(n, essai + 1); });
       });
     }
-    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || 3000, json: !!opts.json }).then(function (r) {
+    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || (type === "point" ? 400 : 3000), json: !!opts.json, jour: jour }).then(function (r) {
       return attends(r, 0);
     }).then(function (r) {
       if (opts.onText) opts.onText({ text: r.text, delta: r.text });

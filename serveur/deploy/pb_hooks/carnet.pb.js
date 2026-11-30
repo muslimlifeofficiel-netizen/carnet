@@ -38,9 +38,9 @@ onRecordUpdateRequest((e) => {
 }, "users");
 
 // ---- Résumé du jour : chaque heure, pour les élèves dont il est minuit (version calculée tout de suite) ----
-cronAdd("carnet_resume_du_jour", "2 * * * *", () => {
-  require(`${__hooks}/carnet_lib.js`).genererResumes($app);
-});
+// Le résumé du jour est le « Point ML » de l'app elle-même (consigne et format du Carnet v0.199),
+// fait à la première ouverture du jour et traité par la file ci-dessous. L'ancien résumé de nuit est coupé.
+// cronAdd("carnet_resume_du_jour", "2 * * * *", () => { require(`${__hooks}/carnet_lib.js`).genererResumes($app); });
 
 // ---- File de l'IA native : une demande à la fois, chaque minute ----
 cronAdd("carnet_ia_file", "* * * * *", () => {
@@ -78,14 +78,23 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   let consent = {};
   try { consent = JSON.parse(toString(e.auth.get("consentement"))) || {}; } catch (_) {}
   if (consent.ia !== true) throw new ForbiddenError("L'IA est désactivée dans ton profil.");
-  const mois = new Date().toISOString().slice(0, 7);
-  const deja = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = {:t} && mois = {:m} && etat != 'echec'", "-created", 1, 0,
-    { o: e.auth.id, t: type, m: mois })[0];
-  if (deja) return e.json(200, L.tacheVue(deja));
-  const texte = String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000); // moins de texte, lecture plus rapide
+  // Période : le jour de l'élève pour le Point ML (1 par jour, pas relançable), le mois pour le coaching.
+  let periode = new Date().toISOString().slice(0, 7);
+  if (type === "point") {
+    const j = String(b.jour || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || Math.abs(new Date(j + "T12:00:00Z").getTime() - Date.now()) > 2 * 86400000) throw new BadRequestError("jour invalide");
+    periode = j;
+  }
+  const texte = String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000);
   if (!texte.trim()) throw new BadRequestError("texte vide");
+  const cle = $security.sha256(texte);
+  const memes = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = {:t} && mois = {:m} && etat != 'echec'", "-created", 50, 0,
+    { o: e.auth.id, t: type, m: periode });
+  const deja = type === "point" ? memes[0] : memes.filter((x) => x.getString("cle") === cle)[0];
+  if (deja) return e.json(200, L.tacheVue(deja));
+  if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Le point du jour est déjà fait." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
   const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
-  t.set("owner", e.auth.id); t.set("type", type); t.set("mois", mois);
+  t.set("owner", e.auth.id); t.set("type", type); t.set("mois", periode); t.set("cle", cle);
   t.set("consigne", String(b.consigne || "").slice(0, 20000)); t.set("texte", texte);
   t.set("max", Math.min(Number(b.max) || 3000, 6000)); t.set("json", !!b.json);
   t.set("etat", "attente"); t.set("essais", 0);
