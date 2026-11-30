@@ -231,7 +231,15 @@ systemctl enable --now carnet-deploie.timer
 echo "== Compte administrateur (toi seul)"
 if [ ! -f /etc/carnet/.admin ]; then
   read -r -p "Ton e-mail d'administrateur : " AMAIL
-  read -r -s -p "Choisis un mot de passe administrateur (long, rangé dans Bitwarden) : " APASS; echo
+  while true; do
+    echo "Rien ne s'affiche quand tu tapes : c'est normal. 12 caractères minimum."
+    read -r -s -p "Choisis un mot de passe administrateur (long, rangé dans Bitwarden) : " APASS; echo
+    read -r -s -p "Retape-le : " APASS2; echo
+    if [ "${#APASS}" -lt 12 ]; then echo "Trop court (${#APASS} caractères). Recommence."; continue; fi
+    if [ "$APASS" != "$APASS2" ]; then echo "Les deux ne sont pas pareils. Recommence."; continue; fi
+    break
+  done
+  unset APASS2
   sudo -u carnet /opt/carnet/pocketbase superuser upsert "$AMAIL" "$APASS" --dir=/opt/carnet/pb_data
   unset APASS; touch /etc/carnet/.admin; systemctl restart carnet
 fi
