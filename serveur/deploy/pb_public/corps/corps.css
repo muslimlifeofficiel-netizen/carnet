@@ -1,0 +1,229 @@
+/* Mon corps : montre et balance (étape 4, Sami 25/11). Même cadre et mêmes effets du rang que Le poids et Les 7 derniers jours. */
+.carte.corpsC{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--tex) border-box}
+.carte.corpsC > h2{font-family:var(--display);font-size:32px;line-height:1;letter-spacing:.04em;font-weight:400;text-transform:uppercase;
+  margin:2px 0 12px;background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;display:inline-block}
+:root[data-rang="Prisme"] .carte.corpsC{background-size:auto,200% 100%;animation:defile 3s linear infinite}
+:root[data-rang="Prisme"] :is(.carte.corpsC > h2,.corpsC .cpV){background-size:200% 100%;animation:defile 3s linear infinite}
+:root[data-brille] .carte.corpsC{position:relative}
+:root[data-brille] .carte.corpsC::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;
+  background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%) no-repeat;background-size:250% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:eclatBord 3.4s ease-in-out infinite}
+:root[data-brille="2"] .carte.corpsC{animation:halo 2.8s ease-in-out infinite}
+:root[data-rang="Prisme"] .carte.corpsC{animation:defile 3s linear infinite,halo 2.8s ease-in-out infinite}
+:root[data-etoiles] .carte.corpsC{position:relative;overflow:visible}
+:root[data-etoiles] .carte.corpsC::before{content:"";position:absolute;inset:-7px;pointer-events:none;z-index:3;
+  background:url(../rangs/eclat.svg) 0 0,url(../rangs/eclat.svg) 100% 0,url(../rangs/eclat.svg) 100% 100%;background-repeat:no-repeat;background-size:0 0,0 0,0 0;
+  animation:reflets 7s linear infinite;animation-delay:-5.4s}
+:root[data-rang="Prisme"][data-etoiles] .carte.corpsC::before{background-image:url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg)}
+@media (prefers-reduced-motion:reduce){.carte.corpsC::after,.carte.corpsC::before{display:none!important}.carte.corpsC{animation:none!important}}
+
+/* Contenu */
+.corpsC .cpBloc + .cpBloc{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+.corpsC .cpTete{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.corpsC .cpTete b{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.corpsC .cpTete span{font-size:11.5px;color:var(--muted)}
+.corpsC .cpGr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.corpsC .cpT{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:10px 11px 8px;border-radius:12px;border:1px solid var(--rule);background:color-mix(in srgb,var(--surface) 92%,var(--ink) 8%);min-width:0}
+.corpsC .cpT[aria-pressed="true"]{border-color:var(--rang)}
+.corpsC .cpT.large{grid-column:1 / -1}
+.corpsC .cpL{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corpsC .cpV{display:inline-block;margin-top:4px;font-family:var(--display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums;
+  background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.corpsC .cpU{font-size:11px;font-weight:600;color:var(--muted);margin-left:3px}
+.corpsC .cpD{display:block;font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corpsC .cpS{display:block;width:100%;height:22px;margin-top:5px}
+.corpsC .cpS polyline{fill:none;stroke:var(--rang);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.corpsC .cpS circle{fill:var(--rang)}
+/* sommeil : barre des phases */
+.corpsC .cpPh{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;gap:2px}
+.corpsC .cpPh i{display:block;height:100%;background:var(--rang)}
+.corpsC .cpPhL{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:10.5px;color:var(--muted)}
+.corpsC .cpPhL span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--rang);opacity:var(--o)}
+.corpsC .cpPlus{all:unset;cursor:pointer;display:block;margin:10px auto 0;font-size:12px;font-weight:700;color:var(--muted);padding:4px 10px}
+/* courbe 30 jours d'une mesure */
+.corpsC .cpC{margin-top:10px;padding:10px 4px 2px;border-radius:12px}
+.corpsC .cpC[hidden]{display:none}
+.corpsC .cpCt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin:0 6px 4px}
+.corpsC .cpCt b{color:var(--ink);font-weight:700}
+.corpsC .cpC svg{display:block;width:100%;height:120px}
+.corpsC .cpC polyline{fill:none;stroke:var(--rang);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.corpsC .cpC .aire{fill:color-mix(in srgb,var(--rang) 16%,transparent);stroke:none}
+.corpsC .cpC line{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+.corpsC .cpC text{fill:var(--muted);font-size:10px;font-family:inherit}
+:root[data-mode="clair"] .corpsC .cpT{background:#F4F2EE}
+
+/* Anneaux d'objectifs (Sami, 26/11) */
+.corpsC .cpAnn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.corpsC .cpA{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px;min-width:0}
+.corpsC .cpA svg{width:76px;height:76px;transform:rotate(-90deg)}
+.corpsC .cpA circle{fill:none;stroke-width:8}
+.corpsC .cpA .fd{stroke:color-mix(in srgb,var(--rang) 18%,transparent)}
+.corpsC .cpA .pl{stroke:var(--rang);stroke-linecap:round}
+.corpsC .cpA text{transform:rotate(90deg);transform-origin:38px 38px;fill:var(--ink);font-family:var(--display);font-size:17px}
+.corpsC .cpA text.ck{font-family:inherit;font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--rang)}
+.corpsC .cpAl{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.corpsC .cpAv{font-family:var(--display);font-size:22px;line-height:1.05;background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.corpsC .cpAo{font-size:10.5px;color:var(--muted);line-height:1.25}
+
+/* Balance en lignes, zones au toucher (façon Renpho, Sami 26/11) */
+.corpsC .cpListe{border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.corpsC .cpLi + .cpLi{border-top:1px solid var(--rule)}
+.corpsC .cpLb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:12px 12px}
+.corpsC .cpLn{flex:1;font-size:14px;color:var(--ink);min-width:0}
+.corpsC .cpLe{font-size:11px;color:var(--muted)}
+.corpsC .cpLv{font-family:var(--display);font-size:22px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.corpsC .cpLv small{font-family:inherit;font-size:11px;margin-left:2px;color:var(--muted)}
+.corpsC .cpLc{color:var(--muted);transition:transform .2s}
+.corpsC .cpLi.on .cpLc{transform:rotate(90deg)}
+.corpsC .cpLi.on{background:color-mix(in srgb,var(--surface) 92%,var(--ink) 8%)}
+.corpsC .cpLd{padding:4px 14px 14px}
+.corpsC .cpZn{position:relative;height:16px;font-size:11px;color:var(--ink);margin:4px 0 4px}
+.corpsC .cpZn span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.corpsC .cpZb{position:relative;display:flex;height:6px;border-radius:3px;gap:0}
+.corpsC .cpZb i{display:block;height:100%}
+.corpsC .cpZb i:first-child{border-radius:3px 0 0 3px}.corpsC .cpZb i:last-of-type{border-radius:0 3px 3px 0}
+.corpsC .cpZb b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--surface);border:3px solid;box-sizing:border-box}
+.corpsC .cpZl{display:flex;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.corpsC .cpZl span{text-align:center;min-width:0}
+.corpsC .cpZl .ici{font-weight:700}
+.corpsC .cpAn{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.corpsC .cpAn b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rang);margin-bottom:3px}
+.corpsC .cpAn em{display:block;font-size:11px;margin-top:4px}
+.corpsC .cpNs{margin:6px 0 8px;font-size:13px;color:var(--ink)}
+.corpsC .cpNa{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.corpsC .cpNa input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:6px 8px;color-scheme:dark}
+:root[data-mode="clair"] .corpsC .cpNa input{color-scheme:light}
+
+/* Mensurations sur la silhouette (Sami, 26/11) */
+.corpsC{--sil1:#4A4A46;--sil2:#6E6D67}
+:root[data-mode="clair"] .corpsC{--sil1:#D6D3CC;--sil2:#F2F0EB}
+.corpsC .cpMg{display:grid;grid-template-columns:1fr 96px 1fr;gap:8px;align-items:stretch}
+.corpsC .cpMg.sans{grid-template-columns:1fr 1fr}
+.corpsC .cpMc{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.corpsC .cpSil{width:96px;height:100%;max-height:330px;align-self:center}
+.corpsC .cpMt{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:7px 9px;border-radius:10px;border:1px solid var(--rule);background:color-mix(in srgb,var(--surface) 92%,var(--ink) 8%)}
+.corpsC .cpMt[aria-pressed="true"]{border-color:var(--rang)}
+.corpsC .cpMt span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.corpsC .cpMt b{font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1;color:var(--ink)}
+.corpsC .cpMt b small{font-family:inherit;font-size:10px;color:var(--muted);margin-left:2px}
+.corpsC .cpMt em{font-style:normal;font-size:10.5px;color:var(--muted);margin-left:5px}
+.corpsC .cpRt{text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.corpsC .cpRt b{color:var(--ink)}
+.corpsC .cpBt{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:10px 14px;border-radius:12px;border:1.5px solid var(--rang);color:var(--ink);font-size:14px;font-weight:600}
+.corpsC .cpBt.plein{background:var(--rang);color:#111;border-color:transparent}
+.corpsC .cpBt.large{display:block;width:100%;margin-top:12px}
+.corpsC .cpForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.corpsC .cpForm label{display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--rule);border-radius:10px}
+.corpsC .cpForm span{flex:1;font-size:12px;color:var(--muted)}
+.corpsC .cpForm input{width:56px;font:inherit;font-size:15px;text-align:right;color:var(--ink);background:transparent;border:0;outline:0}
+.corpsC .cpForm small{font-size:11px;color:var(--muted)}
+.corpsC .cpFb{display:flex;gap:8px;margin-top:10px}.corpsC .cpFb .cpBt{flex:1}
+.corpsC .cpMg{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)}
+.corpsC .cpMg.sans{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.corpsC .cpMc{min-width:0}
+.corpsC .cpSil{width:84px}
+.corpsC .cpMt{min-width:0;overflow:hidden;padding:6px 8px}
+.corpsC .cpMt b{font-size:19px;white-space:nowrap}
+.corpsC .cpMt em{display:block;margin:1px 0 0}
+.corpsC .cpSil{align-self:stretch;height:100%;max-height:none;width:84px}
+.corpsC .cpMg{grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);gap:6px}.corpsC .cpSil{width:110px}.corpsC .cpMt b{font-size:18px}
+/* silhouette de Sami (image) */
+.corpsC img.cpSil{display:block;width:110px;height:auto;max-height:340px;object-fit:contain;align-self:center}
+.corpsC .cpMg{grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr);gap:5px}.corpsC img.cpSil{width:140px;max-height:none}.corpsC .cpMt{padding:6px 7px}.corpsC .cpMt b{font-size:17px}.corpsC .cpMt span{font-size:10px}
+/* silhouette : noire en mode sombre (Sami, 26/11 : « pour la version en noir »), blanche en clair */
+.corpsC .cpSil.sb{display:none}
+:root[data-mode="clair"] .corpsC .cpSil.sn{display:none}
+:root[data-mode="clair"] .corpsC .cpSil.sb{display:block}
+.corpsC .cpSilB{display:flex;align-items:center;justify-content:center}
+/* silhouette plus discrète, fondue dans la carte (Sami, 26/11 : « les couleurs ressortent trop par rapport à l'app ») */
+.corpsC .cpSil{opacity:.5}
+:root[data-mode="clair"] .corpsC .cpSil{opacity:.75}
+/* Fusion dans Le poids : bouton qui ouvre le reste (Sami, 26/11) */
+.corpsC .cpOuvre{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:11px 14px;border-radius:12px;border:1px solid var(--rule);font-size:13.5px;font-weight:600;color:var(--ink)}
+.corpsC .cpOuvre i{font-style:normal;color:var(--rang);font-size:18px;line-height:1;transform:rotate(90deg);transition:transform .2s}
+.corpsC .cpOuvre[aria-expanded="true"] i{transform:rotate(-90deg)}
+.corpsC .cpPlusIn{margin-top:14px}
+.corpsC .cpPlusIn > .cpBloc:first-child{padding-top:0;border-top:0}
+/* Aperçu grisé, rien de branché (Sami, 26/11) */
+.corpsC .cpGris{position:relative;margin-top:14px;border-radius:14px;overflow:hidden}
+.corpsC .cpGris + .cpGris{margin-top:12px}
+.corpsC .cpGrisIn{filter:grayscale(.65) blur(2.2px);opacity:.45;pointer-events:none;user-select:none;max-height:420px;overflow:hidden}
+.corpsC .cpGrisIn .cpBloc + .cpBloc{margin-top:12px}
+.corpsC .cpGrisMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:16px 22px;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 30%,color-mix(in srgb,var(--surface) 55%,transparent) 70%,transparent)}
+.corpsC .cpGrisMsg b{font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.03em;text-transform:uppercase;background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.corpsC .cpGrisMsg span{font-size:13.5px;color:var(--ink);max-width:260px;line-height:1.4}
+.corpsC .cpGrisIn{filter:grayscale(.3) blur(1.6px);opacity:.75;max-height:none}
+.corpsC .cpGrisMsg{background:radial-gradient(70% 45% at 50% 50%,color-mix(in srgb,var(--surface) 80%,transparent),transparent)}
+.corpsC .cpGrisMsg b{font-size:22px;white-space:nowrap}
+/* Mesures sans donnée : tiret grisé (Sami, 26/11). Balance tout affiché, sans toucher. */
+.corpsC .cpT.cpVide .cpV,.corpsC .cpLi.cpVide .cpLv{color:var(--muted)}
+.corpsC .cpT.cpVide{cursor:default}
+.corpsC div.cpLb{cursor:default}
+.corpsC .cpLi.cpVide .cpLn{opacity:.75}
+/* Flèche des lignes de la balance plus visible (Sami, 26/11) */
+.corpsC .cpLc{font-size:22px;font-weight:700;line-height:1;color:var(--rang,var(--accent));opacity:1;width:18px;text-align:center}
+.corpsC .cpSilD{margin-top:12px}
+.corpsC .cpMt em.cpMi{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.corpsC .cpMt em.cpMi b{font-family:var(--display);font-size:16px;font-weight:400;letter-spacing:0;margin-left:3px}
+/* Analyse du poids sous le grand poids (Sami, 26/11) */
+#corpsPoidsZ .cpPz{margin:10px 0 6px}
+#corpsPoidsZ .cpAn{margin-top:10px}
+/* Zones des recommandations (Sami, 26/11) */
+.corpsC .cpZx{margin:2px 0 6px;font-size:13px;color:var(--ink)}
+.corpsC .cpMd{margin-top:10px;border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+/* Aucun texte ne déborde (Sami, 26/11) */
+.corpsC .cpZl span{min-width:0;overflow-wrap:anywhere;hyphens:auto;line-height:1.2;padding:0 1px}
+.corpsC .cpZn{overflow:visible}
+.corpsC .cpZx,.corpsC .cpAn,.corpsC .cpMt span,.corpsC .cpMt b,.corpsC .cpLn,.corpsC .cpL{overflow-wrap:anywhere;min-width:0}
+.corpsC .cpMt{min-width:0;max-width:100%}
+.corpsC .cpLd{overflow:hidden}
+/* Petits écrans : les cases autour du bonhomme ne coupent plus les mots (Sami, 26/11) */
+.corpsC .cpMt span{overflow-wrap:normal;word-break:normal;hyphens:manual}
+@media (max-width:400px){
+  .corpsC .cpMg{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);gap:5px}
+  .corpsC .cpSil,.corpsC img.cpSil{width:70px}
+  .corpsC .cpMt{padding:6px 7px}
+  .corpsC .cpMt span{font-size:9px;letter-spacing:.02em}
+  .corpsC .cpMt b{font-size:17px}
+  .corpsC .cpMt b small{font-size:9px;margin-left:1px}
+}
+@media (max-width:400px){ .corpsC .cpZl{font-size:10px} .corpsC .cpZl span{overflow-wrap:normal;hyphens:manual} .corpsC img.cpSil{width:70px;max-height:300px} }
+/* Espace entre « Toutes les mesures » et les cases de la montre (Sami, 26/11) */
+.corpsC .cpBloc .cpGr.cpGrM{margin-top:10px}
+.corpsC .cpMd + .cpListe,.corpsC .cpC + .cpListe{margin-top:10px}
+/* Téléphone : bonhomme plus grand au milieu, cases plus compactes (Sami, 26/11 : « sur le tel l'image du bonhomme est toute petite ») */
+@media (max-width:600px){
+  .corpsC .cpMg{grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);gap:4px}
+  .corpsC .cpSil,.corpsC img.cpSil{width:112px;max-height:none}
+  .corpsC .cpMt{padding:5px 6px}
+  .corpsC .cpMt span{font-size:9px;letter-spacing:0}
+  .corpsC .cpMt b{font-size:15px}
+  .corpsC .cpMt b small{font-size:8px;margin-left:1px}
+}
+@media (max-width:340px){
+  .corpsC .cpMg{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr)}
+  .corpsC .cpSil,.corpsC img.cpSil{width:96px}
+}
+/* Bilan : bouton « Ma balance » à côté du poids (Sami, 27/11) */
+.cpBalW{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpBalW label{margin:0}
+.cpBalBt{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--line,#444);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.cpBalBt:hover{border-color:currentColor}
+.cpBalMsg{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.cpBalW{flex-wrap:nowrap}
+.cpBalW label{flex:1 1 auto;min-width:0;max-width:200px !important}
+.cpBalW label input{width:100%;box-sizing:border-box}
+.cpBalBt{flex:0 0 auto;padding:9px 12px}
+/* Bouton « Montre connectée » sous l'activité (Sami, 27/11) */
+.corpsC .cpMontreW{margin-top:10px}
+.corpsC .cpMontreW .cpBalBt{width:100%}
+/* Message de l'aperçu plus lisible (Sami, 27/11 : « on ne voit pas assez ») */
+.corpsC .cpGrisIn{filter:grayscale(.35) blur(3.2px);opacity:.6}
+.corpsC .cpGrisMsg{background:radial-gradient(80% 50% at 50% 50%,color-mix(in srgb,var(--surface) 92%,transparent),transparent)}
+.corpsC .cpGrisMsg b{font-size:26px;letter-spacing:.04em;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.corpsC .cpGrisMsg span{font-size:14.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+:root[data-mode="clair"] .corpsC .cpGrisMsg b{filter:none}
+:root[data-mode="clair"] .corpsC .cpGrisMsg span{text-shadow:none}
+.corpsC .cpGrisMsg b{font-size:clamp(18px,6vw,26px);white-space:normal;line-height:1.05}

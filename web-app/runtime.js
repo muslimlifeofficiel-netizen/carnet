@@ -7,6 +7,25 @@
   var CLE = "carnet_session";
   var session = null;
   try { session = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
+  // Lien de connexion donné par le coach (#jeton=...) : en attendant l'envoi des codes par e-mail.
+  // Le jeton est dans le #, il n'est jamais envoyé au serveur dans l'adresse ; il est retiré de la barre aussitôt.
+  (function () {
+    var m = /[#&]jeton=([^&]+)/.exec(location.hash || "");
+    if (!m) return;
+    var jeton = decodeURIComponent(m[1]);
+    history.replaceState(null, "", location.pathname + location.search);
+    try {
+      var x = new XMLHttpRequest();
+      x.open("POST", SERVEUR + "/api/collections/users/auth-refresh", false);
+      x.setRequestHeader("Authorization", jeton);
+      x.send();
+      if (x.status === 200) {
+        var r = JSON.parse(x.responseText);
+        session = { token: r.token, user: r.record };
+        localStorage.setItem(CLE, JSON.stringify(session));
+      }
+    } catch (e) {}
+  })();
 
   function err(code, message) { var e = new Error(message || code); e.code = code; return e; }
   function api(methode, chemin, corps, brut) {

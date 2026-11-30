@@ -1,0 +1,16 @@
+/* Mode clair : icônes des bandeaux du bilan (Santé, Sport, Nutrition) illisibles (Sami, 24/11).
+   Même DA qu'en sombre : titre géant en contour blanc (Sami : « garde l'écriture en blanc »), icône à la couleur de l'axe.
+   (La pastille ronde essayée le 24/11 a été refusée par Sami : « horrible ».) */
+:root[data-mode="clair"] .bande[data-a="sante"]{--axe:#14513D}
+:root[data-mode="clair"] .bande[data-a="sport"]{--axe:#172C6B}
+:root[data-mode="clair"] .bande[data-a="nutrition"]{--axe:#6E1423}
+:root[data-mode="clair"] .bande .ico{color:var(--axe)}
+
+/* Halos en mode clair (Sami, 25/11 : « les effets de halo se voient mal en light un peu partout »).
+   Sur fond clair, une lueur à 45 % disparaît. Même effet qu'en sombre partout (Sami : « le halo doit être le même partout »), seulement plus dense en clair. Le sombre ne change pas. */
+@keyframes halo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:var(--haloMax,0 0 14px 1px color-mix(in srgb,var(--rang) 45%,transparent))}}
+@keyframes halo2{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:var(--halo2Max,0 0 12px 1px color-mix(in srgb,var(--c) 55%,transparent))}}
+:root[data-mode="clair"]{
+  --haloMax:0 0 18px 4px color-mix(in srgb,var(--rang) 75%,transparent);
+  --halo2Max:0 0 14px 3px color-mix(in srgb,var(--c) 80%,transparent)}
+:root[data-mode="clair"][data-brille="2"] .etd .eHa{opacity:.95;filter:blur(10px)}

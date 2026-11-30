@@ -13,6 +13,7 @@
     ".ecran{position:fixed;inset:0;background:#0B0B0A;color:#F2EFE8;z-index:20;overflow:auto;padding:32px 20px 40px;font:15px/1.5 -apple-system,Roboto,sans-serif}",
     ".ecran h2{font-size:24px;margin:8px 0 6px}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
     ".ecran input{width:100%;box-sizing:border-box;background:#1A1A18;color:#F2EFE8;border:1px solid #2E2D2A;border-radius:12px;padding:14px;font-size:16px;margin:6px 0 14px}",
+    ".ecran button{display:block;width:100%;box-sizing:border-box;padding:15px;border:0;border-radius:12px;font:700 16px -apple-system,Roboto,sans-serif;color:#0B0B0A;background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);margin-top:8px;cursor:pointer}.ecran button:disabled{opacity:.4}.ecran .etat{color:#9A968D;font-size:14px;margin-top:10px;min-height:20px}",
     ".ecran label.t{font-size:13px;color:#9A968D}.choix{display:flex;gap:10px;margin:6px 0 16px}",
     ".choix button{flex:1;margin:0;background:#1A1A18;color:#F2EFE8;border:2px solid #2E2D2A}.choix .frere.on{border-color:#2C7AD8;background:#2C7AD8;color:#fff}.choix .soeur.on{border-color:#CE5A86;background:#CE5A86;color:#fff}",
     ".tuto{display:flex;flex-direction:column;justify-content:space-between;padding:0}",
@@ -40,9 +41,29 @@
         C.demanderCode($("iMail").value.trim()).then(function (id) { otp = id; $("zCode").hidden = false; $("bCo").textContent = "Valider"; $("eCo").textContent = "Code envoyé. Regarde tes e-mails."; },
           function () { $("eCo").textContent = "Impossible d'envoyer le code. Vérifie l'adresse."; });
       } else {
-        C.validerCode(otp, $("iCode").value.trim()).then(function () { e.remove(); fini(); },
+        C.validerCode(otp, $("iCode").value.trim()).then(function () { location.reload(); },
           function () { $("eCo").textContent = "Code faux ou expiré."; });
       }
+    };
+  }
+
+
+  /* ---------- Accord (3 cases), gardé sur le téléphone et envoyé au serveur ---------- */
+  function ecranAccord(fini) {
+    var e = el('<div class="ecran"><h2>Avant de commencer</h2><p class="gris">Tes données sont à toi. Seul ton coach les voit.</p>'
+      + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="c18" style="width:auto;margin:3px 0 0"><span><b>J\'ai 18 ans ou plus.</b></span></label>'
+      + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cSante" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que le Carnet garde mes données de santé pour mon suivi</b> : poids, mesures de ma balance, données de ma montre, pointages, bilans et photos (frères seulement). Seul mon coach les voit. Je peux retirer cet accord et faire effacer mes données à tout moment.</span></label>'
+      + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cIA" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que l\'IA prépare mon Résumé ML et lise mon PDF de coaching.</b> Elle tourne sur le serveur du Carnet : rien ne part ailleurs. Elle ne reçoit ni mon nom, ni mon e-mail, ni mes photos.<br><small class="gris">Facultatif. Sans cette case, le Carnet marche, sans le Résumé ML.</small></span></label>'
+      + '<button id="bAccord" disabled>Commencer</button><p class="gris" style="margin-top:14px"><a href="confidentialite.html" style="color:#DBAF42">Lire la page de confidentialité</a></p></div>');
+    document.body.appendChild(e);
+    function maj() { $("bAccord").disabled = !($("c18").checked && $("cSante").checked); }
+    $("c18").onchange = maj; $("cSante").onchange = maj;
+    $("bAccord").onclick = function () {
+      var r = { majeur: true, sante: true, ia: $("cIA").checked, date: new Date().toISOString(), version: "2026-11-30" };
+      ecrire("carnet_accord", r);
+      var C = window.__connexionML;
+      var envoi = (SERVEUR_ACTIF && C && C.connecte()) ? C.profil({ consentement: r }) : Promise.resolve();
+      envoi.then(function () { e.remove(); fini(); }, function () { e.remove(); fini(); });
     };
   }
 
@@ -106,14 +127,19 @@
   window.__tutorielML = tutoriel; // « Comment ça marche »
 
   /* ---------- Enchaînement à la première ouverture ---------- */
+  // Connexion → accord → inscription → tutoriel. Un élève déjà inscrit sur un autre téléphone retrouve son profil.
   function suite() {
+    var C = window.__connexionML, moi = C && C.connecte() ? C.moi() : null;
+    if (moi && moi.consentement && moi.consentement.sante && !lire("carnet_accord")) ecrire("carnet_accord", moi.consentement);
+    if (moi && moi.genre && !lire("carnet_profil")) ecrire("carnet_profil", { pseudo: moi.pseudo || "", genre: moi.genre, naissance: String(moi.naissance || "").slice(0, 10) });
+    var A = lire("carnet_accord");
+    if (!(A && A.sante && A.majeur)) return ecranAccord(suite);
     if (!lire("carnet_profil")) return ecranInscription(function () { suite(); });
     if (!lire("carnet_tuto_vu")) return tutoriel();
   }
-  function attendreAccord() { var A = lire("carnet_accord"); if (A && A.sante && A.majeur) suite(); else setTimeout(attendreAccord, 400); }
   function demarrer() {
-    if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) return ecranConnexion(attendreAccord);
-    attendreAccord();
+    if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) return ecranConnexion(function () {});
+    suite();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
 })();

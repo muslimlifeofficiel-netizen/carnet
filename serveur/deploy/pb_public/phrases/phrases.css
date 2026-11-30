@@ -1,0 +1,73 @@
+/* Phrase motivante (Sami, 23/11) : centrée, en italique, « “ » en haut à gauche, « ” » en bas à droite, trait dessous, à la texture du rang. */
+.phraseML:empty{display:none}
+.phraseML{
+  margin:17px auto 17px;
+  padding:0 8px;
+  text-align:center;
+  animation:phraseML .7s ease-out both;
+}
+.phraseML .pm{
+  position:relative;
+  display:inline-block;
+  box-sizing:border-box;
+  max-width:min(100%,32ch);
+  padding:16px 30px 14px;
+  font-family:var(--corps);
+  font-style:italic;
+  font-weight:500;
+  font-size:17.5px;
+  line-height:1.5;
+  letter-spacing:.005em;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.phraseML .pm::before,
+.phraseML .pm::after{
+  position:absolute;
+  font-family:Georgia,"Times New Roman",serif;
+  font-style:normal;
+  font-size:54px;
+  line-height:1;
+  background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.95) 50%,transparent 64%) 0 0/260% 100% no-repeat,var(--tex);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+:root[data-brille] .phraseML .pm::before,:root[data-brille] .phraseML .pm::after{animation:pmReflet 3.2s ease-in-out infinite}
+:root[data-brille] .phraseML .pm::after{animation-delay:.25s}
+/* halo dès Silver (data-brille="2") : lueur qui respire autour des guillemets */
+:root[data-brille="2"] .phraseML .pm::before,:root[data-brille="2"] .phraseML .pm::after{animation:pmReflet 3.2s ease-in-out infinite,pmHalo 2.8s ease-in-out infinite}
+:root[data-brille="2"] .phraseML .pm::after{animation-delay:.25s,0s}
+@keyframes pmHalo{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--rang) 70%,transparent))}}
+.phraseML .pm::before{content:"\201C";left:0;top:-8px}
+.phraseML .pm::after{content:"\201D";right:0;bottom:-26px}
+@keyframes pmReflet{0%{background-position:100% 0,center}28%,100%{background-position:0% 0,center}}
+.phraseML::after{
+  content:"";
+  display:block;
+  width:48px;
+  height:2px;
+  margin:18px auto 0;
+  border-radius:2px;
+  background:var(--tex);
+  opacity:.9;
+}
+@keyframes phraseML{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Éclats (étoiles) sur les guillemets dès Bronze (Sami, 23/11) ; Prisme : éclat arc-en-ciel.
+   L'étoile du bas est placée par phrases.js sur le dessin réel du « ” » (la police change d'un appareil à l'autre). */
+.phraseML .pmEc{display:none;position:absolute;width:22px;height:22px;pointer-events:none;
+  background:url(../rangs/eclat.svg) center/contain no-repeat;opacity:0;transform:scale(0) rotate(0deg);
+  animation:pmEclat 3.2s ease-out infinite}
+.phraseML .pmEc.h{left:10px;top:-6px;animation-delay:.55s}
+.phraseML .pmEc.b{right:6px;bottom:-12px;animation-delay:.8s}
+:root[data-etoiles] .phraseML .pmEc{display:block}
+:root[data-rang="Prisme"] .phraseML .pmEc{background-image:url(../rangs/eclat_prisme.svg)}
+@keyframes pmEclat{0%{opacity:0;transform:scale(0) rotate(0deg)}3%{opacity:1;transform:scale(1.15) rotate(30deg)}5%{transform:scale(.85) rotate(45deg)}10%{opacity:0;transform:scale(0) rotate(80deg)}100%{opacity:0;transform:scale(0) rotate(80deg)}}
+/* Prisme : l'arc-en-ciel tourne aussi sur les guillemets et le trait, comme ailleurs dans l'app. */
+:root[data-rang="Prisme"] .phraseML .pm::before{animation:pmReflet 3.2s ease-in-out infinite,pmTeinte 4s linear infinite}
+:root[data-rang="Prisme"] .phraseML .pm::after{animation:pmReflet 3.2s ease-in-out infinite,pmTeinte 4s linear infinite;animation-delay:.25s,0s}
+:root[data-rang="Prisme"] .phraseML::after{animation:pmTeinteTrait 4s linear infinite}
+@keyframes pmTeinteTrait{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes pmTeinte{0%{filter:hue-rotate(0deg) drop-shadow(0 0 0 transparent)}50%{filter:hue-rotate(180deg) drop-shadow(0 0 7px rgba(255,255,255,.45))}100%{filter:hue-rotate(360deg) drop-shadow(0 0 0 transparent)}}
+@media (prefers-reduced-motion:reduce){.phraseML,.phraseML .pm::before,.phraseML .pm::after,.phraseML .pmEc,.phraseML::after{animation:none!important}}

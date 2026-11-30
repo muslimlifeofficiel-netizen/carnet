@@ -1,0 +1,86 @@
+/* Classement (Sami, 25/11) : une ligne par élève, place · bannière · pseudo · points */
+html.clOuvert,html.clOuvert body{overflow:hidden}
+.clVue{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .2s ease}
+.clVue.on{opacity:1}
+.clVue .clIn{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.clVue .clSous{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.clVue .clVide{color:var(--muted);font-size:14px;text-align:center;padding:30px 10px}
+.clListe{display:flex;flex-direction:column;gap:8px}
+.clLig{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px 128px minmax(0,1fr) auto;align-items:center;gap:8px;
+  width:100%;min-height:76px;padding:6px 12px 6px 6px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);position:relative;overflow:hidden}
+.clLig:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.clLig.moi{border-color:transparent;box-shadow:0 0 0 2px var(--rang) inset}
+.clPl{font-family:var(--display);font-size:24px;line-height:1;text-align:center;color:var(--muted)}
+.clLig.p1 .clPl,.clLig.p2 .clPl,.clLig.p3 .clPl{color:var(--ink)}
+.clBan{position:relative;display:block;contain:layout;width:128px;height:66px;pointer-events:none}
+.clBanIn{position:absolute;left:0;top:0;width:500px;transform-origin:0 0;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;overflow:visible!important}
+.clBanIn::before,.clBanIn::after{display:none!important}
+.clBanIn .qui .nm,.clBanIn .hero .n,.clBanIn .embleme,.clBanIn .cAvPlus{display:none!important}
+.clTx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.clPs{font-family:var(--display);font-size:20px;letter-spacing:.03em;line-height:1.05;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clPt{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.clPt b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1;color:var(--ink)}
+.clPt small{font-family:var(--display);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rang)}
+@media (max-width:380px){.clLig{grid-template-columns:24px 100px minmax(0,1fr) auto;gap:5px}.clBan{width:110px;height:58px}.clTx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.clPs{font-size:17px}.clPt b{font-size:19px}}
+#qui .nm .clPlCouv,.couvtop #qui .nm span.clPlCouv{display:block!important;cursor:pointer;margin-top:3px!important;font-family:var(--display)!important;font-size:clamp(10px,2.6cqw,13px)!important;font-weight:400!important;letter-spacing:.08em!important;text-transform:uppercase;line-height:1.1!important;color:#fff!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;animation:none!important}
+#qui .nm .clPlCouv b{font-weight:400!important;color:var(--rang)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+:root[data-rang="Prisme"] #qui .nm .clPlCouv b{color:#E6D3FF!important}
+:root[data-mode="clair"] #qui .nm .clPlCouv,:root[data-mode="clair"] .couvtop #qui .nm span.clPlCouv{color:var(--ink,#141414)!important}
+.clOng{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.clOng button{font:inherit;font-size:13px;font-weight:700;letter-spacing:.04em;padding:10px;border-radius:9px;cursor:pointer;background:var(--surface);color:var(--muted);border:1px solid var(--rule)}
+.clOng button[aria-pressed="true"]{color:var(--ink);border-color:var(--rang,var(--accent));box-shadow:0 0 0 1px var(--rang,var(--accent)) inset}
+/* podium des 3 premiers : l'image de Sami, le vrai étendard de chacun posé sur sa marche (25/11, v0.169) */
+.clPodium{position:relative;margin:8px 0 16px}
+.clPodImg{display:block;width:100%;height:auto;pointer-events:none;user-select:none;position:relative;z-index:1}
+/* effets du podium (Sami, 25/11) : rayons derrière le 1er, lueur qui respire sous les marches, étincelles */
+.clFx{position:absolute;left:0;right:0;bottom:0;aspect-ratio:900/359;pointer-events:none;z-index:0}
+.clRay{position:absolute;left:50%;top:6%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:.55;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.22) 0deg 5deg,transparent 5deg 18deg);
+  -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 35%,transparent 70%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 35%,transparent 70%);
+  animation:clTourne 60s linear infinite,clRespire 6s ease-in-out infinite}
+.clSol{position:absolute;left:-4%;right:-4%;bottom:-6%;height:34%;z-index:2;filter:blur(10px);
+  background:radial-gradient(42% 60% at 50% 70%,rgba(255,196,64,.55),transparent 70%),radial-gradient(28% 50% at 18% 72%,rgba(210,225,245,.45),transparent 70%),radial-gradient(28% 50% at 82% 72%,rgba(240,140,70,.45),transparent 70%);
+  animation:clRespire 4s ease-in-out infinite}
+.clFx i{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;z-index:3;opacity:0;
+  background:radial-gradient(circle,#fff 0 18%,transparent 19%),conic-gradient(from 45deg,transparent 0 40deg,rgba(255,240,200,.95) 45deg,transparent 50deg 130deg,rgba(255,240,200,.95) 135deg,transparent 140deg 220deg,rgba(255,240,200,.95) 225deg,transparent 230deg 310deg,rgba(255,240,200,.95) 315deg,transparent 320deg);
+  border-radius:50%;animation:clScintille 3.4s ease-in-out infinite}
+@keyframes clTourne{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes clRespire{0%,100%{opacity:.45}50%{opacity:.8}}
+@keyframes clScintille{0%,100%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1)}60%{opacity:.2;transform:scale(.7)}}
+/* Mode clair (Sami, 25/11 : « regarde en light sinon tu verras rien ») : or plus profond, argent bleuté, étincelles dorées */
+:root[data-mode="clair"] .clRay{opacity:.8;background:repeating-conic-gradient(from 0deg,rgba(214,150,20,.32) 0deg 5deg,transparent 5deg 18deg)}
+:root[data-mode="clair"] .clSol{background:radial-gradient(42% 60% at 50% 70%,rgba(232,160,20,.7),transparent 70%),radial-gradient(28% 50% at 18% 72%,rgba(90,130,190,.55),transparent 70%),radial-gradient(28% 50% at 82% 72%,rgba(215,105,40,.6),transparent 70%)}
+:root[data-mode="clair"] .clFx i{background:radial-gradient(circle,#F4C542 0 18%,transparent 19%),conic-gradient(from 45deg,transparent 0 40deg,rgba(205,140,10,.95) 45deg,transparent 50deg 130deg,rgba(205,140,10,.95) 135deg,transparent 140deg 220deg,rgba(205,140,10,.95) 225deg,transparent 230deg 310deg,rgba(205,140,10,.95) 315deg,transparent 320deg)}
+@media (prefers-reduced-motion:reduce){.clRay,.clSol,.clFx i{animation:none}.clFx i{opacity:.6}}
+.clLig.clPod{position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;min-height:0;overflow:visible;background:none;border:0;box-shadow:none;gap:0;z-index:1}
+.clPod .clCour{display:block;width:30px;height:20px;margin-bottom:2px}
+.clPod .clCour svg{width:100%;height:100%;fill:#F2C14E;filter:drop-shadow(0 0 6px rgba(242,193,78,.6))}
+.clEtd{display:flex;justify-content:center;width:100%;animation:clFlotte 7s ease-in-out infinite;will-change:transform}
+.clPod.p2 .clEtd{animation-delay:-2.3s}.clPod.p3 .clEtd{animation-delay:-4.6s}
+.clPod.p1 .clCour{animation:clFlotte 7s ease-in-out infinite}
+@keyframes clFlotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@media (prefers-reduced-motion:reduce){.clEtd,.clPod.p1 .clCour{animation:none}}
+.clPod.moi .clEtd{filter:drop-shadow(0 0 6px var(--rang))}
+/* banderole d'invitation qui glisse du haut (Sami, 25/11) */
+.invBand{position:fixed;left:50%;top:0;z-index:2147482000;width:min(560px,calc(100% - 20px));transform:translate(-50%,-130%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);
+  display:flex;align-items:center;gap:10px;padding:11px 10px 11px 14px;margin-top:calc(10px + env(safe-area-inset-top,0px));border-radius:12px;
+  background:var(--surface,#222);color:var(--ink,#fff);border:1px solid rgba(46,158,91,.6);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.invBand.on{transform:translate(-50%,0)}
+.invIco{font-size:18px;color:#3DBE72;flex:none}
+.invT{flex:1;font-size:13.5px;line-height:1.35}.invT b{font-weight:700}.invT small{color:var(--muted);font-weight:700}
+.invBand button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border-radius:8px;padding:8px 12px;background:#2E9E5B;color:#fff;border:0;flex:none}
+.invBand .invX{background:none;color:var(--muted);font-size:20px;padding:4px 6px}
+/* points à droite, en pastille, comme stopfap (Sami, 25/11) */
+.clLig .clPtD{justify-self:end;display:inline-flex;align-items:baseline;gap:4px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.clLig .clPtD b{font-size:18px}
+.clLig .clPtD small{font-size:10px}
+:root[data-mode="clair"] .clLig .clPtD{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
+/* séparation entre le podium et la suite */
+.clSep{height:1px;margin:4px 8px 16px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22) 20%,rgba(255,255,255,.22) 80%,transparent)}
+:root[data-mode="clair"] .clSep{background:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 20%,rgba(0,0,0,.18) 80%,transparent)}
+
+/* Pied de page dans le classement (Sami, 25/11) */
+.clVue .clPied{margin-top:28px}
+.clVue .clPied img{display:block;margin:0 auto 8px}

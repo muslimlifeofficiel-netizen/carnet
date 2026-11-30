@@ -1,0 +1,31 @@
+/* Clans (Sami, 25/11) : onglet du classement */
+.clClans .cnMoi{padding:12px 13px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--rule);margin-bottom:12px}
+.clClans .cnMoi:not(.cnInv):not(.cnForm){border-color:transparent;box-shadow:0 0 0 2px var(--rang,var(--accent)) inset}
+.cnTag{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--rang,var(--accent));margin-bottom:3px}
+.cnNom{font-family:var(--display);font-size:24px;letter-spacing:.03em;line-height:1.05;color:var(--ink);overflow-wrap:anywhere}
+.cnS{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+.cnS b{color:var(--ink);font-weight:700}
+.cnMb{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cnP{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:99px;padding:5px 10px}
+.cnP small{font-size:11px;color:var(--rang,var(--muted));font-weight:700}
+.cnP button{font:inherit;font-size:14px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 0 0 2px}
+.cnAct{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cnAct button{flex:1;font:inherit;font-size:13px;font-weight:700;padding:10px 8px;border-radius:8px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
+.cnAct .cnOui{border-color:rgba(46,158,91,.6);color:#3DBE72}
+.cnAct .cnNon{border-color:rgba(214,64,69,.55);color:#E0585D}
+.cnAct .cnGris{border-color:var(--rule);color:var(--muted)}
+.cnAct button:disabled{opacity:.45;cursor:default}
+.cnBas{margin-top:12px}
+.cnForm{margin-top:10px}
+.cnForm input[type="text"]{width:100%;box-sizing:border-box;margin:6px 0 8px}
+.cnDur{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin-top:6px}
+.cnDur input{width:90px!important}
+.cnAmis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cnAmis button{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--rule)}
+.cnMsg{font-size:12px;color:#E0585D;margin-top:6px}
+.cnNouv{width:100%;font:inherit;font-size:13px;font-weight:700;padding:12px;border-radius:10px;cursor:pointer;background:transparent;color:var(--ink);border:1px dashed var(--rule);margin-bottom:12px}
+.cnLig{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px 10px 6px;border-radius:10px;background:var(--surface);border:1px solid var(--rule)}
+.cnLig.moi{border-color:transparent;box-shadow:0 0 0 2px var(--rang) inset}
+.cnLig .clPt{flex-direction:column;align-items:flex-end;gap:0}
+:root[data-mode="clair"] .cnAct .cnOui{color:#23854B}:root[data-mode="clair"] .cnAct .cnNon{color:#C9373C}
+.cnTg,.clTag{color:var(--rang,var(--accent));font-weight:700;letter-spacing:.04em}

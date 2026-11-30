@@ -1,0 +1,56 @@
+/* Échelle des grades : chaque logo atteint montre les effets de SON rang (Sami, 23/11 : « fais au mieux »).
+   Sans WebGL (le téléphone de Sami laguait en v2.59) : uniquement CSS, transformations et opacité.
+   Wood : rien · Iron : reflet (déjà là, couche .lum) · Bronze, Silver, Gold : étoiles
+   Diamant et joyaux : étoiles + halo qui respire + logo qui respire · Prisme : en plus, halo arc-en-ciel. */
+
+.ech .elogo{isolation:isolate}
+
+/* Halo derrière le logo (Diamant et au-dessus) */
+.ech.on:is([data-g="Diamant"],[data-g="Emerald"],[data-g="Ruby"],[data-g="Saphir"],[data-g="Prisme"]) .elogo::before{
+  content:"";position:absolute;inset:-6px;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,var(--echc) 0%,color-mix(in srgb,var(--echc) 40%,transparent) 45%,transparent 75%);
+  opacity:.25;animation:echHalo 2.8s ease-in-out infinite}
+.ech[data-g="Diamant"]{--echc:#CFEBFF}
+.ech[data-g="Emerald"]{--echc:#5BF08F}
+.ech[data-g="Ruby"]{--echc:#F0567E}
+.ech[data-g="Saphir"]{--echc:#7EA2FF}
+.ech[data-g="Prisme"]{--echc:#E6D3FF}
+.ech.on[data-g="Prisme"] .elogo::before{animation:echHalo 2.8s ease-in-out infinite,echTeinte 4s linear infinite;
+  background:radial-gradient(closest-side,#ff6b6b 0%,rgba(77,150,255,.45) 45%,transparent 75%)}
+@keyframes echHalo{0%,100%{opacity:.18;transform:scale(.9)}50%{opacity:.55;transform:scale(1.06)}}
+@keyframes echTeinte{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+
+/* Le logo respire doucement (Diamant et au-dessus) : propriété « scale », qui s'ajoute au transform déjà posé */
+.ech.on:is([data-g="Diamant"],[data-g="Emerald"],[data-g="Ruby"],[data-g="Saphir"],[data-g="Prisme"]) .elogo > *{
+  animation:echVie 2.8s ease-in-out infinite}
+@keyframes echVie{0%,100%{scale:1}50%{scale:1.04}}
+
+/* Étoiles sur le logo (Bronze et au-dessus) : deux éclairs rapides, décalés d'un rang à l'autre */
+.ech.on:is([data-g="Bronze"],[data-g="Silver"],[data-g="Gold"],[data-g="Diamant"],[data-g="Emerald"],[data-g="Ruby"],[data-g="Saphir"],[data-g="Prisme"]) .elogo::after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:url(../rangs/eclat.svg) 22% 18%,url(../rangs/eclat.svg) 82% 58%;background-repeat:no-repeat;background-size:0 0,0 0;
+  animation:echEtoiles 4.6s linear infinite}
+.ech.on[data-g="Prisme"] .elogo::after{background-image:url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg)}
+.ech[data-g="Silver"] .elogo::after{animation-delay:-1.1s!important}
+.ech[data-g="Gold"] .elogo::after{animation-delay:-2.2s!important}
+.ech[data-g="Diamant"] .elogo::after{animation-delay:-3.3s!important}
+.ech[data-g="Emerald"] .elogo::after{animation-delay:-.6s!important}
+.ech[data-g="Ruby"] .elogo::after{animation-delay:-1.7s!important}
+.ech[data-g="Saphir"] .elogo::after{animation-delay:-2.8s!important}
+.ech[data-g="Prisme"] .elogo::after{animation-delay:-3.9s!important}
+@keyframes echEtoiles{
+  0%{background-size:0 0,0 0}
+  2.2%{background-size:22px 22px,0 0}
+  3.6%{background-size:15px 15px,0 0}
+  7%{background-size:0 0,0 0}
+  50%{background-size:0 0,0 0}
+  52.2%{background-size:0 0,18px 18px}
+  53.6%{background-size:0 0,12px 12px}
+  57%{background-size:0 0,0 0}
+  100%{background-size:0 0,0 0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ech .elogo::before,.ech .elogo::after,.ech .elogo > *{animation:none!important}
+  .ech .elogo::after{display:none}
+}

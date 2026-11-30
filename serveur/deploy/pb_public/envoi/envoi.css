@@ -1,0 +1,70 @@
+/* Bouton « Envoyer mon Carnet de suivi » : contour à la texture du rang, sous « Enregistrer le bilan » */
+.envoiCarnet{margin-top:12px}
+.envoiBtn{position:relative;display:block;width:100%;min-height:48px;padding:12px 16px;border-radius:10px;cursor:pointer;
+  font:inherit;font-weight:700;font-size:15px;letter-spacing:.01em;color:var(--ink);
+  border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--tex) border-box}
+.envoiBtn:disabled{opacity:.6;cursor:progress}
+.envoiBtn.envoye{font-weight:600;color:var(--muted)}
+.envoiBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.envoiEtat{margin-top:8px;text-align:center}
+
+/* 4 photos du bilan : face, profil, dos, balance (Sami, 24/11) */
+.photos{grid-template-columns:repeat(4,1fr)}
+/* bouton d'enregistrement grisé tant que les photos manquent */
+#validerBilan.bloque,#validerBilan:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+.envoiRegle{margin:0 0 8px;text-align:center}
+.envoiGenre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+/* « Je suis : un frère / une sœur » (Sami, 24/11) : bleu et rose de son dessin, contour + ombre décalée */
+#genreBilan .genreBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#genreBilan .genreBtns button{font:inherit;font-weight:700;font-size:13px;min-height:36px;padding:6px 10px;border-radius:8px;cursor:pointer;
+  background:transparent;border:2px solid var(--g);color:var(--g);box-shadow:3px 3px 0 color-mix(in srgb,var(--g) 22%,transparent);
+  transition:background .15s,color .15s,transform .1s}
+#genreBilan .genreBtns button[data-g="frere"]{--g:#2C7AD8}
+#genreBilan .genreBtns button[data-g="soeur"]{--g:#CE5A86}
+#genreBilan .genreBtns button[aria-pressed="true"]{background:var(--g);color:#FFFFFF}
+#genreBilan .genreBtns button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 color-mix(in srgb,var(--g) 22%,transparent)}
+#genreBilan .genreBtns button:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+
+/* Croquis de pose dans les cases photo vides (Sami, 24/11 : « que la personne comprenne dans quelle position se mettre »).
+   Silhouettes simples, sans traits de visage. Disparaissent dès que la photo est ajoutée. */
+#photos .photo{position:relative}
+#photos .photo:not(:has(img)){background-repeat:no-repeat;background-position:center 36%;background-size:80% auto}
+#photos .photo:nth-child(1):not(:has(img)){background-image:url("croquis_face.webp");background-size:cover;background-position:center 60%}
+#photos .photo:nth-child(2):not(:has(img)){background-image:url("croquis_profil.webp?v=2");background-size:cover}
+#photos .photo:nth-child(3):not(:has(img)){background-image:url("croquis_dos.webp");background-size:cover}
+#photos .photo:nth-child(4):not(:has(img)){background-image:url("croquis_balance.webp");background-size:cover;background-position:center 72%}
+#photos .photo:not(:has(img)) span{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+
+/* Sœur : aucune photo, pas même la balance (non-mixité, Sami 24/11) : la carte Les photos disparaît */
+#vueBilan.soeur .carte:has(#photos){display:none}
+/* croquis dessiné par Sami (balance) : étiquette lisible par-dessus le dessin */
+#photos .photo:nth-child(1):not(:has(img)) span,#photos .photo:nth-child(2):not(:has(img)) span,#photos .photo:nth-child(3):not(:has(img)) span,#photos .photo:nth-child(4):not(:has(img)) span{left:50%;right:auto;transform:translateX(-50%);background:rgba(20,20,18,.78);color:#F2EFE8;padding:3px 7px;border-radius:4px}
+/* Cases au format des croquis de Sami (941 × 1672, environ 9:16) : le dessin s'affiche en entier, sans recadrage */
+#photos .photo{aspect-ratio:941/1672}
+#photos .photo:not(:has(img)){background-position:center}
+/* Profil zoomé pour que la silhouette ait la même taille que face et dos (Sami, 24/11) */
+#photos .photo:nth-child(2):not(:has(img)){background-size:115% auto;background-position:46% 82%}
+/* Rond « + » sur les cases vides (Sami, 24/11) : on comprend qu'il faut toucher pour ajouter la photo.
+   Transparent pour laisser voir les croquis. */
+#photos .photo:not(:has(img))::after{
+  content:"+";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  width:38px;height:38px;border-radius:50%;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  font:300 30px/1 Archivo,Arial,sans-serif;color:rgba(242,239,232,.8);
+  border:0;background:rgba(20,20,18,.24);
+  box-shadow:none;text-shadow:none;
+  pointer-events:none;animation:plusRespire 4s ease-in-out infinite}
+/* Rond « + » qui s'efface et revient (Sami, 24/11) : on voit la pose du croquis entre deux apparitions */
+@keyframes plusRespire{0%,30%{opacity:1}50%,80%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#photos .photo:not(:has(img))::after{animation:none}}
+/* Mes bilans en mini-cartes (Sami, 24/11) : 2 et demie visibles, date, une photo, poids, écart */
+#glisseBilans{gap:8px}
+#glisseBilans .gb{flex:0 0 36%;display:flex;flex-direction:column;padding:8px 8px 9px;border-radius:10px}
+#glisseBilans .gb .gd{order:1;font-size:9.5px;letter-spacing:.09em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#glisseBilans .gb .gph{order:2;display:block;margin-top:6px}
+#glisseBilans .gb .gph img:not(:first-child){display:none}
+#glisseBilans .gb .gph img{border-radius:6px}
+#glisseBilans .gb .gvide{order:2;margin-top:6px;font-size:10.5px}
+#glisseBilans .gb .gp{order:3;font-size:22px;margin-top:7px;flex-direction:column;align-items:flex-start;gap:2px}
+#glisseBilans .gb .gp .ec{font-size:10.5px}

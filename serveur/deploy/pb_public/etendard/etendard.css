@@ -1,0 +1,98 @@
+/* Carte de profil avec l'étendard du rang (Sami, 25/11) : toucher l'avatar de la couverture. */
+.etdFond{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+  background:rgba(8,8,7,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .25s}
+.etdFond.on{opacity:1}
+.etdBox{display:flex;flex-direction:column;align-items:center;gap:calc(16px*var(--k,1));padding:10px 0}
+.etdBox .etdZone{width:calc(270px*var(--k,1));height:calc(570px*var(--k,1));position:relative;flex:none}
+.etdBox .etdZone .etd{position:absolute;left:0;top:0;transform-origin:0 0}
+.etd{position:relative;width:270px;height:570px;flex:none;transform:scale(var(--k,1)) translateY(-24px);opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+.etdFond.on .etd{transform:scale(var(--k,1))}
+.etdFond.on .etd{opacity:1}
+.etd .eTr{position:absolute;left:-12px;right:-12px;top:0;height:14px;border-radius:7px;background:var(--tex);box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:2}
+/* tringle simple, sans boules (Sami, 25/11) */
+.etd .eDr{position:absolute;left:0;right:0;top:8px;bottom:0;background:var(--tex);clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);overflow:hidden}
+.etd .eIn{position:absolute;left:10px;right:10px;top:16px;bottom:12px;background:linear-gradient(180deg,rgba(8,8,7,.62),rgba(8,8,7,.84) 55%,rgba(8,8,7,.9)),var(--tex);clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%)}
+.etd .eAv{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:124px;height:124px;border-radius:50%;background:var(--tex);padding:6px;box-sizing:border-box;z-index:2}
+.etd .eAv .rond{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#26251F;display:flex;align-items:center;justify-content:center}
+.etd .eAv img{width:100%;height:100%;object-fit:cover;display:block}
+.etd .eAv span{font-family:var(--display,'Bebas Neue',sans-serif);font-size:58px;line-height:1;color:rgba(255,255,255,.8)}
+.etd .ePs{position:absolute;top:238px;left:18px;right:18px;text-align:center;font-family:var(--display,'Bebas Neue',sans-serif);font-size:42px;line-height:1;letter-spacing:.04em;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.etd .eRg{position:absolute;top:226px;width:100%;text-align:center;font-family:var(--display,'Bebas Neue',sans-serif);font-size:22px;letter-spacing:.1em;white-space:nowrap;z-index:2;
+  background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent}
+.etd .eLg{position:absolute;left:50%;top:var(--lgTop,292px);transform:translateX(-50%);width:var(--lgW,138px);height:var(--lgH,186px);z-index:2;pointer-events:none}
+.etd .eLg > *{width:100%!important;height:100%!important;max-width:none!important}
+.etd .eLg img{object-fit:contain}
+/* effets du rang (barème du 23/11) */
+:root[data-brille] .etd .eDr::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) no-repeat;background-size:60% 100%;animation:etdReflet 3.4s ease-in-out infinite}
+@keyframes etdReflet{0%,50%{background-position:-120% 0}100%{background-position:220% 0}}
+.etd .eHa{position:absolute;inset:-6px;z-index:0;opacity:0;filter:blur(14px)}
+.etd .eHa i{position:absolute;inset:0;background:var(--rang,#fff);clip-path:polygon(0 0,100% 0,100% 87%,50% 100%,0 87%)}
+:root[data-brille="2"] .etd .eHa{opacity:.55;animation:etdHalo 2.8s ease-in-out infinite}
+@keyframes etdHalo{50%{opacity:.3}}
+:root[data-rang="Prisme"] .etd .eHa i{background:linear-gradient(180deg,#FF6B6B,#FFE066,#06D6A0,#4D96FF,#C77DFF)}
+:root[data-rang="Prisme"] .etd :is(.eTr,.tr::before,.tr::after,.eDr,.eAv){background:linear-gradient(180deg,#FF6B6B,#FFB347,#FFE066,#06D6A0,#4D96FF,#C77DFF,#FF6B6B);background-size:100% 200%;animation:etdMonte 3s linear infinite}
+:root[data-rang="Prisme"] .etd .eRg{background:linear-gradient(90deg,#FF6B6B,#FFB347,#FFE066,#06D6A0,#4D96FF,#C77DFF,#FF6B6B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:etdDefile 3s linear infinite}
+@keyframes etdMonte{to{background-position:0 200%}}
+@keyframes etdDefile{to{background-position:200% 0}}
+.etd .eEt{position:absolute;width:16px;height:16px;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff 0 18%,transparent 22%),conic-gradient(from 0deg,transparent 0 40deg,#fff 45deg,transparent 50deg 130deg,#fff 135deg,transparent 140deg 220deg,#fff 225deg,transparent 230deg 310deg,#fff 315deg,transparent 320deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:etdEtoile 3.2s ease-in-out infinite}
+:root[data-etoiles] .etd .eEt{display:block}
+:root:not([data-etoiles]) .etd .eEt{display:none}
+@keyframes etdEtoile{0%,70%,100%{opacity:0;transform:scale(.3)}73%{opacity:1;transform:scale(1.15)}80%{opacity:0;transform:scale(.6)}}
+/* chiffres sous l'étendard */
+.etdStats{display:flex;gap:calc(20px*var(--k,1));justify-content:center;color:#fff;text-align:center}
+.etdStats b{display:block;font-family:var(--display,'Bebas Neue',sans-serif);font-size:calc(30px*var(--k,1));font-weight:400;line-height:1}
+.etdStats small{font-size:calc(11px*var(--k,1));letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+.etdBtns{display:flex;gap:10px}
+.etdBtns button{font:inherit;font-size:13px;font-weight:600;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.etd,.etd *{animation:none!important;transition:none!important}}
+
+/* Plaque du rang reprise de la couverture (Sami, 25/11) : l'anneau de l'avatar se fond dans la plaque, une seule pièce */
+.etd .ePl{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:8px;padding:22px 18px 8px;border-radius:0 0 14px 14px;background:var(--tex);color:var(--tex-ink,#141414);white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.etd .ePl svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.etd .ePl .tt{display:flex;flex-direction:column;line-height:1}
+.etd .ePl .t{font-family:var(--display,'Bebas Neue',sans-serif);font-size:24px;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 6px rgba(0,0,0,.25)}
+.etd .ePl .ti{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.9;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+:root[data-brille] .etd .ePl{overflow:hidden}
+:root[data-brille] .etd .ePl::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%) no-repeat;background-size:60% 100%;animation:etdReflet 3.4s ease-in-out infinite;pointer-events:none}
+:root[data-rang="Prisme"] .etd .ePl{background:linear-gradient(90deg,#FF6B6B,#FFB347,#FFE066,#06D6A0,#4D96FF,#C77DFF,#FF6B6B);background-size:200% 100%;animation:etdDefile 3s linear infinite}
+
+/* Avatar + plaque : clone exact de la couverture (Sami, 25/11 : « reprends exactement le même modèle ») */
+.etd .etdMini{position:absolute;left:0;top:0;width:500px;z-index:2;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;overflow:visible!important;pointer-events:none}
+.etd .etdMini::before,.etd .etdMini::after{display:none!important}
+
+.etd .etdMini .qui .nm,.etd .etdMini .hero .n,.etd .etdMini .embleme{display:none!important}
+
+/* Description sous le pseudo (Sami, 25/11) ; le logo descend un peu quand elle existe */
+.etd .eDe{position:absolute;top:288px;left:30px;right:30px;text-align:center;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-style:italic;font-size:12.5px;line-height:1.38;color:rgba(255,255,255,.85);z-index:2;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.etd.aDesc{--lgTop:346px;--lgW:112px;--lgH:142px}
+
+/* Points dans l'étendard, sous la plaque ; les autres chiffres iront sur le profil (Sami, 25/11) */
+.etd .eCh{position:absolute;top:182px;left:20px;right:20px;z-index:2;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.etd .eCh b{font-family:var(--display,'Bebas Neue',sans-serif);font-weight:400;font-size:30px;line-height:1;color:#fff}
+.etd .eCh small{font-family:var(--display,'Bebas Neue',sans-serif);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--rang)}
+:root[data-rang="Prisme"] .etd .eCh small{color:#E6D3FF}
+/* Silver : intérieur plus clair, sinon on dirait Iron (Sami, 25/11) */
+:root[data-rang="Silver"] .etd .eIn{background:linear-gradient(180deg,rgba(20,22,26,.38),rgba(20,22,26,.55) 55%,rgba(20,22,26,.62)),var(--tex)}
+:root[data-rang="Silver"] .etd :is(.ePs,.eDe,.eCh b){text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}
+/* Titre du rang sur une seule ligne (Sami, 25/11 : « Grand Master devrait être en longueur ») */
+.badge .ti{white-space:nowrap}
+.badge:is([data-g="Saphir"],[data-g="Emerald"]) .ti{letter-spacing:.03em}
+/* Prisme : intérieur en cristal (Sami, 25/11) : facettes claires désaturées, reflets irisés */
+:root[data-rang="Prisme"] .etd .eIn{
+  background:
+    linear-gradient(180deg,rgba(14,14,24,.3),rgba(14,14,24,.48) 55%,rgba(14,14,24,.56)),
+    linear-gradient(125deg,rgba(255,107,107,.55),rgba(255,224,102,.45) 25%,rgba(6,214,160,.45) 50%,rgba(77,150,255,.55) 75%,rgba(199,125,255,.55)),
+    linear-gradient(#fff,#fff),
+    url("../rangs/tex_diamant.webp") center/cover;
+  background-blend-mode:normal,overlay,saturation,normal}
+:root[data-rang="Prisme"] .etd .eIn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 52%,transparent 65%) no-repeat;background-size:250% 100%;animation:etdCristal 6s ease-in-out infinite}
+@keyframes etdCristal{0%,40%{background-position:120% 0}100%{background-position:-60% 0}}
+.etd .ePlc{position:absolute;top:216px;left:20px;right:20px;z-index:2;text-align:center;font-family:var(--display,'Bebas Neue',sans-serif);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;line-height:1;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.etd .ePlc b{font-weight:400;color:var(--rang)}
+:root[data-rang="Prisme"] .etd .ePlc b{color:#E6D3FF}
+.etd .ePs .eTg{color:var(--rang);font-size:.8em;vertical-align:.08em}
+:root[data-rang="Prisme"] .etd .ePs .eTg{color:#E6D3FF}
+/* Mode clair : halo de l'étendard plus dense (Sami, 25/11) */
+:root[data-mode="clair"][data-brille="2"] .etd .eHa,:host([data-mode="clair"][data-brille="2"]) .etd .eHa{opacity:.95;filter:blur(10px)}

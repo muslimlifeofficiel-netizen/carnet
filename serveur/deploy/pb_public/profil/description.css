@@ -1,0 +1,15 @@
+/* Description de l'élève sur la couverture (Sami, 25/11) */
+.descML{margin:2px 0 14px;text-align:center;position:relative;z-index:3}
+.descML .descTxt,.descML .descVide{display:inline-block;max-width:92%;font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-style:italic;font-size:15px;line-height:1.4;color:rgba(255,255,255,.82);cursor:pointer;overflow-wrap:anywhere}
+.descML .descVide{font-style:normal;font-size:13px;color:rgba(255,255,255,.45)}
+.descML textarea{width:100%;box-sizing:border-box;font:italic 15px/1.4 Archivo,'Helvetica Neue',Arial,sans-serif;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px;resize:none;text-align:center}
+.descML .descAct{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px}
+.descML .descAct span{margin-right:auto;font-size:11px;color:rgba(255,255,255,.45)}
+.descML .descAct button{font:inherit;font-size:12px;font-weight:700;padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer}
+.descML .descAct #descOk{background:var(--tex);color:var(--tex-ink,#141414);border-color:transparent}
+/* mode clair : texte en noir (Sami, 25/11) */
+:root[data-mode="clair"] .descML .descTxt{color:var(--ink,#141414)}
+:root[data-mode="clair"] .descML .descVide,:root[data-mode="clair"] .descML .descAct span{color:var(--muted,#6b6b6b)}
+:root[data-mode="clair"] .descML textarea{color:var(--ink,#141414);background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.18)}
+:root[data-mode="clair"] .descML .descAct button{color:var(--ink,#141414);border-color:rgba(0,0,0,.25)}
+:root[data-mode="clair"] .descML .descAct #descOk{color:var(--tex-ink,#141414)}

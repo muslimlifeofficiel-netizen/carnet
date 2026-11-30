@@ -1,0 +1,30 @@
+/* Saphir (copie du Ruby en bleu roi, 08/11 ; ombre de nuage 0,2 < Ruby) */
+.sol.saphir > img:first-child{position:relative;z-index:2}
+.sol.saphir .dwing{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain;z-index:1;pointer-events:none;filter:none}
+.sol.saphir canvas{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;filter:none;display:block}
+.sol.saphir .dau{filter:drop-shadow(0 0 8px rgba(110,160,255,1)) drop-shadow(0 0 22px rgba(80,130,255,.9)) drop-shadow(0 0 44px rgba(60,110,255,.6))}
+.sol.saphir.vivant .dwing{visibility:hidden}
+.sol.saphir:not(.vivant) canvas,.sol.saphir.fxperdu canvas,.elogo .sol.saphir canvas{display:none!important}
+.sol.saphir .dlum{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 62% 40% at 50% 34%,#fff,rgba(215,228,255,.95) 38%,rgba(150,180,255,.9) 72%,rgba(70,110,235,.75));-webkit-mask:var(--wm) center/contain no-repeat;mask:var(--wm) center/contain no-repeat}
+.sol.saphir .lum,.sol.saphir .omb,.sol.saphir .etin{z-index:3}
+.sol.saphir .dpiece{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
+.sol.saphir .dflare{position:absolute;left:-40%;top:-45%;width:180%;height:150%;z-index:4;opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 34% 26% at 50% 46%,#fff 0,rgba(255,255,255,.95) 18%,rgba(205,220,255,.7) 38%,rgba(100,140,240,.3) 60%,transparent 75%),linear-gradient(90deg,transparent 8%,rgba(228,236,255,0) 20%,rgba(236,242,255,.85) 50%,rgba(228,236,255,0) 80%,transparent 92%) center 46%/100% 3% no-repeat}
+.sol.saphir .lum:not(.bronze){background:radial-gradient(ellipse 40% 32% at var(--sx,30%) var(--sy,20%),rgba(200,220,255,.16),rgba(120,160,255,.06) 50%,transparent 72%),
+  linear-gradient(115deg,transparent 42%,rgba(215,228,255,.07) 49%,rgba(215,228,255,.07) 51%,transparent 58%);background-size:100% 100%,260% 100%}
+.sol.saphir .omb{opacity:.2}
+.sol.saphir .lum.bronze{background:linear-gradient(104deg,transparent 42%,rgba(205,220,255,.18) 47%,rgba(240,245,255,.7) 50%,rgba(205,220,255,.18) 53%,transparent 58%),
+  linear-gradient(104deg,transparent 45%,rgba(222,232,255,.4) 49.5%,transparent 54%);background-size:300% 100%,300% 100%;background-repeat:no-repeat}
+.sol.saphir .etin{width:calc(12% * var(--s,1));background:radial-gradient(circle,#fff 0 6%,rgba(220,232,255,.9) 10%,rgba(110,150,250,.35) 22%,transparent 40%),
+    linear-gradient(90deg,transparent,rgba(228,236,255,.85) 35%,#fff 50%,rgba(228,236,255,.85) 65%,transparent) center/100% 2px no-repeat,
+    linear-gradient(0deg,transparent,rgba(228,236,255,.85) 35%,#fff 50%,rgba(228,236,255,.85) 65%,transparent) center/2px 100% no-repeat}
+.embleme[data-g="Saphir"] .sol > img:first-child{filter:drop-shadow(0 0 8px rgba(90,140,255,.25))}
+.sol.saphir .dfl,.sol.saphir .dwing{filter:drop-shadow(0 0 12px rgba(60,110,255,.8)) drop-shadow(0 0 30px rgba(50,90,255,.55))}
+.elogo .sol.saphir .dwing{filter:none}
+/* Échelle de progression : toutes les animations (Sami, 08/11 : « laisse toutes les animes, on voit ce que ça donne ») */
+/* Échelle : halos réduits à la taille des petits logos (Sami : « un halo de lumière qui prend beaucoup de place ») */
+.ech .elogo .sol.ruby .dau{filter:drop-shadow(0 0 2px rgba(255,80,110,1)) drop-shadow(0 0 5px rgba(255,60,90,.7))}
+.ech .elogo .sol.ruby .dfl,.ech .elogo .sol.ruby .dwing{filter:drop-shadow(0 0 3px rgba(255,50,90,.6))}
+.ech .elogo .sol.saphir .dau{filter:drop-shadow(0 0 2px rgba(110,160,255,1)) drop-shadow(0 0 5px rgba(80,130,255,.7))}
+.ech .elogo .sol.saphir .dfl,.ech .elogo .sol.saphir .dwing{filter:drop-shadow(0 0 3px rgba(60,110,255,.6))}
+.ech .elogo .sol.emerald .dau{filter:drop-shadow(0 0 2px rgba(80,255,140,.85)) drop-shadow(0 0 4px rgba(80,255,140,.5))}
+.ech .elogo .sol.diamant .dau{filter:drop-shadow(0 0 2px rgba(135,206,250,.85)) drop-shadow(0 0 4px rgba(135,206,250,.5))}

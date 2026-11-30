@@ -1,0 +1,7 @@
+/* Prisme (Légende) : le logo vivant est une page à part (prisme/anim.html) posée sur l'image fixe */
+.sol.prisme{position:relative;display:block}
+.sol.prisme > img{display:block;width:100%;height:auto}
+.sol.prisme iframe.prisme-fx{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:transparent;pointer-events:none;color-scheme:normal}
+.sol.prisme.vivant > img{visibility:hidden}
+.sol.prisme.passage > img{visibility:hidden}
+.ru-prisme .ru-fx{visibility:hidden}

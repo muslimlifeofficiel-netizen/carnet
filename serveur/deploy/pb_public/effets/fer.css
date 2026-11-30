@@ -1,0 +1,4 @@
+/* Iron : lumière qui passe sur le logo (Sami, 25/11 : le reflet du rang Iron manquait sur son logo).
+   Même balayage que Bronze, Silver et Gold, en métal froid et mat. */
+.sol.fer .lum.bronze{background:linear-gradient(104deg,transparent 42%,rgba(215,222,232,.18) 47%,rgba(240,244,250,.75) 50%,rgba(215,222,232,.18) 53%,transparent 58%),
+  linear-gradient(104deg,transparent 45%,rgba(225,230,238,.35) 49.5%,transparent 54%);background-size:300% 100%,300% 100%;background-repeat:no-repeat}

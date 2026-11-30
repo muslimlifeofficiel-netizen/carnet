@@ -1,0 +1,118 @@
+/* Effets du rang PARTOUT, contours compris (Sami, 23/11). Barème de Sami :
+   Wood : texture seule · Iron : reflet (data-brille) · Bronze : étoiles (data-etoiles)
+   Silver, Gold, Diamant et joyaux (métaux précieux et pierres) : halo (data-brille="2") · Prisme : arc-en-ciel qui défile, étoiles arc-en-ciel.
+   Contours : Bilan du vendredi, Mon coaching, tuiles du menu, Le poids, Les 7 derniers jours, Résumé ML, anciens bilans, séance choisie. */
+
+/* Halo dès Diamant (data-brille="2"), comme le badge et le bouton Bilan */
+:root[data-brille="2"] :is(.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on){animation:halo 2.8s ease-in-out infinite}
+:root[data-rang="Prisme"] :is(.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte){animation:defile 3s linear infinite,halo 2.8s ease-in-out infinite}
+
+/* Éclats étoilés sur le trait du contour dès Diamant : trois éclats en croix qui s'allument l'un après l'autre */
+:root[data-etoiles] :is(.bilanbtn,.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on){position:relative;overflow:visible}
+/* étoiles posées sur les coins du contour (haut gauche, haut droit, bas droit), là où la lumière accroche */
+:root[data-etoiles] :is(.bilanbtn,.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on)::before{
+  content:"";position:absolute;inset:-7px;pointer-events:none;z-index:3;
+  background:url(../rangs/eclat.svg) 0 0,url(../rangs/eclat.svg) 100% 0,url(../rangs/eclat.svg) 100% 100%;background-repeat:no-repeat;background-size:0 0,0 0,0 0;
+  animation:reflets 7s linear infinite}
+/* Prisme : éclats arc-en-ciel (url écrite ici : une url passée par variable se lirait depuis ce dossier) */
+:root[data-rang="Prisme"][data-etoiles] :is(.bilanbtn,.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on)::before{background-image:url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg)}
+/* Résumé ML : son contour était plus clair que les autres (une couleur de bord posée par-dessus la texture) */
+.carte.iacarte{border-color:transparent}
+/* décalages pour que tout ne s'allume pas en même temps */
+:root[data-rang] .bilanbtn::before{animation-delay:-1.2s!important}
+:root[data-rang] .menu .ligne:nth-child(2n)::before{animation-delay:-3.1s!important}
+:root[data-rang] .menu .ligne:nth-child(3n)::before{animation-delay:-5.4s!important}
+:root[data-rang] .carte:has(#kpiPoids)::before{animation-delay:-2.3s!important}
+:root[data-rang] .carte:has(#sept)::before{animation-delay:-4.6s!important}
+:root[data-rang] .iacarte::before{animation-delay:-6.2s!important}
+
+@media (prefers-reduced-motion:reduce){
+  :root[data-rang] :is(.bilanbtn,.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on)::before{display:none!important}
+  :root[data-rang] :is(.menu .ligne,.carte:has(#kpiPoids),.carte:has(#sept),.iacarte,.gb,.seait.on){animation:none!important}
+}
+
+/* Étoiles des textures (badge, bouton du jour, jauge, retour, pastilles, avatar…) dès Bronze, comme elles l'étaient dès Diamant */
+:root[data-etoiles] :is(.badge,.action,.couv .jauge i,.barrehaut .retour,.bilanbtn .etq.fait,.pftag,.pfpastille,.hfit.ok .med,.hfit button.val,.cCropOui,.cAvMenuB button:not(.cCropNon),#qui .cAv)::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;opacity:1;mix-blend-mode:normal;
+  background:url(../rangs/eclat.svg) 7% 0,url(../rangs/eclat.svg) 100% 62%,url(../rangs/eclat.svg) 34% 100%;background-repeat:no-repeat;background-size:0 0,0 0,0 0;
+  animation:reflets 7s linear infinite}
+:root[data-rang="Prisme"][data-etoiles] :is(.badge,.action,.couv .jauge i,.barrehaut .retour,.bilanbtn .etq.fait,.pftag,.pfpastille,.hfit.ok .med,.hfit button.val,.cCropOui,.cAvMenuB button:not(.cCropNon),#qui .cAv)::before{
+  background-image:url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg)}
+:root[data-etoiles] :is(.pftag,.pfpastille,.hfit.ok .med,.bilanbtn .etq.fait,.couv .jauge i)::before{animation-delay:-2.5s}
+:root[data-etoiles] #qui .cAv::before{background-position:16% 14%,100% 55%,42% 100%;
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+
+/* Animation des étoiles refaite (Sami, 23/11 : « lentes et lourdes ») : éclair en 0,1 s, petit rebond, extinction en 0,25 s.
+   Remplace l'ancienne animation « reflets » partout dans l'app (même nom, définie après). */
+@keyframes reflets{
+  0%{background-size:0 0,0 0,0 0}
+  1.4%{background-size:26px 26px,0 0,0 0}
+  2.4%{background-size:18px 18px,0 0,0 0}
+  4.8%{background-size:0 0,0 0,0 0}
+  33%{background-size:0 0,0 0,0 0}
+  34.4%{background-size:0 0,22px 22px,0 0}
+  35.4%{background-size:0 0,15px 15px,0 0}
+  37.8%{background-size:0 0,0 0,0 0}
+  66%{background-size:0 0,0 0,0 0}
+  67.4%{background-size:0 0,0 0,24px 24px}
+  68.4%{background-size:0 0,0 0,17px 17px}
+  70.8%{background-size:0 0,0 0,0 0}
+  100%{background-size:0 0,0 0,0 0}
+}
+@media (prefers-reduced-motion:reduce){:root[data-etoiles] :is(.badge,.action,.couv .jauge i,.barrehaut .retour,.bilanbtn .etq.fait,.pftag,.pfpastille,.hfit.ok .med,.hfit button.val,.cCropOui,.cAvMenuB button,#qui .cAv)::before{display:none!important}}
+
+/* ───── Correctif (Sami, 23/11 : « il manque l'effet shine » sur le bouton du jour, la jauge et l'avatar) ─────
+   Causes : bouton et jauge coupaient tout ce qui dépasse (overflow:hidden), donc les étoiles étaient rognées
+   (invisibles dans la jauge de 6 px) ; l'avatar n'était pas positionné, ses étoiles partaient ailleurs, et
+   son anneau n'avait aucun reflet. Le reflet passe maintenant par un dégradé qui glisse DANS la forme
+   (background-position), ce qui permet de laisser dépasser les étoiles. */
+@keyframes balaye{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+:root{--reflet:linear-gradient(110deg,transparent 44%,rgba(255,255,255,.6) 50%,transparent 56%)}
+
+/* Bouton du jour (corrigé le 23/11 au soir) : le bouton garde son cadre qui coupe (sinon le reflet de
+   « Journée pointée » glissait loin hors du bouton). Les étoiles du contour passent sur le cadre qui
+   l'entoure (.aurawrap), donc elles dépassent sans rien couper ; une étoile de plus sur l'anneau du rond. */
+:root[data-etoiles] .action::before{display:none!important}
+:root[data-etoiles] .aurawrap:has(> #action)::after{content:"";position:absolute;inset:-9px;pointer-events:none;z-index:3;
+  background:url(../rangs/eclat.svg) 4% 0,url(../rangs/eclat.svg) 100% 40%,url(../rangs/eclat.svg) 30% 100%;background-repeat:no-repeat;background-size:0 0,0 0,0 0;
+  animation:reflets 7s linear infinite}
+:root[data-rang="Prisme"][data-etoiles] .aurawrap:has(> #action)::after{background-image:url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg),url(../rangs/eclat_prisme.svg)}
+@keyframes refletUn{0%,49%{background-size:0 0}50.4%{background-size:22px 22px}51.4%{background-size:15px 15px}53.8%,100%{background-size:0 0}}
+:root[data-etoiles] .action .rond::before{content:"";position:absolute;inset:-9px;pointer-events:none;z-index:2;
+  background:url(../rangs/eclat.svg) 85% 12% no-repeat;background-size:0 0;animation:refletUn 7s linear infinite;animation-delay:-2s}
+:root[data-rang="Prisme"][data-etoiles] .action .rond::before{background-image:url(../rangs/eclat_prisme.svg)}
+@media (prefers-reduced-motion:reduce){.aurawrap:has(> #action)::after,.action .rond::before{display:none!important}}
+
+/* Jauge */
+.couv .jauge,.couv .jauge i{overflow:visible!important}
+:root[data-brille] .couv .jauge i::after{inset:0!important;transform:none!important;border-radius:inherit;
+  background-image:linear-gradient(110deg,transparent 44%,rgba(255,255,255,.85) 50%,transparent 56%)!important;background-size:300% 100%!important;background-repeat:no-repeat!important;
+  animation:balaye 3.4s ease-in-out infinite!important}
+/* une déclaration !important passe devant une animation : la position du reflet reste libre pour qu'il glisse */
+:root[data-etoiles] .couv .jauge i::before{inset:-12px!important;border-radius:0!important;z-index:2!important;
+  background-position:100% 50%,40% 50%,75% 50%!important}
+
+/* Avatar : étoiles sur l'anneau, et reflet qui balaie l'anneau */
+#qui .cAv{position:relative}
+#qui .cAv{--anneau:5px}
+.couvtop #qui .cAv{--anneau:1.1cqw}
+:root[data-etoiles] #qui .cAv::before{inset:-8px!important;border-radius:0!important;z-index:3!important;
+  -webkit-mask:none!important;mask:none!important;background-position:14% 8%,100% 50%,30% 98%!important}
+:root[data-brille] #qui .cAv::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;
+  background:var(--reflet) 100% 0/300% 100% no-repeat;animation:balaye 3.4s ease-in-out infinite;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--anneau)),#000 calc(100% - var(--anneau) + 1px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--anneau)),#000 calc(100% - var(--anneau) + 1px))}
+:root[data-rang="Prisme"][data-brille] #qui .cAv::after{background:linear-gradient(110deg,transparent 44%,rgba(255,255,255,.75) 50%,transparent 56%) 100% 0/300% 100% no-repeat}
+@media (prefers-reduced-motion:reduce){#qui .cAv::after,.couv .jauge i::after{display:none!important}}
+
+/* Bilan du vendredi et Mon coaching (Sami, 23/11 : « jamais au même endroit en même temps ») :
+   Mon coaching décalé d'une demi-boucle (3,5 s) et ses étoiles sur d'autres points du contour
+   (bas gauche, haut milieu, droite milieu) ; le Bilan garde haut gauche, haut droit, bas droit. */
+:root[data-rang] #btnCoaching::before{animation-delay:-4.7s!important;background-position:0 100%,55% 0,100% 50%!important}
+
+/* Correctif 2 (Sami, 23/11 : « toujours pas d'étoile sur l'avatar, ça fait 3 fois ») : une ancienne règle d'index.html
+   (« Gerbe du badge sur toutes les textures », 21/11) cachait toutes ces étoiles avec display:none!important.
+   On les rallume ici, avec une priorité plus forte. L'étoile de l'avatar passe au-dessus de la photo (z-index 6). */
+html:root[data-etoiles] :is(.badge,.couv .jauge i,.barrehaut .retour,.bilanbtn .etq.fait,.pftag,.pfpastille,.hfit.ok .med,.hfit button.val,.cCropOui,.cAvMenuB button:not(.cCropNon),#qui .cAv)::before{display:block!important}
+html:root[data-etoiles] #qui .cAv::before{z-index:7!important;animation-delay:-3.5s!important} /* décalé du badge collé dessous */
+@media (prefers-reduced-motion:reduce){html:root[data-etoiles] :is(.badge,.couv .jauge i,.barrehaut .retour,.bilanbtn .etq.fait,.pftag,.pfpastille,.hfit.ok .med,.hfit button.val,.cCropOui,.cAvMenuB button,#qui .cAv)::before{display:none!important}}
