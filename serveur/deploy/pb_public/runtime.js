@@ -227,8 +227,8 @@
       if (r.etat === "fait") return { text: r.text, truncated: false };
       if (r.etat === "echec") return Promise.reject(err("unavailable", "L'IA n'a pas pu lire ton coaching. Réessaie plus tard."));
       if (opts.onText && essai === 0) opts.onText({ text: "", delta: "", attente: true });
-      if (essai > 240) return Promise.reject(err("timeout", "Lecture toujours en cours. Reviens plus tard, le résultat t'attendra."));
-      return new Promise(function (ok) { setTimeout(ok, essai < 4 ? 5000 : 15000); }).then(function () {
+      if (essai > 300) return Promise.reject(err("timeout", "Lecture toujours en cours. Reviens plus tard, le résultat t'attendra."));
+      return new Promise(function (ok) { setTimeout(ok, essai < 30 ? 2000 : 10000); }).then(function () {
         return api("GET", "/api/carnet/ia/" + r.id).then(function (n) { return attends(n, essai + 1); });
       });
     }

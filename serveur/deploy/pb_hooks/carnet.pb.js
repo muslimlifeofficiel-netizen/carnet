@@ -100,6 +100,13 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   t.set("max", Math.min(Number(b.max) || 3000, 6000)); t.set("json", !!b.json);
   t.set("etat", "attente"); t.set("essais", 0);
   e.app.save(t);
+  // Le point du jour se fait tout de suite si l'IA est libre, sans attendre le passage de la file chaque minute (Sami, 01/12 : « 2-3 min »).
+  if (type === "point" && !e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
+      && !e.app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) {
+    try { L.traiterTache(e.app, t); } catch (_) {}
+    const t2 = e.app.findRecordById("ia_taches", t.id);
+    return e.json(t2.getString("etat") === "fait" ? 200 : 202, L.tacheVue(t2));
+  }
   return e.json(202, L.tacheVue(t));
 }, $apis.requireAuth("users"));
 
