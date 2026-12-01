@@ -3574,49 +3574,14 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   window.__etatML = function(){ var t = totalVu(); return {pseudo: pseudo, objectif: objectif, jours: jours, bilans: bilans, total: t, grade: gradeDe(t).grade, serie: serieDe(), record: recordDe(), cleSem: cleSem, userId: userId, bilanQ: BILAN,
     perfects: +(($("qVal")||{}).textContent||0) || 0, hautsFaits: +(($("mVal")||{}).textContent||0) || 0,
     coaching: (function(){ var l = window.__coachingsML || []; var c = l[l.length-1]; return c ? (c.version || c.v || null) : null; })()}; };
+  // Ordre pensé pour la mémoire de l'IA (01/12/2026) : ce qui bouge le moins d'abord (barème, coaching, sport),
+  // puis le journal, puis ce qui change à chaque pointage (date, totaux, aujourd'hui). Le contenu est le même qu'avant.
   function donneesParcours(){
     var cles = Object.keys(jours).filter(function(c){ return /^\d{4}-\d{2}-\d{2}$/.test(c) && c<=aujKey; }).sort();
-    var sems = Object.keys(bilans).sort(), L = [];
+    var sems = Object.keys(bilans).sort(), L = [], V = [];
     var debut = [cles[0], sems[0]].filter(Boolean).sort()[0];
     var total = totalVu(), g = gradeDe(total).grade;
-    L.push("Aujourd'hui : "+joliDate(aujKey)+" ("+aujKey+").");
-    L.push("Début du parcours : "+(debut ? debut : "non renseigné")+".");
-    var bz = bareme();
-    L.push("Points au total : "+total+" (pointage "+bz.jours+", bilans "+bz.bilans+", hauts faits "+bz.hf+") · jours pointés : "+bz.nbJours+" · série en cours : "+serieDe()+" jours · grade : "+g.nom+".");
     L.push("Barème : 50 points le premier jour pointé, +50 par jour consécutif jusqu'à 500 points par jour, retour à 50 après un jour manqué ; +100 points si les trois axes sont « bien » ; bilan du vendredi 400 points ; hauts faits validés 1 000, 10 000 ou 100 000 points.");
-    try {
-      var pal = (typeof PALIERS!=="undefined" ? PALIERS : []).slice().sort(function(a,b){ return a.jours-b.jours; });
-      var atteints = pal.filter(function(p){ return p.jours>0 && p.jours<=total; });
-      if (atteints.length && cles.length){
-        var dern = atteints[atteints.length-1], il7 = new Date(); il7.setDate(il7.getDate()-6);
-        var lim7 = dateCle(il7), gain7 = 0; Object.keys(bz.par).forEach(function(c){ if (c>=lim7) gain7 += bz.par[c]; });
-        L.push("Grade "+dern.nom+(gradeDe(total-gain7).grade !== dern ? " : NOUVEAU GRADE, obtenu cette semaine." : "."));
-      }
-      var proch = pal.filter(function(p){ return p.jours>total; })[0];
-      if (proch) L.push("Prochain grade : "+proch.nom+" à "+proch.jours+" points, encore "+(proch.jours-total)+" point"+(proch.jours-total>1?"s":"")+".");
-    } catch(e){}
-    L.push(""); L.push("SUR TOUT LE PARCOURS (jours pointés : bien / moyen / mal)");
-    AXES.forEach(function(a){
-      var n={bien:0,moyen:0,mal:0}; cles.forEach(function(c){ var v=jours[c][a.cle]; if (n[v]!==undefined) n[v]++; });
-      L.push("- "+a.nom+" : "+n.bien+" / "+n.moyen+" / "+n.mal);
-    });
-    var pp = sems.filter(function(x){ return bilans[x].poids!=null; });
-    if (pp.length){ var p0 = bilans[pp[0]].poids, pn = bilans[pp[pp.length-1]].poids;
-      L.push("Poids de départ : "+p0+" kg · poids actuel : "+pn+" kg · écart depuis le départ : "+(Math.round((pn-p0)*10)/10)+" kg.");
-      if (objectif!=null){ var tot = p0-objectif, fait = p0-pn;
-        L.push("Objectif de poids : "+objectif+" kg · reste : "+(Math.round((pn-objectif)*10)/10)+" kg"+(tot>0 ? " · part du chemin faite : "+Math.round(fait/tot*100)+" %" : "")+"."); }
-      else L.push("Objectif de poids : non renseigné.");
-    }
-    if (sems.length){ L.push(""); L.push("POIDS AUX BILANS : "+sems.map(function(s){ return s+" "+(bilans[s].poids!=null ? bilans[s].poids+" kg" : "non renseigné"); }).join(" ; ")); }
-    var limite = new Date(); limite.setDate(limite.getDate()-59);
-    var lim = dateCle(limite), anciens = cles.filter(function(c){ return c<lim; }).length;
-    L.push(""); L.push("JOURNAL DES 60 DERNIERS JOURS (du plus ancien au plus récent ; jours absents = non pointés)"+(anciens ? " · "+anciens+" jours pointés plus anciens, résumés ci-dessus" : ""));
-    cles.filter(function(c){ return c>=lim; }).forEach(function(c){
-      var j=jours[c];
-      L.push("- "+c+" : "+AXES.map(function(a){ return a.nom+" "+(j[a.cle]||"-"); }).join(", ")+(j.moral ? " · mental "+j.moral+"/5" : "")+(j.energie ? " · énergie "+j.energie+"/5" : "")+(j.note ? " · note : "+j.note : ""));
-    });
-    var der = sems.slice(-2);
-    if (der.length){ L.push(""); L.push("DERNIERS BILANS DU VENDREDI (réponses renseignées)"); der.forEach(function(s){ L.push(texteBilan(s)); }); }
     var cos = (window.__coachingsML || []).filter(function(c){ return c && (c.resume || c.infos); }).sort(function(a,b){
       var v = function(x){ var p = String(x.version||"0.0").split("."); return (+p[0]||0)*1000+(+p[1]||0); }; return v(b)-v(a); });
     if (cos.length){ var co = cos[0];
@@ -3626,9 +3591,49 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       if (cos.length>1) L.push("Versions précédentes : "+cos.slice(1).map(function(c){ return c.version; }).join(", ")+".");
     } else { L.push(""); L.push("COACHING EN COURS : aucun déposé."); }
     try { if (window.__sportTexteML){ var st = window.__sportTexteML(); if (st){ L.push(""); L.push(st); } } } catch(e){}
-    try { if (window.__pacteTexteML){ var pt = window.__pacteTexteML(); if (pt){ L.push(""); L.push(pt); } } } catch(e){}
-    return L.join("\n");
+    L.push(""); L.push("Début du parcours : "+(debut ? debut : "non renseigné")+".");
+    if (sems.length){ L.push(""); L.push("POIDS AUX BILANS : "+sems.map(function(s){ return s+" "+(bilans[s].poids!=null ? bilans[s].poids+" kg" : "non renseigné"); }).join(" ; ")); }
+    var der = sems.slice(-2);
+    if (der.length){ L.push(""); L.push("DERNIERS BILANS DU VENDREDI (réponses renseignées)"); der.forEach(function(s){ L.push(texteBilan(s)); }); }
+    var limite = new Date(); limite.setDate(limite.getDate()-59);
+    var lim = dateCle(limite), anciens = cles.filter(function(c){ return c<lim; }).length;
+    L.push(""); L.push("JOURNAL DES 60 DERNIERS JOURS (du plus ancien au plus récent ; jours absents = non pointés)"+(anciens ? " · "+anciens+" jours pointés plus anciens, résumés plus bas" : ""));
+    cles.filter(function(c){ return c>=lim; }).forEach(function(c){
+      var j=jours[c];
+      L.push("- "+c+" : "+AXES.map(function(a){ return a.nom+" "+(j[a.cle]||"-"); }).join(", ")+(j.moral ? " · mental "+j.moral+"/5" : "")+(j.energie ? " · énergie "+j.energie+"/5" : "")+(j.note ? " · note : "+j.note : ""));
+    });
+    // ce qui change à chaque pointage, en dernier
+    V.push(""); V.push("AUJOURD'HUI ET TOTAUX");
+    V.push("Aujourd'hui : "+joliDate(aujKey)+" ("+aujKey+").");
+    var bz = bareme();
+    V.push("Points au total : "+total+" (pointage "+bz.jours+", bilans "+bz.bilans+", hauts faits "+bz.hf+") · jours pointés : "+bz.nbJours+" · série en cours : "+serieDe()+" jours · grade : "+g.nom+".");
+    try {
+      var pal = (typeof PALIERS!=="undefined" ? PALIERS : []).slice().sort(function(a,b){ return a.jours-b.jours; });
+      var atteints = pal.filter(function(p){ return p.jours>0 && p.jours<=total; });
+      if (atteints.length && cles.length){
+        var dern = atteints[atteints.length-1], il7 = new Date(); il7.setDate(il7.getDate()-6);
+        var lim7 = dateCle(il7), gain7 = 0; Object.keys(bz.par).forEach(function(c){ if (c>=lim7) gain7 += bz.par[c]; });
+        V.push("Grade "+dern.nom+(gradeDe(total-gain7).grade !== dern ? " : NOUVEAU GRADE, obtenu cette semaine." : "."));
+      }
+      var proch = pal.filter(function(p){ return p.jours>total; })[0];
+      if (proch) V.push("Prochain grade : "+proch.nom+" à "+proch.jours+" points, encore "+(proch.jours-total)+" point"+(proch.jours-total>1?"s":"")+".");
+    } catch(e){}
+    V.push("SUR TOUT LE PARCOURS (jours pointés : bien / moyen / mal)");
+    AXES.forEach(function(a){
+      var n={bien:0,moyen:0,mal:0}; cles.forEach(function(c){ var v=jours[c][a.cle]; if (n[v]!==undefined) n[v]++; });
+      V.push("- "+a.nom+" : "+n.bien+" / "+n.moyen+" / "+n.mal);
+    });
+    var pp = sems.filter(function(x){ return bilans[x].poids!=null; });
+    if (pp.length){ var p0 = bilans[pp[0]].poids, pn = bilans[pp[pp.length-1]].poids;
+      V.push("Poids de départ : "+p0+" kg · poids actuel : "+pn+" kg · écart depuis le départ : "+(Math.round((pn-p0)*10)/10)+" kg.");
+      if (objectif!=null){ var tot = p0-objectif, fait = p0-pn;
+        V.push("Objectif de poids : "+objectif+" kg · reste : "+(Math.round((pn-objectif)*10)/10)+" kg"+(tot>0 ? " · part du chemin faite : "+Math.round(fait/tot*100)+" %" : "")+"."); }
+      else V.push("Objectif de poids : non renseigné.");
+    }
+    try { if (window.__pacteTexteML){ var pt = window.__pacteTexteML(); if (pt){ V.push(""); V.push(pt); } } } catch(e){}
+    return L.concat(V).join("\n");
   }
+
   function dernierPoint(){
     var ks = Object.keys(analyses).sort(); return ks.length ? analyses[ks[ks.length-1]] : null;
   }
@@ -3672,7 +3677,6 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var doc = {type:"ia", jour:aujKey, apercu:r.apercu, conseil: typeof r.conseil==="string" ? r.conseil : "", resumeGlobal: (r.resume && (typeof r.resume==="string" || typeof r.resume==="object")) ? r.resume : null,
         maj:new Date().toISOString()};
       if (!silencieux) comptePoint(); analyses[aujKey] = doc; rendIA(); $("iaEtat").textContent = "";
-      try { var M = window.__mesureIA; if (M && M.total_s) $("iaEtat").textContent = "Mesure : "+M.total_s+" s au total · lu "+M.lu+" morceaux en "+M.lecture_s+" s"+(M.deja_lu ? " ("+M.deja_lu+" déjà en mémoire)" : "")+" · écrit "+M.ecrit+" morceaux en "+M.ecriture_s+" s"; } catch(e){} // temporaire, pour les essais de vitesse (01/12)
       if (db && userId) db.collection("data/users/"+userId).doc("ia-"+aujKey).set(doc).catch(function(){ $("iaEtat").textContent = "Point affiché, mais pas enregistré."; });
     }).catch(function(e){
       var c = e && e.code;
