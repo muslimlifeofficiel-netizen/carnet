@@ -90,9 +90,10 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   const cle = $security.sha256(texte);
   const memes = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = {:t} && mois = {:m} && etat != 'echec'", "-created", 50, 0,
     { o: e.auth.id, t: type, m: periode });
-  const deja = type === "point" ? memes[0] : memes.filter((x) => x.getString("cle") === cle)[0];
+  // Même texte : on rend le même point. Texte changé (nouveau pointage, nouveau bilan) : nouveau point (Sami, 01/12 : bouton pour rafraîchir).
+  const deja = memes.filter((x) => x.getString("cle") === cle)[0];
   if (deja) return e.json(200, L.tacheVue(deja));
-  if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Le point du jour est déjà fait." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
+  if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Assez de points pour aujourd'hui. Reviens demain." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
   const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
   t.set("owner", e.auth.id); t.set("type", type); t.set("mois", periode); t.set("cle", cle);
   t.set("consigne", String(b.consigne || "").slice(0, 20000)); t.set("texte", texte);
