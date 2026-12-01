@@ -3636,7 +3636,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     var a = dernierPoint();
     $("iaSem").textContent = a ? "Résumé du "+joliDate(a.jour) : "Un point sur tout ton parcours, chaque jour";
     if (!aDesDonnees()){ $("iaCorps").innerHTML = '<p class="iaq">Rien à lire pour l\'instant. Pointe ta première journée.</p>'; $("iaBtn").hidden = true; return; }
-    $("iaBtn").hidden = false; // bouton remis pour rafraîchir le point (Sami, 01/12)
+    $("iaBtn").hidden = false; // bouton remis pour rafraîchir le point (Sami, 01/12) ; grisé après 5 points dans la journée
+    var nIA = pointsDuJour(); $("iaBtn").disabled = iaEnCours || nIA >= 5;
+    if (nIA >= 5) $("iaBtn").textContent = "Reviens demain";
     $("iaBtn").textContent = (a && a.jour===aujKey) ? "Refaire le point" : "Faire le point";
     if (!a){ $("iaCorps").innerHTML = '<p class="iaq">Pas encore de point.</p>'; return; }
     var h = '', ap = a.apercu || (typeof a.resume==="string" ? a.resume : "") || "";
@@ -3652,8 +3654,10 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 
     $("iaCorps").innerHTML = h;
   }
+  function pointsDuJour(){ try { var o = JSON.parse(localStorage.getItem("carnet_ia_jour")||"null"); return o && o.jour===aujKey ? o.n : 0; } catch(e){ return 0; } }
+  function comptePoint(){ try { localStorage.setItem("carnet_ia_jour", JSON.stringify({jour:aujKey, n:pointsDuJour()+1})); } catch(e){} }
   function faireLePoint(){
-    if (iaEnCours || !aDesDonnees()) return;
+    if (iaEnCours || !aDesDonnees() || pointsDuJour() >= 5) return;
     iaEnCours = true; $("iaBtn").disabled = true; $("iaEtat").textContent = "Point en cours…";
     claude.use("sample").then(function(sample){
       if (!sample) throw {code:"not_granted"};
@@ -3662,15 +3666,15 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       if (!r || typeof r.apercu!=="string" || !r.apercu) throw {code:"format"};
       var doc = {type:"ia", jour:aujKey, apercu:r.apercu, conseil: typeof r.conseil==="string" ? r.conseil : "", resumeGlobal: (r.resume && (typeof r.resume==="string" || typeof r.resume==="object")) ? r.resume : null,
         maj:new Date().toISOString()};
-      analyses[aujKey] = doc; rendIA(); $("iaEtat").textContent = "";
+      comptePoint(); analyses[aujKey] = doc; rendIA(); $("iaEtat").textContent = "";
       if (db && userId) db.collection("data/users/"+userId).doc("ia-"+aujKey).set(doc).catch(function(){ $("iaEtat").textContent = "Point affiché, mais pas enregistré."; });
     }).catch(function(e){
       var c = e && e.code;
       $("iaEtat").textContent = c==="not_granted" ? "Accès à Claude refusé pour cette page. Autorise-le dans les permissions de l'app."
-        : c==="rate_limited" ? "Trop de demandes. Réessaie dans quelques minutes."
+        : (c==="rate_limited"||c==="resource_exhausted") ? (function(){ try { localStorage.setItem("carnet_ia_jour", JSON.stringify({jour:aujKey, n:5})); } catch(x){} return "Assez de points pour aujourd'hui. Reviens demain."; })()
         : c==="format" ? "Réponse illisible. Refais le point."
         : "Le point n'a pas abouti. Réessaie.";
-    }).then(function(){ iaEnCours = false; $("iaBtn").disabled = false; });
+    }).then(function(){ iaEnCours = false; rendIA(); });
   }
   function pointDuJour(){
     if (!estProprio || iaAuto || !aDesDonnees() || analyses[aujKey]) return;

@@ -3,7 +3,7 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, seances: 1, point: 10 }; // coaching : lecture du PDF + son résumé (+1 de marge) ; point : par jour
+const QUOTA_MOIS = { coaching: 3, seances: 1, point: 5 }; // point : 5 par jour (Sami, 01/12) // coaching : lecture du PDF + son résumé (+1 de marge) ; point : par jour
 function moteur() { return ($os.getenv("IA_MOTEUR") || "natif") === "claude" ? "claude" : "natif"; }
 const IA_NATIF_URL = "http://127.0.0.1:8091/v1/chat/completions";
 
