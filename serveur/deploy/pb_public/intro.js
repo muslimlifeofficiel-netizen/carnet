@@ -24,6 +24,7 @@
     ".slide p{margin:0 0 8px;font-size:17px;color:#D9D5CC}.slide ul{padding-left:20px;margin:6px 0}.slide li{margin:6px 0;font-size:16px}",
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
     "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
+    ".ecran .renvoi{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.ecran button.lien{background:none;color:#DBAF42;width:auto;padding:6px 0;margin:0;font:600 14px -apple-system,Roboto,sans-serif}.ecran button.lien:disabled{color:#6E6A62;opacity:1}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
   document.head.appendChild(css);
@@ -33,19 +34,39 @@
     var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>Connexion</h2><p class="gris">Entre l\'e-mail que tu as donné à ton coach.<br>Tu reçois un code à 6 chiffres. Pas de mot de passe.</p>'
       + '<label class="t">Ton e-mail</label><input id="iMail" type="email" autocomplete="email">'
       + '<div id="zCode" hidden><label class="t">Le code reçu</label><input id="iCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>'
-      + '<button id="bCo">Recevoir mon code</button><div class="etat" id="eCo"></div></div>');
+      + '<button id="bCo">Recevoir mon code</button><div class="etat" id="eCo"></div>'
+      + '<div id="zRenvoi" class="renvoi" hidden><button type="button" id="bRenvoi" class="lien">Renvoyer le code</button><button type="button" id="bAutre" class="lien">Changer d\'adresse</button></div></div>');
     document.body.appendChild(e);
-    var otp = null;
+    var otp = null, attente = null;
+    function minuteur() {
+      // Renvoi possible au bout de 30 secondes (le serveur limite aussi les demandes).
+      var n = 30; $("bRenvoi").disabled = true; $("bRenvoi").textContent = "Renvoyer le code (" + n + " s)";
+      clearInterval(attente);
+      attente = setInterval(function () {
+        n--; if (n > 0) { $("bRenvoi").textContent = "Renvoyer le code (" + n + " s)"; return; }
+        clearInterval(attente); $("bRenvoi").disabled = false; $("bRenvoi").textContent = "Renvoyer le code";
+      }, 1000);
+    }
+    function envoyer() {
+      var C = window.__connexionML;
+      $("eCo").textContent = "Envoi…";
+      return C.demanderCode($("iMail").value.trim()).then(function (id) {
+        otp = id; $("zCode").hidden = false; $("zRenvoi").hidden = false; $("iMail").disabled = true;
+        $("bCo").textContent = "Valider"; $("eCo").textContent = "Code envoyé. Regarde tes e-mails, et tes spams.";
+        minuteur(); $("iCode").focus();
+      }, function () { $("eCo").textContent = "Impossible d'envoyer le code. Vérifie l'adresse."; });
+    }
     $("bCo").onclick = function () {
       var C = window.__connexionML;
-      if (!otp) {
-        $("eCo").textContent = "Envoi…";
-        C.demanderCode($("iMail").value.trim()).then(function (id) { otp = id; $("zCode").hidden = false; $("bCo").textContent = "Valider"; $("eCo").textContent = "Code envoyé. Regarde tes e-mails."; },
-          function () { $("eCo").textContent = "Impossible d'envoyer le code. Vérifie l'adresse."; });
-      } else {
-        C.validerCode(otp, $("iCode").value.trim()).then(function () { location.reload(); },
-          function () { $("eCo").textContent = "Code faux ou expiré."; });
-      }
+      if (!otp) return envoyer();
+      C.validerCode(otp, $("iCode").value.trim()).then(function () { location.reload(); },
+        function () { $("eCo").textContent = "Code faux ou expiré."; });
+    };
+    $("bRenvoi").onclick = function () { $("iCode").value = ""; envoyer(); };
+    $("bAutre").onclick = function () {
+      otp = null; clearInterval(attente); $("iMail").disabled = false; $("iMail").focus();
+      $("zCode").hidden = true; $("zRenvoi").hidden = true; $("iCode").value = "";
+      $("bCo").textContent = "Recevoir mon code"; $("eCo").textContent = "";
     };
   }
 
