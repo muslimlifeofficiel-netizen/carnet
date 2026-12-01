@@ -427,8 +427,12 @@ h2{font-family:var(--corps);font-size:12px;letter-spacing:.12em;text-transform:u
 .couvtop #qui .cAvIn{position:relative;z-index:6}
 /* une seule pièce : anneau fin (1,1) + plaque du rang, une seule texture qui continue de l'un à l'autre */
 .couvtop .badgewrap{position:relative;z-index:4;margin-top:-4cqw}
+/* Non classé : pas de bannière, le texte passe sous le rond, en entier (Sami, 01/12) */
+:root[data-rang="NC"] .couvtop .badgewrap{margin-top:1.6cqw}:root[data-rang="NC"] .couvtop .badgewrap .badge{width:auto;min-width:28cqw;white-space:nowrap;padding-left:0;padding-right:0;overflow:visible}
 .couvtop #qui .cAv{width:17.4cqw;height:17.4cqw;padding:1.1cqw!important;margin-left:5.3cqw}
-:root:not([data-rang="Prisme"]) .couvtop #qui .cAv{background-size:auto 26cqw!important;background-position:-5.3cqw 0!important;background-repeat:no-repeat!important}
+:root:not([data-rang="Prisme"]):not([data-rang="NC"]) .couvtop #qui .cAv{background-size:auto 26cqw!important;background-position:-5.3cqw 0!important;background-repeat:no-repeat!important}
+/* Non classé : la texture est un dégradé, il doit couvrir tout le rond (Sami, 01/12 : « le rond est coupé ») */
+:root[data-rang="NC"] .couvtop #qui .cAv{background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important}
 :root:not([data-rang="Prisme"]) .couvtop .badgewrap .badge{background-size:auto 26cqw!important;background-position:0 -16cqw!important;background-repeat:no-repeat!important}
 /* un seul reflet qui traverse l'anneau et la plaque en même temps (Sami, 21/11) */
 :root[data-brille] .couvtop .badgewrap .badge::after{background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%) no-repeat;
