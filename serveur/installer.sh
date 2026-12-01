@@ -129,6 +129,11 @@ print(f["rfilename"], f["lfs"]["sha256"], j["sha"])' "$MODELE_QUANT")
   echo "$MODELE_DEPOT $FICHIER $REV $SHA" > "$MODELE.ok"
 fi
 NC=$(nproc); TG=$(( NC > 2 ? NC - 1 : 1 ))
+# Points de reprise fréquents : le Résumé ML ne relit que ce qui a changé (01/12/2026, voir regler-ia.sh)
+AIDE_LLAMA=$(/opt/carnet-ia/llama-server --help 2>&1 || true); OPTS_MEMOIRE=""
+echo "$AIDE_LLAMA" | grep -q -- "--ctx-checkpoints" && OPTS_MEMOIRE="$OPTS_MEMOIRE --ctx-checkpoints 64"
+if echo "$AIDE_LLAMA" | grep -q -- "--checkpoint-min-step"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-min-step 256 -b 256 -ub 256"
+elif echo "$AIDE_LLAMA" | grep -q -- "--checkpoint-every-nb"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-every-nb 1 -b 256 -ub 256"; fi
 cat > /etc/systemd/system/carnet-ia.service <<CONF
 [Unit]
 Description=Carnet de Suivi : IA native (llama.cpp, local uniquement)
@@ -141,7 +146,7 @@ Group=carnetia
 # Réflexion du modèle coupée, une demande à la fois, contexte de 16 000 jetons (PDF de coaching).
 ExecStart=/opt/carnet-ia/llama-server -m $MODELE --host 127.0.0.1 --port 8091 --jinja --reasoning-budget 0 \\
   --parallel 1 --ctx-size 16384 --threads $TG --threads-batch $NC --flash-attn on \\
-  --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mlock --no-webui --metrics
+  --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mlock --no-webui --metrics $OPTS_MEMOIRE
 # L'app passe avant l'IA : l'IA prend ce qui reste du processeur.
 Nice=10
 CPUWeight=20
