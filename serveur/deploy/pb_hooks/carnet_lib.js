@@ -67,8 +67,11 @@ function appelNatif(systeme, texte, maxSortie, json) {
   let t = (((j.choices || [])[0] || {}).message || {}).content || "";
   t = String(t).replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   if (!t) throw new Error("réponse vide");
+  const tm = j.timings || {};
   return { texte: t, entree: (j.usage || {}).prompt_tokens || 0, sortie: (j.usage || {}).completion_tokens || 0,
-    moteur: "natif", secondes: Math.round((Date.now() - t0) / 1000) };
+    moteur: "natif", secondes: Math.round((Date.now() - t0) / 1000),
+    mesure: { total_s: Math.round((Date.now() - t0) / 100) / 10, lu: tm.prompt_n || 0, deja_lu: tm.cache_n || 0, lecture_s: Math.round((tm.prompt_ms || 0) / 100) / 10,
+      ecrit: tm.predicted_n || 0, ecriture_s: Math.round((tm.predicted_ms || 0) / 100) / 10 } };
 }
 
 // Point d'entrée unique : choisit le moteur.
@@ -265,6 +268,7 @@ function traiterTache(app, t) {
       t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
     if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
     journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
+    try { t.set("mesure", rep.mesure || null); } catch (_) {}
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
   } catch (err) {
     journalIA(app, t.getString("owner"), type, 0, 0, true);
@@ -303,7 +307,8 @@ function bilanNuit(app) {
 
 // Ce que l'app voit d'une demande : son état, et le résultat quand il est prêt.
 function tacheVue(t) {
-  return { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "" };
+  let mesure = null; try { mesure = JSON.parse(toString(t.get("mesure"))); } catch (_) {}
+  return { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "", mesure: mesure };
 }
 
 module.exports = { tacheVue, genererResumes, traiterFile, traiterTache, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };

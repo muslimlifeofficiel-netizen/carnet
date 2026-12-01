@@ -224,7 +224,7 @@
     // L'IA native lit dans une file sur le serveur : on suit la demande jusqu'au résultat.
     // Si l'app est fermée, le résultat attend sur le serveur et revient à la prochaine demande du mois.
     function attends(r, essai) {
-      if (r.etat === "fait") return { text: r.text, truncated: false };
+      if (r.etat === "fait") { window.__mesureIA = r.mesure || null; return { text: r.text, truncated: false }; }
       if (r.etat === "echec") return Promise.reject(err("unavailable", "L'IA n'a pas pu lire ton coaching. Réessaie plus tard."));
       if (opts.onText && essai === 0) opts.onText({ text: "", delta: "", attente: true });
       if (essai > 300) return Promise.reject(err("timeout", "Lecture toujours en cours. Reviens plus tard, le résultat t'attendra."));
