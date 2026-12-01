@@ -232,7 +232,7 @@
         return api("GET", "/api/carnet/ia/" + r.id).then(function (n) { return attends(n, essai + 1); });
       });
     }
-    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || (type === "point" ? 400 : 3000), json: !!opts.json, jour: jour }).then(function (r) {
+    return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || (type === "point" ? 400 : 3000), json: !!opts.json, jour: jour, nouveau: !!opts.nouveau }).then(function (r) {
       return attends(r, 0);
     }).then(function (r) {
       if (opts.onText) opts.onText({ text: r.text, delta: r.text });
