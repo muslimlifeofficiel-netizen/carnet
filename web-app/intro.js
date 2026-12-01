@@ -25,7 +25,8 @@
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
     "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
     ".ecran .renvoi{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.ecran button.lien{background:none;color:#DBAF42;width:auto;padding:6px 0;margin:0;font:600 14px -apple-system,Roboto,sans-serif}.ecran button.lien:disabled{color:#6E6A62;opacity:1}",
-    ".insc1{display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2A2416 0%,#0F0F0E 60%)}.insc1 .defil{flex:1;overflow-y:auto;padding:44px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px}.insc1 .tete p{color:#9A968D;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#DBAF42;font-weight:700}.insc1 .bloc{background:#171715;border:1px solid #2A2925;border-radius:16px;padding:16px;margin-bottom:14px}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#DBAF42;letter-spacing:.5px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box}.insc1 .choix{margin:0}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#8A867D;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #DBAF42;cursor:pointer;overflow:hidden;font-size:34px;color:#DBAF42}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%}",
+    ".insc1{display:flex;flex-direction:column;background:#FAF8F4;color:#141414}.insc1 .defil{flex:1;overflow-y:auto;padding:48px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px;color:#141414}.insc1 .tete p{color:#6E6B64;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#9A7212;font-weight:700}.insc1 .bloc{background:#fff;border:1px solid #E2DED6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px rgba(20,20,20,.04)}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#141414;letter-spacing:.3px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box;background:#FAF8F4;color:#141414;border:1px solid #D9D6CF;color-scheme:light}.insc1 input::placeholder{color:#A8A49B}.insc1 .choix{margin:0}.insc1 .choix button{background:#FAF8F4;color:#141414;border-color:#D9D6CF}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#6E6B64;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.insc1 .avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #B98716;cursor:pointer;overflow:hidden;font-size:34px;color:#B98716;background:#FAF8F4}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%;background:#141414;color:#fff}.insc1 .bas button:disabled{background:#D9D6CF;color:#8A867D;opacity:1}",
+    ".visite{position:fixed;inset:0;z-index:99995;opacity:0;transition:opacity .35s}.visite.on{opacity:1}.visite.sort{opacity:0}.vTrou{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(5,5,5,.82);transition:all .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}.vBulle{position:fixed;background:#FAF8F4;color:#141414;border-radius:16px;padding:16px 18px 14px;box-sizing:border-box;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;font-family:Archivo,Helvetica Neue,Arial,sans-serif}.vBulle.on{opacity:1;transform:none}.vNum{font-size:11px;letter-spacing:2px;color:#9A7212;font-weight:700;min-height:13px}.vBulle h4{margin:4px 0 6px;font-size:19px}.vBulle p{margin:0;font-size:14.5px;line-height:1.45;color:#3A3833}.vBas{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.vBas button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.vSuite{background:#141414;color:#fff;margin-left:auto}.vPasser{background:none;color:#6E6B64}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
   document.head.appendChild(css);
@@ -113,7 +114,7 @@
   }
   function ecranInscription(fini) {
     var r = { pseudo: "", genre: null, naissance: "", photo: null };
-    var e = el('<div class="ecran insc1"><div class="defil"><div class="tete"><div class="num">INSCRIPTION</div><h2>Faisons connaissance</h2><p>Quatre infos, et ton carnet est prêt.</p></div>'
+    var e = el('<div class="ecran insc1"><div class="defil"><div class="tete"><div class="num">INSCRIPTION</div><h2>Faisons connaissance</h2><p>Ton premier pas, avant de commencer.</p></div>'
       + '<div class="bloc"><label class="t" for="iPseudo">Ton pseudo</label><input id="iPseudo" maxlength="' + PSEUDO_MAX + '" autocomplete="nickname" placeholder="Ex. Abou Yahya"><div class="aide"><span>Visible au classement.</span><span id="nPseudo">0 / ' + PSEUDO_MAX + '</span></div></div>'
       + '<div class="bloc"><label class="t">Tu es</label><div class="choix"><button class="frere" data-g="frere">Un frère</button><button class="soeur" data-g="soeur">Une sœur</button></div><div class="aide"><span>Chacun son classement, séparé.</span></div></div>'
       + '<div class="bloc"><label class="t" for="iNaiss">Ta date de naissance</label><input id="iNaiss" type="date" max="' + new Date().toISOString().slice(0, 10) + '"><div class="aide"><span>Pour ta composition et ton métabolisme. Rien d\'autre.</span></div></div>'
@@ -162,39 +163,69 @@
     setTimeout(function () { $("iPseudo").focus(); }, 80);
   }
 
-  /* ---------- Tutoriel en slides ---------- */
-  function slides(genre) {
+  /* ---------- Tuto : visite guidée sur le vrai Carnet (Sami, 01/12/2026) ----------
+     Fondu au noir, un élément éclairé à la fois, à quoi il sert. On finit sur le premier pointage. */
+  function etapesVisite(genre) {
     var soeur = genre === "soeur";
     return [
-      ["Bienvenue", "Salam aleykoum.<br>Voici ton Carnet.", "<p>Ta santé, ton sport, ta nutrition.</p><p>Chaque jour.</p><p>Avec ton coach.</p>"],
-      ["Chaque jour", "Tu pointes.", "<p>Santé, sport, nutrition : bien, moyen ou mauvais.</p><p>30 secondes.</p><p>Tu ne pointes que le jour même. Ta série se construit jour après jour.</p>"],
-      ["Le vendredi", "Ton bilan.", soeur
-        ? "<p>Ton poids, tes réponses, ce que tu as à dire.</p><p>Aucune photo pour les sœurs.</p><p><b>En enregistrant ton bilan, ta fiche part à ton coach.</b></p>"
-        : "<p>Ton poids, tes 4 photos, tes réponses, ce que tu as à dire.</p><p><b>En enregistrant ton bilan, ta fiche part à ton coach.</b></p>"],
-      ["Ton coaching", "Dépose ton PDF.", "<p>Chaque mois, dépose ton coaching dans l'app.</p><p>Le Carnet le lit et en tire l'essentiel : ton objectif, tes calories, ton planning.</p>"],
-      ["Les rangs", "Ça se mérite.", "<p>Chaque jour pointé te donne des points.</p><p>De Wood à Prisme.</p><p>Ton rang ne redescend jamais.</p>"],
-      ["Ton corps", "Montre et balance.", "<p>Branche-les une fois.</p><p>Le Carnet lit tes pas, ton sommeil, ton cœur et ta composition.</p><p>Chaque jour, ton Résumé ML fait le point sur ta semaine.</p>"],
-      ["Tes données", "Sont à toi.", "<p>Seul ton coach les voit.</p><p>Aucun autre élève. Rien n'est vendu.</p><p>Les autres voient seulement ton étendard : pseudo, rang, points.</p>"],
-      ["Ta première mission", "Débloque ton rang.", "<ul><li>Choisis ton pseudo" + (soeur ? "" : " et ta photo") + "</li><li>Dépose ton coaching</li><li>Pointe aujourd'hui</li><li>Fais ton premier bilan vendredi</li></ul><p>Ton rang Wood arrive à ton premier pointage.</p>"]
+      { q: ".couv", t: "Ta couverture", p: "Ton pseudo, ton rang, tes points. Tu entres au classement à ton premier pointage." },
+      { q: ".action", t: "Ton pointage", p: "Chaque jour : santé, sport, nutrition. Bien, moyen ou mauvais. 30 secondes, le jour même." },
+      { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: soeur ? "Ton poids, tes réponses. En l'enregistrant, ta fiche part à ton coach." : "Ton poids, tes 4 photos, tes réponses. En l'enregistrant, ta fiche part à ton coach." },
+      { q: "#btnCoaching", t: "Ton coaching", p: "Dépose ton PDF chaque mois. Le Carnet en tire ton objectif, tes calories et ton planning." },
+      { q: "#iaCarte", t: "Le Résumé ML", p: "Chaque jour, le point sur ta semaine." },
+      { q: ".menu", t: "Tout le reste", p: "Ton carnet de sport, ta progression, tes hauts faits, ton calendrier et le classement." },
+      { q: ".action", t: "À toi", p: "Commence par ton premier pointage.", fin: true }
     ];
   }
   function tutoriel(fini) {
     var p = lire("carnet_profil") || {};
-    var S = slides(p.genre);
-    var e = el('<div class="ecran tuto"><button class="passer">Passer</button><div class="pistes"></div><div class="points"></div><div class="bas"><button id="bTuto">Suivant</button></div></div>');
-    var pistes = e.querySelector(".pistes"), pts = e.querySelector(".points");
-    S.forEach(function (s, i) {
-      pistes.appendChild(el('<section class="slide"><div class="num">' + String(i + 1).padStart(2, "0") + " · " + s[0].toUpperCase() + "</div><h3>" + s[1] + "</h3>" + s[2] + "</section>"));
-      pts.appendChild(document.createElement("i"));
-    });
-    document.body.appendChild(e);
-    function idx() { return Math.round(pistes.scrollLeft / pistes.clientWidth); }
-    function maj() { var i = idx(); pts.querySelectorAll("i").forEach(function (x, k) { x.classList.toggle("on", k === i); }); $("bTuto").textContent = i === S.length - 1 ? "C'est parti" : "Suivant"; }
-    pistes.addEventListener("scroll", function () { window.requestAnimationFrame(maj); });
-    function fermer() { ecrire("carnet_tuto_vu", { date: new Date().toISOString() }); e.remove(); fini && fini(); }
-    $("bTuto").onclick = function () { var i = idx(); if (i >= S.length - 1) fermer(); else pistes.scrollTo({ left: (i + 1) * pistes.clientWidth, behavior: "smooth" }); };
-    e.querySelector(".passer").onclick = fermer;
-    maj();
+    var E = etapesVisite(p.genre).filter(function (x) { return document.querySelector(x.q); });
+    if (!E.length) { ecrire("carnet_tuto_vu", { date: new Date().toISOString() }); fini && fini(); return; }
+    var v = el('<div class="visite"><div class="vTrou"></div><div class="vBulle"><div class="vNum"></div><h4></h4><p></p><div class="vBas"><button class="vPasser">Passer</button><button class="vSuite">Suivant</button></div></div></div>');
+    document.body.appendChild(v);
+    var trou = v.querySelector(".vTrou"), bulle = v.querySelector(".vBulle"), i = 0, cible = null;
+    function placer() {
+      if (!cible) return;
+      var r = cible.getBoundingClientRect(), m = 8, H = window.innerHeight, W = window.innerWidth;
+      trou.style.cssText = "top:" + (r.top - m) + "px;left:" + (r.left - m) + "px;width:" + (r.width + 2 * m) + "px;height:" + (r.height + 2 * m) + "px";
+      var bh = bulle.offsetHeight, bw = Math.min(360, W - 32), lx = Math.max(16, Math.min(W - bw - 16, r.left + r.width / 2 - bw / 2));
+      bulle.style.width = bw + "px"; bulle.style.left = lx + "px";
+      var dessous = r.bottom + m + 14, dessus = r.top - m - 14 - bh;
+      bulle.style.top = (dessous + bh < H - 12 ? dessous : dessus > 12 ? dessus : Math.max(12, H - bh - 16)) + "px";
+    }
+    function montrer() {
+      var x = E[i];
+      cible = document.querySelector(x.q);
+      bulle.classList.remove("on");
+      bulle.querySelector(".vNum").textContent = x.fin ? "" : (i + 1) + " / " + (E.length - 1);
+      bulle.querySelector("h4").textContent = x.t;
+      bulle.querySelector("p").textContent = x.p;
+      bulle.querySelector(".vSuite").textContent = x.fin ? "Pointer aujourd'hui" : "Suivant";
+      bulle.querySelector(".vPasser").hidden = !!x.fin;
+      var r = cible.getBoundingClientRect(), H = window.innerHeight;
+      var y = window.scrollY + r.top - Math.max(90, (H - r.height) / 2 - 80);
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      setTimeout(function () { placer(); bulle.classList.add("on"); }, 450);
+    }
+    function fermer(pointer) {
+      ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "visite" });
+      window.removeEventListener("resize", placer); window.removeEventListener("scroll", placer);
+      v.classList.add("sort"); setTimeout(function () { v.remove(); }, 300);
+      if (pointer) { var a = document.querySelector(".action"); if (a) a.click(); }
+      fini && fini();
+    }
+    window.addEventListener("resize", placer); window.addEventListener("scroll", placer, { passive: true });
+    v.querySelector(".vSuite").onclick = function () { if (E[i].fin) fermer(true); else { i++; montrer(); } };
+    v.querySelector(".vPasser").onclick = function () { fermer(false); };
+    requestAnimationFrame(function () { v.classList.add("on"); montrer(); });
+  }
+  // La visite attend que le Carnet soit affiché (fin de l'intro, accueil rendu).
+  function lancerVisite() {
+    var essais = 0, t = setInterval(function () {
+      var a = document.querySelector(".action");
+      var pret = a && a.getBoundingClientRect().height > 0 && !document.documentElement.classList.contains("mlIntro") && !document.querySelector(".ecran");
+      if (pret || ++essais > 60) { clearInterval(t); if (pret) setTimeout(function () { tutoriel(); }, 600); }
+    }, 250);
   }
   window.__tutorielML = tutoriel; // « Comment ça marche »
 
@@ -262,7 +293,7 @@
     function idx() { return Math.round(pistes.scrollLeft / Math.max(1, pistes.clientWidth)); }
     function maj() { var i = idx(); [].forEach.call(pts.children, function (p, k) { p.classList.toggle("on", k === i); }); $("bBv").textContent = i >= BIENVENUE.length - 1 ? "Commencer" : "Suivant"; }
     pistes.addEventListener("scroll", function () { window.requestAnimationFrame(maj); });
-    function fermer() { ecrire("carnet_bienvenue_vue", { date: new Date().toISOString() }); ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "bienvenue" }); e.remove(); fini && fini(); }
+    function fermer() { ecrire("carnet_bienvenue_vue", { date: new Date().toISOString() }); e.remove(); fini && fini(); }
     $("bBv").onclick = function () { var i = idx(); if (i >= BIENVENUE.length - 1) fermer(); else pistes.scrollTo({ left: (i + 1) * pistes.clientWidth, behavior: "smooth" }); };
     e.querySelector(".passer").onclick = fermer;
     maj();
@@ -277,7 +308,7 @@
     if (!lire("carnet_profil")) return ecranInscription(function () { suite(); });
     var A = lire("carnet_accord");
     if (!(A && A.sante && A.majeur)) return ecranAccord(suite);
-    if (!lire("carnet_tuto_vu")) return tutoriel();
+    if (!lire("carnet_tuto_vu")) return lancerVisite();
   }
   function demarrer() {
     if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) {
@@ -296,7 +327,7 @@
     var A = lire("carnet_accord") || (moi && moi.consentement);
     if (!(A && A.sante && A.majeur)) return true;
     if (!lire("carnet_profil") && !(moi && moi.genre)) return true;
-    return !lire("carnet_tuto_vu");
+    return false;
   }
   if (besoinIntro()) {
     var cache = document.createElement("style");
