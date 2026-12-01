@@ -391,11 +391,26 @@
       '<p class="cNom" id="cRazEtat"></p></div>';
     document.body.appendChild(raz);
     (window.claude&&window.claude.use?claude.use("user"):Promise.resolve(null)).then(function(u){
-      return u&&u.isOwner?u.isOwner():false}).then(function(o){if(o)$("cRazBtn").hidden=false}).catch(function(){});
+      return u&&u.isOwner?u.isOwner():false}).then(function(o){
+      // coach : remise à zéro pour retester ; élève : suppression du compte sur le serveur (Sami, 01/12)
+      var C=window.__connexionML;if(!(C&&C.connecte()))return;   // un seul bouton, le même pour tous (Sami, 01/12)
+      window.__razCoach=false;$("cRazBtn").hidden=false;
+      raz.querySelector("h2").textContent="Supprimer ton compte ?";raz.querySelector(".cNom").textContent="Ton compte et toutes tes données (journées, bilans, photos, points, coachings) seront effacés du serveur. C’est définitif. Pour revenir, il faudra demander à ton coach.";$("cRazOui").textContent="Oui, supprimer mon compte";
+    }).catch(function(){});
     $("cRazBtn").addEventListener("click",function(){raz.classList.add("on");$("cRazEtat").textContent=""});
     $("cRazNon").addEventListener("click",function(){raz.classList.remove("on")});
     $("cRazOui").addEventListener("click",async function(){
       var b=this;b.disabled=true;$("cRazNon").disabled=true;$("cRazEtat").textContent="Effacement…";
+      if(!window.__razCoach){
+        try{var S=JSON.parse(localStorage.getItem("carnet_session")||"null");
+          var R=await fetch("/api/carnet/supprimer",{method:"POST",headers:{Authorization:S&&S.token||""}});
+          if(!R.ok){var J=await R.json().catch(function(){return{}});throw new Error(J.message||"le serveur a refusé")}
+          try{Object.keys(localStorage).filter(function(k){return /^carnet/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+          $("cRazEtat").textContent="Ton compte est supprimé.";
+          setTimeout(function(){location.reload()},1500);
+        }catch(e){$("cRazEtat").innerHTML='<span class="cErr">Suppression impossible : '+esc(e.message||e)+'. Réessaie, ou écris à ton coach.</span>';b.disabled=false;$("cRazNon").disabled=false}
+        return;
+      }
       try{
         await capacites();if(!db||!uid)throw new Error("carnet non connecté");
         var snap=await db.collection("data/users/"+uid).get();

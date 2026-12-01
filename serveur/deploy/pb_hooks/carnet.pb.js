@@ -164,15 +164,19 @@ routerAdd("GET", "/api/carnet/moi", (e) => {
   return e.json(200, { coach: coach });
 }, $apis.requireAuth("users"));
 
-// Remise à zéro du profil par un coach, sur son propre compte, pour retester l'inscription (Sami, 01/12/2026).
-routerAdd("POST", "/api/carnet/raz", (e) => {
+// Suppression du compte par l'élève lui-même (un seul bouton pour tous ; le coach garde son accès) : tout part du serveur (Sami, 01/12/2026).
+// Journées, bilans, photos, PDF et résumés suivent par cascade (relation owner). L'adresse est retirée des accès :
+// pour revenir, l'élève doit être autorisé à nouveau par le coach.
+routerAdd("POST", "/api/carnet/supprimer", (e) => {
   if (!e.auth) throw new UnauthorizedError("Connexion requise.");
-  let coach = false;
-  try { const a = e.app.findFirstRecordByFilter("acces", "email = {:m}", { m: String(e.auth.email() || "").toLowerCase() }); coach = !!a.get("coach"); } catch (_) {}
-  if (!coach) throw new ForbiddenError("Réservé au coach.");
-  const u = e.app.findRecordById("users", e.auth.id);
-  ["pseudo", "genre", "naissance"].forEach((k) => { try { u.set(k, ""); } catch (_) {} });
-  try { u.set("consentement", null); } catch (_) {}
-  e.app.unsafeWithoutHooks().save(u);
-  return e.json(200, { ok: true, user: u });
+  const email = String(e.auth.email() || "").toLowerCase();
+  let a = null;
+  try { a = e.app.findFirstRecordByFilter("acces", "email = {:m}", { m: email }); } catch (_) {}
+  const coach = !!(a && a.get("coach")); // le coach garde son accès pour pouvoir se réinscrire
+  e.app.runInTransaction((tx) => {
+    const u = tx.findRecordById("users", e.auth.id);
+    tx.delete(u);
+    if (a && !coach) { try { tx.delete(tx.findRecordById("acces", a.id)); } catch (_) {} }
+  });
+  return e.json(200, { ok: true });
 }, $apis.requireAuth("users"));
