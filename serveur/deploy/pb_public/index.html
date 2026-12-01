@@ -1962,6 +1962,18 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       })).then(function(a){ var B = {}; a.forEach(function(p){ if (p[1]) B[p[0]] = p[1]; }); return B; });
       return ac.__sfx;
     }
+    // Déverrouillage du son au premier toucher (Sami, 01/12 : « il n'y a pas le son dans le passage de grade »).
+    // Les navigateurs refusent un contexte audio créé hors d'un geste ; l'animation arrive après l'enregistrement, donc hors geste.
+    function deverrouille(){
+      try {
+        if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        var b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource(); s.buffer = b; s.connect(actx.destination); s.start(0);
+        charge(actx);
+      } catch(e){}
+      if (actx && actx.state === "running"){ ["pointerdown","touchend","click","keydown"].forEach(function(t){ document.removeEventListener(t, deverrouille, true); }); }
+    }
+    ["pointerdown","touchend","click","keydown"].forEach(function(t){ document.addEventListener(t, deverrouille, true); });
     // ── bruitages synthétisés (même code pour l'app et pour l'export audio) ──
     function sons(ac, t0, solo, mode, B){
       // Sound design « épique » : impacts graves saturés, chocs de métal, coups d'épée (aucune musique)
