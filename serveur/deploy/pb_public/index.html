@@ -388,7 +388,7 @@ h2{font-family:var(--corps);font-size:12px;letter-spacing:.12em;text-transform:u
 :root[data-rang="Prisme"] :is(.enregistrer,.rappel b){background-size:200% 100%!important;animation:defile 3s linear infinite}
 :root[data-brille] .enregistrer:not(:disabled)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);transform:translateX(-130%);animation:eclat 3.4s ease-in-out infinite}
 /* Menu du tableau de bord en grille de tuiles (Sami, 21/11) */
-.menu .ligne[data-va="histo"]{display:none!important}
+.menu .ligne[data-va="histo"],.menu .ligne[data-va="suivi"]{display:none!important}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;border:0;box-shadow:none;overflow:visible;border-radius:0}
 .menu .ligne,.menu .ligne:first-of-type{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:7px;padding:13px 6px 12px;
   border:1px solid var(--rule);border-radius:12px;background:var(--surface);box-shadow:var(--ombre);min-width:0}
@@ -1187,7 +1187,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     <button type="button" class="ligne" data-va="sport"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></span><span class="tx"><span class="t">Carnet de sport</span><span class="s">Mes séances</span></span><span class="fl">›</span></button>
     <button type="button" class="ligne" data-va="suivi"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg></span><span class="tx"><span class="t">Progression</span><span class="s">28 jours · rangs</span></span><span class="fl">›</span></button>
     <button type="button" class="ligne" data-va="hf"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a2.5 2.5 0 0 0 3 4M16 6h3a2.5 2.5 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5v3h-5Z"/></svg></span><span class="tx"><span class="t">Hauts faits</span><span class="s" id="sHF">—</span></span><span class="fl">›</span></button>
-    <button type="button" class="ligne" data-va="cal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="tx"><span class="t">Calendrier</span><span class="s">Le mois · rappel</span></span><span class="fl">›</span></button>
+    <button type="button" class="ligne" data-va="cal"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="tx"><span class="t">Calendrier</span><span class="s">Le mois · progression · rangs</span></span><span class="fl">›</span></button>
     <button type="button" class="ligne" data-va="histo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="tx"><span class="t">Historique</span><span class="s" id="sHisto">—</span></span><span class="fl">›</span></button>
   </div>
   </div>
@@ -1343,7 +1343,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       <div class="calres" id="calRes"></div>
     </section>
 
-    <section class="carte">
+    <section class="carte" hidden><!-- Mon agenda : ne marchait que dans claude.ai, retiré (Sami, 01/12) -->
       <h2 id="agTitre">Mon agenda</h2>
       <div id="agenda"><div class="vide">Connexion à Google Agenda…</div></div>
     </section>
@@ -3776,9 +3776,10 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     else if (vue==="sport") rendSport();
     else if (vue==="histo"){ rendArchives(); rendJournal(); }
     else if (vue==="hf") rendHF();
-    else if (vue==="cal"){ rendCal(); rendRappel(); rendAgenda(); rendRappelEtat(); rendArchives(); rendJournal(); if (mcp && !stopMois) suivreMois(); }
+    else if (vue==="cal"){ rendCal(); rendSuivi(); rendRappel(); rendAgenda(); rendRappelEtat(); rendArchives(); rendJournal(); if (mcp && !stopMois) suivreMois(); }
   }
   function aller(v){
+    if (v==="suivi") v = "cal";
     vue = v;
     Object.keys(VUES).forEach(function(k){ $(VUES[k]).hidden = (k!==v); });
     if (v==="jour" && cleJour!==aujKey) choisirJour(aujKey);
@@ -3848,6 +3849,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   // Historique fusionné dans Calendrier (Sami, 21/11) : les bilans et le journal passent sous le calendrier
   (function(){ var vh = $("vueHisto"), vc = $("vueCal"); if (!vh || !vc) return;
     [].slice.call(vh.querySelectorAll(":scope > section")).forEach(function(s){ vc.appendChild(s); }); })();
+  // Progression fusionnée dans Calendrier (Sami, 01/12) : les 28 jours, la répartition et les grades passent juste sous le mois
+  (function(){ var vs = $("vueSuivi"), vc = $("vueCal"); if (!vs || !vc) return; var mois = vc.querySelector(":scope > section");
+    [].slice.call(vs.querySelectorAll(":scope > section")).reverse().forEach(function(s){ mois.after(s); }); })();
 
   // ───── démarrage ─────
   rendTete(); rendSemaine(); rendPointage(); chargeBilan(); rendAccueil();
