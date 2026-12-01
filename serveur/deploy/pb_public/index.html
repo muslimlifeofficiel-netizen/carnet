@@ -528,6 +528,8 @@ button.jcase .pfpastille{position:absolute;overflow:hidden;isolation:isolate}
 .hfit button.sup.arme{color:#fff;background:var(--ko);border-color:var(--ko)}
 /* Journée parfaite (Sami, 21/11) : message animé au pointage + pastille sur les jours parfaits, texture du rang */
 .pfzone{text-align:center;margin:4px 0 2px}
+/* Perfect au-dessus de la date (Sami, 01/12) : bien visible, posé sur un trait */
+.pfzone.pfhaut{position:relative;margin:-2px 0 16px;padding-bottom:14px}.pfzone.pfhaut::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--rule),transparent)}.pfzone.pfhaut .pftag{font-size:12.5px;padding:9px 18px;gap:8px}.pfzone.pfhaut .pftag svg{width:14px;height:14px}
 .pftag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   padding:5px 12px;border-radius:99px;background:var(--tex);color:var(--tex-ink);animation:pfApparait .45s cubic-bezier(.2,.9,.3,1.3) both}
 .pftag svg{width:12px;height:12px;flex:none}
@@ -1199,11 +1201,11 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     </section>
 
     <section class="carte">
+      <div class="pfzone pfhaut" id="parfait" hidden aria-live="polite"></div>
       <h2 id="titreJour">Aujourd'hui</h2>
       <div id="axes"></div>
       <style>.etj{margin:0 0 9px;padding:11px 12px 12px;border-radius:9px;background:var(--surface)}.etjT{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.etjL+.etjL{margin-top:10px}.etjN{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;margin-bottom:7px;color:var(--ink)}.etjC{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.etjC button{font:inherit;font-size:10.5px;font-weight:600;padding:9px 2px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:7px;line-height:1.15}.etjC button[aria-pressed="true"]{background:var(--rang,var(--accent));color:#fff;border-color:transparent;text-shadow:0 1px 2px rgba(0,0,0,.4)}.etjF{display:flex;gap:4px;align-items:flex-end}.etjF button,.etjF button[aria-pressed="true"]{flex:none;width:46px;height:50px;padding:4px;background:none;border:0;display:flex;align-items:flex-end;justify-content:center}.etjF button[data-n="1"] svg{width:19px;height:19px}.etjF button[data-n="2"] svg{width:24px;height:24px}.etjF button[data-n="3"] svg{width:30px;height:30px}.etjF button[data-n="4"] svg{width:36px;height:36px}.etjF button[data-n="5"] svg{width:42px;height:42px}.etjF svg{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;transition:transform .15s,fill .15s,stroke .15s}.etjF button.on svg{fill:var(--rang,#E6D3FF);stroke:color-mix(in srgb,var(--rang,#E6D3FF) 55%,#fff);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rang,#E6D3FF) 60%,transparent))}.etjF button:active svg{transform:scale(1.15)}.etjF svg{overflow:visible;stroke-linejoin:miter!important;stroke-miterlimit:12}.etjF svg path{vector-effect:non-scaling-stroke;stroke-width:2.2px}.etjF svg path+path{stroke:none!important;fill:none!important}.etjF button.on svg path{fill:url(#flG)}</style>
       <div id="etatsJour" class="etj"></div>
-      <div class="pfzone" id="parfait" hidden aria-live="polite"></div>
 
       <label class="champ" for="note">
         <span class="lbl">La journée en quelques mots</span>
