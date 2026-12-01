@@ -200,3 +200,14 @@ onBootstrap((e) => {
     }
   } catch (err) { console.log("remise en file IA : " + err); }
 });
+
+// Annuler ses lectures d'IA en attente ou en cours (coaching, séances) : l'élève a quitté l'app (Sami, 01/12/2026).
+// Une lecture déjà commencée finit son calcul sur le processeur, mais son résultat est jeté et elle n'est jamais relancée.
+routerAdd("POST", "/api/carnet/ia/annuler", (e) => {
+  if (!e.auth) throw new UnauthorizedError("Connexion requise.");
+  let n = 0;
+  for (const t of e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type != 'point' && (etat = 'attente' || etat = 'en_cours')", "", 50, 0, { o: e.auth.id })) {
+    t.set("etat", "echec"); t.set("resultat", "annulé : l'élève a quitté l'app"); t.set("texte", ""); e.app.save(t); n++;
+  }
+  return e.json(200, { annulees: n });
+}, $apis.requireAuth("users"));

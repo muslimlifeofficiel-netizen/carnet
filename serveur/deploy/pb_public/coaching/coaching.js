@@ -49,6 +49,12 @@
 
 
   var enCours=false;
+  // Lecture du coaching arrêtée si l'élève quitte l'app (Sami, 01/12) : à l'ouverture, les lectures laissées en route sont annulées ;
+  // en quittant pendant une lecture, elle est annulée aussi.
+  function annulerLectures(){try{var S=JSON.parse(localStorage.getItem("carnet_session")||"null");if(!S||!S.token)return;
+    fetch("/api/carnet/ia/annuler",{method:"POST",headers:{Authorization:S.token},keepalive:true}).catch(function(){})}catch(e){}}
+  if(window.CARNET_SERVEUR_ACTIF)annulerLectures();
+  window.addEventListener("pagehide",function(){if(enCours)annulerLectures()});
   function ouvrirModal(){
     $("cDepot").hidden=false;$("cRes").hidden=true;$("cAtt").style.display="none";
     modal.classList.add("on");document.documentElement.classList.add("cBloque");

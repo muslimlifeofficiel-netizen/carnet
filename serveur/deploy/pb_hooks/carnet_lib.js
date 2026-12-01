@@ -267,10 +267,12 @@ function traiterTache(app, t) {
     const rep = appelIA(t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
       t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
     if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
+    try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; } // annulée pendant le calcul (l'élève a quitté l'app)
     journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
     try { t.set("mesure", rep.mesure || null); } catch (_) {}
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
   } catch (err) {
+    try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; }
     journalIA(app, t.getString("owner"), type, 0, 0, true);
     if (t.getInt("essais") < 2) { t.set("etat", "attente"); app.save(t); return; } // une seconde chance
     t.set("etat", "echec"); t.set("texte", ""); app.save(t);
