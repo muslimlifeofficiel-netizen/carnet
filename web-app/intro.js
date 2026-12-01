@@ -306,7 +306,7 @@
 
   /* ---------- Bienvenue : 5 pages avant la connexion (Sami, 30/11) ---------- */
   var BIENVENUE = [
-    ["Bienvenue", "<span class=\"ar\">السلام عليكم ورحمة الله وبركاته</span>", "<p>Voici ton Carnet de Suivi !</p><p>La fusion des meilleures apps santé, tout en un.</p><p>Ta santé, ton sport et ta nutrition, enfin lisibles au même endroit.</p>", true],
+    ["Bienvenue", "<span class=\"ar\">السلام عليكم ورحمة الله وبركاته</span>", "<p>Bienvenue dans ton Carnet de Suivi !</p><p>La fusion des meilleures apps santé, tout en un.</p><p>Ta santé, ton sport et ta nutrition, enfin lisibles au même endroit.</p><p>Et ton coach avance avec toi, semaine après semaine.</p>", true],
     ["Engagement", "Ici, tu tiens ta parole", "<p>Chaque jour, tu fais ton pointage. C'est ce qui t'oblige à rester discipliné, même quand la motivation baisse.</p><p>Et d'un coup d'œil, tu vois comment s'est passée chacune de tes journées.</p>", false, "pointage"],
     ["Le vendredi", "Chaque vendredi, ton bilan", "<p>Le vendredi, tu fais le point sur ta semaine. Tu vois ton évolution, et chaque bilan reste écrit dans l'app.</p><p>Ta fiche part automatiquement à ton coach, tu n'as rien à envoyer.</p>", false, "bilan"],
     ["Tout se mérite", "Chaque effort te rapporte", "<p>Tout ce que tu fais te rapporte des points !</p><p>Plus tu en gagnes, plus ton rang monte. Ton app change avec toi, et tu grimpes au classement.</p>", false, "rangs"],
