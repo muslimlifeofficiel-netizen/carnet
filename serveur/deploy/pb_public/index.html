@@ -3645,8 +3645,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     $("iaSem").textContent = a ? "Résumé du "+joliDate(a.jour) : "Un point sur tout ton parcours, chaque jour";
     if (!aDesDonnees()){ $("iaCorps").innerHTML = '<p class="iaq">Rien à lire pour l\'instant. Pointe ta première journée.</p>'; $("iaBtn").hidden = true; return; }
     $("iaBtn").hidden = false; // bouton remis pour rafraîchir le point (Sami, 01/12) ; grisé après 5 points dans la journée
-    var nIA = pointsDuJour(); $("iaBtn").disabled = iaEnCours || nIA >= 5;
-    if (nIA >= 5) $("iaBtn").textContent = "Reviens demain";
+    var nIA = pointsDuJour(), MAXIA = 1e9; // illimité pendant les réglages de vitesse (Sami, 01/12) ; remettre 5 ensuite
+    $("iaBtn").disabled = iaEnCours || nIA >= MAXIA;
+    if (nIA >= MAXIA) $("iaBtn").textContent = "Reviens demain";
     $("iaBtn").textContent = (a && a.jour===aujKey) ? "Refaire le point" : "Faire le point";
     if (!a){ $("iaCorps").innerHTML = '<p class="iaq">Pas encore de point.</p>'; return; }
     var h = '', ap = a.apercu || (typeof a.resume==="string" ? a.resume : "") || "";
@@ -3667,7 +3668,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   // silencieux : point préparé en arrière-plan après un pointage ou un bilan (Sami, 01/12) ; ne compte pas dans les 5 du bouton
   function faireLePoint(silencieux){
     silencieux = silencieux === true;
-    if (iaEnCours || !aDesDonnees() || (!silencieux && pointsDuJour() >= 5)) return;
+    if (iaEnCours || !aDesDonnees() || (!silencieux && pointsDuJour() >= 1e9)) return; // illimité pendant les réglages (01/12)
     iaEnCours = true; $("iaBtn").disabled = true; $("iaEtat").textContent = ""; $("iaRef").hidden = false; // « Réflexion… » à côté du bouton (Sami, 01/12)
     claude.use("sample").then(function(sample){
       if (!sample) throw {code:"not_granted"};
