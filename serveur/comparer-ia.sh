@@ -42,7 +42,14 @@ import json, re, sys, time, urllib.request
 nom, index = sys.argv[1], sys.argv[2]
 html = open(index, encoding="utf8").read()
 m = re.search(r"var CONSIGNES_IA = \[(.*?)\]\.join", html, re.S)
-consigne = "\n".join(json.loads("[" + m.group(1).strip().rstrip(",") + "]")) if m else "Tu écris le point du jour d'un élève, en JSON {apercu, resume, conseil}."
+def elements(corps):  # une chaîne JavaScript par ligne, entre "…" ou '…'
+    out = []
+    for l in corps.split("\n"):
+        l = l.strip().rstrip(",").strip()
+        if l.startswith('"'): out.append(json.loads(l))
+        elif l.startswith("'") and l.endswith("'"): out.append(l[1:-1])
+    return out
+consigne = "\n".join(elements(m.group(1))) if m else "Tu écris le point du jour d'un élève, en JSON {apercu, resume, conseil}."
 fixe = [
  "Début du parcours : 2026-10-01.",
  "COACHING EN COURS (version 2, déposé le 2026-11-15) : le plan du coach",
