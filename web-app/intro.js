@@ -26,6 +26,7 @@
     "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
     ".ecran .renvoi{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.ecran button.lien{background:none;color:#DBAF42;width:auto;padding:6px 0;margin:0;font:600 14px -apple-system,Roboto,sans-serif}.ecran button.lien:disabled{color:#6E6A62;opacity:1}",
     ".insc1{display:flex;flex-direction:column;background:#FAF8F4;color:#141414}.insc1 .defil{flex:1;overflow-y:auto;padding:48px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px;color:#141414}.insc1 .tete p{color:#6E6B64;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#9A7212;font-weight:700}.insc1 .bloc{background:#fff;border:1px solid #E2DED6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px rgba(20,20,20,.04)}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#141414;letter-spacing:.3px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box;background:#FAF8F4;color:#141414;border:1px solid #D9D6CF;color-scheme:light}.insc1 input::placeholder{color:#A8A49B}.insc1 .choix{margin:0}.insc1 .choix button{background:#FAF8F4;color:#141414;border-color:#D9D6CF}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#6E6B64;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.insc1 .avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #B98716;cursor:pointer;overflow:hidden;font-size:34px;color:#B98716;background:#FAF8F4}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%;background:#141414;color:#fff}.insc1 .bas button:disabled{background:#D9D6CF;color:#8A867D;opacity:1}",
+    "html.mlPremier #vueJour .retour{visibility:hidden}",
     ".visite{position:fixed;inset:0;z-index:99995;opacity:0;transition:opacity .35s}.visite.on{opacity:1}.visite.sort{opacity:0}.vTrou{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(5,5,5,.82);transition:all .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}.vBulle{position:fixed;background:#FAF8F4;color:#141414;border-radius:16px;padding:16px 18px 14px;box-sizing:border-box;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;font-family:Archivo,Helvetica Neue,Arial,sans-serif}.vBulle.on{opacity:1;transform:none}.vNum{font-size:11px;letter-spacing:2px;color:#9A7212;font-weight:700;min-height:13px}.vBulle h4{margin:4px 0 6px;font-size:19px}.vBulle p{margin:0;font-size:14.5px;line-height:1.45;color:#3A3833}.vBas{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.vBas button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.vSuite{background:#141414;color:#fff;margin-left:auto}.vPasser{background:none;color:#6E6B64}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
@@ -177,9 +178,9 @@
       { q: ".action", t: "À toi", p: "Commence par ton premier pointage.", fin: true }
     ];
   }
-  function tutoriel(fini) {
-    var p = lire("carnet_profil") || {};
-    var E = etapesVisite(p.genre).filter(function (x) { return document.querySelector(x.q); });
+  function tutoriel(fini, etapes) {
+    var p = lire("carnet_profil") || {}, mot = !!etapes;
+    var E = (etapes || etapesVisite(p.genre)).filter(function (x) { return document.querySelector(x.q); });
     if (!E.length) { ecrire("carnet_tuto_vu", { date: new Date().toISOString() }); fini && fini(); return; }
     var v = el('<div class="visite"><div class="vTrou"></div><div class="vBulle"><div class="vNum"></div><h4></h4><p></p><div class="vBas"><button class="vPasser">Passer</button><button class="vSuite">Suivant</button></div></div></div>');
     document.body.appendChild(v);
@@ -197,27 +198,59 @@
       var x = E[i];
       cible = document.querySelector(x.q);
       bulle.classList.remove("on");
-      bulle.querySelector(".vNum").textContent = x.fin ? "" : (i + 1) + " / " + (E.length - 1);
+      bulle.querySelector(".vNum").textContent = x.num != null ? x.num : x.fin ? "" : (i + 1) + " / " + (E.length - 1);
       bulle.querySelector("h4").textContent = x.t;
       bulle.querySelector("p").textContent = x.p;
-      bulle.querySelector(".vSuite").textContent = x.fin ? "Pointer aujourd'hui" : "Suivant";
-      bulle.querySelector(".vPasser").hidden = !!x.fin;
+      bulle.querySelector(".vSuite").textContent = x.fin ? (x.bouton || "Pointer aujourd'hui") : "Suivant";
+      bulle.querySelector(".vPasser").hidden = !!x.fin || mot;
       var r = cible.getBoundingClientRect(), H = window.innerHeight;
       var y = window.scrollY + r.top - Math.max(90, (H - r.height) / 2 - 80);
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       setTimeout(function () { placer(); bulle.classList.add("on"); }, 450);
     }
     function fermer(pointer) {
-      ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "visite" });
+      if (!mot) ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "visite" });
+      if (pointer && !mot) { ecrire("carnet_mot_fin", { attente: true }); guetterPremierRang(); }
       window.removeEventListener("resize", placer); window.removeEventListener("scroll", placer);
       v.classList.add("sort"); setTimeout(function () { v.remove(); }, 300);
-      if (pointer) { var a = document.querySelector(".action"); if (a) a.click(); }
       fini && fini();
     }
     window.addEventListener("resize", placer); window.addEventListener("scroll", placer, { passive: true });
-    v.querySelector(".vSuite").onclick = function () { if (E[i].fin) fermer(true); else { i++; montrer(); } };
-    v.querySelector(".vPasser").onclick = function () { fermer(false); };
+    v.querySelector(".vSuite").onclick = function () { if (E[i].fin) fermer(!mot); else { i++; montrer(); } };
+    v.querySelector(".vPasser").onclick = function () { if (mot) return fermer(false); i = E.length - 1; montrer(); }; // le premier pointage est obligatoire (Sami, 01/12)
     requestAnimationFrame(function () { v.classList.add("on"); montrer(); });
+  }
+  // Après le premier pointage et l'animation du rang Wood : retour au tableau de bord et dernier mot (Sami, 01/12/2026).
+  function guetterPremierRang() {
+    var M = lire("carnet_mot_fin");
+    if (!M || !M.attente || window.__guetMot) return;
+    window.__guetMot = true;
+    var vu = false, debut = Date.now();
+    document.documentElement.classList.add("mlPremier");
+    var a0 = document.querySelector(".action");
+    if (a0 && !document.querySelector("#vueJour:not([hidden])")) a0.click();
+    var t = setInterval(function () {
+      var ru = document.querySelector(".ru");
+      var ouvert = ru && !ru.hidden && getComputedStyle(ru).display !== "none";
+      if (ouvert) vu = true;
+      // jour pointé sans nouvelle animation (rang déjà acquis) : pas de mot, on arrête d'attendre
+      var etat = document.getElementById("etat");
+      if (!vu && etat && /^Journée enregistrée/.test(etat.textContent) && Date.now() - debut > 8000) { clearInterval(t); window.__guetMot = false; document.documentElement.classList.remove("mlPremier"); ecrire("carnet_mot_fin", { attente: false }); return; }
+      if (vu && !ouvert) {
+        clearInterval(t); window.__guetMot = false;
+        document.documentElement.classList.remove("mlPremier");
+        ecrire("carnet_mot_fin", { attente: false, date: new Date().toISOString() });
+        var r = document.querySelector("#vueJour:not([hidden]) .retour");
+        if (r) r.click();
+        setTimeout(function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          tutoriel(null, [
+            { q: ".couv", num: "PREMIER POINTAGE", t: "Waw, tu es passé rang Wood, ma chaa Allah !", p: "Ta série commence aujourd'hui. Chaque jour pointé te rapproche du rang suivant." },
+            { q: ".couv", fin: true, num: "", t: "Voilà, tu connais les bases.", p: "Pour le reste, à toi de découvrir. Profite bien.", bouton: "Bismillah" }
+          ]);
+        }, 700);
+      }
+    }, 300);
   }
   // La visite attend que le Carnet soit affiché (fin de l'intro, accueil rendu).
   function lancerVisite() {
@@ -309,6 +342,7 @@
     var A = lire("carnet_accord");
     if (!(A && A.sante && A.majeur)) return ecranAccord(suite);
     if (!lire("carnet_tuto_vu")) return lancerVisite();
+    guetterPremierRang();
   }
   function demarrer() {
     if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) {
