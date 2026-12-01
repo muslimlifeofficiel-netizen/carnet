@@ -175,7 +175,7 @@
       ["Les rangs", "Ça se mérite.", "<p>Chaque jour pointé te donne des points.</p><p>De Wood à Prisme.</p><p>Ton rang ne redescend jamais.</p>"],
       ["Ton corps", "Montre et balance.", "<p>Branche-les une fois.</p><p>Le Carnet lit tes pas, ton sommeil, ton cœur et ta composition.</p><p>Chaque jour, ton Résumé ML fait le point sur ta semaine.</p>"],
       ["Tes données", "Sont à toi.", "<p>Seul ton coach les voit.</p><p>Aucun autre élève. Rien n'est vendu.</p><p>Les autres voient seulement ton étendard : pseudo, rang, points.</p>"],
-      ["Ta première mission", "Débloque ton rang.", "<ul><li>Choisis ton pseudo" + (soeur ? "" : " et ta photo") + "</li><li>Dépose ton coaching</li><li>Pointe aujourd'hui</li><li>Fais ton premier bilan vendredi</li></ul><p>Tout fait : rang Wood.</p>"]
+      ["Ta première mission", "Débloque ton rang.", "<ul><li>Choisis ton pseudo" + (soeur ? "" : " et ta photo") + "</li><li>Dépose ton coaching</li><li>Pointe aujourd'hui</li><li>Fais ton premier bilan vendredi</li></ul><p>Ton rang Wood arrive à ton premier pointage.</p>"]
     ];
   }
   function tutoriel(fini) {

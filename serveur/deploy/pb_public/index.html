@@ -1467,7 +1467,8 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     var pc = {gain:0, perte:0}; try { if (window.__pactesPtsML) pc = window.__pactesPtsML() || pc; } catch(e){}
     var brut = tj+tb+th+pc.gain, net = brut-pc.perte;
     if (pc.perte){ try { var gB = gradeDe(brut).grade; if (gB && gB.jours && net < gB.jours) net = gB.jours; } catch(e){} }
-    return {par:par, jours:tj, bilans:tb, hf:th, pacte:pc.gain-pc.perte, total:Math.max(0, net), nbJours:cles.length};
+    // sans rang tant qu'aucun jour n'est pointé (Sami, 01/12) : les points des bilans, hauts faits et pactes comptent dès le premier pointage
+    return {par:par, jours:tj, bilans:tb, hf:th, pacte:pc.gain-pc.perte, total:cles.length ? Math.max(0, net) : 0, nbJours:cles.length};
   }
   function estParfait(j){ return !!(j && j.sante==="bien" && j.sport==="bien" && j.nutrition==="bien"); }
   var PF_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z" fill="currentColor"/></svg>';
