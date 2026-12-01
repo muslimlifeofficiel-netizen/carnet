@@ -188,3 +188,14 @@ routerAdd("POST", "/api/carnet/supprimer", (e) => {
   });
   return e.json(200, { ok: true });
 }, $apis.requireAuth("users"));
+
+// Au démarrage du serveur, aucune demande d'IA ne peut être en cours : celles restées « en cours »
+// (serveur relancé pendant une lecture, par exemple à une mise à jour) repartent dans la file (01/12/2026).
+onBootstrap((e) => {
+  e.next();
+  try {
+    for (const c of ["ia_taches", "resumes"]) {
+      for (const r of e.app.findRecordsByFilter(c, "etat = 'en_cours'", "", 200, 0)) { r.set("etat", "attente"); e.app.save(r); }
+    }
+  } catch (err) { console.log("remise en file IA : " + err); }
+});
