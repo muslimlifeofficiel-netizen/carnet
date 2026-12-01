@@ -105,6 +105,18 @@
     return out;
   }
 
+  // texte envoyé à l'IA : sans les pages qui ne parlent pas de l'élève (Sami, 01/12)
+  // page presque vide (couverture, séparation) : sautée ; recette : son titre et ses calories seulement
+  var PAGE_DEBUT=8; // les pages 1 à 7 (intro) ne servent pas à l'IA (Sami, 01/12)
+  function texteUtile(texte){
+    return texte.split("\n=== PAGE ").map(function(bloc,i){
+      if(!i)return bloc;var nl=bloc.indexOf("\n"),tete=bloc.slice(0,nl),corps=bloc.slice(nl+1);
+      if(parseInt(tete,10)<PAGE_DEBUT)return null;
+      if(corps.replace(/\s|\|/g,"").length<120)return null;
+      if(/ingr[ée]dients?/i.test(corps)&&/pr[ée]paration|instructions|[ée]tapes/i.test(corps)){
+        var l=corps.split("\n");corps=l.slice(0,2).concat(l.slice(2).filter(function(x){return /kcal|calorie|portion|personne/i.test(x)})).join("\n")}
+      return "\n=== PAGE "+tete+"\n"+corps}).filter(function(x){return x!==null}).join("")}
+
   // texte brut d'un coaching déjà déposé, pour le carnet de sport (Sami, 22/11)
   window.__texteCoachingML=async function(pdfId){var r=await fetch("/_blob/"+pdfId);if(!r.ok)throw new Error("PDF introuvable");var pdf=await ouvrePdf(new Uint8Array(await r.arrayBuffer()));return lireTexte(pdf,function(){})};
 
@@ -191,7 +203,7 @@
       m.pages=pdf.numPages;m.caracteres=texte.length;m.lecture_ms=Math.round(performance.now()-t);
       if(!sample)throw new Error("L’IA n’est pas disponible : ouvre le Carnet dans claude.ai, connecté.");
       t=performance.now();
-      var rep=await sample(CONSIGNE+"\n\nTEXTE DU PDF :\n"+texte,{modelTier:"default"});
+      var utile=texteUtile(texte);m.caracteres_ia=utile.length;var rep=await sample(CONSIGNE+"\n\nTEXTE DU PDF :\n"+utile,{modelTier:"default"});
       m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
       var out=parseJSON(rep.text),infos=out.infos||out,resume=out.resume||null;
       if(assets){
