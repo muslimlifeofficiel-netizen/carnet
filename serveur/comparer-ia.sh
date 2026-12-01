@@ -12,10 +12,10 @@ mkdir -p "$DOSSIER"
 NC=$(nproc)
 
 # dépôt | fichier : modèles libres, petits, en français
+# 2e tour (01/12) : même famille que le modèle actuel, plus petits (le 1er tour : Qwen3 1.7B et 4B, LFM2.5 1.2B)
 MODELES=(
-  "bartowski/Qwen_Qwen3-1.7B-GGUF|Qwen_Qwen3-1.7B-Q4_K_M.gguf"
-  "bartowski/Qwen_Qwen3-4B-GGUF|Qwen_Qwen3-4B-Q4_K_M.gguf"
-  "LiquidAI/LFM2.5-1.2B-Instruct-GGUF|LFM2.5-1.2B-Instruct-Q4_0.gguf"
+  "bartowski/Qwen_Qwen3.5-2B-GGUF|Qwen_Qwen3.5-2B-Q4_K_M.gguf"
+  "bartowski/Qwen_Qwen3.5-0.8B-GGUF|Qwen_Qwen3.5-0.8B-Q8_0.gguf"
 )
 
 telecharge() { # $1 dépôt, $2 fichier : empreinte SHA-256 lue chez Hugging Face, vérifiée
