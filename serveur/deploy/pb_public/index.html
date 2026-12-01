@@ -2863,6 +2863,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       if (gApres !== gAvant && gApres.cle !== "NC") setTimeout(function(){ RangUp.jouer(gApres); }, 250);
       $("etat").textContent = "Journée enregistrée · +"+gain+" point"+(gain>1?"s":"")+".";
       try { window.__toastML && window.__toastML("Journée pointée", "+"+gain+" point"+(gain>1?"s":"")); } catch(e){}
+      try { window.__pointArrierePlanML && window.__pointArrierePlanML(); } catch(e){}
       rendTete(); rendSemaine(); rendPointage();
       rendVue();
       setTimeout(function(){ if(/^Journée enregistrée/.test($("etat").textContent)) $("etat").textContent=""; }, 3500);
@@ -3017,6 +3018,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       if (gApB !== gAvB && gApB.cle !== "NC") setTimeout(function(){ RangUp.jouer(gApB); }, 250);
       $("etatBilan").textContent = nouveauB ? "Bilan enregistré · +400 points." : "Bilan enregistré.";
       try { window.__toastML && window.__toastML(nouveauB ? "Bilan envoyé à ton coach" : "Bilan mis à jour", nouveauB ? "+400 points" : ""); } catch(e){}
+      try { window.__pointArrierePlanML && window.__pointArrierePlanML(); } catch(e){}
       $("validerBilan").textContent = "Mettre à jour le bilan";
       rendTete();
       rendVue();
@@ -3656,9 +3658,11 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   }
   function pointsDuJour(){ try { var o = JSON.parse(localStorage.getItem("carnet_ia_jour")||"null"); return o && o.jour===aujKey ? o.n : 0; } catch(e){ return 0; } }
   function comptePoint(){ try { localStorage.setItem("carnet_ia_jour", JSON.stringify({jour:aujKey, n:pointsDuJour()+1})); } catch(e){} }
-  function faireLePoint(){
-    if (iaEnCours || !aDesDonnees() || pointsDuJour() >= 5) return;
-    iaEnCours = true; $("iaBtn").disabled = true; $("iaEtat").textContent = "Point en cours…";
+  // silencieux : point préparé en arrière-plan après un pointage ou un bilan (Sami, 01/12) ; ne compte pas dans les 5 du bouton
+  function faireLePoint(silencieux){
+    silencieux = silencieux === true;
+    if (iaEnCours || !aDesDonnees() || (!silencieux && pointsDuJour() >= 5)) return;
+    iaEnCours = true; $("iaBtn").disabled = true; $("iaEtat").textContent = silencieux ? "Ton point se prépare…" : "Point en cours…";
     claude.use("sample").then(function(sample){
       if (!sample) throw {code:"not_granted"};
       return sample.json(CONSIGNES_IA+"\n\nDONNÉES DE L'ÉLÈVE :\n"+donneesParcours(), {cache:false});
@@ -3666,10 +3670,11 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       if (!r || typeof r.apercu!=="string" || !r.apercu) throw {code:"format"};
       var doc = {type:"ia", jour:aujKey, apercu:r.apercu, conseil: typeof r.conseil==="string" ? r.conseil : "", resumeGlobal: (r.resume && (typeof r.resume==="string" || typeof r.resume==="object")) ? r.resume : null,
         maj:new Date().toISOString()};
-      comptePoint(); analyses[aujKey] = doc; rendIA(); $("iaEtat").textContent = "";
+      if (!silencieux) comptePoint(); analyses[aujKey] = doc; rendIA(); $("iaEtat").textContent = "";
       if (db && userId) db.collection("data/users/"+userId).doc("ia-"+aujKey).set(doc).catch(function(){ $("iaEtat").textContent = "Point affiché, mais pas enregistré."; });
     }).catch(function(e){
       var c = e && e.code;
+      if (silencieux){ $("iaEtat").textContent = ""; return; }
       $("iaEtat").textContent = c==="not_granted" ? "Accès à Claude refusé pour cette page. Autorise-le dans les permissions de l'app."
         : (c==="rate_limited"||c==="resource_exhausted") ? (function(){ try { localStorage.setItem("carnet_ia_jour", JSON.stringify({jour:aujKey, n:5})); } catch(x){} return "Assez de points pour aujourd'hui. Reviens demain."; })()
         : c==="format" ? "Réponse illisible. Refais le point."
@@ -3678,9 +3683,10 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   }
   function pointDuJour(){
     if (!estProprio || iaAuto || !aDesDonnees() || analyses[aujKey]) return;
-    iaAuto = true; faireLePoint();
+    iaAuto = true; faireLePoint(true); // point du jour automatique : préparé sans compter dans les 5
   }
-  $("iaBtn").addEventListener("click", faireLePoint);
+  $("iaBtn").addEventListener("click", function(){ faireLePoint(false); });
+  window.__pointArrierePlanML = function(){ if (estProprio) setTimeout(function(){ faireLePoint(true); }, 800); };
 
   // ───── carnet de sport (Sami, 21/11) : une séance par jour, musculation + autres activités ─────
   var seances = {}, sea = null, seaDate = null, enCoursS = false;
