@@ -101,7 +101,8 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   t.set("etat", "attente"); t.set("essais", 0);
   e.app.save(t);
   // Le point du jour se fait tout de suite si l'IA est libre, sans attendre le passage de la file chaque minute (Sami, 01/12 : « 2-3 min »).
-  if (type === "point" && !e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
+  // (01/12, Sami : le coaching aussi est long) : même chose pour la lecture du coaching et des séances
+  if (!e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
       && !e.app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) {
     try { L.traiterTache(e.app, t); } catch (_) {}
     const t2 = e.app.findRecordById("ia_taches", t.id);
