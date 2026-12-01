@@ -10,7 +10,7 @@
 
   var css = document.createElement("style");
   css.textContent = [
-    ".ecran{position:fixed;inset:0;background:#0B0B0A;color:#F2EFE8;z-index:20;overflow:auto;padding:32px 20px 40px;font:15px/1.5 -apple-system,Roboto,sans-serif}",
+    ".ecran{position:fixed;inset:0;background:#0B0B0A;color:#F2EFE8;z-index:99990;overflow:auto;padding:32px 20px 40px;font:15px/1.5 -apple-system,Roboto,sans-serif}",
     ".ecran h2{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:40px;letter-spacing:.03em;line-height:1;margin:8px 0 10px}.ecran .logo{display:block;width:72px;height:72px;border-radius:18px;margin:8px 0 22px}.ecran.centre{display:flex;flex-direction:column;justify-content:center}",
     ".slide h3{font-family:BebasML,'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em}.slide h3{font-size:44px!important;line-height:1!important}.slide .ar{font-family:'Noto Naskh Arabic','Geeza Pro','Segoe UI',serif;font-size:46px;letter-spacing:0;direction:rtl;unicode-bidi:isolate}.slide .logo{width:84px;height:84px;border-radius:20px;margin:0 0 26px}.slide.avecImage{justify-content:flex-start;padding-top:48px}.slide.avecImage h3{font-size:38px!important;margin:6px 0 8px!important}.slide.avecImage p{font-size:16px}.capture{flex:0 1 auto;max-height:52vh;overflow:hidden;border-radius:18px;border:1px solid #2E2D2A;box-shadow:0 18px 40px rgba(0,0,0,.6);margin:0 0 22px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.capture img{display:block;width:100%}.ecran .gris{color:#9A968D;font-size:14px;margin:0 0 20px}",
     ".ecran input{width:100%;box-sizing:border-box;background:#1A1A18;color:#F2EFE8;border:1px solid #2E2D2A;border-radius:12px;padding:14px;font-size:16px;margin:6px 0 14px}",
@@ -217,5 +217,34 @@
     if (/importer/.test(location.hash)) return ecranImport();
     suite();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer); else demarrer();
+  // L'intro passe avant le Carnet (Sami, 01/12 : « je veux qu'on tombe sur l'intro direct »).
+  // Tant qu'un écran d'intro est attendu, le Carnet reste caché ; l'intro démarre dès que <body> existe.
+  function besoinIntro() {
+    if (SERVEUR_ACTIF && window.__connexionML && !window.__connexionML.connecte()) return true;
+    if (/importer/.test(location.hash)) return true;
+    var C = window.__connexionML, moi = C && C.connecte() ? C.moi() : null;
+    var A = lire("carnet_accord") || (moi && moi.consentement);
+    if (!(A && A.sante && A.majeur)) return true;
+    if (!lire("carnet_profil") && !(moi && moi.genre)) return true;
+    return !lire("carnet_tuto_vu");
+  }
+  if (besoinIntro()) {
+    var cache = document.createElement("style");
+    cache.textContent = "html.mlIntro,html.mlIntro body{background:#0B0B0A!important}html.mlIntro body>*:not(.ecran):not(#ecranDemarrage):not(style):not(script){visibility:hidden!important}";
+    document.head.appendChild(cache);
+    document.documentElement.classList.add("mlIntro");
+    var garde = setInterval(function () {
+      if (document.readyState !== "loading" && document.body && !document.querySelector(".ecran")) {
+        document.documentElement.classList.remove("mlIntro"); clearInterval(garde);
+      }
+    }, 300);
+  }
+  var lance = false;
+  function lancer() { if (lance || !document.body) return; lance = true; demarrer(); }
+  if (document.body) lancer();
+  else {
+    var mo = new MutationObserver(function () { if (document.body) { mo.disconnect(); lancer(); } });
+    mo.observe(document.documentElement, { childList: true });
+    document.addEventListener("DOMContentLoaded", lancer);
+  }
 })();
