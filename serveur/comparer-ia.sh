@@ -32,9 +32,9 @@ for s in json.load(sys.stdin).get("siblings",[]):
   echo "$sha  $cible.part" | sha256sum -c --quiet - && mv "$cible.part" "$cible"
 }
 
-essai() { # $1 chemin du modèle, $2 nom affiché
+essai() { # $1 chemin du modèle, $2 nom affiché, $3 options en plus
   "$LLAMA" -m "$1" --host 127.0.0.1 --port 8092 --jinja --reasoning-budget 0 --parallel 1 --ctx-size 8192 \
-    --threads "$NC" --threads-batch "$NC" --flash-attn on >/tmp/essai-ia.log 2>&1 &
+    --threads "$NC" --threads-batch "$NC" --flash-attn on ${3:-} >/tmp/essai-ia.log 2>&1 &
   local pid=$!
   for _ in $(seq 1 120); do curl -fs http://127.0.0.1:8092/health >/dev/null 2>&1 && break; sleep 1; done
   python3 - "$2" "$INDEX" <<'PY'
@@ -77,16 +77,19 @@ PY
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null || true
 }
 
-echo "Comparaison des modèles pour le Résumé ML ($NC processeurs). Le Carnet continue de tourner."
+echo "Mémoire de l'IA actuelle : réglage d'usine, puis points de reprise fréquents ($NC processeurs). Le Carnet continue de tourner."
+MODELE_ACTUEL=/opt/carnet-ia/modeles/modele.gguf
+AIDE=$("$LLAMA" --help 2>&1 || true)
 echo
-echo "== Modèle actuel (Qwen3.5 4B)"
-MODELE_ACTUEL=/opt/carnet-ia/modeles/modele.gguf; [ -s "$MODELE_ACTUEL" ] || MODELE_ACTUEL=""
-[ -n "$MODELE_ACTUEL" ] && essai "$MODELE_ACTUEL" "actuel" || echo "  modèle actuel introuvable"
-for m in "${MODELES[@]}"; do
-  depot=${m%%|*}; fichier=${m##*|}
-  echo
-  echo "== $fichier"
-  telecharge "$depot" "$fichier" && essai "$DOSSIER/$fichier" "$fichier" || echo "  essai impossible"
+echo "== Réglage actuel"
+essai "$MODELE_ACTUEL" "actuel"
+for opt in "--checkpoint-every-nb 1 -b 256 -ub 256 --ctx-checkpoints 32" "--checkpoint-every-nb 1 -b 128 -ub 128 --ctx-checkpoints 64"; do
+  nom=$(echo "$opt" | awk '{print $1}')
+  if echo "$AIDE" | grep -q -- "$nom"; then
+    echo; echo "== Points de reprise : $opt"; essai "$MODELE_ACTUEL" "reprise" "$opt"
+  else
+    echo; echo "== Option $nom absente de cette version de llama.cpp"
+  fi
 done
 echo
 echo "Fini. Copie tout ce qui est au-dessus et envoie-le à Claude."
