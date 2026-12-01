@@ -52,7 +52,13 @@
   /* ---------- Connexion par code e-mail ---------- */
   window.__connexionML = {
     connecte: function () { return !!(session && session.token); },
-    demanderCode: function (email) { return api("POST", "/api/collections/users/request-otp", { email: email }).then(function (r) { return r.otpId; }); },
+    // D'abord le serveur vérifie que l'adresse est autorisée (et crée le compte si besoin), puis le code part.
+    demanderCode: function (email) {
+      email = String(email || "").trim().toLowerCase();
+      return api("POST", "/api/carnet/connexion", { email: email })
+        .then(function () { return api("POST", "/api/collections/users/request-otp", { email: email }); })
+        .then(function (r) { return r.otpId; });
+    },
     validerCode: function (otpId, code) {
       return api("POST", "/api/collections/users/auth-with-otp", { otpId: otpId, password: code }).then(function (r) {
         session = { token: r.token, user: r.record };

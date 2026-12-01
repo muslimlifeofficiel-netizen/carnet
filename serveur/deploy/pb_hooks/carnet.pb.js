@@ -136,3 +136,22 @@ routerAdd("POST", "/api/carnet/fiche", (e) => {
   }));
   return e.json(200, { ok: true });
 }, $apis.requireAuth("users"));
+
+// ---- Connexion : seul un e-mail autorisé par Sami reçoit un code (Sami, 01/12/2026) ----
+// Adresse inconnue : 404 « aucun compte ». Adresse autorisée sans compte : le compte se crée ici, vide ;
+// l'élève remplit lui-même son profil dans l'inscription de l'app. L'app demande ensuite le code (request-otp).
+routerAdd("POST", "/api/carnet/connexion", (e) => {
+  const b = e.requestInfo().body || {};
+  const email = String(b.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new BadRequestError("Adresse e-mail invalide.");
+  try { e.app.findAuthRecordByEmail("users", email); return e.json(200, { ok: true }); } catch (_) {}
+  let autorise = null;
+  try { autorise = e.app.findFirstRecordByFilter("acces", "email = {:m}", { m: email }); } catch (_) {}
+  if (!autorise) throw new NotFoundError("Aucun compte ne correspond à cette adresse.");
+  const u = new Record(e.app.findCollectionByNameOrId("users"));
+  u.set("email", email);
+  u.setPassword($security.randomString(40));
+  u.set("verified", true);
+  e.app.save(u);
+  return e.json(200, { ok: true, cree: true });
+});

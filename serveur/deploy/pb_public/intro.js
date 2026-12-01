@@ -25,6 +25,7 @@
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
     "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
     ".ecran .renvoi{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.ecran button.lien{background:none;color:#DBAF42;width:auto;padding:6px 0;margin:0;font:600 14px -apple-system,Roboto,sans-serif}.ecran button.lien:disabled{color:#6E6A62;opacity:1}",
+    ".insc1{display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#2A2416 0%,#0F0F0E 60%)}.insc1 .defil{flex:1;overflow-y:auto;padding:44px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px}.insc1 .tete p{color:#9A968D;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#DBAF42;font-weight:700}.insc1 .bloc{background:#171715;border:1px solid #2A2925;border-radius:16px;padding:16px;margin-bottom:14px}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#DBAF42;letter-spacing:.5px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box}.insc1 .choix{margin:0}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#8A867D;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #DBAF42;cursor:pointer;overflow:hidden;font-size:34px;color:#DBAF42}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
   ].join("\n");
   document.head.appendChild(css);
@@ -54,7 +55,10 @@
         otp = id; $("zCode").hidden = false; $("zRenvoi").hidden = false; $("iMail").disabled = true;
         $("bCo").textContent = "Valider"; $("eCo").textContent = "Code envoyé. Regarde tes e-mails, et tes spams.";
         minuteur(); $("iCode").focus();
-      }, function () { $("eCo").textContent = "Impossible d'envoyer le code. Vérifie l'adresse."; });
+      }, function (er) {
+        $("eCo").textContent = er && er.code === "not_found" ? "Aucun compte ne correspond à cette adresse. Vérifie-la, ou demande à ton coach."
+          : er && er.code === "invalid_argument" && er.message ? er.message : "Impossible d'envoyer le code. Réessaie dans un instant.";
+      });
     }
     $("bCo").onclick = function () {
       var C = window.__connexionML;
@@ -90,27 +94,72 @@
     };
   }
 
-  /* ---------- Inscription : pseudo, frère ou sœur, date de naissance ---------- */
+  /* ---------- Inscription en pages, dans le style de la bienvenue (Sami, 01/12/2026) ----------
+     Pseudo, frère ou sœur, date de naissance, puis l'avatar (frères seulement : pas de photo pour les sœurs). */
+  var PSEUDO_MAX = 24;
+  function reduirePhoto(fichier) {
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(fichier);
+      img.onload = function () {
+        var c = Math.min(img.width, img.height), t = Math.min(512, c), cv = document.createElement("canvas");
+        cv.width = cv.height = t;
+        cv.getContext("2d").drawImage(img, (img.width - c) / 2, (img.height - c) / 2, c, c, 0, 0, t, t);
+        URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { b ? ok(b) : ko(new Error("photo")); }, "image/jpeg", 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error("photo")); };
+      img.src = url;
+    });
+  }
   function ecranInscription(fini) {
-    var e = el('<div class="ecran"><h2>Faisons connaissance</h2><p class="gris">Trois questions. Une seule fois.</p>'
-      + '<label class="t">Ton prénom ou ton pseudo (24 caractères)</label><input id="iPseudo" maxlength="24">'
-      + '<label class="t">Tu es</label><div class="choix"><button class="frere" data-g="frere">Un frère</button><button class="soeur" data-g="soeur">Une sœur</button></div>'
-      + '<label class="t">Ta date de naissance</label><input id="iNaiss" type="date">'
-      + '<p class="gris" style="font-size:12px;margin-top:-6px">Elle sert à calculer ta composition, ton métabolisme et tes zones. Rien d\'autre.</p>'
-      + '<button id="bIns" disabled>Continuer</button></div>');
+    var r = { pseudo: "", genre: null, naissance: "", photo: null };
+    var e = el('<div class="ecran insc1"><div class="defil"><div class="tete"><div class="num">INSCRIPTION</div><h2>Faisons connaissance</h2><p>Quatre infos, et ton carnet est prêt.</p></div>'
+      + '<div class="bloc"><label class="t" for="iPseudo">Ton pseudo</label><input id="iPseudo" maxlength="' + PSEUDO_MAX + '" autocomplete="nickname" placeholder="Ex. Abou Yahya"><div class="aide"><span>Visible au classement.</span><span id="nPseudo">0 / ' + PSEUDO_MAX + '</span></div></div>'
+      + '<div class="bloc"><label class="t">Tu es</label><div class="choix"><button class="frere" data-g="frere">Un frère</button><button class="soeur" data-g="soeur">Une sœur</button></div><div class="aide"><span>Chacun son classement, séparé.</span></div></div>'
+      + '<div class="bloc"><label class="t" for="iNaiss">Ta date de naissance</label><input id="iNaiss" type="date" max="' + new Date().toISOString().slice(0, 10) + '"><div class="aide"><span>Pour ta composition et ton métabolisme. Rien d\'autre.</span></div></div>'
+      + '<div class="bloc" id="bAvatar"><label class="t">Ton avatar</label><div class="avLigne"><label class="avatarChoix"><span id="vAv">+</span><input id="iAv" type="file" accept="image/*" hidden></label><div class="aide col"><span id="eAv">Facultatif. Tu pourras le changer plus tard.</span></div></div></div>'
+      + '</div><div class="bas"><button id="bIns" disabled>Continuer</button></div></div>');
     document.body.appendChild(e);
-    var genre = null;
-    e.querySelectorAll(".choix button").forEach(function (b) { b.onclick = function () { genre = b.dataset.g; e.querySelectorAll(".choix button").forEach(function (x) { x.classList.toggle("on", x === b); }); maj(); }; });
-    function maj() { $("bIns").disabled = !($("iPseudo").value.trim() && genre && $("iNaiss").value); }
-    $("iPseudo").oninput = maj; $("iNaiss").onchange = maj;
-    $("bIns").onclick = function () {
-      var p = { pseudo: $("iPseudo").value.trim(), genre: genre, naissance: $("iNaiss").value };
-      ecrire("carnet_profil", p);
-      var envoi = (SERVEUR_ACTIF && window.__connexionML && window.__connexionML.connecte())
-        ? window.__connexionML.profil({ pseudo: p.pseudo, genre: p.genre, naissance: p.naissance + " 00:00:00.000Z", consentement: lire("carnet_accord") })
-        : Promise.resolve();
-      envoi.then(function () { e.remove(); fini(p); }, function () { e.remove(); fini(p); });
+    function valide() { return r.pseudo.trim().length > 0 && !!r.genre && /^\d{4}-\d{2}-\d{2}$/.test(r.naissance); }
+    function maj() { $("bIns").disabled = !valide(); }
+    $("iPseudo").oninput = function () { r.pseudo = this.value.slice(0, PSEUDO_MAX); $("nPseudo").textContent = r.pseudo.length + " / " + PSEUDO_MAX; maj(); };
+    e.querySelectorAll(".choix button").forEach(function (b) {
+      b.onclick = function () {
+        r.genre = b.dataset.g;
+        e.querySelectorAll(".choix button").forEach(function (x) { x.classList.toggle("on", x === b); });
+        $("bAvatar").hidden = r.genre === "soeur"; if (r.genre === "soeur") r.photo = null;
+        maj();
+      };
+    });
+    $("iNaiss").onchange = $("iNaiss").oninput = function () { r.naissance = this.value; maj(); };
+    $("iAv").onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      $("eAv").textContent = "Préparation…";
+      reduirePhoto(f).then(function (b) { r.photo = b; $("vAv").innerHTML = '<img src="' + URL.createObjectURL(b) + '" alt="">'; $("eAv").textContent = "Belle photo. Touche pour la changer."; },
+        function () { $("eAv").textContent = "Cette image ne passe pas. Essaie une autre photo."; });
     };
+    $("bIns").onclick = function () { if (valide()) enregistrer(); };
+    function enregistrer() {
+      $("bIns").disabled = true; $("bIns").textContent = "Enregistrement…";
+      var p = { pseudo: r.pseudo.trim().slice(0, PSEUDO_MAX), genre: r.genre, naissance: r.naissance };
+      ecrire("carnet_profil", p);
+      var C = window.__connexionML;
+      if (!(SERVEUR_ACTIF && C && C.connecte() && window.claude)) { e.remove(); fini(p); return; }
+      var uid = C.moi().id, avatar = null;
+      C.profil({ pseudo: p.pseudo, genre: p.genre, naissance: p.naissance + " 00:00:00.000Z" })
+        .then(function () { return r.photo ? claude.use("assets").then(function (a) { return a.upload(new File([r.photo], "avatar.jpg", { type: "image/jpeg" })); }).then(function (x) { avatar = x && (x.id || x.url); }, function () {}) : null; })
+        .then(function () { return claude.use("db"); })
+        .then(function (db) {
+          var prof = { type: "profil", pseudo: p.pseudo, genre: p.genre, maj: new Date().toISOString() };
+          if (avatar) { prof.avatar = avatar; prof.avatarSrc = avatar; }
+          return Promise.all([
+            db.collection("data/users/" + uid).doc("profil").set(prof, { merge: true }),
+            db.collection("data/users/" + uid).doc("corps-profil").set({ type: "corpsProfil", naissance: p.naissance }, { merge: true })
+          ]);
+        })
+        .then(function () { e.remove(); fini(p); }, function () { e.remove(); fini(p); });
+    }
+    setTimeout(function () { $("iPseudo").focus(); }, 80);
   }
 
   /* ---------- Tutoriel en slides ---------- */
@@ -225,9 +274,9 @@
     var C = window.__connexionML, moi = C && C.connecte() ? C.moi() : null;
     if (moi && moi.consentement && moi.consentement.sante && !lire("carnet_accord")) ecrire("carnet_accord", moi.consentement);
     if (moi && moi.genre && !lire("carnet_profil")) ecrire("carnet_profil", { pseudo: moi.pseudo || "", genre: moi.genre, naissance: String(moi.naissance || "").slice(0, 10) });
+    if (!lire("carnet_profil")) return ecranInscription(function () { suite(); });
     var A = lire("carnet_accord");
     if (!(A && A.sante && A.majeur)) return ecranAccord(suite);
-    if (!lire("carnet_profil")) return ecranInscription(function () { suite(); });
     if (!lire("carnet_tuto_vu")) return tutoriel();
   }
   function demarrer() {
