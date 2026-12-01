@@ -98,7 +98,7 @@
 
   /* ---------- Inscription en pages, dans le style de la bienvenue (Sami, 01/12/2026) ----------
      Pseudo, frère ou sœur, date de naissance, puis l'avatar (frères seulement : pas de photo pour les sœurs). */
-  var PSEUDO_MAX = 24;
+  var PSEUDO_MAX = 16; // Sami, 01/12 : 24 trop long ; X 15, Xbox 12, surnoms Fortnite 16
   function reduirePhoto(fichier) {
     return new Promise(function (ok, ko) {
       var img = new Image(), url = URL.createObjectURL(fichier);
