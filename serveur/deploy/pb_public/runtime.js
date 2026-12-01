@@ -170,7 +170,7 @@
   var user = {
     id: function () { return Promise.resolve(session ? session.user.id : null); },
     me: function () { return Promise.resolve(session ? { id: session.user.id, name: session.user.pseudo || "" } : { id: null, name: "" }); },
-    isOwner: function () { return Promise.resolve(false); }, canEdit: function () { return false; },
+    isOwner: function () { return session ? api("GET", "/api/carnet/moi").then(function (r) { return !!(r && r.coach); }, function () { return false; }) : Promise.resolve(false); }, // coach (Sami, 01/12) canEdit: function () { return false; },
     can: function (n) { return n === "data.write" ? !!session : null; },
     profiles: function (ids) { var r = {}; (ids || []).forEach(function (i) { r[i] = { id: i, name: "" }; }); return Promise.resolve(r); }
   };

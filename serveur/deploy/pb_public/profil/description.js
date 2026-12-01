@@ -55,5 +55,6 @@
     var q = $("qui"); if (q && window.MutationObserver) new MutationObserver(function(){ if (!edition) rend(); }).observe(q, {childList:true, subtree:true});
     setTimeout(rend, 1500); setTimeout(rend, 4000);
   }
+  window.__descRendML = function(){ if (!edition) rend(); }; // redessin après l'inscription (01/12)
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poser); else poser();
 })();

@@ -25,7 +25,8 @@
     ".points{display:flex;justify-content:center;gap:8px;padding:10px}.points i{width:8px;height:8px;border-radius:4px;background:#2E2D2A}.points i.on{background:linear-gradient(120deg,#FFFFFF 0%,#DBAF42 50%,#8663DB 100%);width:22px}",
     "@media (min-width:820px){.ecran:not(.tuto){padding-left:max(20px,calc(50vw - 230px));padding-right:max(20px,calc(50vw - 230px))}.slide{padding:64px max(48px,calc(50vw - 500px)) 20px;align-items:center}.slide .txt{max-width:520px;width:100%}.slide:not(.avecImage) .txt{text-align:center}.slide.avecImage{flex-direction:row;align-items:center;justify-content:center;gap:64px;padding-top:64px}.slide.avecImage .capture{flex:0 0 400px;max-height:70vh;margin:0}.slide.avecImage .txt{flex:0 1 460px}.slide.avecImage h3{font-size:46px!important}.slide.avecImage p{font-size:17px}.tuto .bas{width:100%;max-width:420px;margin:0 auto;box-sizing:border-box}}",
     ".ecran .renvoi{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.ecran button.lien{background:none;color:#DBAF42;width:auto;padding:6px 0;margin:0;font:600 14px -apple-system,Roboto,sans-serif}.ecran button.lien:disabled{color:#6E6A62;opacity:1}",
-    ".insc1{display:flex;flex-direction:column;background:#FAF8F4;color:#141414}.insc1 .defil{flex:1;overflow-y:auto;padding:48px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px;color:#141414}.insc1 .tete p{color:#6E6B64;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#9A7212;font-weight:700}.insc1 .bloc{background:#fff;border:1px solid #E2DED6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px rgba(20,20,20,.04)}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#141414;letter-spacing:.3px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box;background:#FAF8F4;color:#141414;border:1px solid #D9D6CF;color-scheme:light}.insc1 input::placeholder{color:#A8A49B}.insc1 .choix{margin:0}.insc1 .choix button{background:#FAF8F4;color:#141414;border-color:#D9D6CF}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#6E6B64;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.insc1 .avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #B98716;cursor:pointer;overflow:hidden;font-size:34px;color:#B98716;background:#FAF8F4}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%;background:#141414;color:#fff}.insc1 .bas button:disabled{background:#D9D6CF;color:#8A867D;opacity:1}",
+    ".insc1{display:flex;flex-direction:column;background:#FAF8F4;color:#141414}.insc1 .defil{flex:1;overflow-y:auto;padding:48px 22px 20px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .tete{margin-bottom:26px}.insc1 .tete h2{font-size:30px;margin:6px 0 6px;color:#141414}.insc1 .tete p{color:#6E6B64;margin:0}.insc1 .num{font-size:12px;letter-spacing:2px;color:#9A7212;font-weight:700}.insc1 .bloc{background:#fff;border:1px solid #E2DED6;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 3px 14px rgba(20,20,20,.04)}.insc1 .bloc .t{display:block;font-size:13px;font-weight:700;color:#141414;letter-spacing:.3px;margin-bottom:10px}.insc1 input{font-size:17px;margin:0;width:100%;box-sizing:border-box;background:#FAF8F4;color:#141414;border:1px solid #D9D6CF;color-scheme:light}.insc1 input::placeholder,.insc1 textarea::placeholder{color:#A8A49B}.insc1 textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;background:#FAF8F4;color:#141414;border:1px solid #D9D6CF;border-radius:12px;padding:12px 14px;resize:none;margin:0}.insc1 .choix{margin:0}.insc1 .choix button{background:#FAF8F4;color:#141414;border-color:#D9D6CF}.insc1 .aide span+span{white-space:nowrap}.insc1 .aide{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#6E6B64;margin-top:8px}.insc1 .aide.col{margin:0;align-items:center}.insc1 .avLigne{display:flex;align-items:center;gap:16px}.insc1 .avatarChoix{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:2px dashed #B98716;cursor:pointer;overflow:hidden;font-size:34px;color:#B98716;background:#FAF8F4}.avatarChoix img{width:100%;height:100%;object-fit:cover}.insc1 .bas{padding:12px 22px 26px;max-width:460px;width:100%;margin:0 auto;box-sizing:border-box}.insc1 .bas button{width:100%;background:#141414;color:#fff}.insc1 .bas button:disabled{background:#D9D6CF;color:#8A867D;opacity:1}",
+    ".mlToast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:99994;display:flex;align-items:center;gap:12px;background:#FAF8F4;color:#141414;border-radius:14px;padding:12px 18px 12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-family:Archivo,Helvetica Neue,Arial,sans-serif;transition:transform .4s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);box-sizing:border-box}.mlToast.on{transform:translate(-50%,0)}.mlToast .ok{flex:none;width:28px;height:28px;border-radius:50%;background:#141414;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}.mlToast b{display:block;font-size:15px}.mlToast small{display:block;font-size:12.5px;color:#9A7212;font-weight:700;margin-top:1px}",
     "html.mlPremier #vueJour .retour{visibility:hidden}",
     ".visite{position:fixed;inset:0;z-index:99995;opacity:0;transition:opacity .35s}.visite.on{opacity:1}.visite.sort{opacity:0}.vTrou{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(5,5,5,.82);transition:all .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}.vBulle{position:fixed;background:#FAF8F4;color:#141414;border-radius:16px;padding:16px 18px 14px;box-sizing:border-box;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;font-family:Archivo,Helvetica Neue,Arial,sans-serif}.vBulle.on{opacity:1;transform:none}.vNum{font-size:11px;letter-spacing:2px;color:#9A7212;font-weight:700;min-height:13px}.vBulle h4{margin:4px 0 6px;font-size:19px}.vBulle p{margin:0;font-size:14.5px;line-height:1.45;color:#3A3833}.vBas{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.vBas button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}.vSuite{background:#141414;color:#fff;margin-left:auto}.vPasser{background:none;color:#6E6B64}",
     ".tuto .bas{padding:0 20px 28px}.ecran .passer{position:absolute;top:18px;right:18px;color:#9A968D;font-size:14px;background:none;border:0;width:auto;margin:0;padding:6px}"
@@ -98,6 +99,7 @@
 
   /* ---------- Inscription en pages, dans le style de la bienvenue (Sami, 01/12/2026) ----------
      Pseudo, frère ou sœur, date de naissance, puis l'avatar (frères seulement : pas de photo pour les sœurs). */
+  var DESC_MAX = 100; // comme la description de la couverture (profil/description.js)
   var PSEUDO_MAX = 16; // Sami, 01/12 : 24 trop long ; X 15, Xbox 12, surnoms Fortnite 16
   function reduirePhoto(fichier) {
     return new Promise(function (ok, ko) {
@@ -114,11 +116,12 @@
     });
   }
   function ecranInscription(fini) {
-    var r = { pseudo: "", genre: null, naissance: "", photo: null };
+    var r = { pseudo: "", genre: null, naissance: "", photo: null, description: "" };
     var e = el('<div class="ecran insc1"><div class="defil"><div class="tete"><div class="num">INSCRIPTION</div><h2>Faisons connaissance</h2><p>Ton premier pas, avant de commencer.</p></div>'
       + '<div class="bloc"><label class="t" for="iPseudo">Ton pseudo</label><input id="iPseudo" maxlength="' + PSEUDO_MAX + '" autocomplete="nickname" placeholder="Ex. Abou Yahya"><div class="aide"><span>Visible au classement.</span><span id="nPseudo">0 / ' + PSEUDO_MAX + '</span></div></div>'
       + '<div class="bloc"><label class="t">Tu es</label><div class="choix"><button class="frere" data-g="frere">Un frère</button><button class="soeur" data-g="soeur">Une sœur</button></div><div class="aide"><span>Chacun son classement, séparé.</span></div></div>'
       + '<div class="bloc"><label class="t" for="iNaiss">Ta date de naissance</label><input id="iNaiss" type="date" max="' + new Date().toISOString().slice(0, 10) + '"><div class="aide"><span>Pour ta composition et ton métabolisme. Rien d\'autre.</span></div></div>'
+      + '<div class="bloc"><label class="t" for="iDesc">Une phrase qui te définit</label><textarea id="iDesc" maxlength="' + DESC_MAX + '" rows="2" placeholder="Quelques mots sur toi"></textarea><div class="aide"><span>Visible sur ta couverture. Facultatif.</span><span id="nDesc">0 / ' + DESC_MAX + '</span></div></div>'
       + '<div class="bloc" id="bAvatar"><label class="t">Ton avatar</label><div class="avLigne"><label class="avatarChoix"><span id="vAv">+</span><input id="iAv" type="file" accept="image/*" hidden></label><div class="aide col"><span id="eAv">Facultatif. Tu pourras le changer plus tard.</span></div></div></div>'
       + '</div><div class="bas"><button id="bIns" disabled>Continuer</button></div></div>');
     document.body.appendChild(e);
@@ -133,6 +136,7 @@
       };
     });
     $("iNaiss").onchange = $("iNaiss").oninput = function () { r.naissance = this.value; maj(); };
+    $("iDesc").oninput = function () { r.description = this.value.slice(0, DESC_MAX); $("nDesc").textContent = r.description.length + " / " + DESC_MAX; };
     $("iAv").onchange = function () {
       var f = this.files && this.files[0]; if (!f) return;
       $("eAv").textContent = "Préparation…";
@@ -153,12 +157,14 @@
         .then(function (db) {
           var prof = { type: "profil", pseudo: p.pseudo, genre: p.genre, maj: new Date().toISOString() };
           if (avatar) { prof.avatar = avatar; prof.avatarSrc = avatar; }
+          var d = r.description.replace(/\s+/g, " ").trim().slice(0, DESC_MAX); if (d) prof.description = d;
+          try { window.__profilML = Object.assign({}, window.__profilML || {}, prof); } catch (x) {}
           return Promise.all([
             db.collection("data/users/" + uid).doc("profil").set(prof, { merge: true }),
             db.collection("data/users/" + uid).doc("corps-profil").set({ type: "corpsProfil", naissance: p.naissance }, { merge: true })
           ]);
         })
-        .then(function () { e.remove(); fini(p); }, function () { e.remove(); fini(p); });
+        .then(function () { e.remove(); fini(p); try { window.__descRendML && window.__descRendML(); } catch (x) {} }, function () { e.remove(); fini(p); });
     }
     setTimeout(function () { $("iPseudo").focus(); }, 80);
   }
@@ -219,38 +225,39 @@
     v.querySelector(".vPasser").onclick = function () { if (mot) return fermer(false); i = E.length - 1; montrer(); }; // le premier pointage est obligatoire (Sami, 01/12)
     requestAnimationFrame(function () { v.classList.add("on"); montrer(); });
   }
-  // Après le premier pointage et l'animation du rang Wood : retour au tableau de bord et dernier mot (Sami, 01/12/2026).
+  // Premier pointage obligatoire après la visite (Sami, 01/12/2026) : la page de pointage s'ouvre, sans bouton retour.
   function guetterPremierRang() {
     var M = lire("carnet_mot_fin");
-    if (!M || !M.attente || window.__guetMot) return;
-    window.__guetMot = true;
-    var vu = false, debut = Date.now();
+    if (!M || !M.attente) return;
     document.documentElement.classList.add("mlPremier");
     var a0 = document.querySelector(".action");
     if (a0 && !document.querySelector("#vueJour:not([hidden])")) a0.click();
-    var t = setInterval(function () {
-      var ru = document.querySelector(".ru");
-      var ouvert = ru && !ru.hidden && getComputedStyle(ru).display !== "none";
-      if (ouvert) vu = true;
-      // jour pointé sans nouvelle animation (rang déjà acquis) : pas de mot, on arrête d'attendre
-      var etat = document.getElementById("etat");
-      if (!vu && etat && /^Journée enregistrée/.test(etat.textContent) && Date.now() - debut > 8000) { clearInterval(t); window.__guetMot = false; document.documentElement.classList.remove("mlPremier"); ecrire("carnet_mot_fin", { attente: false }); return; }
-      if (vu && !ouvert) {
-        clearInterval(t); window.__guetMot = false;
-        document.documentElement.classList.remove("mlPremier");
-        ecrire("carnet_mot_fin", { attente: false, date: new Date().toISOString() });
-        var r = document.querySelector("#vueJour:not([hidden]) .retour");
-        if (r) r.click();
-        setTimeout(function () {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          tutoriel(null, [
-            { q: ".couv", num: "PREMIER POINTAGE", t: "Waw, tu es passé rang Wood, ma chaa Allah !", p: "Ta série commence aujourd'hui. Chaque jour pointé te rapproche du rang suivant." },
-            { q: ".couv", fin: true, num: "", t: "Voilà, tu connais les bases.", p: "Pour le reste, à toi de découvrir. Profite bien.", bouton: "Bismillah" }
-          ]);
-        }, 700);
-      }
-    }, 300);
   }
+  // À la fermeture de l'animation du rang Wood : retour au tableau de bord et dernier mot, une seule fois.
+  window.addEventListener("ml:rangFerme", function (ev) {
+    document.documentElement.classList.remove("mlPremier");
+    var cle = ev && ev.detail && ev.detail.cle, M = lire("carnet_mot_fin");
+    if (cle !== "Wood" || (M && M.fait)) return;
+    ecrire("carnet_mot_fin", { attente: false, fait: true, date: new Date().toISOString() });
+    var r = document.querySelector("#vueJour:not([hidden]) .retour");
+    if (r) r.click();
+    setTimeout(function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      tutoriel(null, [
+        { q: ".couv", num: "PREMIER POINTAGE", t: "Waw, tu es passé rang Wood, ma chaa Allah !", p: "Ta série commence aujourd'hui. Chaque jour pointé te rapproche du rang suivant." },
+        { q: ".couv", fin: true, num: "", t: "Voilà, tu connais les bases.", p: "Pour le reste, à toi de découvrir. Profite bien.", bouton: "Bismillah" }
+      ]);
+    }, 700);
+  });
+  // Bandeau de validation (Sami, 01/12 : « il manque une petite bannière, journée pointée, pareil pour le bilan »).
+  window.__toastML = function (titre, sous) {
+    var t = el('<div class="mlToast"><span class="ok">✓</span><span><b></b><small></small></span></div>');
+    t.querySelector("b").textContent = titre; t.querySelector("small").textContent = sous || "";
+    if (!sous) t.querySelector("small").remove();
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add("on"); });
+    setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.remove(); }, 400); }, 2800);
+  };
   // La visite attend que le Carnet soit affiché (fin de l'intro, accueil rendu).
   function lancerVisite() {
     var essais = 0, t = setInterval(function () {

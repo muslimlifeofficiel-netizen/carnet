@@ -2180,8 +2180,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     // couleurs du métal chauffé ; T = secondes pendant lesquelles un point garde cette couleur après le passage du laser
     var CHAUD = [{c:"#5a0c04",o:1,T:0.45},{c:"#d0300e",o:1,T:0.26},{c:"#ff8a24",o:1,T:0.12},{c:"#fff4d2",o:1,T:0.05}];
     // ── la séquence ──
+    var dernierCle = null;
     function jouer(g, opts){
-      opts = opts || {}; construit();
+      opts = opts || {}; construit(); dernierCle = g.cle || g.nom;
       var cle = g.cle || g.nom, calques = CALQUES[cle], tx = TEX[cle] || TEX.NC;
       q(".ru-ab").textContent = ""; lettres(q(".ru-ab"), "Allahuma Bârik");
       lettres(q(".ru-nom"), g.nom.toUpperCase()); q(".ru-ti").textContent = (g.titre||"").toUpperCase();
@@ -2617,7 +2618,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     function posImg(s){ var b = q(s).getBoundingClientRect(); return {x:b.left+b.width/2, y:b.top+b.height/2}; }
     function ferme(){
       if (!el) return;
-      window.gsap.to(el, {opacity:0, duration:0.35, ease:"power1.in", onComplete:function(){ el.hidden = true; ambiance = false; parts = []; cancelAnimationFrame(boucle); if (tl) tl.kill(); }});
+      window.gsap.to(el, {opacity:0, duration:0.35, ease:"power1.in", onComplete:function(){ el.hidden = true; try { window.dispatchEvent(new CustomEvent("ml:rangFerme", {detail:{cle:dernierCle}})); } catch(e){} ambiance = false; parts = []; cancelAnimationFrame(boucle); if (tl) tl.kill(); }});
     }
     window.addEventListener("resize", function(){ if (el && !el.hidden) taille(); });
     return {jouer:jouer, ferme:ferme, sons:sons, charge:charge};
@@ -2859,6 +2860,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var bA = bareme(), gApres = gradeDe(bA.total).grade, gain = bA.par[cible] || 0;
       if (gApres !== gAvant && gApres.cle !== "NC") setTimeout(function(){ RangUp.jouer(gApres); }, 250);
       $("etat").textContent = "Journée enregistrée · +"+gain+" point"+(gain>1?"s":"")+".";
+      try { window.__toastML && window.__toastML("Journée pointée", "+"+gain+" point"+(gain>1?"s":"")); } catch(e){}
       rendTete(); rendSemaine(); rendPointage();
       rendVue();
       setTimeout(function(){ if(/^Journée enregistrée/.test($("etat").textContent)) $("etat").textContent=""; }, 3500);
@@ -3012,6 +3014,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var gApB = gradeDe(bareme().total).grade;
       if (gApB !== gAvB && gApB.cle !== "NC") setTimeout(function(){ RangUp.jouer(gApB); }, 250);
       $("etatBilan").textContent = nouveauB ? "Bilan enregistré · +400 points." : "Bilan enregistré.";
+      try { window.__toastML && window.__toastML(nouveauB ? "Bilan envoyé à ton coach" : "Bilan mis à jour", nouveauB ? "+400 points" : ""); } catch(e){}
       $("validerBilan").textContent = "Mettre à jour le bilan";
       rendTete();
       rendVue();

@@ -155,3 +155,24 @@ routerAdd("POST", "/api/carnet/connexion", (e) => {
   e.app.save(u);
   return e.json(200, { ok: true, cree: true });
 });
+
+// Le compte connecté est-il un coach ? (bouton « Supprimer mon compte » réservé au coach, pour retester de zéro ; Sami, 01/12/2026)
+routerAdd("GET", "/api/carnet/moi", (e) => {
+  if (!e.auth) throw new UnauthorizedError("Connexion requise.");
+  let coach = false;
+  try { const a = e.app.findFirstRecordByFilter("acces", "email = {:m}", { m: String(e.auth.email() || "").toLowerCase() }); coach = !!a.get("coach"); } catch (_) {}
+  return e.json(200, { coach: coach });
+}, $apis.requireAuth("users"));
+
+// Remise à zéro du profil par un coach, sur son propre compte, pour retester l'inscription (Sami, 01/12/2026).
+routerAdd("POST", "/api/carnet/raz", (e) => {
+  if (!e.auth) throw new UnauthorizedError("Connexion requise.");
+  let coach = false;
+  try { const a = e.app.findFirstRecordByFilter("acces", "email = {:m}", { m: String(e.auth.email() || "").toLowerCase() }); coach = !!a.get("coach"); } catch (_) {}
+  if (!coach) throw new ForbiddenError("Réservé au coach.");
+  const u = e.app.findRecordById("users", e.auth.id);
+  ["pseudo", "genre", "naissance"].forEach((k) => { try { u.set(k, ""); } catch (_) {} });
+  try { u.set("consentement", null); } catch (_) {}
+  e.app.unsafeWithoutHooks().save(u);
+  return e.json(200, { ok: true, user: u });
+}, $apis.requireAuth("users"));

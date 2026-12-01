@@ -405,7 +405,9 @@
           (d.photos||[]).forEach(function(p){var id=p&&(p.id||p);if(typeof id==="string")blobs.push(id)})});
         for(var i=0;i<arr.length;i++){var id=arr[i].id||(arr[i].ref&&arr[i].ref.id);if(id)await db.collection("data/users/"+uid).doc(id).delete()}
         if(assets)for(var k=0;k<blobs.length;k++){try{await assets.delete(blobs[k])}catch(e){}}
-        try{localStorage.removeItem("carnet-mode")}catch(e){}window.__profilML=null;window.__avatarML=null;
+        try{localStorage.removeItem("carnet-mode");Object.keys(localStorage).filter(function(k){return /^carnet_/.test(k)&&k!=="carnet_bienvenue_vue"&&k!=="carnet_session"}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+        try{var S=JSON.parse(localStorage.getItem("carnet_session")||"null");if(S&&S.token){var R=await fetch("/api/carnet/raz",{method:"POST",headers:{Authorization:S.token}});var J=await R.json();if(J&&J.user){S.user=J.user;localStorage.setItem("carnet_session",JSON.stringify(S))}}}catch(e){}
+        window.__profilML=null;window.__avatarML=null;
         $("cRazEtat").textContent="C’est fait. Le carnet repart de zéro.";
         setTimeout(function(){location.reload()},900);
       }catch(e){$("cRazEtat").innerHTML='<span class="cErr">Effacement incomplet : '+esc(e.message||e)+'. Réessaie.</span>';b.disabled=false;$("cRazNon").disabled=false}
