@@ -129,7 +129,6 @@
       b.onclick = function () {
         r.genre = b.dataset.g;
         e.querySelectorAll(".choix button").forEach(function (x) { x.classList.toggle("on", x === b); });
-        $("bAvatar").hidden = r.genre === "soeur"; if (r.genre === "soeur") r.photo = null;
         maj();
       };
     });
