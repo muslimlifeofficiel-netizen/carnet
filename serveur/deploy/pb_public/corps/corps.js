@@ -440,7 +440,7 @@
       msgMontre = "Montre connectée."; return Promise.all(tache).then(lire);
     }).catch(function(){ msgMontre = "L'enregistrement n'a pas abouti. Réessaie."; rend(); });
   }
-  function connecteBalance(){
+  function connecteBalance(quandPoids){
     var C = window.__appareilsML; if (!C) return;
     var g = genre(), profil = {cm: prof.taille || null, age: age(null), femme: g === "f"};
     C.balance(profil, function(champs){ sauveProfil(champs); }).then(function(r){
@@ -449,6 +449,7 @@
       if (c){ b.masseGrasse = Math.round(c.gras*10)/10; b.masseMaigre = Math.round(c.maigre*10)/10; b.eau = Math.round(c.eau*10)/10;
         b.masseMusculaire = Math.round(c.muscle*10)/10; b.os = Math.round(c.os*10)/10; b.proteines = Math.round(c.proteines*10)/10; b.metabolisme = Math.round(c.bmr); }
       if (r.ohms) b.ohms = r.ohms;
+      if (quandPoids) try{ quandPoids(b.poids); }catch(x){}
       msgBal = "Pesée enregistrée."; return sauveJour(auj(), "balance", b).then(lire);
     }).catch(function(){ msgBal = "L'enregistrement n'a pas abouti. Réessaie."; rend(); });
   }
@@ -579,6 +580,8 @@
     function dit(t){ msg.hidden = false; msg.textContent = t; }
     function ecrit(kg){ inp.value = (Math.round(kg*10)/10).toFixed(1); inp.dispatchEvent(new Event("input", {bubbles:true})); }
     bt.addEventListener("click", async function(){
+      // même fenêtre guidée que « Connecter ma balance » (pont natif dans l'app, Web Bluetooth ailleurs)
+      if (window.__appareilsML){ msg.hidden = true; connecteBalance(function(kg){ ecrit(kg); dit("Poids lu : " + nb(kg, 1) + " kg."); }); return; }
       if (!navigator.bluetooth){ dit("La balance se branchera dans l'app installée. Pour l'instant, écris ton poids."); return; }
       try{
         dit("Choisis ta balance, puis monte dessus pieds nus.");

@@ -164,5 +164,5 @@
     // Mon corps : montre et balance (Sami, 25/11)
     var l4 = document.createElement("link"); l4.rel = "stylesheet"; l4.href = "corps/corps.css?v=15"; document.head.appendChild(l4);
     var s5 = document.createElement("script"); s5.src = "corps/connexion.js?v=4"; document.head.appendChild(s5);
-    var s4 = document.createElement("script"); s4.src = "corps/corps.js?v=22"; document.head.appendChild(s4); })();
+    var s4 = document.createElement("script"); s4.src = "corps/corps.js?v=23"; document.head.appendChild(s4); })();
 })();
