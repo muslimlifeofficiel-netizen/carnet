@@ -1,47 +1,18 @@
 #!/usr/bin/env bash
-# Passe l'IA du Carnet à la version MTP du même modèle (Qwen3.5 4B, mêmes poids + tête MTP : écrit plusieurs mots d'un coup) (01/12/2026).
-# Sûr : si l'IA ne redémarre pas, ou ne rend pas un résumé valide, l'ancien réglage est remis tout seul.
-# Usage : sudo bash /opt/carnet-depot/serveur/passer-mtp.sh
+# Passe l'IA du Carnet à la version MTP du même modèle (Qwen3.5 4B : mêmes poids + une tête qui écrit plusieurs mots d'un coup) (02/12/2026).
+# 1. mesure l'IA actuelle ; 2. compile la dernière version de llama.cpp (celle du serveur ne connaît pas le MTP) ;
+# 3. télécharge le modèle MTP (empreinte vérifiée) ; 4. bascule ; 5. mesure.
+# Sûr : si la nouvelle IA ne démarre pas, rend un résumé invalide ou n'écrit pas plus vite, l'ancienne est remise toute seule.
+# Usage : sudo bash /opt/carnet-depot/serveur/passer-mtp.sh   (environ 20 minutes)
 set -euo pipefail
 UNITE=/etc/systemd/system/carnet-ia.service
-LLAMA=/opt/carnet-ia/llama-server
+ANCIEN_BIN=/opt/carnet-ia/llama-server; NOUVEAU_BIN=/opt/carnet-ia/llama-server-mtp
 ANCIEN=/opt/carnet-ia/modeles/modele.gguf
 F=Qwen3.5-4B-Q4_K_M.gguf; DEPOT=unsloth/Qwen3.5-4B-MTP-GGUF
 NOUVEAU=/opt/carnet-ia/modeles/mtp-$F
 [ -f "$UNITE" ] || { echo "Service carnet-ia introuvable."; exit 1; }
-AIDE=$("$LLAMA" --help 2>&1 || true)
-SPEC=""
-if echo "$AIDE" | grep -q "draft-mtp"; then SPEC="--spec-type draft-mtp"; elif echo "$AIDE" | grep -q -- "--spec-type"; then SPEC="--spec-type mtp"; fi
-[ -n "$SPEC" ] || { echo "Cette version de llama.cpp ne connaît pas le MTP : rien changé."; exit 1; }
-if echo "$AIDE" | grep -q -- "--spec-draft-n-max"; then SPEC="$SPEC --spec-draft-n-max 3"; elif echo "$AIDE" | grep -q -- "--draft-max"; then SPEC="$SPEC --draft-max 3"; fi
-
-if [ ! -s "$NOUVEAU" ]; then
-  [ -s "/opt/carnet-ia/essais/mtp-$F" ] && cp "/opt/carnet-ia/essais/mtp-$F" "$NOUVEAU.part" || {
-    echo "Téléchargement du modèle MTP (environ 3 Go)…"
-    curl -fL --progress-bar -o "$NOUVEAU.part" "https://huggingface.co/$DEPOT/resolve/main/$F"; }
-  SHA=$(curl -fsSL "https://huggingface.co/api/models/$DEPOT?blobs=true" | python3 -c '
-import json,sys
-for s in json.load(sys.stdin).get("siblings",[]):
-    if s.get("rfilename")==sys.argv[1]: print((s.get("lfs") or {}).get("sha256",""))' "$F")
-  [ -n "$SHA" ] || { echo "Empreinte introuvable : rien changé."; rm -f "$NOUVEAU.part"; exit 1; }
-  echo "$SHA  $NOUVEAU.part" | sha256sum -c --quiet - || { echo "Fichier abîmé : rien changé."; rm -f "$NOUVEAU.part"; exit 1; }
-  mv "$NOUVEAU.part" "$NOUVEAU"
-fi
-chown --reference="$ANCIEN" "$NOUVEAU" 2>/dev/null || true; chmod 644 "$NOUVEAU"
-
-retour() { echo "$1 : l'ancienne IA est remise."; cp "$UNITE.avant-mtp" "$UNITE"; systemctl daemon-reload; systemctl restart carnet-ia; exit 1; }
-cp "$UNITE" "$UNITE.avant-mtp"
-sed -i -E "s# --spec-type [a-z-]+##; s# --spec-draft-n-max [0-9]+##; s# --draft-max [0-9]+##" "$UNITE"
-sed -i "s#$ANCIEN#$NOUVEAU#" "$UNITE"
-sed -i -E "s#(--no-webui --metrics)#\1 $SPEC#" "$UNITE"
-grep -q "$NOUVEAU" "$UNITE" && grep -q -- "$SPEC" "$UNITE" || retour "Ligne de commande non trouvée"
-echo "Nouvelle IA : même modèle, version MTP ($SPEC)."
-systemctl daemon-reload; systemctl restart carnet-ia
-for _ in $(seq 1 120); do curl -fs http://127.0.0.1:8091/health >/dev/null 2>&1 && break; sleep 1; done
-curl -fs http://127.0.0.1:8091/health >/dev/null 2>&1 || retour "L'IA ne redémarre pas"
-echo "L'IA tourne. Mesure (données fictives) :"
-set +e
-python3 - <<'PY'
+[ -f "$UNITE.avant-mtp" ] && grep -q "$NOUVEAU_BIN" "$UNITE" && { echo "La nouvelle IA est déjà en place."; exit 0; }
+mesure() { python3 - <<'PY'
 import json, re, time, urllib.request
 html = open("/opt/carnet/pb_public/index.html", encoding="utf8").read()
 m = re.search(r"var CONSIGNES_IA = \[(.*?)\]\.join", html, re.S)
@@ -65,11 +36,68 @@ def demande(v):
     tm = j.get("timings", {})
     json.loads(j["choices"][0]["message"]["content"])  # le résumé doit rester un JSON valide
     return time.time() - t0, tm
+vit = []
 demande(["AUJOURD'HUI ET TOTAUX", "Points au total : 2 950."])
 for titre, v in (("point après un pointage", ["- 2026-11-30 : Santé bien, Sport bien, Nutrition moyen", "AUJOURD'HUI ET TOTAUX", "Points au total : 3 100."]),
                  ("point suivant", ["- 2026-11-30 : Santé bien, Sport bien, Nutrition moyen", "- 2026-12-01 : Santé bien, Sport moyen, Nutrition bien", "AUJOURD'HUI ET TOTAUX", "Points au total : 3 400."])):
     s, tm = demande(v)
-    print("  %-26s %5.1f s | relu %4d (gardé en mémoire %4d) en %5.1f s | écrit %3d en %5.1f s" % (titre, s, tm.get("prompt_n",0), tm.get("cache_n",0), tm.get("prompt_ms",0)/1000, tm.get("predicted_n",0), tm.get("predicted_ms",0)/1000) + ("" if "draft_n" not in tm else " | mots d'avance acceptés %d/%d" % (tm.get("draft_n_accepted",0), tm.get("draft_n",0))))
+    vit.append(tm.get("predicted_n",0) / max(tm.get("predicted_ms",1)/1000, 0.001))
+    print("  %-26s %5.1f s | relu %4d (gardé en mémoire %4d) en %5.1f s | écrit %3d en %5.1f s" % (titre, s, tm.get("prompt_n",0), tm.get("cache_n",0), tm.get("prompt_ms",0)/1000, tm.get("predicted_n",0), tm.get("predicted_ms",0)/1000))
+open("/tmp/carnet-vitesse","w").write("%.2f" % (sum(vit)/len(vit)))
+print("  vitesse d'écriture : %.1f mots par seconde" % (sum(vit)/len(vit)))
+
 PY
-[ $? -eq 0 ] || retour "Résumé invalide ou erreur"
-echo "Fini, la nouvelle IA est en place. Envoie ces lignes à Claude."
+}
+attend() { for _ in $(seq 1 180); do curl -fs http://127.0.0.1:8091/health >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+
+echo "== 1/5 Mesure de l'IA actuelle"
+attend || { echo "L'IA actuelle ne répond pas : rien changé."; exit 1; }
+mesure; AVANT=$(cat /tmp/carnet-vitesse)
+
+echo "== 2/5 Compilation de la dernière version de llama.cpp (10 à 15 minutes)"
+if [ ! -x "$NOUVEAU_BIN" ]; then
+  TAG=$(curl -fsSL https://api.github.com/repos/ggml-org/llama.cpp/releases/latest | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')
+  echo "  version $TAG"
+  SRC=$(mktemp -d)
+  git clone -q --depth 1 --branch "$TAG" https://github.com/ggml-org/llama.cpp "$SRC/llama.cpp"
+  cmake -S "$SRC/llama.cpp" -B "$SRC/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_OPENSSL=OFF \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DBUILD_SHARED_LIBS=OFF \
+    -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF >/dev/null
+  nice -n 10 cmake --build "$SRC/build" --target llama-server -j "$(nproc)" >/dev/null
+  install -m 755 "$SRC/build/bin/llama-server" "$NOUVEAU_BIN"; echo "$TAG" > /opt/carnet-ia/VERSION-MTP
+  rm -rf "$SRC"
+fi
+AIDE=$("$NOUVEAU_BIN" --help 2>&1 || true)
+echo "$AIDE" | grep -q "draft-mtp" || { echo "Même la dernière version ne connaît pas draft-mtp : rien changé."; exit 1; }
+SPEC="--spec-type draft-mtp --spec-draft-n-max 3"
+echo "$AIDE" | grep -q -- "--spec-draft-p-min" && SPEC="$SPEC --spec-draft-p-min 0.75"
+
+echo "== 3/5 Modèle MTP (environ 3 Go)"
+if [ ! -s "$NOUVEAU" ]; then
+  if [ -s "/opt/carnet-ia/essais/mtp-$F" ]; then cp "/opt/carnet-ia/essais/mtp-$F" "$NOUVEAU.part"
+  else curl -fL --retry 3 --progress-bar -o "$NOUVEAU.part" "https://huggingface.co/$DEPOT/resolve/main/$F"; fi
+  SHA=$(curl -fsSL "https://huggingface.co/api/models/$DEPOT?blobs=true" | python3 -c '
+import json,sys
+for s in json.load(sys.stdin).get("siblings",[]):
+    if s.get("rfilename")==sys.argv[1]: print((s.get("lfs") or {}).get("sha256",""))' "$F")
+  [ -n "$SHA" ] || { echo "Empreinte introuvable : rien changé."; rm -f "$NOUVEAU.part"; exit 1; }
+  echo "$SHA  $NOUVEAU.part" | sha256sum -c --quiet - || { echo "Fichier abîmé : rien changé."; rm -f "$NOUVEAU.part"; exit 1; }
+  mv "$NOUVEAU.part" "$NOUVEAU"
+fi
+chown --reference="$ANCIEN" "$NOUVEAU"; chmod 640 "$NOUVEAU"
+
+echo "== 4/5 Bascule"
+retour() { echo "$1 : l'ancienne IA est remise."; cp "$UNITE.avant-mtp" "$UNITE"; systemctl daemon-reload; systemctl restart carnet-ia; attend || true; exit 1; }
+cp "$UNITE" "$UNITE.avant-mtp"
+sed -i "s#$ANCIEN_BIN #$NOUVEAU_BIN #; s#$ANCIEN#$NOUVEAU#" "$UNITE"
+sed -i -E "s#(--no-webui --metrics)#\1 $SPEC#" "$UNITE"
+grep -q "$NOUVEAU_BIN" "$UNITE" && grep -q "$NOUVEAU" "$UNITE" && grep -q -- "draft-mtp" "$UNITE" || retour "Ligne de commande non trouvée"
+systemctl daemon-reload; systemctl restart carnet-ia
+attend || { journalctl -u carnet-ia -n 5 --no-pager || true; retour "La nouvelle IA ne démarre pas"; }
+
+echo "== 5/5 Mesure de la nouvelle IA"
+set +e; mesure; OK=$?; set -e
+[ $OK -eq 0 ] || retour "Résumé invalide ou erreur"
+APRES=$(cat /tmp/carnet-vitesse)
+python3 -c "import sys; sys.exit(0 if float(sys.argv[2]) > float(sys.argv[1])*1.1 else 1)" "$AVANT" "$APRES" || retour "Pas plus rapide ($AVANT → $APRES mots par seconde)"
+echo "Fini : nouvelle IA en place, écriture $AVANT → $APRES mots par seconde. Envoie ces lignes à Claude."
