@@ -416,25 +416,41 @@
   /* Bouton « Montre connectée » (Sami, 27/11 : « pour la montre on n'a pas de bouton pour la connecter »).
      Dans l'app installée : ouvre l'autorisation Health Connect (accroche window.__montreML.connecte, posée par l'app).
      Dans claude.ai : message d'attente, comme le bouton « Balance connectée » du bilan. */
-  var msgMontre = "";
-  function connecteMontre(){
-    var M = window.__montreML;
-    if (M && typeof M.connecte === "function"){
-      msgMontre = "Autorise le Carnet à lire tes données, puis reviens ici."; rend();
-      Promise.resolve(M.connecte()).then(function(l){ msgMontre = "Montre connectée."; if (l) charge(l); else rend(); })
-        .catch(function(){ msgMontre = "La connexion n'a pas abouti. Réessaie."; rend(); });
-    } else { msgMontre = "La montre se branchera dans l'app installée. Elle lira tes pas, ton sommeil et ton cœur."; rend(); }
+  var msgMontre = "", msgBal = "";
+  // Fenêtre guidée de connexion (Sami, 02/12 : « un truc pro ») : corps/connexion.js ; ici on enregistre ce qu'elle rapporte.
+  function sauveJour(date, champ, valeur){
+    var e = window.__etatML && window.__etatML(), uid = e && e.userId; if (!db || !uid) return Promise.resolve();
+    var x = docs.filter(function(d){ return d.date === date; })[0] || {type:"corps", date:date}, n = JSON.parse(JSON.stringify(x));
+    n[champ] = Object.assign({}, n[champ] || {}, valeur);
+    if (n.balance){ delete n.balance.__calc; delete n.balance.visceral; delete n.balance.ageMetabolique; }
+    return db.collection("data/users/" + uid).doc("corps-" + date).set(n);
   }
-
-  // Bouton « Connecter ma balance » quand Mon corps n'a encore aucune pesée (Sami, 27/11). Dans l'app : accroche window.__balanceML.connecte.
-  var msgBal = "";
+  function connecteMontre(){
+    var C = window.__connexionML; if (!C) return;
+    C.montre().then(function(d){
+      if (!d) return;
+      var tache = (d.jours || []).map(function(j){
+        var m = {}; if (j.pas != null) m.pas = j.pas; if (j.km != null) m.distance = j.km; if (j.kcal != null) m.calories = j.kcal;
+        if (j.fcMoy != null) m.fcMoy = j.fcMoy; if (j.fcMin != null) m.fcRepos = j.fcMin; if (j.fcMax != null) m.fcMax = j.fcMax;
+        if (j.seancesMin != null) m.minutesActives = j.seancesMin; if (j.sommeilMin) m.sommeil = {total:j.sommeilMin};
+        return Object.keys(m).length ? sauveJour(j.date, "montre", m) : null;
+      });
+      var der = (d.jours || []).slice(-1)[0];
+      if (der && (d.spo2 != null || d.vo2max != null)) tache.push(sauveJour(der.date, "montre", Object.assign({}, d.spo2 != null ? {spo2:d.spo2} : {}, d.vo2max != null ? {vo2max:d.vo2max} : {})));
+      msgMontre = "Montre connectée."; return Promise.all(tache).then(lire);
+    }).catch(function(){ msgMontre = "L'enregistrement n'a pas abouti. Réessaie."; rend(); });
+  }
   function connecteBalance(){
-    var B = window.__balanceML;
-    if (B && typeof B.connecte === "function"){
-      msgBal = "Choisis ta balance, puis monte dessus pieds nus."; rend();
-      Promise.resolve(B.connecte()).then(function(l){ msgBal = "Balance connectée."; if (l) charge(l); else rend(); })
-        .catch(function(){ msgBal = "La connexion n'a pas abouti. Réessaie."; rend(); });
-    } else { msgBal = "La balance se branchera dans l'app installée. Elle lira ton poids et ta composition."; rend(); }
+    var C = window.__connexionML; if (!C) return;
+    var g = genre(), profil = {cm: prof.taille || null, age: age(null), femme: g === "f"};
+    C.balance(profil, function(champs){ sauveProfil(champs); }).then(function(r){
+      if (!r) return;
+      var c = r.compo, b = {poids: Math.round(r.kg*10)/10, imc: Math.round(r.kg / Math.pow((profil.cm || prof.taille) / 100, 2) * 10)/10};
+      if (c){ b.masseGrasse = Math.round(c.gras*10)/10; b.masseMaigre = Math.round(c.maigre*10)/10; b.eau = Math.round(c.eau*10)/10;
+        b.masseMusculaire = Math.round(c.muscle*10)/10; b.os = Math.round(c.os*10)/10; b.proteines = Math.round(c.proteines*10)/10; b.metabolisme = Math.round(c.bmr); }
+      if (r.ohms) b.ohms = r.ohms;
+      msgBal = "Pesée enregistrée."; return sauveJour(auj(), "balance", b).then(lire);
+    }).catch(function(){ msgBal = "L'enregistrement n'a pas abouti. Réessaie."; rend(); });
   }
 
   var plusOuvert = false;
