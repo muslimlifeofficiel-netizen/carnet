@@ -52,6 +52,18 @@ html.cBloque{overflow:hidden}
 .cPhrase.in{animation:cFonduP .45s ease-out}
 @keyframes cFonduP{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .cSous{font-size:12px;color:var(--muted);margin-top:6px}
+.cProg{margin:16px auto 0;max-width:240px}
+.cBarre{height:8px;border-radius:99px;background:var(--rule);overflow:hidden;position:relative}
+/* animée (Sami, 02/12) : les trois couleurs coulent dans la barre, un reflet la parcourt, la pointe brille */
+.cBarre i{display:block;height:100%;width:0;border-radius:99px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,var(--sante),var(--sport),var(--nutrition),var(--sante)) 0 0/300% 100%;
+  animation:cCoule 3s linear infinite;transition:width .5s linear;box-shadow:0 0 10px color-mix(in srgb,var(--sport) 60%,transparent)}
+.cBarre i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);
+  transform:translateX(-100%);animation:cReflet 1.8s ease-in-out infinite}
+@keyframes cCoule{to{background-position:-150% 0}}
+@keyframes cReflet{60%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.cBarre i,.cBarre i::after{animation:none}}
+.cEst{font-size:12px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.cRoue{animation-duration:3s}.cPhrase.in{animation:none}}
 /* validation */
 .cOk{text-align:center;padding:18px 4px 6px}

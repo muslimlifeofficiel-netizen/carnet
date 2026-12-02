@@ -33,7 +33,7 @@
        '<label class="drop" id="cDrop" for="cFichier"><b>Dépose ton PDF ici</b><span>ou touche pour le choisir</span><input type="file" id="cFichier" accept="application/pdf" hidden></label>'+
        '<div class="cRow"><button type="button" class="cBtn go" id="cGo" disabled>Lancer</button></div>'+
        '<div class="cNom" id="cNom"></div></div>'+
-     '<div class="cAtt" id="cAtt"><div class="cRoue" aria-hidden="true"></div><div class="cPhrase" id="cPhrase">…</div><div class="cSous" id="cSous"></div></div>'+
+     '<div class="cAtt" id="cAtt"><div class="cRoue" aria-hidden="true"></div><div class="cPhrase" id="cPhrase">…</div><div class="cSous" id="cSous"></div><div class="cProg" id="cProg" hidden><div class="cBarre"><i id="cBarreIn"></i></div><div class="cEst" id="cEst"></div></div></div>'+
      '<div id="cRes" hidden class="cOk"><svg class="cCoche" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M16 27l7 7 13-15"/></svg><h2 id="cResT">C’est enregistré</h2><p class="cNom" id="cOkTxt"></p></div>'+
    '</div>';
   document.body.appendChild(modal);
@@ -188,10 +188,20 @@
     k=0}
   function phrase(){var el=$("cPhrase");if(k>=ordre.length)melange();el.classList.remove("in");void el.offsetWidth;el.textContent=PHRASES[ordre[k++]];el.classList.add("in")}
   function attente(on){
-    clearInterval(tic);$("cAtt").style.display=on?"block":"none";
+    clearInterval(tic);$("cAtt").style.display=on?"block":"none";if(!on)finProgression(false);
     if(on){$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
   }
   function sous(t){$("cSous").textContent=t||""}
+  // barre et temps estimé (Sami, 02/12) : estimation d'après la longueur du texte lu par l'IA ; la barre ralentit vers la fin si l'IA dépasse
+  var progT=null;
+  function duree(s){s=Math.max(0,Math.round(s));return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"")}
+  function progression(est){
+    clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;$("cBarreIn").style.width="0%";
+    function maj(){var e=(performance.now()-t0)/1000,p=e<est?.92*e/est:.92+.07*(1-Math.exp(-(e-est)/Math.max(est,20)));
+      $("cBarreIn").style.width=(p*100).toFixed(1)+"%";
+      $("cEst").innerHTML=e<est?"Estimation du temps : "+duree(est)+"<br>Temps restant : "+duree(est-e):"Presque fini…"}
+    maj();progT=setInterval(maj,500)}
+  function finProgression(ok){clearInterval(progT);progT=null;if(ok){$("cBarreIn").style.width="100%";$("cEst").textContent="Fini"}else $("cProg").hidden=true}
 
   // ───── dépôt ─────
   function choisir(f){if(!f)return;
@@ -228,7 +238,7 @@
         var avant=docs.filter(function(x){return x&&x.empreinte===empreinte&&x.resume})[0];
         var ph;
         if(avant){ph=null;m.resume_repris=avant.version||true}
-        else{var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
+        else{m.estime_s=Math.round(20+court.length/90);progression(m.estime_s);var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
         m.ia_ms=Math.round(performance.now()-t);
         var c=lu.chiffres,ob=lu.objectif||{};
         resume=avant?avant.resume:{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
@@ -236,11 +246,12 @@
           sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:lu.sport.planning},nutrition:{resume:ph.nutrition||null,calories:lu.nutrition.calories,menu:lu.nutrition.menu}};
         infos=lu;
       }else{
+        m.estime_s=Math.round(150+utile.length/40);progression(m.estime_s);
         var rep=await sample(base+CONSIGNE_RESUME,{modelTier:"default",maxTokens:1500});
         m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
         var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
       }
-      await envoi;
+      finProgression(true);await envoi;
       var version=versionDe(fichier.name),doc={type:"coaching",version:version,empreinte:lu?hache(LC.pourResume(lu)):null,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
