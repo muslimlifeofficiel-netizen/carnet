@@ -5,7 +5,6 @@
    window.__appareilsML.balance(profil, sauveTaille) -> Promise({kg, ohms, compo}) ou null si fermé
    window.__appareilsML.montre() -> Promise(donnees Health Connect) ou null si fermé */
 (function () {
-  var APK = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk";
   var ICO = {
     balance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M12 8.5 13.2 6.6"/></svg>',
     montre: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.6-3h4.8l.6 3M9 18l.6 3h4.8l.6-3M12 9.5V12l1.6 1.2"/></svg>',
@@ -149,8 +148,8 @@
       function intro(msgErr) {
         if (!natif && !web) {
           f.c.innerHTML = '<div class="cxIc">' + ICO.balance + '</div><h3 class="cxT">Connecter ta balance</h3>' +
-            '<p class="cxP">Ce navigateur n\'a pas accès au Bluetooth. Ta balance se connecte depuis un téléphone Android, avec l\'app Carnet ou avec Chrome.</p>' +
-            '<a class="cxB" href="' + APK + '">Télécharger l\'app Android</a><button type="button" class="cxB2" data-x>Plus tard</button>';
+            '<p class="cxP">Ce navigateur n\'a pas accès au Bluetooth. Ta balance se connecte depuis l\'app Carnet sur ton téléphone.</p>' +
+            '<button type="button" class="cxB" data-x>Compris</button>';
           f.c.querySelector("[data-x]").onclick = f.ferme; return;
         }
         f.c.innerHTML = '<div class="cxIc">' + ICO.balance + '</div><h3 class="cxT">Connecter ta balance</h3>' +
@@ -211,7 +210,7 @@
       if (!N || !window.__montreML) {
         f.c.innerHTML = '<div class="cxIc">' + ICO.montre + '</div><h3 class="cxT">Connecter ta montre</h3>' +
           '<p class="cxP">Ta montre se connecte avec l\'app Carnet sur Android. Elle lit tes pas, ton sommeil, ton cœur et tes calories par Health Connect. Tes données restent sur ton téléphone et dans ton carnet.</p>' +
-          '<a class="cxB" href="' + APK + '">Télécharger l\'app Android</a><button type="button" class="cxB2" data-x>Plus tard</button>';
+          '<button type="button" class="cxB" data-x>Compris</button>';
         f.c.querySelector("[data-x]").onclick = f.ferme; return;
       }
       function intro(msgErr) {
