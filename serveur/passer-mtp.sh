@@ -68,7 +68,11 @@ if [ ! -x "$NOUVEAU_BIN" ]; then
   rm -rf "$SRC"
 fi
 AIDE=$("$NOUVEAU_BIN" --help 2>&1 || true)
-grep -q "draft-mtp" <<<"$AIDE" || { echo "Même la dernière version ne connaît pas draft-mtp : rien changé."; exit 1; }
+if ! grep -q "draft-mtp" <<<"$AIDE"; then
+  echo "draft-mtp introuvable dans l'aide de $NOUVEAU_BIN (version $(cat /opt/carnet-ia/VERSION-MTP 2>/dev/null)) : rien changé. Lignes utiles :"
+  grep -i -A2 "spec-type" <<<"$AIDE" | head -8 || true; grep -c "" <<<"$AIDE" | sed 's/^/  lignes d aide : /'
+  exit 1
+fi
 SPEC="--spec-type draft-mtp --spec-draft-n-max 3"
 grep -q -- "--spec-draft-p-min" <<<"$AIDE" && SPEC="$SPEC --spec-draft-p-min 0.75"
 
