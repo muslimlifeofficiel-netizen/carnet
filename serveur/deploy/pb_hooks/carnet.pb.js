@@ -107,13 +107,19 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Assez de points pour aujourd'hui. Reviens demain." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
   const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
   t.set("owner", e.auth.id); t.set("type", type); t.set("mois", periode); t.set("cle", cle);
+  // détail du coaching (02/12) : écrit après le résumé, dans la fiche de l'élève ; jamais en direct
+  if (type === "infos") {
+    const cible = String(b.doc || "");
+    if (cible.indexOf("data/users/" + e.auth.id + "/") !== 0) throw new BadRequestError("fiche invalide");
+    t.set("cible", cible);
+  }
   t.set("consigne", String(b.consigne || "").slice(0, 20000)); t.set("texte", texte);
   t.set("max", Math.min(Number(b.max) || 3000, 6000)); t.set("json", !!b.json);
   t.set("etat", "attente"); t.set("essais", 0);
   e.app.save(t);
   // Le point du jour se fait tout de suite si l'IA est libre, sans attendre le passage de la file chaque minute (Sami, 01/12 : « 2-3 min »).
   // (01/12, Sami : le coaching aussi est long) : même chose pour la lecture du coaching et des séances
-  if (!e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
+  if (type !== "infos" && !e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
       && !e.app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) {
     try { L.traiterTache(e.app, t); } catch (_) {}
     const t2 = e.app.findRecordById("ia_taches", t.id);
@@ -217,7 +223,7 @@ onBootstrap((e) => {
 routerAdd("POST", "/api/carnet/ia/annuler", (e) => {
   if (!e.auth) throw new UnauthorizedError("Connexion requise.");
   let n = 0;
-  for (const t of e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type != 'point' && (etat = 'attente' || etat = 'en_cours')", "", 50, 0, { o: e.auth.id })) {
+  for (const t of e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type != 'point' && type != 'infos' && (etat = 'attente' || etat = 'en_cours')", "", 50, 0, { o: e.auth.id })) {
     t.set("etat", "echec"); t.set("resultat", "annulé : l'élève a quitté l'app"); t.set("texte", ""); e.app.save(t); n++;
   }
   return e.json(200, { annulees: n });

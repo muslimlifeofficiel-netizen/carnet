@@ -233,7 +233,7 @@
       });
     }
     // Résumé du jour : déposé pour la nuit, rien à attendre (Sami, 02/12)
-    if (opts.nuit) return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || 400, json: !!opts.json, jour: jour });
+    if (opts.nuit) return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || 400, json: !!opts.json, jour: jour, doc: opts.doc || "" });
     return api("POST", "/api/carnet/ia", { type: type, texte: texte, max: opts.maxTokens || (type === "point" ? 400 : 3000), json: !!opts.json, jour: jour, nouveau: !!opts.nouveau }).then(function (r) {
       return attends(r, 0);
     }).then(function (r) {

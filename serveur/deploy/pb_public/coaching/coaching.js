@@ -145,17 +145,20 @@
    'Bloc "ou_tu_en_es" : la phase en cours (nom et numéro tels que le coach les écrit) et ce qu\'elle vise en une phrase ; le poids de départ, le métabolisme de base et le body fat, tels qu\'écrits ; l\'objectif de poids du moment ; "a_retenir" : la chose la plus importante de ce coaching, en une phrase. '+
    'Blocs "sante", "sport", "nutrition" : "resume" = 2 à 4 phrases qui disent l\'essentiel et ce que l\'élève doit faire. Sport : "planning" = un jour par ligne, du lundi au dimanche, avec le contenu (ou Repos). Nutrition : "calories" et "menu" = un repas par ligne avec son contenu.';
   var FORME_RESUME='"resume":{"ou_tu_en_es":{"phase":null,"phrase":null,"poids":null,"metabolisme_base":null,"body_fat":null,"objectif_poids":null,"a_retenir":null},"sante":{"resume":null},"sport":{"resume":null,"planning":[{"jour":"","contenu":""}]},"nutrition":{"resume":null,"calories":null,"menu":[{"repas":"","contenu":""}]}}';
-  var CONSIGNE='Tu lis le PDF du Coaching Premium d\'un élève de Muslim Life (coach : Ibn Jawad). Le texte ci-dessous a été extrait page par page en respectant la mise en page : chaque ligne du PDF est une ligne, et " | " sépare les colonnes d\'un tableau (à gauche le libellé, à droite son contenu). Un libellé coupé sur la ligne suivante appartient à la même case.\n'+
-   'Fais deux choses, sans rien inventer. Tranche toi-même chaque lecture de tableau : aucune question, aucune réserve.\n'+
-   '1) "infos" : TOUTES les infos sur l\'élève, complètes, sans rien résumer, avec les mots du coach (orthographe évidente corrigée). null si absent.\n'+
-   '"objectifs_quotidiens" (dans infos) : seulement si le coach écrit un objectif chiffré de pas par jour, d\'heures de sommeil par nuit ou de minutes d\'activité par jour ; des nombres ; sinon null.\n'+
-   '2) "resume" : un résumé pour l\'élève, en 4 blocs. '+REGLES_RESUME+'\n'+
+  // Lecture en deux temps (02/12, Sami : « optimisons la lecture du PDF ») : l'élève n'attend que le résumé ;
+  // le détail complet (infos) est écrit juste après par le serveur, dans la même fiche, même si l'élève a fermé l'app.
+  // Le texte du PDF vient en premier : la seconde lecture réutilise ce que l'IA a déjà lu.
+  var INTRO='Tu lis le PDF du Coaching Premium d\'un élève de Muslim Life (coach : Ibn Jawad). Le texte ci-dessus a été extrait page par page en respectant la mise en page : chaque ligne du PDF est une ligne, et " | " sépare les colonnes d\'un tableau (à gauche le libellé, à droite son contenu). Un libellé coupé sur la ligne suivante appartient à la même case.\n'+
+   'Sans rien inventer. Tranche toi-même chaque lecture de tableau : aucune question, aucune réserve.\n';
+  var OQ='"objectifs_quotidiens" : seulement si le coach écrit un objectif chiffré de pas par jour, d\'heures de sommeil par nuit ou de minutes d\'activité par jour ; des nombres ; sinon null.\n';
+  var CONSIGNE_RESUME=INTRO+'Fais un résumé pour l\'élève, en 4 blocs. '+REGLES_RESUME+'\n'+OQ+
+   'Réponds UNIQUEMENT par un objet JSON valide, sans texte autour, avec cette forme :\n{'+FORME_RESUME+',"objectifs_quotidiens":{"pas":null,"sommeil_heures":null,"minutes_actives":null}}';
+  var CONSIGNE_INFOS=INTRO+'"infos" : TOUTES les infos sur l\'élève, complètes, sans rien résumer, avec les mots du coach (orthographe évidente corrigée). null si absent.\n'+OQ+
    'Réponds UNIQUEMENT par un objet JSON valide, sans texte autour, avec cette forme :\n'+
    '{"infos":{"eleve":{"nom":null,"phase_ou_date":null},"chiffres":{"poids_depart":null,"poids_actuel":null,"poids_final_suggere":null,"depense_journaliere":null,"metabolisme_base":null,"body_fat":null,"posture":null,"morphologie":null,"diaphragme":null,"autres":[]},'+
    '"sante":{"problemes":[],"a_savoir":null,"habitudes":[{"theme":"","consigne":null,"etapes":[]}]},"objectifs":[],"objectifs_quotidiens":{"pas":null,"sommeil_heures":null,"minutes_actives":null},"emploi_du_temps":[{"moment":"","activite":""}],'+
    '"sport":{"planning":[{"jour":"","contenu":""}],"consignes":[],"seances":[{"nom":"","exercices":[]}]},'+
-   '"nutrition":{"calories":null,"menu":[{"repas":"","contenu":""}],"jeune":null,"regles":[],"recettes":[{"nom":"","calories":null,"portions":null}]},"nota_bene":[]},\n'+
-   FORME_RESUME+'}';
+   '"nutrition":{"calories":null,"menu":[{"repas":"","contenu":""}],"jeune":null,"regles":[],"recettes":[{"nom":"","calories":null,"portions":null}]},"nota_bene":[]}}';
   function parseJSON(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse de l’IA illisible");return JSON.parse(t.slice(a,b+1))}
 
   // ───── attente : roue tricolore + phrases ─────
@@ -203,19 +206,22 @@
       m.pages=pdf.numPages;m.caracteres=texte.length;m.lecture_ms=Math.round(performance.now()-t);
       if(!sample)throw new Error("L’IA n’est pas disponible : ouvre le Carnet dans claude.ai, connecté.");
       t=performance.now();
-      var utile=texteUtile(texte);m.caracteres_ia=utile.length;var rep=await sample(CONSIGNE+"\n\nTEXTE DU PDF :\n"+utile,{modelTier:"default"});
-      m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
-      var out=parseJSON(rep.text),infos=out.infos||out,resume=out.resume||null;
-      if(assets){
-        try{var blob=fichier;t=performance.now();
+      var utile=texteUtile(texte);m.caracteres_ia=utile.length;var base="TEXTE DU PDF :\n"+utile+"\n\n";
+      // le PDF part sur le serveur pendant que l'IA lit
+      var envoi=assets?(async function(){try{var blob=fichier;
           if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
           var r=await assets.upload(blob);pdfId=r.id;
-        }catch(e){m.pdf_erreur=e.message||String(e)}
-      }
+        }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
+      var rep=await sample(base+CONSIGNE_RESUME,{modelTier:"default",maxTokens:1500});
+      m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
+      var out=parseJSON(rep.text),resume=out.resume||null,infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
+      await envoi;
       var version=versionDe(fichier.name),doc={type:"coaching",version:version,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
       else throw new Error("Carnet non connecté : la fiche n’a pas été gardée.");
+      // le détail complet, écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
+      try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";charger();
     }catch(e){attente(false);$("cDepot").hidden=false;$("cNom").innerHTML='<span class="cErr">Ça a bloqué : '+esc(e.message||e.code||e)+"</span>"}
     finally{enCours=false;$("cX").hidden=false;$("cGo").disabled=false}

@@ -3,7 +3,7 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, seances: 1, point: 1 }; // point : un résumé par jour, écrit après minuit (Sami, 02/12)
+const QUOTA_MOIS = { coaching: 3, infos: 3, seances: 1, point: 1 }; // point : un résumé par jour, écrit après minuit (Sami, 02/12)
 function moteur() { return ($os.getenv("IA_MOTEUR") || "natif") === "claude" ? "claude" : "natif"; }
 const IA_NATIF_URL = "http://127.0.0.1:8091/v1/chat/completions";
 
@@ -43,7 +43,7 @@ function journalIA(app, ownerId, type, entree, sortie, echec, rep) {
   r.set("entree", entree || 0); r.set("sortie", sortie || 0);
   r.set("cout", m === "claude" ? Math.round(((entree || 0) * PRIX_ENTREE + (sortie || 0) * PRIX_SORTIE) * 1e6) / 1e6 : 0);
   r.set("echec", !!echec); r.set("moteur", m); r.set("secondes", (rep && rep.secondes) || 0);
-  app.save(r);
+  try { app.save(r); } catch (x) { console.log("journal de l'IA non écrit : " + x); } // le journal ne bloque jamais une demande
 }
 
 // Appel au modèle libre du serveur (llama.cpp). Une demande à la fois, réflexion coupée pour aller vite.
@@ -274,6 +274,7 @@ function traiterTache(app, t) {
     journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
     try { t.set("mesure", rep.mesure || null); } catch (_) {}
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
+    if (type === "infos") { try { poserInfos(app, t.getString("owner"), t.getString("cible"), rep.texte); } catch (x) { console.log("détail du coaching non posé : " + x); } }
     if (type === "point") { try { poserResume(app, t.getString("owner"), t.getString("mois"), rep.texte); } catch (x) { console.log("résumé du jour non posé : " + x); } }
   } catch (err) {
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; }
@@ -300,6 +301,17 @@ function poserResume(app, owner, jour, texte) {
     rec.set("prive", true); rec.set("ecriture", "owner"); rec.set("genre", u.getString("genre"));
   }
   rec.set("data", doc); app.save(rec);
+}
+
+// Détail du coaching : ajouté à la fiche déjà enregistrée par l'app (le résumé y est déjà).
+function poserInfos(app, owner, path, texte) {
+  if (path.indexOf("data/users/" + owner + "/") !== 0) throw new Error("fiche d'un autre élève");
+  const o = JSON.parse(texte.slice(texte.indexOf("{"), texte.lastIndexOf("}") + 1));
+  const infos = o.infos || o;
+  const rec = app.findFirstRecordByData("docs", "path", path);
+  let d = {}; try { d = JSON.parse(toString(rec.get("data"))) || {}; } catch (_) {}
+  d.infos = Object.assign({}, d.infos || {}, infos);
+  rec.set("data", d); app.save(rec);
 }
 
 function traiterResume(app, r) {
