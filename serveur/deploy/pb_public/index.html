@@ -423,6 +423,9 @@ h2{font-family:var(--corps);font-size:12px;letter-spacing:.12em;text-transform:u
 .menu .ligne[data-axe] .ic{color:#fff}
 .menu .ligne[data-axe] .ic::after{content:"";position:absolute;inset:2px;border-radius:10px;background:var(--axe);z-index:-1}
 .menu .ligne[data-axe] .ic{isolation:isolate}
+.menu .ligne[data-axe] .t{background:none!important;color:var(--axe)!important;-webkit-text-fill-color:var(--axe)!important;animation:none!important} /* titre à la couleur de l'axe (Sami) */
+/* titres sur une seule ligne, sans tuiles serrées (Sami, 02/12) */
+.menu .ligne .t{white-space:nowrap!important;font-size:clamp(13px,3.9vw,17px)!important;letter-spacing:.01em}
 .menu .ligne[data-axe="sante"]{order:-3}.menu .ligne[data-axe="sport"]{order:-2}.menu .ligne[data-axe="nutrition"]{order:-1} /* les trois en premier (Sami) */
 /* Avatar posé sur le badge du rang (Sami, 21/11) : mêmes tailles, collés, l'avatar reste rond par-dessus, sans bordure */
 .couvtop .qui{z-index:auto!important}
