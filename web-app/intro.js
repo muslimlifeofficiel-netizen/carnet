@@ -83,7 +83,7 @@
     var e = el('<div class="ecran"><h2>Avant de commencer</h2><p class="gris">Tes données sont à toi. Seul ton coach les voit.</p>'
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="c18" style="width:auto;margin:3px 0 0"><span><b>J\'ai 18 ans ou plus.</b></span></label>'
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cSante" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que le Carnet garde mes données de santé pour mon suivi</b> : poids, mesures de ma balance, données de ma montre, pointages, bilans et photos (frères seulement). Seul mon coach les voit. Je peux retirer cet accord et faire effacer mes données à tout moment.</span></label>'
-      + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cIA" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que l\'IA prépare mon Résumé ML et lise mon PDF de coaching.</b> Elle tourne sur le serveur du Carnet : rien ne part ailleurs. Elle ne reçoit ni mon nom, ni mon e-mail, ni mes photos.<br><small class="gris">Facultatif. Sans cette case, le Carnet marche, sans le Résumé ML.</small></span></label>'
+      + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cIA" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que l\'IA prépare mon Résumé du jour et lise mon PDF de coaching.</b> Elle tourne sur le serveur du Carnet : rien ne part ailleurs. Elle ne reçoit ni mon nom, ni mon e-mail, ni mes photos.<br><small class="gris">Facultatif. Sans cette case, le Carnet marche, sans le Résumé du jour.</small></span></label>'
       + '<button id="bAccord" disabled>Commencer</button><p class="gris" style="margin-top:14px"><a href="confidentialite.html" style="color:#DBAF42">Lire la page de confidentialité</a></p></div>');
     document.body.appendChild(e);
     function maj() { $("bAccord").disabled = !($("c18").checked && $("cSante").checked); }
@@ -178,7 +178,7 @@
       { q: ".action", t: "Ton pointage", p: "Chaque jour : santé, sport, nutrition. Bien, moyen ou mauvais. 30 secondes, le jour même." },
       { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: soeur ? "Ton poids, tes réponses. En l'enregistrant, ta fiche part à ton coach." : "Ton poids, tes 4 photos, tes réponses. En l'enregistrant, ta fiche part à ton coach." },
       { q: "#btnCoaching", t: "Ton coaching", p: "Dépose ton PDF chaque mois. Le Carnet en tire ton objectif, tes calories et ton planning." },
-      { q: "#iaCarte", t: "Le Résumé ML", p: "Chaque jour, le point sur ta semaine." },
+      { q: "#iaCarte", t: "Le Résumé du jour", p: "Chaque nuit, le point sur ta journée." },
       { q: ".menu", t: "Tout le reste", p: "Ton carnet de sport, ta progression, tes hauts faits, ton calendrier et le classement." },
       { q: ".action", t: "À toi", p: "Commence par ton premier pointage.", fin: true }
     ];

@@ -3,7 +3,7 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, seances: 1, point: 1000 }; // point : illimité pendant les réglages de vitesse (Sami, 01/12) ; revenir à 10 (5 au bouton) ensuite
+const QUOTA_MOIS = { coaching: 3, seances: 1, point: 1 }; // point : un résumé par jour, écrit après minuit (Sami, 02/12)
 function moteur() { return ($os.getenv("IA_MOTEUR") || "natif") === "claude" ? "claude" : "natif"; }
 const IA_NATIF_URL = "http://127.0.0.1:8091/v1/chat/completions";
 
@@ -254,7 +254,10 @@ function traiterFile(app) {
   if (app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length) return;
   if (app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) return;
 
-  const t = app.findRecordsByFilter("ia_taches", "etat = 'attente'", "created", 1, 0)[0];
+  // demandes de l'élève d'abord ; les résumés du jour seulement une fois le jour fini (après minuit UTC)
+  const auj = new Date().toISOString().slice(0, 10);
+  const t = app.findRecordsByFilter("ia_taches", "etat = 'attente' && type != 'point'", "created", 1, 0)[0]
+    || app.findRecordsByFilter("ia_taches", "etat = 'attente' && type = 'point' && mois < {:j}", "created", 1, 0, { j: auj })[0];
   if (t) { traiterTache(app, t); return; }
   const r = app.findRecordsByFilter("resumes", "etat = 'attente'", "created", 1, 0)[0];
   if (r) traiterResume(app, r);
@@ -271,6 +274,7 @@ function traiterTache(app, t) {
     journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
     try { t.set("mesure", rep.mesure || null); } catch (_) {}
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
+    if (type === "point") { try { poserResume(app, t.getString("owner"), t.getString("mois"), rep.texte); } catch (x) { console.log("résumé du jour non posé : " + x); } }
   } catch (err) {
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; }
     journalIA(app, t.getString("owner"), type, 0, 0, true);
@@ -278,6 +282,24 @@ function traiterTache(app, t) {
     t.set("etat", "echec"); t.set("texte", ""); app.save(t);
     alerte(app, "IA indisponible", "Une demande « " + type + " » a échoué deux fois : " + err);
   }
+}
+
+// Le résumé du jour écrit dans le carnet de l'élève (document ia-AAAA-MM-JJ), comme le faisait l'app.
+function poserResume(app, owner, jour, texte) {
+  const r = JSON.parse(texte.replace(/^```(json)?|```$/g, "").trim());
+  if (!r || typeof r.apercu !== "string" || !r.apercu) throw new Error("résumé sans aperçu");
+  const doc = { type: "ia", jour, apercu: r.apercu, conseil: typeof r.conseil === "string" ? r.conseil : "",
+    resumeGlobal: r.resume && (typeof r.resume === "string" || typeof r.resume === "object") ? r.resume : null, maj: new Date().toISOString() };
+  const path = "data/users/" + owner + "/ia-" + jour;
+  let rec = null;
+  try { rec = app.findFirstRecordByData("docs", "path", path); } catch (_) {}
+  if (!rec) {
+    const u = app.findRecordById("users", owner);
+    rec = new Record(app.findCollectionByNameOrId("docs"));
+    rec.set("path", path); rec.set("coll", "data/users/" + owner); rec.set("owner", owner);
+    rec.set("prive", true); rec.set("ecriture", "owner"); rec.set("genre", u.getString("genre"));
+  }
+  rec.set("data", doc); app.save(rec);
 }
 
 function traiterResume(app, r) {

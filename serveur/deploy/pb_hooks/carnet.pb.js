@@ -88,6 +88,17 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   const texte = String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000);
   if (!texte.trim()) throw new BadRequestError("texte vide");
   const cle = $security.sha256(texte);
+  // Résumé du jour (Sami, 02/12 : « jour par jour à 00 h, pas de refaire le point ») : l'app dépose les données du jour
+  // après chaque pointage ou bilan ; une seule demande par jour, remplacée tant qu'elle attend ; écrite après minuit.
+  if (type === "point") {
+    const att = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = 'point' && mois = {:m} && etat = 'attente'", "-created", 1, 0, { o: e.auth.id, m: periode })[0];
+    const t = att || new Record(e.app.findCollectionByNameOrId("ia_taches"));
+    if (!att) { t.set("owner", e.auth.id); t.set("type", "point"); t.set("mois", periode); t.set("etat", "attente"); t.set("essais", 0); }
+    t.set("cle", cle); t.set("consigne", String(b.consigne || "").slice(0, 20000)); t.set("texte", texte);
+    t.set("max", Math.min(Number(b.max) || 400, 6000)); t.set("json", !!b.json);
+    e.app.save(t);
+    return e.json(202, L.tacheVue(t));
+  }
   const memes = e.app.findRecordsByFilter("ia_taches", "owner = {:o} && type = {:t} && mois = {:m} && etat != 'echec'", "-created", 50, 0,
     { o: e.auth.id, t: type, m: periode });
   // Même texte : on rend le même point. Texte changé (nouveau pointage, nouveau bilan) : nouveau point (Sami, 01/12 : bouton pour rafraîchir).
