@@ -62,11 +62,11 @@ for s in json.load(sys.stdin).get("siblings",[]):
   echo "$SHA  $DOSSIER/mtp-$F.part" | sha256sum -c --quiet - && mv "$DOSSIER/mtp-$F.part" "$DOSSIER/mtp-$F"
 fi
 SPEC=""
-if echo "$AIDE" | grep -q "draft-mtp"; then SPEC="--spec-type draft-mtp"; elif echo "$AIDE" | grep -q -- "--spec-type"; then SPEC="--spec-type mtp"; fi
+if grep -q "draft-mtp" <<<"$AIDE"; then SPEC="--spec-type draft-mtp"; elif grep -q -- "--spec-type" <<<"$AIDE"; then SPEC="--spec-type mtp"; fi
 [ -n "$SPEC" ] || { echo "  Cette version de llama.cpp ne connaît pas le MTP : essai B impossible."; echo; echo "Fini. Envoie tout à Claude."; exit 0; }
 for N in 2 3; do
-  OPTN=""; echo "$AIDE" | grep -q -- "--spec-draft-n-max" && OPTN="--spec-draft-n-max $N"
-  [ -z "$OPTN" ] && echo "$AIDE" | grep -q -- "--draft-max" && OPTN="--draft-max $N"
+  OPTN=""; grep -q -- "--spec-draft-n-max" <<<"$AIDE" && OPTN="--spec-draft-n-max $N"
+  [ -z "$OPTN" ] && grep -q -- "--draft-max" <<<"$AIDE" && OPTN="--draft-max $N"
   echo "  -- $SPEC $OPTN"
   "$LLAMA" -m "$DOSSIER/mtp-$F" $COMMUN --checkpoint-min-step 256 -b 256 -ub 256 $SPEC $OPTN >/tmp/essai-b.log 2>&1 & P=$!
   sleep 3

@@ -131,9 +131,9 @@ fi
 NC=$(nproc); TG=$(( NC > 2 ? NC - 1 : 1 ))
 # Points de reprise fréquents : le Résumé ML ne relit que ce qui a changé (01/12/2026, voir regler-ia.sh)
 AIDE_LLAMA=$(/opt/carnet-ia/llama-server --help 2>&1 || true); OPTS_MEMOIRE=""
-echo "$AIDE_LLAMA" | grep -q -- "--ctx-checkpoints" && OPTS_MEMOIRE="$OPTS_MEMOIRE --ctx-checkpoints 64"
-if echo "$AIDE_LLAMA" | grep -q -- "--checkpoint-min-step"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-min-step 256 -b 256 -ub 256"
-elif echo "$AIDE_LLAMA" | grep -q -- "--checkpoint-every-nb"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-every-nb 1 -b 256 -ub 256"; fi
+grep -q -- "--ctx-checkpoints" <<<"$AIDE_LLAMA" && OPTS_MEMOIRE="$OPTS_MEMOIRE --ctx-checkpoints 64"
+if grep -q -- "--checkpoint-min-step" <<<"$AIDE_LLAMA"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-min-step 256 -b 256 -ub 256"
+elif grep -q -- "--checkpoint-every-nb" <<<"$AIDE_LLAMA"; then OPTS_MEMOIRE="$OPTS_MEMOIRE --checkpoint-every-nb 1 -b 256 -ub 256"; fi
 cat > /etc/systemd/system/carnet-ia.service <<CONF
 [Unit]
 Description=Carnet de Suivi : IA native (llama.cpp, local uniquement)

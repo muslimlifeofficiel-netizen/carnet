@@ -8,7 +8,7 @@ UNITE=/etc/systemd/system/carnet-ia.service
 LLAMA=/opt/carnet-ia/llama-server
 [ -f "$UNITE" ] || { echo "Service carnet-ia introuvable."; exit 1; }
 AIDE=$("$LLAMA" --help 2>&1 || true)
-a() { echo "$AIDE" | grep -q -- "$1"; }
+a() { grep -q -- "$1" <<<"$AIDE"; }
 
 OPTS=""
 a "--ctx-checkpoints" && OPTS="$OPTS --ctx-checkpoints 64"

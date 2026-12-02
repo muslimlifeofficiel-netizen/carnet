@@ -85,7 +85,7 @@ echo "== Réglage actuel"
 essai "$MODELE_ACTUEL" "actuel"
 for opt in "--checkpoint-every-nb 1 -b 256 -ub 256 --ctx-checkpoints 32" "--checkpoint-every-nb 1 -b 128 -ub 128 --ctx-checkpoints 64"; do
   nom=$(echo "$opt" | awk '{print $1}')
-  if echo "$AIDE" | grep -q -- "$nom"; then
+  if grep -q -- "$nom" <<<"$AIDE"; then
     echo; echo "== Points de reprise : $opt"; essai "$MODELE_ACTUEL" "reprise" "$opt"
   else
     echo; echo "== Option $nom absente de cette version de llama.cpp"

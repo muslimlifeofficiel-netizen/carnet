@@ -68,9 +68,9 @@ if [ ! -x "$NOUVEAU_BIN" ]; then
   rm -rf "$SRC"
 fi
 AIDE=$("$NOUVEAU_BIN" --help 2>&1 || true)
-echo "$AIDE" | grep -q "draft-mtp" || { echo "Même la dernière version ne connaît pas draft-mtp : rien changé."; exit 1; }
+grep -q "draft-mtp" <<<"$AIDE" || { echo "Même la dernière version ne connaît pas draft-mtp : rien changé."; exit 1; }
 SPEC="--spec-type draft-mtp --spec-draft-n-max 3"
-echo "$AIDE" | grep -q -- "--spec-draft-p-min" && SPEC="$SPEC --spec-draft-p-min 0.75"
+grep -q -- "--spec-draft-p-min" <<<"$AIDE" && SPEC="$SPEC --spec-draft-p-min 0.75"
 
 echo "== 3/5 Modèle MTP (environ 3 Go)"
 if [ ! -s "$NOUVEAU" ]; then
