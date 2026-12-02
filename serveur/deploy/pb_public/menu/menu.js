@@ -1,0 +1,152 @@
+/* Menu du compte (Sami, 02/12/2026 : « un menu avec les paramètres en bas, au-dessus le profil et comment le changer », « les 3 traits »,
+   « en haut à gauche les trois traits puis juste après mon logo, comme Facebook »). Panneau qui glisse depuis la gauche.
+   Profil : avatar, pseudo, phrase, date de naissance, taille (frère ou sœur affiché, non modifiable : le serveur le refuse).
+   Paramètres : apparence, rappels, IA du Carnet, contacter le coach, confidentialité, déconnexion, suppression du compte. */
+(function () {
+  var PSEUDO_MAX = 16, DESC_MAX = 100;
+  var css = document.createElement("style");
+  css.textContent =
+    '.mlBarre{display:flex;align-items:center;gap:12px;margin:0 0 12px}' +
+    '#menuBtn{width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:-8px}' +
+    '#menuBtn svg{width:26px;height:26px}' +
+    '.mlLogo{height:22px;width:auto;display:block}:root[data-mode="clair"] .mlLogo{filter:invert(1)}' + // logo écriture blanc (Sami), noir en mode clair
+    '.mcVoile{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.5);opacity:0;transition:opacity .25s}.mcVoile.on{opacity:1}' +
+    '.mcPan{position:fixed;top:0;left:0;bottom:0;z-index:8600;width:min(400px,92vw);background:var(--paper);color:var(--ink);overflow-y:auto;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));box-sizing:border-box;box-shadow:12px 0 40px rgba(0,0,0,.3)}' +
+    '.mcPan.on{transform:none}' +
+    '.mcHaut{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.mcHaut h2{font-family:var(--display);font-size:26px;letter-spacing:.03em;margin:0}' +
+    '.mcX{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:transparent;color:inherit;font-size:18px;cursor:pointer}' +
+    '.mcCarte{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:14px}' +
+    '.mcT{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:0 0 10px}' +
+    '.mcAv{display:flex;align-items:center;gap:14px;margin-bottom:14px}.mcAv label{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none;cursor:pointer;display:grid;place-items:center;background:var(--rule-soft,rgba(127,127,127,.12));border:2px solid var(--rule);font-size:28px;font-weight:700;color:var(--muted)}' +
+    '.mcAv img{width:100%;height:100%;object-fit:cover}.mcAv small{font-size:12.5px;color:var(--muted);line-height:1.4}' +
+    '.mcCh{display:block;margin-bottom:12px}.mcCh>span{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}.mcCh>span i{font-style:normal;color:var(--muted);font-weight:500}' +
+    '.mcCh input,.mcCh textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);resize:none}' +
+    '.mcFixe{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:4px 0 2px}.mcFixe small{color:var(--muted);font-size:12px}' +
+    '.mcB{width:100%;font:inherit;font-size:15px;font-weight:700;padding:13px;border-radius:13px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;margin-top:4px}.mcB:disabled{opacity:.5}' +
+    '.mcEtat{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;min-height:16px}' +
+    '.mcLi{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:14.5px;color:inherit;text-decoration:none;background:none;border:0;border-top:1px solid var(--rule);padding:13px 2px;text-align:left;cursor:pointer}' +
+    '.mcLi:first-of-type{border-top:0}.mcLi .tx{flex:1}.mcLi .tx small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.mcLi .fl{color:var(--muted)}' +
+    '.mcLi.ko{color:var(--ko)}' +
+    '.mcSeg{display:flex;border:1px solid var(--rule);border-radius:99px;padding:2px}.mcSeg button{font:inherit;font-size:12.5px;padding:6px 12px;border:0;border-radius:99px;background:none;color:var(--muted);cursor:pointer}.mcSeg button.on{background:var(--ink);color:var(--paper)}' +
+    '.mcSw{width:46px;height:28px;border-radius:99px;background:var(--rule);position:relative;flex:none;transition:background .2s}.mcSw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.mcSw.on{background:var(--sante)}.mcSw.on::after{transform:translateX(18px)}' +
+    '.mcVer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px}' +
+    '.pied #modeBtn,.pied #modeBtn+br,.pied #cRazBtn{display:none!important}' + // déplacés dans le menu
+    '@media(prefers-reduced-motion:reduce){.mcPan,.mcVoile{transition:none}}';
+  document.head.appendChild(css);
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function C() { return window.__connexionML; }
+  function uid() { var c = C(); return c && c.connecte() && c.moi() ? c.moi().id : null; }
+  function db() { return window.claude ? claude.use("db") : Promise.reject(new Error("hors ligne")); }
+  function lireDoc(d, id) { return d.collection("data/users/" + uid()).doc(id).get().then(function (s) { return s && s.exists ? (s.data() || {}) : {}; }).catch(function () { return {}; }); }
+  function reduirePhoto(f) {
+    return new Promise(function (ok, ko) {
+      var img = new Image(), url = URL.createObjectURL(f);
+      img.onload = function () { var c = Math.min(img.width, img.height), t = Math.min(512, c), cv = document.createElement("canvas"); cv.width = cv.height = t;
+        cv.getContext("2d").drawImage(img, (img.width - c) / 2, (img.height - c) / 2, c, c, 0, 0, t, t); URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { b ? ok(b) : ko(new Error("photo")); }, "image/jpeg", 0.86); };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error("photo")); }; img.src = url;
+    });
+  }
+
+  var voile, pan, ouvert = false;
+  function ouvrir() {
+    if (ouvert) return; ouvert = true;
+    voile = document.createElement("div"); voile.className = "mcVoile";
+    pan = document.createElement("aside"); pan.className = "mcPan"; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Mon compte");
+    pan.innerHTML = '<div class="mcHaut"><h2>Mon compte</h2><button type="button" class="mcX" aria-label="Fermer">×</button></div><div class="mcC"><p class="mcEtat">Chargement…</p></div>';
+    document.body.appendChild(voile); document.body.appendChild(pan);
+    requestAnimationFrame(function () { voile.classList.add("on"); pan.classList.add("on"); });
+    voile.onclick = fermer; pan.querySelector(".mcX").onclick = fermer;
+    remplir();
+  }
+  function fermer() {
+    if (!ouvert) return; ouvert = false;
+    voile.classList.remove("on"); pan.classList.remove("on");
+    var v = voile, p = pan; setTimeout(function () { v.remove(); p.remove(); }, 320);
+  }
+
+  function remplir() {
+    var c = C(), moi = c && c.connecte() ? c.moi() : null, base;
+    (moi ? db().then(function (d) { base = d; return Promise.all([lireDoc(d, "profil"), lireDoc(d, "corps-profil")]); }) : Promise.resolve([{}, {}])).then(function (r) {
+      var prof = Object.assign({}, window.__profilML || {}, r[0]), cp = r[1];
+      var pseudo = prof.pseudo || (moi && moi.pseudo) || "", genre = prof.genre || (moi && moi.genre) || "";
+      var naiss = cp.naissance || (moi && String(moi.naissance || "").slice(0, 10)) || "", taille = cp.taille || "";
+      var consent = (moi && moi.consentement) || {}, mode = document.documentElement.dataset.mode === "clair" ? "clair" : "sombre";
+      var ver = (document.querySelector(".pied span") || {}).textContent || "";
+      var av = prof.avatar ? '<img src="/_blob/' + esc(prof.avatar) + '" alt="">' : esc((pseudo || "?").charAt(0).toUpperCase());
+      var nouvellePhoto = null;
+      pan.querySelector(".mcC").innerHTML =
+        '<section class="mcCarte"><p class="mcT">Mon profil</p>' +
+        '<div class="mcAv"><label>' + av + '<input type="file" accept="image/*" hidden data-av></label><small>Touche ta photo pour la changer.</small></div>' +
+        '<label class="mcCh"><span>Pseudo <i data-np>' + pseudo.length + ' / ' + PSEUDO_MAX + '</i></span><input data-ps maxlength="' + PSEUDO_MAX + '" value="' + esc(pseudo) + '"></label>' +
+        '<label class="mcCh"><span>Une phrase qui te définit <i data-nd>' + String(prof.description || "").length + ' / ' + DESC_MAX + '</i></span><textarea data-de rows="2" maxlength="' + DESC_MAX + '">' + esc(prof.description || "") + '</textarea></label>' +
+        '<label class="mcCh"><span>Date de naissance</span><input type="date" data-na value="' + esc(naiss) + '" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+        '<label class="mcCh"><span>Taille <i>en cm</i></span><input type="number" inputmode="numeric" min="120" max="230" data-ta value="' + esc(taille) + '"></label>' +
+        '<div class="mcFixe"><span>Tu es : <b>' + (genre === "soeur" ? "une sœur" : genre === "frere" ? "un frère" : "non renseigné") + '</b></span><small>Pour le changer, écris à ton coach.</small></div>' +
+        '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section>' +
+        '<section class="mcCarte"><p class="mcT">Paramètres</p>' +
+        '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
+        '<div class="mcLi"><span class="tx">Rappels<small>Chaque jour à 21 h pour pointer, le vendredi à 7 h pour le bilan. Dans l\'app Android.</small></span></div>' +
+        '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
+        '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach<small>support@muslimlifefitness.com</small></span><span class="fl">›</span></a>' +
+        '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a>' +
+        '<button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button>' +
+        '<button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button>' +
+        '</section><p class="mcVer">' + esc(ver) + '</p>';
+      var q = function (s) { return pan.querySelector(s); };
+      q("[data-ps]").oninput = function () { q("[data-np]").textContent = this.value.length + " / " + PSEUDO_MAX; };
+      q("[data-de]").oninput = function () { q("[data-nd]").textContent = this.value.length + " / " + DESC_MAX; };
+      function choisirAv() {
+        var f = this.files && this.files[0]; if (!f) return;
+        reduirePhoto(f).then(function (b) { nouvellePhoto = b; q(".mcAv label").innerHTML = '<img src="' + URL.createObjectURL(b) + '" alt=""><input type="file" accept="image/*" hidden data-av>'; q("[data-av]").onchange = choisirAv; })
+          .catch(function () { q("[data-et]").textContent = "Cette image ne passe pas. Essaie une autre photo."; });
+      }
+      q("[data-av]").onchange = choisirAv;
+      [].forEach.call(pan.querySelectorAll("[data-mode]"), function (b) {
+        b.onclick = function () { if (b.dataset.mode !== (document.documentElement.dataset.mode === "clair" ? "clair" : "sombre")) { var m = document.getElementById("modeBtn"); m && m.click(); }
+          [].forEach.call(pan.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("on", x === b); }); };
+      });
+      q("[data-ia]").onclick = function () {
+        var sw = this.querySelector(".mcSw"), on = !sw.classList.contains("on"); if (!moi) return;
+        sw.classList.toggle("on", on);
+        c.profil({ consentement: Object.assign({}, consent, { ia: on }) }).then(function (u) { consent = (u && u.consentement) || consent; })
+          .catch(function () { sw.classList.toggle("on", !on); });
+      };
+      q("[data-out]").onclick = function () { if (c && c.deconnecter) c.deconnecter(); location.reload(); };
+      q("[data-del]").onclick = function () { fermer(); var b = document.getElementById("cRazBtn"); if (b) setTimeout(function () { b.click(); }, 330); };
+      q("[data-ok]").onclick = function () {
+        var bt = this, et = q("[data-et]"), ps = q("[data-ps]").value.replace(/\s+/g, " ").trim().slice(0, PSEUDO_MAX),
+          de = q("[data-de]").value.replace(/\s+/g, " ").trim().slice(0, DESC_MAX), na = q("[data-na]").value, ta = parseInt(q("[data-ta]").value, 10);
+        if (!ps) { et.textContent = "Ton pseudo ne peut pas être vide."; return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(na)) { et.textContent = "Indique ta date de naissance."; return; }
+        if (!(ta >= 120 && ta <= 230)) { et.textContent = "Ta taille en centimètres, entre 120 et 230."; return; }
+        if (!moi || !base) { et.textContent = "Connecte-toi pour enregistrer."; return; }
+        bt.disabled = true; et.textContent = "Enregistrement…";
+        var avatar = null;
+        c.profil({ pseudo: ps, naissance: na + " 00:00:00.000Z" })
+          .then(function () { return nouvellePhoto ? claude.use("assets").then(function (a) { return a.upload(new File([nouvellePhoto], "avatar.jpg", { type: "image/jpeg" })); }).then(function (x) { avatar = x && (x.id || x.url); }) : null; })
+          .then(function () { return Promise.all([lireDoc(base, "profil"), lireDoc(base, "corps-profil")]); })
+          .then(function (r2) {
+            var p = Object.assign({}, r2[0], { type: "profil", pseudo: ps, description: de, maj: new Date().toISOString() }); if (avatar) p.avatar = avatar;
+            if (!de) delete p.description;
+            var k = Object.assign({}, r2[1], { type: "corpsProfil", naissance: na, taille: ta });
+            return Promise.all([base.collection("data/users/" + uid()).doc("profil").set(p), base.collection("data/users/" + uid()).doc("corps-profil").set(k)]);
+          })
+          .then(function () { et.textContent = "Enregistré."; setTimeout(function () { location.reload(); }, 600); })
+          .catch(function (e) { bt.disabled = false; et.textContent = "L'enregistrement n'a pas abouti. " + ((e && e.message) || ""); });
+      };
+    });
+  }
+
+  function poser() {
+    var v = document.getElementById("vueAccueil"); if (!v || document.getElementById("menuBtn")) return;
+    var bar = document.createElement("div"); bar.className = "mlBarre";
+    bar.innerHTML = '<button type="button" id="menuBtn" aria-label="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '<img class="mlLogo" src="menu/logo-ecriture.png" alt="Muslim Life">';
+    bar.querySelector("#menuBtn").onclick = ouvrir;
+    v.insertBefore(bar, v.firstChild);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poser); else poser();
+  window.__menuCompteML = { ouvrir: ouvrir };
+})();
