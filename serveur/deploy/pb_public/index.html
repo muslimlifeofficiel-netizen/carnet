@@ -3616,7 +3616,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     if (cos.length){ var co = cos[0];
       L.push(""); L.push("COACHING EN COURS (version "+(co.version||"?")+", déposé le "+String(co.maj||"").slice(0,10)+") : le plan du coach");
       if (co.resume) L.push("Résumé : "+JSON.stringify(co.resume));
-      if (co.infos) L.push("Détail : "+JSON.stringify(co.infos));
+      if (co.infos) L.push("Détail : "+JSON.stringify(co.infos, function(k, v){ return /^(ingredients|preparation|variantes)$/.test(k) ? undefined : v; })); // recettes : nom et calories seulement
       if (cos.length>1) L.push("Versions précédentes : "+cos.slice(1).map(function(c){ return c.version; }).join(", ")+".");
     } else { L.push(""); L.push("COACHING EN COURS : aucun déposé."); }
     try { if (window.__sportTexteML){ var st = window.__sportTexteML(); if (st){ L.push(""); L.push(st); } } } catch(e){}
@@ -3938,7 +3938,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 #iaSem{display:none}
 #objPoids{display:none}
 .iacarte h2.iatitre{font-family:var(--display);font-size:32px;line-height:1;letter-spacing:.04em;font-weight:400;margin:2px 0 10px;background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;display:inline-block}.iaresume .iarub{border-left:3px solid var(--rule);padding:2px 0 2px 10px;margin:8px 0}.iaresume .iarub b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.iaresume .iarub p{margin:0}</style>
-<script src="coaching/coaching.js?v=67"></script>
+<script src="coaching/lecture.js?v=1"></script><script src="coaching/coaching.js?v=68"></script>
 <link rel="stylesheet" href="sport/sport.css?v=17">
 <script src="sport/sport.js?v=19"></script>
 <link rel="stylesheet" href="phrases/phrases.css?v=12">

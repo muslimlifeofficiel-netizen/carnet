@@ -159,6 +159,13 @@
    '"sante":{"problemes":[],"a_savoir":null,"habitudes":[{"theme":"","consigne":null,"etapes":[]}]},"objectifs":[],"objectifs_quotidiens":{"pas":null,"sommeil_heures":null,"minutes_actives":null},"emploi_du_temps":[{"moment":"","activite":""}],'+
    '"sport":{"planning":[{"jour":"","contenu":""}],"consignes":[],"seances":[{"nom":"","exercices":[]}]},'+
    '"nutrition":{"calories":null,"menu":[{"repas":"","contenu":""}],"jeune":null,"regles":[],"recettes":[{"nom":"","calories":null,"portions":null}]},"nota_bene":[]}}';
+  // phrases du résumé seulement : le reste (chiffres, planning, menu) est déjà lu par le code
+  var CONSIGNE_PHRASES='Tu lis le coaching d\'un élève de Muslim Life (coach : Ibn Jawad), déjà trié par rubriques ci-dessus (les lettres espacées du PDF ont été recollées : remets les espaces). '+
+   'Écris le résumé pour l\'élève. '+REGLES_RESUME.split(' Bloc "ou_tu_en_es"')[0]+' '+
+   '"phrase" : ce que vise la phase en cours, en une phrase. "a_retenir" : la chose la plus importante de ce coaching, en une phrase. '+
+   '"sante", "sport", "nutrition" : 2 à 4 phrases chacun, l\'essentiel et ce que l\'élève doit faire.\n'+
+   'Réponds UNIQUEMENT par un objet JSON valide, sans texte autour : {"phrase":null,"a_retenir":null,"sante":null,"sport":null,"nutrition":null}';
+  function hache(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+"-"+t.length}
   function parseJSON(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse de l’IA illisible");return JSON.parse(t.slice(a,b+1))}
 
   // ───── attente : roue tricolore + phrases ─────
@@ -207,21 +214,39 @@
       if(!sample)throw new Error("L’IA n’est pas disponible : ouvre le Carnet dans claude.ai, connecté.");
       t=performance.now();
       var utile=texteUtile(texte);m.caracteres_ia=utile.length;var base="TEXTE DU PDF :\n"+utile+"\n\n";
+      // lecture par le code (Sami, 02/12) : tout ce qui a un format fixe, sans IA ; l'IA n'écrit que les phrases du résumé
+      var LC=window.__lectureCoachingML,lu=null;try{lu=LC&&LC.lire(texte)}catch(e){m.lecture_code_erreur=String(e)}
       // le PDF part sur le serveur pendant que l'IA lit
       var envoi=assets?(async function(){try{var blob=fichier;
           if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
           var r=await assets.upload(blob);pdfId=r.id;
         }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
-      var rep=await sample(base+CONSIGNE_RESUME,{modelTier:"default",maxTokens:1500});
-      m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
-      var out=parseJSON(rep.text),resume=out.resume||null,infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
+      var resume,infos,detailParIA=!lu;
+      if(lu){
+        var court=LC.pourResume(lu),empreinte=hache(court);m.lu_par_code=true;m.caracteres_ia=court.length;
+        // rien de neuf pour le résumé depuis le coaching précédent (seuls les bilans ou les recettes ont changé) : on garde son résumé
+        var avant=docs.filter(function(x){return x&&x.empreinte===empreinte&&x.resume})[0];
+        var ph;
+        if(avant){ph=null;m.resume_repris=avant.version||true}
+        else{var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
+        m.ia_ms=Math.round(performance.now()-t);
+        var c=lu.chiffres,ob=lu.objectif||{};
+        resume=avant?avant.resume:{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
+            objectif_poids:ob.poids||c.poids_final_suggere||null,a_retenir:ph.a_retenir||null},
+          sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:lu.sport.planning},nutrition:{resume:ph.nutrition||null,calories:lu.nutrition.calories,menu:lu.nutrition.menu}};
+        infos=lu;
+      }else{
+        var rep=await sample(base+CONSIGNE_RESUME,{modelTier:"default",maxTokens:1500});
+        m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
+        var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
+      }
       await envoi;
-      var version=versionDe(fichier.name),doc={type:"coaching",version:version,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
+      var version=versionDe(fichier.name),doc={type:"coaching",version:version,empreinte:lu?hache(LC.pourResume(lu)):null,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
       else throw new Error("Carnet non connecté : la fiche n’a pas été gardée.");
-      // le détail complet, écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
-      try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
+      // PDF hors modèle : le détail complet est écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
+      if(detailParIA)try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";charger();
     }catch(e){attente(false);$("cDepot").hidden=false;$("cNom").innerHTML='<span class="cErr">Ça a bloqué : '+esc(e.message||e.code||e)+"</span>"}
     finally{enCours=false;$("cX").hidden=false;$("cGo").disabled=false}
