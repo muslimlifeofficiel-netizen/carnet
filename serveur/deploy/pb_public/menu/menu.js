@@ -29,6 +29,14 @@
     '.mcLi.ko{color:var(--ko)}' +
     '.mcSeg{display:flex;border:1px solid var(--rule);border-radius:99px;padding:2px}.mcSeg button{font:inherit;font-size:12.5px;padding:6px 12px;border:0;border-radius:99px;background:none;color:var(--muted);cursor:pointer}.mcSeg button.on{background:var(--ink);color:var(--paper)}' +
     '.mcSw{width:46px;height:28px;border-radius:99px;background:var(--rule);position:relative;flex:none;transition:background .2s}.mcSw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.mcSw.on{background:var(--sante)}.mcSw.on::after{transform:translateX(18px)}' +
+    '.mcHaut .g{display:flex;align-items:center;gap:6px}.mcRet{width:36px;height:36px;margin-left:-8px;border:0;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer;display:none}.mcPan.sous .mcRet{display:block}' +
+    '.mcVue{display:none}.mcVue.on{display:block;animation:mcIn .28s cubic-bezier(.2,.8,.2,1)}.mcVue.on.ar{animation-name:mcAr}' +
+    '@keyframes mcIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes mcAr{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}' +
+    '.mcListe{padding:2px 16px}' +
+    '.mcMoi{display:flex;align-items:center;gap:14px;width:100%;font:inherit;color:inherit;text-align:left;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px 16px;margin-bottom:14px;cursor:pointer}' +
+    '.mcMoi .av{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--rule-soft,rgba(127,127,127,.12));border:2px solid var(--rule);font-size:22px;font-weight:700;color:var(--muted)}.mcMoi .av img{width:100%;height:100%;object-fit:cover}' +
+    '.mcMoi .tx{flex:1;min-width:0}.mcMoi b{display:block;font-size:16.5px}.mcMoi small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}.mcMoi .fl{color:var(--muted);font-size:20px}' +
+    '.mcLi .fl{font-size:20px;line-height:1}' +
     '.mcVer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px}' +
     '.pied #modeBtn,.pied #modeBtn+br,.pied #cRazBtn{display:none!important}' + // déplacés dans le menu
     '@media(prefers-reduced-motion:reduce){.mcPan,.mcVoile{transition:none}}';
@@ -54,7 +62,7 @@
     if (ouvert) return; ouvert = true;
     voile = document.createElement("div"); voile.className = "mcVoile";
     pan = document.createElement("aside"); pan.className = "mcPan"; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Mon compte");
-    pan.innerHTML = '<div class="mcHaut"><h2>Mon compte</h2><button type="button" class="mcX" aria-label="Fermer">×</button></div><div class="mcC"><p class="mcEtat">Chargement…</p></div>';
+    pan.innerHTML = '<div class="mcHaut"><span class="g"><button type="button" class="mcRet" aria-label="Retour">‹</button><h2>Mon compte</h2></span><button type="button" class="mcX" aria-label="Fermer">×</button></div><div class="mcC"><p class="mcEtat">Chargement…</p></div>';
     document.body.appendChild(voile); document.body.appendChild(pan);
     requestAnimationFrame(function () { voile.classList.add("on"); pan.classList.add("on"); });
     voile.onclick = fermer; pan.querySelector(".mcX").onclick = fermer;
@@ -76,25 +84,37 @@
       var ver = (document.querySelector(".pied span") || {}).textContent || "";
       var av = prof.avatar ? '<img src="/_blob/' + esc(prof.avatar) + '" alt="">' : esc((pseudo || "?").charAt(0).toUpperCase());
       var nouvellePhoto = null;
+      var mini = prof.avatar ? '<img src="/_blob/' + esc(prof.avatar) + '" alt="">' : esc((pseudo || "?").charAt(0).toUpperCase());
       pan.querySelector(".mcC").innerHTML =
-        '<section class="mcCarte"><p class="mcT">Mon profil</p>' +
+        '<div class="mcVue on" data-v="compte">' +
+        '<button type="button" class="mcMoi" data-go="profil"><span class="av">' + mini + '</span><span class="tx"><b>' + esc(pseudo || "Mon profil") + '</b><small>Voir et modifier mon profil</small></span><span class="fl">›</span></button>' +
+        '<section class="mcCarte mcListe">' +
+        '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, rappels, IA du Carnet</small></span><span class="fl">›</span></button>' +
+        '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
+        '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a></section>' +
+        '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button></section>' +
+        '<p class="mcVer">' + esc(ver) + '</p></div>' +
+        '<div class="mcVue" data-v="profil"><section class="mcCarte">' +
         '<div class="mcAv"><label>' + av + '<input type="file" accept="image/*" hidden data-av></label><small>Touche ta photo pour la changer.</small></div>' +
         '<label class="mcCh"><span>Pseudo <i data-np>' + pseudo.length + ' / ' + PSEUDO_MAX + '</i></span><input data-ps maxlength="' + PSEUDO_MAX + '" value="' + esc(pseudo) + '"></label>' +
         '<label class="mcCh"><span>Une phrase qui te définit <i data-nd>' + String(prof.description || "").length + ' / ' + DESC_MAX + '</i></span><textarea data-de rows="2" maxlength="' + DESC_MAX + '">' + esc(prof.description || "") + '</textarea></label>' +
         '<label class="mcCh"><span>Date de naissance</span><input type="date" data-na value="' + esc(naiss) + '" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
         '<label class="mcCh"><span>Taille <i>en cm</i></span><input type="number" inputmode="numeric" min="120" max="230" data-ta value="' + esc(taille) + '"></label>' +
         '<div class="mcFixe"><span>Tu es : <b>' + (genre === "soeur" ? "une sœur" : genre === "frere" ? "un frère" : "non renseigné") + '</b></span><small>Pour le changer, écris à ton coach.</small></div>' +
-        '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section>' +
-        '<section class="mcCarte"><p class="mcT">Paramètres</p>' +
+        '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section></div>' +
+        '<div class="mcVue" data-v="param"><section class="mcCarte mcListe">' +
         '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
         '<div class="mcLi"><span class="tx">Rappels<small>Chaque jour à 21 h pour pointer, le vendredi à 7 h pour le bilan. Dans l\'app Android.</small></span></div>' +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
-        '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach<small>support@muslimlifefitness.com</small></span><span class="fl">›</span></a>' +
-        '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a>' +
-        '<button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button>' +
-        '<button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button>' +
-        '</section><p class="mcVer">' + esc(ver) + '</p>';
+        '</section><section class="mcCarte mcListe"><button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button></section></div>';
       var q = function (s) { return pan.querySelector(s); };
+      var TITRES = { compte: "Mon compte", profil: "Mon profil", param: "Paramètres" };
+      function aller(v, retour) {
+        [].forEach.call(pan.querySelectorAll(".mcVue"), function (x) { var on = x.dataset.v === v; x.classList.toggle("on", on); x.classList.toggle("ar", on && !!retour); });
+        pan.querySelector(".mcHaut h2").textContent = TITRES[v]; pan.classList.toggle("sous", v !== "compte"); pan.scrollTop = 0;
+      }
+      [].forEach.call(pan.querySelectorAll("[data-go]"), function (b) { b.onclick = function () { aller(b.dataset.go); }; });
+      q(".mcRet").onclick = function () { aller("compte", true); };
       q("[data-ps]").oninput = function () { q("[data-np]").textContent = this.value.length + " / " + PSEUDO_MAX; };
       q("[data-de]").oninput = function () { q("[data-nd]").textContent = this.value.length + " / " + DESC_MAX; };
       function choisirAv() {
