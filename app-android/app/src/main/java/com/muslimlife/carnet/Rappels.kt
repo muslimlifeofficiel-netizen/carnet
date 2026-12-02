@@ -17,7 +17,7 @@ import java.time.temporal.TemporalAdjusters
 /*
  * Rappels du Carnet (Sami, 02/12/2026), dans l'app Android seulement : aucun serveur, rien ne passe par Google.
  *  - chaque jour à 21 h : pointer sa journée (pas de rappel si la journée est déjà pointée) ;
- *  - chaque vendredi à 18 h : remplir son bilan (pas de rappel si le bilan est déjà fait).
+ *  - chaque vendredi à 7 h : remplir son bilan (pas de rappel si le bilan est déjà fait).
  * La page dit à l'app ce qui est fait (CarnetNatif.pointe / bilanFait) ; l'app garde la date dans ses préférences.
  */
 object Rappels {
@@ -33,7 +33,7 @@ object Rappels {
         val maintenant = LocalDateTime.now()
         var point = LocalDate.now().atTime(21, 0)
         if (!point.isAfter(maintenant)) point = point.plusDays(1)
-        var bilan = LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).atTime(18, 0)
+        var bilan = LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).atTime(7, 0)
         if (!bilan.isAfter(maintenant)) bilan = bilan.plusWeeks(1)
         alarme(c, POINT, 1, point)
         alarme(c, BILAN, 2, bilan)
