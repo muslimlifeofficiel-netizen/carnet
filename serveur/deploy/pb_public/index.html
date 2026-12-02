@@ -421,7 +421,8 @@ h2{font-family:var(--corps);font-size:12px;letter-spacing:.12em;text-transform:u
 /* tuiles des trois axes (Sami, 02/12) : tout reste au rang, seul l'intérieur du carré de l'icône prend la couleur de l'axe */
 .menu .ligne[data-axe="sante"]{--axe:var(--sante)}.menu .ligne[data-axe="sport"]{--axe:var(--sport)}.menu .ligne[data-axe="nutrition"]{--axe:var(--nutrition)}
 .menu .ligne[data-axe] .ic{color:#fff}
-.menu .ligne[data-axe] .ic::after{content:"";position:absolute;inset:2px;border-radius:10px;background:var(--axe);z-index:-1}
+.menu .ligne[data-axe] .ic::after{content:"";position:absolute;inset:0;border-radius:12px;background:var(--axe);z-index:-1}
+.menu .ligne[data-axe] .ic::before{display:none!important} /* sans contour du rang autour du carré coloré (Sami) */
 .menu .ligne[data-axe] .ic{isolation:isolate}
 .menu .ligne[data-axe] .t{background:none!important;color:var(--axe)!important;-webkit-text-fill-color:var(--axe)!important;animation:none!important} /* titre à la couleur de l'axe (Sami) */
 /* titres sur une seule ligne, sans tuiles serrées (Sami, 02/12) */
