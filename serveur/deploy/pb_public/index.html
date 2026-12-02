@@ -3475,7 +3475,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   });
 
   // rappel Google Agenda : événement récurrent chaque vendredi
-  var URL_APP = "https://claude.ai/artifact/7VWvfR24SBATpdzrzcQwdo";
+  var URL_APP = "https://carnet.muslimlifefitness.com/";
   function rendRappel(){
     var hm = ($("rapH").value || "18:00").split(":"), d = new Date();
     d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
@@ -3682,6 +3682,8 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   // Résumé du jour (Sami, 02/12) : écrit par le serveur après minuit, une fois par jour, sur la journée finie.
   // L'app dépose seulement les données du jour après chaque pointage ou bilan ; aucun bouton, aucune attente.
   function deposerPoint(){
+    // app Android : dire ce qui est fait, pour que les rappels de 21 h et du vendredi ne sonnent pas pour rien (Sami, 02/12)
+    try { var N = window.CarnetNatif; if (N && N.pointe){ if (jours[aujKey]) N.pointe(aujKey); if (bilans[cleSem]) N.bilanFait(cleSem); } } catch(e){}
     if (!estProprio || !jours[aujKey]) return;
     claude.use("sample").then(function(sample){
       if (sample) return sample(CONSIGNES_IA+"\n\nDONNÉES DE L'ÉLÈVE :\n"+donneesParcours(), {nuit:true, json:true});

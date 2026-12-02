@@ -41,8 +41,8 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
 
     companion object {
-        // Adresse du Carnet. Plus tard : l'adresse du serveur du Carnet.
-        const val URL_CARNET = "https://muslimlifeofficiel-netizen.github.io/carnet/web-app/"
+        // Adresse du Carnet : le serveur du Carnet (02/12/2026 ; avant : la page GitHub)
+        const val URL_CARNET = "https://carnet.muslimlifefitness.com/"
     }
 
     private lateinit var web: WebView
@@ -155,7 +155,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.1")
+            .put("app", "Carnet Android").put("version", "0.2")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -165,7 +165,11 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun bleConnecte(adresse: String) { ui.post { avecBle { ble.connecter(adresse) } } }
         @JavascriptInterface fun bleEcrit(caracteristique: String, hex: String) { ui.post { ble.ecrire(caracteristique, hex) } }
         @JavascriptInterface fun bleDeconnecte() { ui.post { ble.deconnecter() } }
+        // Rappels : la page dit ce qui est fait, pour ne pas rappeler pour rien
+        @JavascriptInterface fun pointe(date: String) { Rappels.marque(this@MainActivity, "pointe", date) }
+        @JavascriptInterface fun bilanFait(date: String) { Rappels.marque(this@MainActivity, "bilan", date) }
     }
+    private val demandeNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -180,6 +184,9 @@ class MainActivity : ComponentActivity() {
             addJavascriptInterface(Pont(), "CarnetNatif")
         }
         setContentView(web)
+        Rappels.programmer(this)
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            demandeNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(URL_CARNET)
     }
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
