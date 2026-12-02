@@ -3616,7 +3616,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     if (cos.length){ var co = cos[0];
       L.push(""); L.push("COACHING EN COURS (version "+(co.version||"?")+", déposé le "+String(co.maj||"").slice(0,10)+") : le plan du coach");
       if (co.resume) L.push("Résumé : "+JSON.stringify(co.resume));
-      if (co.infos) L.push("Détail : "+JSON.stringify(co.infos, function(k, v){ return /^(ingredients|preparation|variantes)$/.test(k) ? undefined : v; })); // recettes : nom et calories seulement
+      // coaching lu par le code (02/12) : seulement les repères du coach ; le résumé ci-dessus porte déjà planning, menu et consignes
+      if (co.infos && co.infos.chiffres) L.push("Repères du coach : "+JSON.stringify({chiffres: co.infos.chiffres, objectif: co.infos.objectif, a_savoir: co.infos.a_savoir}));
+      else if (co.infos) L.push("Détail : "+JSON.stringify(co.infos, function(k, v){ return /^(ingredients|preparation|variantes)$/.test(k) ? undefined : v; })); // recettes : nom et calories seulement
       if (cos.length>1) L.push("Versions précédentes : "+cos.slice(1).map(function(c){ return c.version; }).join(", ")+".");
     } else { L.push(""); L.push("COACHING EN COURS : aucun déposé."); }
     try { if (window.__sportTexteML){ var st = window.__sportTexteML(); if (st){ L.push(""); L.push(st); } } } catch(e){}
@@ -3624,6 +3626,14 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     if (sems.length){ L.push(""); L.push("POIDS AUX BILANS : "+sems.map(function(s){ return s+" "+(bilans[s].poids!=null ? bilans[s].poids+" kg" : "non renseigné"); }).join(" ; ")); }
     var der = sems.slice(-2);
     if (der.length){ L.push(""); L.push("DERNIERS BILANS DU VENDREDI (réponses renseignées)"); der.forEach(function(s){ L.push(texteBilan(s)); }); }
+    // poids avant le journal : ils changent rarement, l'IA les garde en mémoire (Sami, 02/12)
+    var pp = sems.filter(function(x){ return bilans[x].poids!=null; });
+    if (pp.length){ var p0 = bilans[pp[0]].poids, pn = bilans[pp[pp.length-1]].poids;
+      L.push("Poids de départ : "+p0+" kg · poids actuel : "+pn+" kg · écart depuis le départ : "+(Math.round((pn-p0)*10)/10)+" kg.");
+      if (objectif!=null){ var tot = p0-objectif, fait = p0-pn;
+        L.push("Objectif de poids : "+objectif+" kg · reste : "+(Math.round((pn-objectif)*10)/10)+" kg"+(tot>0 ? " · part du chemin faite : "+Math.round(fait/tot*100)+" %" : "")+"."); }
+      else L.push("Objectif de poids : non renseigné.");
+    }
     var limite = new Date(); limite.setDate(limite.getDate()-59);
     var lim = dateCle(limite), anciens = cles.filter(function(c){ return c<lim; }).length;
     L.push(""); L.push("JOURNAL DES 60 DERNIERS JOURS (du plus ancien au plus récent ; jours absents = non pointés)"+(anciens ? " · "+anciens+" jours pointés plus anciens, résumés plus bas" : ""));
@@ -3652,13 +3662,6 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var n={bien:0,moyen:0,mal:0}; cles.forEach(function(c){ var v=jours[c][a.cle]; if (n[v]!==undefined) n[v]++; });
       V.push("- "+a.nom+" : "+n.bien+" / "+n.moyen+" / "+n.mal);
     });
-    var pp = sems.filter(function(x){ return bilans[x].poids!=null; });
-    if (pp.length){ var p0 = bilans[pp[0]].poids, pn = bilans[pp[pp.length-1]].poids;
-      V.push("Poids de départ : "+p0+" kg · poids actuel : "+pn+" kg · écart depuis le départ : "+(Math.round((pn-p0)*10)/10)+" kg.");
-      if (objectif!=null){ var tot = p0-objectif, fait = p0-pn;
-        V.push("Objectif de poids : "+objectif+" kg · reste : "+(Math.round((pn-objectif)*10)/10)+" kg"+(tot>0 ? " · part du chemin faite : "+Math.round(fait/tot*100)+" %" : "")+"."); }
-      else V.push("Objectif de poids : non renseigné.");
-    }
     try { if (window.__pacteTexteML){ var pt = window.__pacteTexteML(); if (pt){ V.push(""); V.push(pt); } } } catch(e){}
     return L.concat(V).join("\n");
   }
