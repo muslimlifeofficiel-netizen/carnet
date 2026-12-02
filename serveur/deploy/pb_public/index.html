@@ -418,13 +418,12 @@ h2{font-family:var(--corps);font-size:12px;letter-spacing:.12em;text-transform:u
 .barrehaut .titre{background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;display:inline-block;padding-bottom:2px}
 :root[data-rang="Prisme"] .barrehaut .titre{background-size:200% 100%;animation:defile 3s linear infinite}
 .menu .ligne{padding:14px 6px 13px}
-/* tuiles des trois axes (Sami, 02/12) : moitié texture du rang, moitié couleur de l'axe ; icône à la couleur de l'axe */
+/* tuiles des trois axes (Sami, 02/12) : tout reste au rang, seul l'intérieur du carré de l'icône prend la couleur de l'axe */
 .menu .ligne[data-axe="sante"]{--axe:var(--sante)}.menu .ligne[data-axe="sport"]{--axe:var(--sport)}.menu .ligne[data-axe="nutrition"]{--axe:var(--nutrition)}
-.menu .ligne[data-axe]{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(90deg,transparent 46%,var(--axe) 54%) border-box,var(--tex) border-box!important}
-:root[data-rang="Prisme"] .menu .ligne[data-axe]{background-size:auto,auto,200% 100%!important}
-.menu .ligne[data-axe] .ic{color:var(--axe)}
-.menu .ligne[data-axe] .ic::before{background:linear-gradient(90deg,transparent 46%,var(--axe) 54%),var(--tex)}
-:root[data-rang="Prisme"] .menu .ligne[data-axe] .ic::before{background-size:auto,200% 100%}
+.menu .ligne[data-axe] .ic{color:#fff}
+.menu .ligne[data-axe] .ic::after{content:"";position:absolute;inset:2px;border-radius:10px;background:var(--axe);z-index:-1}
+.menu .ligne[data-axe] .ic{isolation:isolate}
+.menu .ligne[data-axe="sante"]{order:-3}.menu .ligne[data-axe="sport"]{order:-2}.menu .ligne[data-axe="nutrition"]{order:-1} /* les trois en premier (Sami) */
 /* Avatar posé sur le badge du rang (Sami, 21/11) : mêmes tailles, collés, l'avatar reste rond par-dessus, sans bordure */
 .couvtop .qui{z-index:auto!important}
 .couvtop #qui{align-items:flex-end!important}
