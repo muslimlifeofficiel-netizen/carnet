@@ -2,8 +2,8 @@
    il faudrait que ça ouvre un pop-up et qu'on puisse connecter, un truc pro »).
    Balance : app Android du Carnet (pont natif) ou Chrome (Web Bluetooth), même protocole FFB0 (ICOMON / Fitdays).
    Montre : app Android du Carnet seulement (Health Connect ; une page web ne peut pas le lire).
-   window.__connexionML.balance(profil, sauveTaille) -> Promise({kg, ohms, compo}) ou null si fermé
-   window.__connexionML.montre() -> Promise(donnees Health Connect) ou null si fermé */
+   window.__appareilsML.balance(profil, sauveTaille) -> Promise({kg, ohms, compo}) ou null si fermé
+   window.__appareilsML.montre() -> Promise(donnees Health Connect) ou null si fermé */
 (function () {
   var APK = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk";
   var ICO = {
@@ -235,5 +235,5 @@
     });
   }
 
-  window.__connexionML = { balance: ouvrirBalance, montre: ouvrirMontre };
+  window.__appareilsML = { balance: ouvrirBalance, montre: ouvrirMontre };
 })();

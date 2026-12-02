@@ -426,7 +426,7 @@
     return db.collection("data/users/" + uid).doc("corps-" + date).set(n);
   }
   function connecteMontre(){
-    var C = window.__connexionML; if (!C) return;
+    var C = window.__appareilsML; if (!C) return;
     C.montre().then(function(d){
       if (!d) return;
       var tache = (d.jours || []).map(function(j){
@@ -441,7 +441,7 @@
     }).catch(function(){ msgMontre = "L'enregistrement n'a pas abouti. Réessaie."; rend(); });
   }
   function connecteBalance(){
-    var C = window.__connexionML; if (!C) return;
+    var C = window.__appareilsML; if (!C) return;
     var g = genre(), profil = {cm: prof.taille || null, age: age(null), femme: g === "f"};
     C.balance(profil, function(champs){ sauveProfil(champs); }).then(function(r){
       if (!r) return;
