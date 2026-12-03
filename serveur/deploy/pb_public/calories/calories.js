@@ -167,7 +167,7 @@
         (cm ? '<p class="kcCoach"><span>Ton coaching</span>' + esc(cm.contenu) + '</p>' : "") +
         its.map(function (i) { return '<button type="button" class="kcIt" data-id="' + esc(i.id) + '">' + vignette(i) + '<span class="tx"><b>' + esc(i.nom) + '</b><small>' + esc(qteTexte(i)) + '</small></span><span class="k">' + nb(i.kcal) + '<small> kcal</small></span></button>'; }).join("") + '</section>';
     });
-    h += '<p class="kcLeg">Aliments : table Ciqual de l\'Anses (2020) et Open Food Facts. Valeurs indicatives.<br><button type="button" class="kcLien" data-reglia>Mon IA : ' + (iaPrete() ? esc(window.__monIA.nom()) : "IA du Carnet, sans lecture de photo") + '</button></p>';
+    h += '<p class="kcLeg">Aliments : table Ciqual de l\'Anses (2020) et Open Food Facts. Valeurs indicatives.</p>';
     c.innerHTML = h;
   }
   function qteTexte(i) {
@@ -256,7 +256,7 @@
       '<label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" placeholder="Riz, poulet, dattes…" data-q autocomplete="off"></label>' +
       '<div class="kcOut"><button type="button" data-a="code">' + svg('<path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>') + 'Code-barres</button>' +
       '<button type="button" data-a="rapide">' + svg('<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>') + 'Ajout rapide</button>' +
-      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' +
+      (iaPrete() ? '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' : "") +
       '<button type="button" data-a="decrire">' + svg('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>') + 'Décrire' + (iaPrete() ? '<i class="kcIA">IA</i>' : "") + '</button></div>' +
       '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coaching</button></div>' +
       '<div class="kcRes" data-res></div>', "haut");
@@ -299,7 +299,7 @@
     f.querySelector("[data-a=code]").onclick = function () { ouvrirCode(repas, f); };
     f.querySelector("[data-a=rapide]").onclick = function () { ouvrirRapide(repas, f); };
     f.querySelector("[data-a=decrire]").onclick = function () { ouvrirDecrire(repas, f); };
-    f.querySelector("[data-a=photo]").onclick = function () { if (!iaPrete()) ouvrirReglagesIA(function () { prendrePhoto(repas, f); }); else prendrePhoto(repas, f); };
+    var bp = f.querySelector("[data-a=photo]"); if (bp) bp.onclick = function () { prendrePhoto(repas, f); };
     affiche(); setTimeout(function () { q.focus(); }, 300);
   }
 
@@ -427,7 +427,6 @@
   // Supprimer son compte supprime aussi la clé. La photo n'est envoyée que quand l'élève la choisit.
   // réglages communs à tout le Carnet : ia/monia.js (Sami : « pas que pour ça la clé IA, pour tout ce qui a besoin de l'IA »)
   function iaPrete() { return !!(window.__monIA && window.__monIA.pret()); }
-  function ouvrirReglagesIA(apres) { if (window.__monIA) window.__monIA.ouvrirReglages(apres); }
   // Pas de grammes devinés sur une photo (Sami, 03/12 : « non, pas de grammage effectivement », comme OpenNutriTracker) : l'IA compte, l'élève pèse.
   var CONSIGNE_PHOTO = "Tu identifies les aliments d'un repas (photo ou description) pour les chercher dans une table d'aliments française (Ciqual).\n" +
     "Règles :\n- Une entrée par aliment distinct. Un plat composé qu'on note en une fois (tajine, couscous, lasagnes) est une seule entrée.\n" +
@@ -500,7 +499,7 @@
       });
       if (!L.length) { et.textContent = src.fichier ? "Je ne vois pas d'aliment sur cette photo. Essaie la recherche ou l'ajout rapide." : "Je n'ai reconnu aucun aliment. Essaie la recherche."; return; }
       rendre2();
-    }).catch(function (e) { et.innerHTML = '<span class="ko">La lecture n\'a pas abouti : ' + esc(e.message) + '</span><br>Vérifie ta clé et ton modèle dans les réglages, ou ajoute les aliments à la main.'; res.innerHTML = '<button type="button" class="kcB2" data-regl>Réglages de l\'IA</button>'; res.querySelector("[data-regl]").onclick = function () { ouvrirReglagesIA(); }; });
+    }).catch(function (e) { et.innerHTML = '<span class="ko">La lecture n\'a pas abouti : ' + esc(e.message) + '</span><br>Vérifie ta clé dans Menu › Paramètres › Mon IA, ou ajoute les aliments à la main.'; });
     function rendre2() {
       var tot = 0, manque = 0; L.forEach(function (x) { if (x.garde && x.a) { if (x.g > 0) tot += x.a.k * x.g / 100; else manque++; } });
       et.innerHTML = manque ? 'Indique le poids de chaque aliment <b class="kcEstim">(' + manque + ' à remplir)</b>. L\'IA reconnaît les aliments, elle ne devine pas les poids.' : "Vérifie chaque ligne avant d'ajouter.";
@@ -552,7 +551,6 @@
       var dj = e.target.closest("[data-jour]"); if (dj && onglet === "histo") { onglet = "jour"; doc = null; rend(); chargeJour(dj.dataset.jour).then(rend); vue.scrollTop = 0; return; }
       var mo = e.target.closest("[data-mois]"); if (mo) { moisVu = new Date(moisVu.getFullYear(), moisVu.getMonth() + (+mo.dataset.mois), 1); rend(); return; }
       var pe = e.target.closest("[data-per]"); if (pe) { periode = +pe.dataset.per; rend(); return; }
-      if (e.target.closest("[data-reglia]")) { ouvrirReglagesIA(); return; }
       if (e.target.closest("[data-nut]")) { nutOuvert = !nutOuvert; e.target.closest(".kcNut").classList.toggle("ouv", nutOuvert); return; }
       if (e.target.closest("[data-eau]")) { if (!doc) return; if (eauZero) { eauZero = false; return; } doc.eau = (doc.eau || 0) + 250; garde(); rend(); dire("+250 ml · appui long : remise à zéro"); return; }
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Jour de jeûne : Sahour, Ftor et Collation." : "Repas habituels."); return; }
