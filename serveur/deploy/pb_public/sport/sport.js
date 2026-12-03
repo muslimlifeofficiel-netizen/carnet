@@ -330,7 +330,29 @@ function vHaut(rj,fr){var l0=lundi(new Date()),h='',faites=0,prevues=0,a=auj();
     if(has)sem++;else if(k>0)break;d0.setDate(d0.getDate()-7)}
   h+='<div class="spTuiles"><div><b>'+dm.length+'</b><span>séance'+(dm.length>1?"s":"")+' ce mois</span></div><div><b>'+sem+'</b><span>semaine'+(sem>1?"s":"")+' d\'affilée</span></div>'+
     '<div><b>'+(kg>=1000?fx(Math.round(kg/100)/10)+" t":Math.round(kg)+" kg")+'</b><span>soulevé ce mois</span></div><div><b>'+pr+'</b><span>record'+(pr>1?"s":"")+' ce mois</span></div></div>';
-  return h}
+  return h+vDefis(dm)}
+// Défis du mois (03/12, modèle openGym) : c'est l'élève qui choisit ses défis et leur objectif (Sami : « c'est l'élève qui décide »)
+var DEFIS={seances:{l:"Séances",u:"séance",d:12,p:1,f:function(dm){return dm.length}},
+  tonnage:{l:"Tonnage soulevé",u:"t",d:50,p:5,f:function(dm){var v=0;dm.forEach(function(x){v+=volumeSeance(x)});return Math.round(v/100)/10}},
+  series:{l:"Séries validées",u:"série",d:150,p:10,f:function(dm){var n=0;dm.forEach(function(x){n+=nbSeries(x)});return n}},
+  records:{l:"Records battus",u:"record",d:5,p:1,f:function(dm){var n=0;dm.forEach(function(x){n+=recordsDe(x).filter(function(r){return r.quoi!=="Volume"}).length});return n}},
+  cardio:{l:"Minutes de cardio et de combat",u:"min",d:300,p:30,f:function(dm){var n=0;dm.forEach(function(x){(x.exos||[]).forEach(function(e){var t=e.t||typeDe(e.nom);if(t==="cardio"||t==="combat")travail(e.series).forEach(function(z){n+=z.min||0})})});return Math.round(n)}},
+  semaines:{l:"Semaines avec au moins 3 séances",u:"semaine",d:4,p:1,f:function(dm){var w={};dm.forEach(function(x){var k=cleJ(lundi(new Date(x.date+"T12:00:00")));w[k]=(w[k]||0)+1});return Object.keys(w).filter(function(k){return w[k]>=3}).length}}};
+var MOISL=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function defisMois(){var m=auj().slice(0,7);S.prefs.defis=S.prefs.defis||{};return S.prefs.defis[m]||(S.prefs.defis[m]=[])}
+function uDefi(d,v){var u=DEFIS[d.k].u;return u==="t"||u==="min"?fx(v)+" "+u:fx(v)+" "+u+(v>1?"s":"")}
+function vDefis(dm){var L=defisMois(),mo=MOISL[new Date().getMonth()],F=S.defiForm;
+  var h='<div class="spCarte spDefis"><div class="spSemH"><b>Mes défis de '+mo+'</b><span>'+(L.length?L.filter(function(d){return DEFIS[d.k]&&DEFIS[d.k].f(dm)>=d.obj}).length+" / "+L.length+" réussi"+(L.length>1?"s":""):"à toi de choisir")+'</span></div>';
+  L.forEach(function(d,i){var D=DEFIS[d.k];if(!D)return;var v=D.f(dm),pc=Math.min(100,Math.round(v/d.obj*100)),ok=v>=d.obj;
+    h+='<div class="spDefi'+(ok?" ok":"")+'"><div class="l"><b>'+(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'')+esc(D.l)+'</b><span>'+esc(fx(v))+' / '+esc(uDefi(d,d.obj))+'</span>'+
+      '<button type="button" class="spDx" data-a="defiRetirer" data-i="'+i+'" aria-label="Retirer ce défi">×</button></div><i><em style="width:'+pc+'%"></em></i></div>'});
+  if(F){var D2=DEFIS[F.k];
+    h+='<div class="spDefF"><div class="spChips">'+Object.keys(DEFIS).filter(function(k){return!L.some(function(d){return d.k===k})}).map(function(k){return'<button type="button" class="spChip'+(k===F.k?" on":"")+'" data-a="defiChoix" data-k="'+k+'">'+esc(DEFIS[k].l)+'</button>'}).join("")+'</div>'+
+      (D2?'<div class="spDefO"><span>Mon objectif</span><span class="spPas"><button type="button" class="spPb" data-a="defiPas" data-d="-1">−</button><input class="spIn" inputmode="decimal" data-defi="1" value="'+fx(F.obj)+'"><button type="button" class="spPb" data-a="defiPas" data-d="1">+</button></span><span>'+esc(D2.u==="t"||D2.u==="min"?D2.u:D2.u+"s")+'</span></div>'+
+        '<div class="spRang"><button type="button" class="spBtn2" data-a="defiAnnule">Annuler</button><button type="button" class="spBtn" data-a="defiOk">Ajouter ce défi</button></div>':'<div class="spRang"><button type="button" class="spBtn2" data-a="defiAnnule">Annuler</button></div>')+'</div>'}
+  else if(L.length<3)h+='<button type="button" class="spAjDefi" data-a="defiAjout">+ '+(L.length?"Ajouter un défi":"Choisir mes défis du mois")+'</button>';
+  return h+'</div>'}
+
 function routinesTri(){return S.routines.slice().sort(function(a,b){if((a.source==="coach")!==(b.source==="coach"))return a.source==="coach"?-1:1;return(a.ordre||0)-(b.ordre||0)||String(a.nom).localeCompare(b.nom)})}
 function derniereDe(rid){var l=seancesTri().filter(function(s){return s.routine===rid});return l[l.length-1]||null}
 function vSemaine(){var l0=lundi(new Date()),cles=[],sem=[];for(var i=0;i<7;i++){var d=new Date(l0);d.setDate(l0.getDate()+i);cles.push(cleJ(d))}
@@ -732,6 +754,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&pick)fermer
 var aConf=null;function ouiConf(cle,msg){var t=Date.now();if(aConf&&aConf.cle===cle&&t-aConf.t<4000){aConf=null;return true}aConf={cle:cle,t:t};dire(msg);return false}
 // ───── saisie ─────
 app.addEventListener("input",function(e){var el=e.target,d=el.dataset;
+  if(d.defi&&S.defiForm){S.defiForm.obj=num(el.value);return}
   if(S.vue==="live"&&S.live){
     if(d.k!=null&&d.ex!=null){var s=S.live.exos[+d.ex].series[+d.se];s[d.k]=num(el.value);garder();return}
     if(d.o){var ex=S.live.exos[+d.ex];if(d.o==="lest")return;if(d.o==="reps"){lireReps(el.value,ex);garder();clearTimeout(el._t);el._t=setTimeout(rendre,900);return}if(d.o==="note")ex.note=el.value;else if(d.o==="nom"){ex.nom=el.value;garder();return}else if(d.o==="t"){ex.t=el.value;garder();rendre();return}else ex[d.o]=num(el.value);garder();
@@ -770,6 +793,12 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"prec":if(S.focus>0){S.focus--;rendre();window.scrollTo(0,0)}break;
   case"suiv":if(S.focus<S.live.exos.length-1){S.focus++;rendre();window.scrollTo(0,0)}break;
   case"modeListe":S.liste=!S.liste;rendre();break;
+  case"defiAjout":S.defiForm={k:null,obj:null};rendre();break;
+  case"defiChoix":S.defiForm={k:b.dataset.k,obj:DEFIS[b.dataset.k].d};rendre();break;
+  case"defiPas":var DF=S.defiForm,DD=DF&&DEFIS[DF.k];if(!DD)return;DF.obj=Math.max(DD.p,Math.round((DF.obj||0)+(+b.dataset.d)*DD.p));var di=app.querySelector("[data-defi]");if(di)di.value=fx(DF.obj);break;
+  case"defiAnnule":S.defiForm=null;rendre();break;
+  case"defiOk":var DF2=S.defiForm;if(!DF2||!DEFIS[DF2.k]||!(DF2.obj>0))return;defisMois().push({k:DF2.k,obj:DF2.obj});S.defiForm=null;sauverPrefs();rendre();dire("Défi ajouté");break;
+  case"defiRetirer":var dl=defisMois(),dx=+b.dataset.i;if(!ouiConf("defi"+dx,"Touche encore × pour retirer ce défi"))return;dl.splice(dx,1);sauverPrefs();rendre();break;
   case"kind":var s=S.live.exos[i].series[j];s.k=s.k==="e"?"d":s.k==="d"?"n":"e";garder();rendre();break;
   case"copie":var ex=S.live.exos[i],h=histo(ex.nom,S.live.id),p=h.length?h[h.length-1].series.filter(function(x){return x.ok})[j]:null;if(p){colsDe(ex.t,ex).forEach(function(k){if(p[k]!=null)ex.series[j][k]=p[k]});garder();rendre()}break;
   case"chronoLibre":if(S.chr&&S.chr.ex==null){S.chr=null;chrRendre()}else chrLancer(null,null);break;
