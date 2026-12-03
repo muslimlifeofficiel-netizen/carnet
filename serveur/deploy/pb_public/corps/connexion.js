@@ -36,6 +36,12 @@
     '.cxTaille{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 14px;font-size:14px}' +
     '.cxTaille span{white-space:nowrap}.cxTaille input{width:90px!important;flex:0 0 90px;font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--rule,#444);background:transparent;color:inherit;text-align:center}' +
     '.cxErr{color:var(--ko,#e57373)}' +
+    '.cxLs{max-height:42vh;overflow-y:auto;margin:4px 0 12px;text-align:left}' +
+    '.cxAp{display:flex;align-items:center;gap:12px;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--rule,#333);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;text-align:left;animation:cxF .25s ease-out}' +
+    '.cxAp.bal{border-color:var(--sport,#8094F0);background:rgba(128,148,240,.08)}.cxAp .tx{flex:1;min-width:0}.cxAp b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cxAp small{display:block;font-size:12px;color:var(--muted,#aaa);margin-top:2px}.cxAp .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sport,#8094F0)}' +
+    '.cxSig{display:flex;gap:2px;align-items:flex-end;height:14px}.cxSig i{width:3px;border-radius:1px;background:var(--rule,#444)}.cxSig i.on{background:var(--ink,#fff)}' +
+    '.cxAstuce{font-size:12.5px;color:var(--muted,#aaa);text-align:left;margin:0 auto 14px;max-width:340px;line-height:1.5}' +
     '@keyframes cxF{from{opacity:0}}@keyframes cxM{from{transform:translateY(24px);opacity:0}}' +
     '@keyframes cxOnde{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}' +
     '@media(prefers-reduced-motion:reduce){.cxVoile,.cxFen,.cxIc.cherche::after{animation:none}}';
@@ -73,6 +79,7 @@
   function nb(v, d) { return Number(v).toFixed(d).replace(".", ","); }
 
   /* ---------- Balance : protocole FFB0 (copie fidèle du pont natif, natif.js), transport au choix ---------- */
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function chk(f) { var s = 0; for (var i = 3; i <= 18; i++) s += f[i]; return s & 0x1f; }
   function protocole(profil, ecrire, suivi, fin) {
     var sortie = 0, baEnvoyes = 0, dernierKg = 0, fini = false;
@@ -134,11 +141,11 @@
         .catch(function (e) { ko(e && e.name === "NotFoundError" ? Object.assign(new Error("annule"), { annule: true }) : e); });
     });
   }
-  function balanceNative(profil, suivi) {
+  function balanceNative(profil, suivi, adresse) {
     return window.__balanceML.connecte(profil, function (t) {
       var m = /([\d,.]+) kg/.exec(t || "");
       suivi(m ? { kg: parseFloat(m[1].replace(",", ".")), stable: /stabilisé/.test(t), texte: /Reste immobile/.test(t) ? t.replace(/^.*kg\.\s*/, "") : null } : { texte: t });
-    });
+    }, adresse);
   }
 
   function ouvrirBalance(profil, sauveTaille) {
@@ -154,6 +161,7 @@
         }
         f.c.innerHTML = '<div class="cxIc">' + ICO.balance + '</div><h3 class="cxT">Connecter ta balance</h3>' +
           '<ol class="cxEt"><li><b>1</b>Allume le Bluetooth de ton téléphone.</li><li><b>2</b>Monte sur ta balance pieds nus pour la réveiller, puis descends.</li><li><b>3</b>Touche « Chercher ma balance » et choisis-la dans la liste.</li></ol>' +
+          (natif ? '<p class="cxAstuce">Si l\'app Fitdays est ouverte, ferme-la : la balance ne parle qu\'à un seul téléphone à la fois.</p>' : "") +
           (profil.cm ? "" : '<label class="cxTaille"><span>Ta taille</span><input type="number" inputmode="numeric" min="120" max="230" placeholder="175"  data-taille><span>cm</span></label>') +
           (profil.age ? "" : '<label class="cxTaille"><span>Ta date de naissance</span><input type="date" style="width:160px!important;flex:0 0 160px" data-naiss></label>') +
           (msgErr ? '<p class="cxEtat cxErr">' + msgErr + '</p>' : "") +
@@ -164,12 +172,50 @@
           var na = f.c.querySelector("[data-naiss]");
           if (na) { var d = new Date(na.value + "T00:00:00"), t = new Date(), ag = t.getFullYear() - d.getFullYear() - ((t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) ? 1 : 0);
             if (!na.value || !(ag >= 10 && ag <= 100)) { na.focus(); na.style.borderColor = "var(--ko,#e57373)"; return; } profil.age = ag; sauveTaille({naissance: na.value}); }
-          mesure(tous);
+          natif ? choisir() : mesure(tous);
         }
         f.c.querySelector("[data-go]").onclick = function () { go(false); };
         var t = f.c.querySelector("[data-tous]"); if (t) t.onclick = function () { go(true); };
       }
-      function mesure(tous) {
+      // App Android : on cherche tous les appareils autour, l'élève touche sa balance (gardée pour la prochaine fois).
+      function choisir() {
+        var memo = null; try { memo = localStorage.getItem("ml_balance_adr"); } catch (e) {}
+        f.c.innerHTML = '<div class="cxIc cherche">' + ICO.balance + '</div><h3 class="cxT">Recherche de ta balance</h3>' +
+          '<p class="cxEtat" data-etat>Monte sur ta balance pour la réveiller. Elle apparaît ici.</p><div class="cxLs" data-ls></div>' +
+          '<button type="button" class="cxB2" data-sansnom hidden></button><button type="button" class="cxB2" data-x>Annuler</button>';
+        var ls = f.c.querySelector("[data-ls]"), etEl = f.c.querySelector("[data-etat]"), sn = f.c.querySelector("[data-sansnom]"), vus = {}, voirTout = false, fini = false;
+        f.c.querySelector("[data-x]").onclick = function () { arret(); f.ferme(); };
+        function sig(r) { var n = r > -60 ? 4 : r > -70 ? 3 : r > -80 ? 2 : 1, h = ""; for (var i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? "on" : "") + '" style="height:' + (3 + i * 3) + 'px"></i>'; return '<span class="cxSig">' + h + '</span>'; }
+        function rend() {
+          var l = Object.keys(vus).map(function (k) { return vus[k]; }), autres = l.filter(function (d) { return !d.balance; }).length;
+          l = l.filter(function (d) { return voirTout || d.balance; }).sort(function (a, b) { return (b.balance - a.balance) || (b.rssi - a.rssi); });
+          ls.innerHTML = l.map(function (d) {
+            return '<button type="button" class="cxAp' + (d.balance ? " bal" : "") + '" data-adr="' + esc(d.adresse) + '"><span class="tx">' + (d.balance ? '<span class="tag">Balance</span>' : "") +
+              '<b>' + esc(d.nom || "Appareil sans nom") + '</b><small>' + esc(d.adresse) + '</small></span>' + sig(d.rssi) + '</button>';
+          }).join("");
+          sn.hidden = !autres || voirTout; sn.textContent = "Ma balance n'apparaît pas";
+          [].forEach.call(ls.querySelectorAll("[data-adr]"), function (b) { b.onclick = function () { prendre(b.dataset.adr); }; });
+        }
+        sn.onclick = function () { voirTout = true; rend(); };
+        function prendre(adr) { if (fini) return; fini = true; arret(); try { localStorage.setItem("ml_balance_adr", adr); } catch (e) {} mesure(false, adr); }
+        var arret = window.__bleML.cherche(function (d) {
+          if (fini || f.fermee) return;
+          vus[d.adresse] = d; rend();
+          if (memo && d.adresse === memo) prendre(d.adresse);
+        }, function (e) {
+          if (fini || f.fermee) return;
+          if (e.erreur) { fini = true; arret(); intro(e.erreur); return; }
+          if (e.etat === "fin-recherche") {
+            var rien = !Object.keys(vus).length;
+            f.c.querySelector(".cxIc").classList.remove("cherche");
+            etEl.innerHTML = rien ? '<span class="cxErr">Rien trouvé.</span>' : "Recherche terminée. Touche ta balance dans la liste.";
+            if (rien) ls.innerHTML = '<p class="cxAstuce">Vérifie que le Bluetooth est allumé, que Fitdays est fermée, puis monte sur la balance et relance.</p>';
+            var re = document.createElement("button"); re.type = "button"; re.className = "cxB"; re.textContent = "Relancer la recherche";
+            re.onclick = function () { fini = true; arret(); choisir(); }; ls.parentNode.insertBefore(re, sn);
+          }
+        });
+      }
+      function mesure(tous, adresse) {
         f.c.innerHTML = '<div class="cxIc cherche">' + ICO.balance + '</div><h3 class="cxT">Ta balance</h3>' +
           '<div class="cxKg" data-kg>–<small>kg</small></div><p class="cxEtat" data-etat>Recherche de ta balance…</p>' +
           '<button type="button" class="cxB2" data-x>Annuler</button>';
@@ -180,12 +226,13 @@
           if (s.kg) { kgEl.innerHTML = nb(s.kg, 2) + "<small>kg</small>"; etEl.textContent = s.texte || (s.stable ? "Poids stabilisé. Reste immobile…" : "Pesée en cours…"); }
           else if (s.texte) etEl.textContent = s.texte;
         }
-        (natif ? balanceNative(profil, suivi) : balanceWeb(profil, suivi, tous)).then(function (r) {
+        (natif ? balanceNative(profil, suivi, adresse) : balanceWeb(profil, suivi, tous)).then(function (r) {
           if (f.fermee) return;
           r.compo = compo(r.kg, r.ohms, profil);
           fin(r);
         }).catch(function (e) {
           if (f.fermee) return;
+          if (adresse) try { localStorage.removeItem("ml_balance_adr"); } catch (x) {}
           intro(e && e.annule ? "" : "La mesure n'a pas abouti. " + ((e && e.message) || "") + " Réessaie.");
         });
       }

@@ -27,7 +27,7 @@
   function octets(hex){ return new Uint8Array(hex.trim().split(" ").map(function(x){ return parseInt(x, 16); })); }
 
   window.__balanceML = {
-    connecte: function(profil, suivi){
+    connecte: function(profil, suivi, adresse){
       suivi = suivi || function(){};
       return new Promise(function(ok, ko){
         if (!N) return ko(new Error("La balance se connecte dans l'app Carnet installée sur Android."));
@@ -52,7 +52,7 @@
             (d.caracteristiques || []).forEach(function(c){ if (c.uuid.indexOf("0000ffb1") === 0 && c.ecriture) ecr = "ffb1"; });
             suivi("Connecté. Monte sur la balance pieds nus et reste immobile.");
           }
-          if (d.etat === "fin-recherche" && suivi.trouve !== true) suivi("Aucune balance trouvée. Monte sur la balance puis réessaie.");
+          if (d.etat === "fin-recherche" && suivi.trouve !== true && !adresse) echoue("Aucune balance trouvée. Monte sur la balance puis réessaie.");
           if (d.etat === "deconnecte" && !fini){ dernierKg ? termine({kg: dernierKg, ohms: 0}) : echoue("Balance déconnectée."); }
         }));
         arrets.push(sur("ble-trouve", function(d){ if (suivi.trouve) return; suivi.trouve = true; suivi("Balance trouvée : " + (d.nom || d.adresse)); N.bleConnecte(d.adresse); }));
@@ -79,8 +79,27 @@
           // HPS-8007 : impédance dans la 2e partie du résultat (octets 3 et 4, en ohms), confirmé le 26/11 (456 ohms).
           if (partie === 1 && b[1] === 0x12 && dernierKg){ var R = (b[3] << 8) | b[4]; termine({kg: dernierKg, ohms: R}); }
         }));
-        N.bleCherche("ffb0", "HPS,QN,LEFU,icomon,Body,BF");
+        if (adresse){ suivi.trouve = true; suivi("Connexion…"); N.bleConnecte(adresse); }
+        else N.bleCherche("ffb0", "HPS,QN,LEFU,icomon,Body,BF");
       });
+    }
+  };
+
+  /* Recherche visible : tous les appareils Bluetooth autour, pour que l'élève choisisse sa balance.
+     window.__bleML.cherche(trouve(appareil), etat(e)) -> arrête() ; appareil = {adresse, nom, rssi, services, balance:bool} */
+  var PREFIXES = ["HPS", "QN", "LEFU", "icomon", "Body", "BF"];
+  window.__bleML = {
+    cherche: function(trouve, etat){
+      if (!N){ etat({erreur: "La balance se connecte dans l'app Carnet installée sur Android."}); return function(){}; }
+      var a1 = sur("ble-trouve", function(d){
+        var nom = d.nom || "", svc = (d.services || []).join(" ").toLowerCase();
+        d.balance = svc.indexOf("0000ffb0") >= 0 || PREFIXES.some(function(p){ return nom.toLowerCase().indexOf(p.toLowerCase()) === 0; });
+        trouve(d);
+      });
+      var a2 = sur("ble-etat", function(d){ etat(d); });
+      function arret(){ a1(); a2(); }
+      N.bleCherche("", "");
+      return function(){ arret(); try{ N.bleArrete(); }catch(e){} };
     }
   };
 
