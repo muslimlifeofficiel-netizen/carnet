@@ -90,7 +90,7 @@
         '<button type="button" class="mcMoi" data-go="profil"><span class="av">' + mini + '</span><span class="tx"><b>' + esc(pseudo || "Mon profil") + '</b><small>Voir et modifier mon profil</small></span><span class="fl">›</span></button>' +
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-cl><span class="tx">Classement<small>' + esc(window.__placeML ? "#" + window.__placeML.place + " sur " + window.__placeML.n : "Ta place parmi les élèves") + '</small></span><span class="fl">›</span></button></section>' +
         '<section class="mcCarte mcListe">' +
-        '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, rappels, IA du Carnet</small></span><span class="fl">›</span></button>' +
+        '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, rappels, IA</small></span><span class="fl">›</span></button>' +
         '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
         '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a></section>' +
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button></section>' +
@@ -107,6 +107,7 @@
         '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
         '<div class="mcLi"><span class="tx">Rappels<small>Chaque jour à 21 h pour pointer, le vendredi à 7 h pour le bilan. Dans l\'app Android.</small></span></div>' +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
+        '<button type="button" class="mcLi" data-monia><span class="tx">Mon IA<small>' + esc(window.__monIA ? window.__monIA.nom() : "IA du Carnet") + ' · ou ta propre clé</small></span><span class="fl">›</span></button>' +
         '</section><section class="mcCarte mcListe"><button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button></section></div>';
       var q = function (s) { return pan.querySelector(s); };
       var TITRES = { compte: "Mon compte", profil: "Mon profil", param: "Paramètres" };
@@ -129,6 +130,7 @@
         b.onclick = function () { if (b.dataset.mode !== (document.documentElement.dataset.mode === "clair" ? "clair" : "sombre")) { var m = document.getElementById("modeBtn"); m && m.click(); }
           [].forEach.call(pan.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("on", x === b); }); };
       });
+      q("[data-monia]").onclick = function () { fermer(); setTimeout(function () { if (window.__monIA) window.__monIA.ouvrirReglages(); }, 300); };
       q("[data-ia]").onclick = function () {
         var sw = this.querySelector(".mcSw"), on = !sw.classList.contains("on"); if (!moi) return;
         sw.classList.toggle("on", on);

@@ -333,3 +333,14 @@
 .spDefO{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:13px;color:var(--muted)}
 .spDefO .spPas{width:150px}
 .spDefF .spBtn{background:var(--sport);border-color:var(--sport);color:#fff}
+/* défis écrits par l'élève (03/12, v2) */
+.spDefi2{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--rule)}
+.spDefi2 .c{width:28px;height:28px;border-radius:50%;border:2px solid var(--sport);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.spDefi2 .c svg{width:15px;height:15px}
+.spDefi2.ok .c{background:var(--sante);border-color:var(--sante)}
+.spDefi2 .t{flex:1;font-size:14.5px;line-height:1.35}
+.spDefi2.ok .t{color:var(--muted);text-decoration:line-through}
+.spDefN{display:flex;gap:8px;margin-top:10px}
+.spDefN input{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.spDefN input:focus{outline:0;border-color:var(--sport)}
+.spDefN button{width:46px;border-radius:12px;border:0;background:var(--sport);color:#fff;font-size:24px;cursor:pointer}

@@ -48,6 +48,11 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
             </intent-filter>
         </activity-alias>
+        <!-- partage de la photo prise par l'appareil photo vers la page (photo d'un plat) -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fichiers"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fichiers"/>
+        </provider>
         <!-- scanner de code-barres de Google Play, téléchargé à l'installation (compteur de calories) -->
         <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>
     </application>

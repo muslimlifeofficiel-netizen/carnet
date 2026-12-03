@@ -4,7 +4,14 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.*
 import android.bluetooth.le.*
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.MediaStore
+import android.webkit.ValueCallback
+import androidx.core.content.FileProvider
+import java.io.File
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -158,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.3")
+            .put("app", "Carnet Android").put("version", "0.4")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -183,6 +190,21 @@ class MainActivity : ComponentActivity() {
             .addOnCanceledListener { codeRetour(JSONObject().put("annule", true)) }
             .addOnFailureListener { e -> codeRetour(JSONObject().put("erreur", "Le scanner ne s'est pas ouvert (" + (e.message ?: "erreur") + "). Tape les chiffres.")) }
     }
+    private var fichierCb: ValueCallback<Array<Uri>>? = null
+    private var photoUri: Uri? = null
+    private val choixFichier = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        var res: Array<Uri>? = null
+        if (r.resultCode == Activity.RESULT_OK) {
+            val d = r.data
+            res = when {
+                d?.clipData != null -> Array(d.clipData!!.itemCount) { d.clipData!!.getItemAt(it).uri }
+                d?.data != null -> arrayOf(d.data!!)
+                photoUri != null && File(cacheDir, "photos").listFiles()?.any { it.length() > 0 } == true -> arrayOf(photoUri!!)
+                else -> null
+            }
+        }
+        fichierCb?.onReceiveValue(res); fichierCb = null; photoUri = null
+    }
     private val demandeNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -194,7 +216,25 @@ class MainActivity : ComponentActivity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
+            // Envoi de fichiers depuis la page (PDF du coaching, photo de profil, photo d'un plat) : sans ceci, le WebView ignore <input type=file>
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
+                    fichierCb?.onReceiveValue(null); fichierCb = cb; photoUri = null
+                    val base = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE)
+                    val image = params?.acceptTypes?.any { it.startsWith("image") } == true
+                    val choix = Intent.createChooser(base, null)
+                    if (image) try {
+                        val dossier = File(cacheDir, "photos").apply { mkdirs() }
+                        val f = File.createTempFile("plat", ".jpg", dossier)
+                        val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.fichiers", f); photoUri = uri
+                        val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        if (params?.isCaptureEnabled == true) { choixFichier.launch(cam); return true }
+                        choix.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
+                    } catch (e: Exception) { photoUri = null }
+                    return try { choixFichier.launch(choix); true } catch (e: Exception) { fichierCb = null; false }
+                }
+            }
             addJavascriptInterface(Pont(), "CarnetNatif")
         }
         setContentView(web)

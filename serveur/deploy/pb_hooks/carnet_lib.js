@@ -74,6 +74,50 @@ function appelNatif(systeme, texte, maxSortie, json) {
       ecrit: tm.predicted_n || 0, ecriture_s: Math.round((tm.predicted_ms || 0) / 100) / 10 } };
 }
 
+// « Mon IA » (03/12) : l'élève peut mettre sa propre clé (Anthropic, OpenAI, OpenRouter ou son serveur compatible OpenAI).
+// Lue dans son carnet (data/users/<id>/monia) ; si elle échoue, l'IA du Carnet prend le relais.
+function iaPerso(app, owner) {
+  if (!owner) return null;
+  let rec = null; try { rec = app.findFirstRecordByData("docs", "path", "data/users/" + owner + "/monia"); } catch (_) { return null; }
+  let c = {}; try { c = JSON.parse(toString(rec.get("data"))) || {}; } catch (_) { return null; }
+  const def = { anthropic: "claude-haiku-5-5", openai: "", openrouter: "", serveur: "" };
+  if (!(c.fournisseur in def)) return null;
+  c.modele = c.modele || def[c.fournisseur];
+  if (!c.modele) return null;
+  if (c.fournisseur === "serveur" ? !/^https:\/\//.test(c.adresse || "") : !c.cle) return null;
+  return c;
+}
+function appelPerso(c, systeme, texte, maxSortie, json) {
+  const t0 = Date.now();
+  let res, t = "", entree = 0, sortie = 0;
+  if (c.fournisseur === "anthropic") {
+    res = $http.send({ url: "https://api.anthropic.com/v1/messages", method: "POST", timeout: 120,
+      headers: { "content-type": "application/json", "x-api-key": c.cle, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: c.modele, max_tokens: maxSortie || 800, system: systeme + (json ? "\nRéponds uniquement par un objet JSON valide." : ""), messages: [{ role: "user", content: texte }] }) });
+    if (res.statusCode !== 200) throw new Error("IA de l'élève " + res.statusCode + " " + toString(res.body, 200));
+    const j = res.json || {};
+    t = (j.content || []).filter((x) => x.type === "text").map((x) => x.text).join("\n").trim();
+    entree = (j.usage || {}).input_tokens || 0; sortie = (j.usage || {}).output_tokens || 0;
+  } else {
+    const url = c.fournisseur === "openai" ? "https://api.openai.com/v1/chat/completions" : c.fournisseur === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions" : String(c.adresse).replace(/\/+$/, "") + "/v1/chat/completions";
+    const h = { "content-type": "application/json" }; if (c.cle) h.authorization = "Bearer " + c.cle;
+    res = $http.send({ url, method: "POST", timeout: 180, headers: h,
+      body: JSON.stringify({ model: c.modele, max_tokens: maxSortie || 800, messages: [{ role: "system", content: systeme + (json ? "\nRéponds uniquement par un objet JSON valide." : "") }, { role: "user", content: texte }] }) });
+    if (res.statusCode !== 200) throw new Error("IA de l'élève " + res.statusCode + " " + toString(res.body, 200));
+    const j = res.json || {};
+    t = String((((j.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    entree = (j.usage || {}).prompt_tokens || 0; sortie = (j.usage || {}).completion_tokens || 0;
+  }
+  if (!t) throw new Error("réponse vide");
+  return { texte: t, entree, sortie, moteur: "eleve:" + c.fournisseur, secondes: Math.round((Date.now() - t0) / 1000) };
+}
+// Avec l'élève : sa propre IA d'abord, l'IA du Carnet si elle échoue.
+function appelIAPour(app, owner, systeme, texte, maxSortie, json) {
+  const c = iaPerso(app, owner);
+  if (c) { try { return appelPerso(c, systeme, texte, maxSortie, json); } catch (e) { console.log("IA de l'élève en échec, relais par l'IA du Carnet : " + e); } }
+  return appelIA(systeme, texte, maxSortie, json);
+}
+
 // Point d'entrée unique : choisit le moteur.
 function appelIA(systeme, texte, maxSortie, json) {
   if (moteur() === "claude") {
@@ -267,7 +311,7 @@ function traiterTache(app, t) {
   t.set("etat", "en_cours"); t.set("essais", t.getInt("essais") + 1); app.save(t);
   const type = t.getString("type");
   try {
-    const rep = appelIA(t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
+    const rep = appelIAPour(app, t.getString("owner"), t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
       t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
     if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; } // annulée pendant le calcul (l'élève a quitté l'app)
@@ -320,7 +364,7 @@ function traiterResume(app, r) {
   const d = donneesAnonymes(app, r.getString("owner"), veille);
   d.calculs = calculs(d);
   try {
-    const rep = appelIA(SYSTEME_RESUME, JSON.stringify(d), 220, false);
+    const rep = appelIAPour(app, r.getString("owner"), SYSTEME_RESUME, JSON.stringify(d), 220, false);
     const sur = resumeSur(rep.texte, d);
     journalIA(app, r.getString("owner"), "resume", rep.entree, rep.sortie, !sur, rep);
     if (sur) { r.set("texte", sur); r.set("source", "ia"); }
@@ -347,4 +391,4 @@ function tacheVue(t) {
   return { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "", mesure: mesure };
 }
 
-module.exports = { tacheVue, genererResumes, traiterFile, traiterTache, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };
+module.exports = { iaPerso, appelIAPour, tacheVue, genererResumes, traiterFile, traiterTache, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };
