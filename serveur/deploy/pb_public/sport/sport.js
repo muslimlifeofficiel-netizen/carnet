@@ -292,13 +292,12 @@ function vAccueil(){var h="";
     if(d&&!ok)info+=" · dernière : "+dateC(d.date);
     return'<div class="spJx'+(ok?" ok":"")+'"><span class="g"><b>'+(ok?"✓ ":"")+esc(r.nom)+'</b><small>'+esc(info)+'</small></span>'+
       '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button></div>'};
-  h+='<div class="spCarte"><h2 class="spT p">Mes séances</h2>';
-  if(S.live){var el=S.live.debut?(Date.now()-new Date(S.live.debut))/1000:0;
-    h+='<div class="spEnCours"><span class="g"><b><span class="spPouls"></span> '+esc(S.live.nom||"Séance")+'</b><small>'+(S.live.mode==="passe"?"séance du "+dateC(S.live.date)+" à finir":"en cours depuis "+duree(el))+'</small></span><button type="button" class="spBtn mini" data-a="reprendre">Reprendre</button></div>'}
+  h+=vHaut(rj,fr);
+  h+='<div class="spCarte"><h2 class="spT p">Toutes mes séances</h2>';
   if(S.coachEtat==="lecture")h+='<div class="spAtt" style="margin-bottom:10px"><span class="spRoue"></span>Je lis les séances de ton coaching…</div>';
   else if(S.coachEtat)h+='<p class="spSous">'+esc(S.coachEtat)+' <button type="button" class="spLien" data-a="coach">Réessayer</button></p>';
-  if(rj.length)h+='<div class="lbl" style="margin-bottom:6px">Aujourd\'hui</div><div class="spListe">'+rj.map(ligne).join("")+'</div>';
-  if(ra.length)h+='<div class="lbl" style="margin:'+(rj.length?"14px":"0")+' 0 6px">'+(rj.length?"Les autres":"Séances types")+'</div><div class="spListe">'+ra.map(ligne).join("")+'</div>';
+  // 03/12 : la séance du jour est en grand en haut ; ici, toutes les séances types à la suite
+  if(rs.length)h+='<div class="spListe">'+rj.concat(ra).map(ligne).join("")+'</div>';
   if(!rs.length&&S.coachEtat!=="lecture")h+='<p class="spVide">'+(coachEnCours()?"Aucune séance type pour l'instant.":"Dépose ton coaching dans « Mon coaching » et ses séances arrivent ici, prêtes.")+'</p>';
   h+='<div class="spRang"><button type="button" class="spBtn2" data-a="libre">Séance libre</button><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Chrono</button></div>'+
     '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ Nouvelle séance type</button>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spBtn2" data-a="coach">Relire mon coaching</button>':'')+'</div></div>';
@@ -308,6 +307,29 @@ function vAccueil(){var h="";
   if(recs.length)h+='<div class="spCarte"><h2 class="spT p">Derniers records</h2><div class="spListe">'+recs.map(function(r){
     return'<button type="button" class="spItem" data-a="exo" data-n="'+esc(r.nom)+'"><span class="g"><b>'+esc(r.nom)+'</b><small>'+esc(r.quoi)+' · '+dateC(r.date)+(r.det?" · "+esc(r.det):"")+'</small></span><span class="d"><b>'+esc(r.val)+'</b></span></button>'}).join("")+'</div></div>';
   h+=vHistorique();
+  return h}
+// Haut de l'accueil (03/12, modèle openGym) : la semaine, la séance du jour en grand, quatre chiffres
+function vHaut(rj,fr){var l0=lundi(new Date()),h='',faites=0,prevues=0,a=auj();
+  var jours=[];for(var i=0;i<7;i++){var d=new Date(l0);d.setDate(l0.getDate()+i);var c=cleJ(d),n=S.seances.filter(function(x){return x.date===c}).length,pv=S.routines.some(function(r){return(r.jours||[]).indexOf(JL[i])>=0});
+    if(n)faites++;if(pv)prevues++;jours.push({c:c,j:JC[i],d:d.getDate(),n:n,pv:pv})}
+  h+='<div class="spCarte spSem"><div class="spSemH"><b>Cette semaine</b><span>'+faites+' séance'+(faites>1?"s":"")+(prevues?' · '+prevues+' jour'+(prevues>1?"s":"")+' prévu'+(prevues>1?"s":""):'')+'</span></div><div class="spSemJ">'+
+    jours.map(function(x){return'<div class="'+(x.c===a?"auj ":"")+(x.n?"fait ":"")+(x.pv&&!x.n?"prevu":"")+'"><small>'+x.j+'</small><b>'+x.d+'</b><i></i></div>'}).join("")+'</div></div>';
+  if(S.live){var el=S.live.debut?(Date.now()-new Date(S.live.debut))/1000:0,tot=0,ok=0;S.live.exos.forEach(function(e){e.series.forEach(function(x){tot++;if(x.ok)ok++})});
+    h+='<div class="spCarte spJourC live"><span class="lb"><span class="spPouls"></span> Séance en cours</span><b class="nm">'+esc(S.live.nom||"Séance")+'</b><span class="sb">'+(S.live.mode==="passe"?"séance du "+dateC(S.live.date)+" à finir":"depuis "+duree(el))+' · '+ok+'/'+tot+' séries</span>'+
+      '<button type="button" class="spGo2" data-a="reprendre">Reprendre</button></div>'}
+  else{var aFaire=rj.filter(function(r){return fr.indexOf(r.id)<0});
+    if(aFaire.length){var r=aFaire[0],ex=r.exos||[];
+      h+='<div class="spCarte spJourC"><span class="lb">Aujourd\'hui</span><b class="nm">'+esc(r.nom)+'</b><span class="sb">'+(ex.length?ex.length+" exercice"+(ex.length>1?"s":""):"exercices au choix")+(r.source==="coach"?" · de ton coaching":"")+'</span>'+
+        (ex.length?'<div class="spJx2">'+ex.slice(0,4).map(function(e){return'<span>'+esc(e.nom)+'</span>'}).join("")+(ex.length>4?'<span>+'+(ex.length-4)+'</span>':'')+'</div>':'')+
+        '<button type="button" class="spGo2" data-a="demarrer" data-r="'+esc(r.id)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Démarrer</button>'+
+        (aFaire.length>1?'<p class="sb2">Aussi aujourd\'hui : '+aFaire.slice(1).map(function(x){return esc(x.nom)}).join(", ")+'</p>':'')+'</div>'}
+    else if(rj.length)h+='<div class="spCarte spJourC ok"><span class="lb">Aujourd\'hui</span><b class="nm">Séance du jour faite</b><span class="sb">'+rj.map(function(x){return esc(x.nom)}).join(", ")+'</span><button type="button" class="spGo2 b2" data-a="libre">Séance libre</button></div>';
+    else h+='<div class="spCarte spJourC repos"><span class="lb">Aujourd\'hui</span><b class="nm">Jour de repos</b><span class="sb">Rien de prévu dans ton planning.</span><button type="button" class="spGo2 b2" data-a="libre">Séance libre</button></div>'}
+  var m=a.slice(0,7),dm=S.seances.filter(function(x){return x.date.slice(0,7)===m}),kg=0,pr=0;dm.forEach(function(x){kg+=volumeSeance(x);pr+=recordsDe(x).filter(function(r){return r.quoi!=="Volume"}).length});
+  var sem=0,d0=new Date(l0);for(var k=0;k<520;k++){var a0=cleJ(d0),d1=new Date(d0);d1.setDate(d0.getDate()+6);var b0=cleJ(d1),has=S.seances.some(function(x){return x.date>=a0&&x.date<=b0});
+    if(has)sem++;else if(k>0)break;d0.setDate(d0.getDate()-7)}
+  h+='<div class="spTuiles"><div><b>'+dm.length+'</b><span>séance'+(dm.length>1?"s":"")+' ce mois</span></div><div><b>'+sem+'</b><span>semaine'+(sem>1?"s":"")+' d\'affilée</span></div>'+
+    '<div><b>'+(kg>=1000?fx(Math.round(kg/100)/10)+" t":Math.round(kg)+" kg")+'</b><span>soulevé ce mois</span></div><div><b>'+pr+'</b><span>record'+(pr>1?"s":"")+' ce mois</span></div></div>';
   return h}
 function routinesTri(){return S.routines.slice().sort(function(a,b){if((a.source==="coach")!==(b.source==="coach"))return a.source==="coach"?-1:1;return(a.ordre||0)-(b.ordre||0)||String(a.nom).localeCompare(b.nom)})}
 function derniereDe(rid){var l=seancesTri().filter(function(s){return s.routine===rid});return l[l.length-1]||null}
@@ -382,26 +404,39 @@ function demarrer(r,mode){var d=new Date();
   if(r)r.exos.forEach(function(x){S.live.exos.push(nouvelExo(x.nom,x))});
   if(r&&r.consigne)S.live.consigne=r.consigne;
   S.live.ref=r?JSON.stringify(r.exos.map(function(e){return norm(e.nom)})):null;
-  garder();eveil(true);aller("live")}
-function vLive(){var L=S.live,h='<div class="spTete"><div class="g"><input class="nom" data-f="nom" value="'+esc(L.nom)+'" aria-label="Nom de la séance"><div class="ch">';
+  S.focus=null;S.liste=false;garder();eveil(true);aller("live")}
+function focusDe(L){if(S.focus==null||S.focus>=L.exos.length){var k=L.exos.findIndex(function(e){return!e.series.length||e.series.some(function(x){return!x.ok})});S.focus=k<0?0:k}return S.focus}
+function vLive(){var L=S.live,tot=0,ok=0;L.exos.forEach(function(e){e.series.forEach(function(x){tot++;if(x.ok)ok++})});var f=focusDe(L);
+  var h='<div class="spLvH"><button type="button" class="spLvX" data-a="quitterLive" aria-label="Revenir à l\'accueil du carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>'+
+    '<div class="g"><input class="nom" data-f="nom" value="'+esc(L.nom)+'" aria-label="Nom de la séance"><span class="sb">'+(L.mode==="direct"?'<span id="spChrono">'+chrono(L.debut?(Date.now()-new Date(L.debut))/1000:0)+'</span> · ':'')+ok+'/'+tot+' séries</span></div>'+
+    '<button type="button" class="spFinir" data-a="terminer">'+(L.mode==="edit"?"Enregistrer":"Terminer")+'</button></div>'+
+    '<div class="spLvP"><i style="width:'+(tot?Math.round(ok/tot*100):0)+'%"></i></div>';
+  if(L.exos.length)h+='<div class="spPage">'+L.exos.map(function(e,i){var fini=e.series.length&&e.series.every(function(x){return x.ok});
+    return'<button type="button" class="'+(i===f&&!S.liste?"cur ":"")+(fini?"fini":"")+'" data-a="focus" data-ex="'+i+'" aria-label="'+esc(e.nom)+'">'+(fini?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':i+1)+'</button>'}).join("")+
+    '<button type="button" class="plus" data-a="ajout" aria-label="Ajouter un exercice">+</button><button type="button" class="liste'+(S.liste?" on":"")+'" data-a="modeListe" aria-label="Voir tous les exercices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div>';
+  h+='<div class="spTete spTete2"><div class="g"><div class="ch">';
   if(L.mode!=="direct")h+='<input type="date" data-f="date" value="'+esc(L.date)+'" max="'+auj()+'">'+(L.mode==="passe"?'<label>Durée <input class="spIn" style="width:62px;display:inline-block;padding:3px" inputmode="numeric" data-f="dureeMin" value="'+esc(L.dureeMin||"")+'" placeholder="min"></label>':'');
   h+=L.dureeChrono?'<span class="spDurOk">⏱ '+chrono(L.dureeChrono)+'</span><button type="button" class="spBtn2 mini spChronoBtn" data-a="chronoLibre">Refaire</button>':'<button type="button" class="spBtn2 mini spChronoBtn" data-a="chronoLibre" aria-label="Chrono">⏱ Chrono</button>';
-  h+='</div></div><button type="button" class="spRetour" data-a="quitterLive">← Retour</button></div>';
+  h+='</div></div></div>';
   if(L.consigne)h+='<div class="spCible" style="margin-top:4px">'+esc(L.consigne)+'</div>';
-  L.exos.forEach(function(e,i){h+=vExoLive(e,i)});
+  if(S.liste)L.exos.forEach(function(e,i){h+=vExoLive(e,i)});
+  else if(L.exos.length){h+=vExoLive(L.exos[f],f,true);
+    h+='<div class="spNav"><button type="button" class="spBtn2" data-a="prec"'+(f?'':' disabled')+'>‹ Précédent</button>'+(f<L.exos.length-1?'<button type="button" class="spBtn" data-a="suiv">Suivant ›</button>':'<button type="button" class="spBtn" data-a="terminer">Terminer ›</button>')+'</div>'}
   if(!L.exos.length)h+='<p class="spVide" style="text-align:center;padding:18px 0 8px">Aucun exercice pour l\'instant.</p>';
   h+='<div class="spAjout"><button type="button" class="'+(L.exos.length?"spBtn2":"spBtn")+'" style="width:100%" data-a="ajout">+ Ajouter un exercice</button></div>';
-  h+='<button type="button" class="spBtn" style="margin-top:6px" data-a="terminer">'+(L.mode==="edit"?"Enregistrer les modifications":"Terminer la séance")+'</button>';
   h+='<div class="spRang" style="margin-bottom:80px"><button type="button" class="spBtn2 ko" data-a="annuler">'+(L.mode==="edit"?"Annuler les modifications":"Abandonner la séance")+'</button></div>';
   return h}
 function L_tempo(t){return t==="temps"||t==="combat"||t==="cardio"}
 function colsDe(t,e){t=TYPES[t]?t:"muscu";return t==="muscu"?["kg","reps"]:t==="pdc"?(e&&(e.lest||e.series.some(function(s){return s.kg}))?["reps","kg"]:["reps"]):t==="temps"?["sec"]:t==="cardio"?["min","km"]:["min"]}
 var LIBC={kg:"kg",reps:"Reps",sec:"Sec",min:"Min",km:"Km"};
-function vExoLive(e,i){if(!TYPES[e.t])e.t="muscu";
-  if(e.series.length&&e.series.every(function(x){return x.ok})&&S.deplie!==i)return'<div class="spExo fini"><div class="spExoT"><div class="g"><span class="nm">✓ '+esc(e.nom)+'</span><div class="mu">'+esc(resumeSeries(e.series,e.t))+'</div></div><button type="button" class="spBtn2 mini" data-a="deplier" data-ex="'+i+'">Modifier</button></div></div>';
+function vExoLive(e,i,plein){if(!TYPES[e.t])e.t="muscu";
+  if(!plein&&e.series.length&&e.series.every(function(x){return x.ok})&&S.deplie!==i)return'<div class="spExo fini"><div class="spExoT"><div class="g"><span class="nm">✓ '+esc(e.nom)+'</span><div class="mu">'+esc(resumeSeries(e.series,e.t))+'</div></div><button type="button" class="spBtn2 mini" data-a="deplier" data-ex="'+i+'">Modifier</button></div></div>';
   var t=e.t,cs=colsDe(t,e),c=cible(e,S.live.id),h=histo(e.nom,S.live.id),der=h.length?h[h.length-1]:null,inf=infoExo(e.nom);
-  var o='<div class="spExo" data-ex="'+i+'"><div class="spExoT"><div class="g"><span class="nm" data-a="exo" data-n="'+esc(e.nom)+'">'+esc(e.nom)+'</span>'+
-    '<div class="mu">'+esc([inf&&inf.m,TYPES[t].split(" (")[0],"récup "+chrono(e.recup||0)].filter(Boolean).join(" · "))+'</div></div>'+
+  var rec=h.length?meilleurs(h):null,best=!rec?"":t==="muscu"&&rec.kg?fx(rec.kg.v)+" kg":t==="pdc"&&rec.reps?rec.reps.v+" reps":t==="temps"&&rec.sec?rec.sec.v+" s":t==="cardio"&&rec.km?fx(rec.km.v)+" km":"";
+  var nS=e.series.filter(function(x){return x.k!=="e"}).length,pl=(t==="muscu"||t==="pdc")&&e.rmin!=null?nS+" × "+repsTxt(e):nS+" série"+(nS>1?"s":"");
+  var o='<div class="spExo'+(plein?" focus":"")+'" data-ex="'+i+'"><div class="spExoT"><div class="g"><span class="nm" data-a="exo" data-n="'+esc(e.nom)+'">'+esc(e.nom)+'</span>'+
+    '<div class="spTags">'+(inf&&inf.m?'<span>'+esc(inf.m)+'</span>':'')+'<span>'+esc(TYPES[t].split(" (")[0])+'</span>'+(best?'<span class="rec">Record : '+esc(best)+'</span>':'')+'</div>'+
+    '<div class="mu">Plan : '+esc(pl)+' · récup '+chrono(e.recup||0)+'</div></div>'+
     '<button type="button" class="spIco" data-a="opts" data-ex="'+i+'" aria-label="Réglages">⋯</button></div>';
   var ev=evol(e.nom);
   if(c)o+='<div class="spCible">'+c.txt+'<span class="der">Dernière fois ('+dateC(der.date)+') : '+esc(resumeSeries(travail(der.series),t))+'</span>'+(ev&&ev.pts.length>1?'<span class="der">Depuis le '+dateC(ev.debut.d)+' ('+esc(ev.lab)+') : '+esc(txtU(ev.debut.v,ev.u))+' → '+esc(txtU(ev.fin.v,ev.u))+' '+deltaTxt(ev)+'</span>':'')+'</div>';
@@ -416,12 +451,13 @@ function vExoLive(e,i){if(!TYPES[e.t])e.t="muscu";
     '<textarea data-o="note" data-ex="'+i+'" placeholder="Note sur cet exercice (réglage, sensation…)">'+esc(e.note||"")+'</textarea>'+
     '<div class="spRang" style="width:100%;margin:0"><button type="button" class="spBtn2 mini" data-a="monter" data-ex="'+i+'">↑ Monter</button><button type="button" class="spBtn2 mini" data-a="descendre" data-ex="'+i+'">↓ Descendre</button><button type="button" class="spBtn2 mini" data-a="remplacer" data-ex="'+i+'">Remplacer</button><button type="button" class="spBtn2 mini ko" data-a="retirerExo" data-ex="'+i+'">Retirer</button></div></div>';
   var g=(cs.length===2?"c4":"c3")+(L_tempo(t)&&S.live.mode==="direct"?" tp":"");
-  o+='<div class="spGrid '+g+' spH"><span>Série</span><span>Préc.</span>'+cs.map(function(k){return'<span>'+(t==="pdc"&&k==="kg"?"+kg":LIBC[k])+'</span>'}).join("")+'<span></span></div>';
+  g+=" pas"+cs.length;
+  o+='<div class="spGrid '+g+' spH"><span>Série</span>'+cs.map(function(k){return'<span>'+(t==="pdc"&&k==="kg"?"+kg":LIBC[k])+'</span>'}).join("")+'<span></span></div>';
   var w=der?der.series.filter(function(s){return s.ok}):[],nN=0;
   e.series.forEach(function(s,j){var lab=s.k==="e"?"É":s.k==="d"?"D":String(++nN),p=w[j];
     o+='<div class="spGrid '+g+' spSet'+(s.ok?" ok":"")+'"><button type="button" class="spNum '+(s.k||"n")+'" data-a="kind" data-ex="'+i+'" data-se="'+j+'" title="Normale · Échauffement · Dégressive">'+lab+'</button>'+
-      '<span class="spPrec" data-a="copie" data-ex="'+i+'" data-se="'+j+'">'+(p?esc(txtSerie(p,t)):"—")+'</span>'+
-      cs.map(function(k){return'<input class="spIn" inputmode="decimal" data-ex="'+i+'" data-se="'+j+'" data-k="'+k+'" value="'+(s[k]!=null?fx(s[k]):"")+'" placeholder="'+(p&&p[k]!=null?fx(p[k]):k==="kg"&&t==="pdc"?"0":"—")+'">'}).join("")+
+      cs.map(function(k){var mk=function(d,tx){return'<button type="button" class="spPb" data-a="pas" data-d="'+d+'" data-ex="'+i+'" data-se="'+j+'" data-k="'+k+'" aria-label="'+(d>0?"Plus":"Moins")+'"'+(s.ok?" disabled":"")+'>'+tx+'</button>'};
+        return'<span class="spPas">'+mk(-1,"−")+'<input class="spIn" inputmode="decimal" data-ex="'+i+'" data-se="'+j+'" data-k="'+k+'" value="'+(s[k]!=null?fx(s[k]):"")+'" placeholder="'+(p&&p[k]!=null?fx(p[k]):k==="kg"&&t==="pdc"?"0":"—")+'">'+mk(1,"+")+'</span>'}).join("")+
       '<span class="spAct">'+(L_tempo(t)&&S.live.mode==="direct"?'<button type="button" class="spGo" data-a="chronoSerie" data-ex="'+i+'" data-se="'+j+'" aria-label="Chronométrer la série"'+(s.ok?' style="visibility:hidden"':'')+'>▶</button>':'')+
       '<button type="button" class="spOk" data-a="ok" data-ex="'+i+'" data-se="'+j+'" aria-label="Valider la série"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></span></div>'});
   var reste=e.series.filter(function(s){return!s.ok}).length;
@@ -502,6 +538,8 @@ function valider(i,j){var e=S.live.exos[i],s=e.series[j];if(!e||!s)return;
     if(S.live.mode==="direct"&&e.recup)lancerRepos(e.recup,e.nom)}
   else s.ok=false;
   if(e.series.every(function(x){return x.ok})&&S.deplie===i)S.deplie=null;
+  if(!S.liste&&S.focus===i&&e.series.every(function(x){return x.ok})){var nx=S.live.exos.findIndex(function(x,k){return k!==i&&(!x.series.length||x.series.some(function(y){return!y.ok}))});
+    if(nx>=0){S.focus=nx;dire("Exercice suivant : "+S.live.exos[nx].nom);setTimeout(function(){window.scrollTo(0,0)},50)}else dire("Tous les exercices sont faits : touche Terminer")}
   garder();rendre()}
 function verifRecord(e,s){if(s.k==="e")return;var h=histo(e.nom,S.live.id);if(!h.length)return;var a=meilleurs(h),t=e.t,cle=norm(e.nom),msg=null;
   S.live.prs=S.live.prs||{};
@@ -724,6 +762,14 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"ajout":ouvrirPick();break;
   case"opts":S.optsOuv=S.optsOuv===i?null:i;rendre();break;
   case"ok":valider(i,j);break;
+  case"pas":var pe=S.live.exos[i],ps=pe.series[j],pk=b.dataset.k,pd=+b.dataset.d;if(!ps||ps.ok)return;
+    var pv=ps[pk];if(pv==null){var pc=cible(pe,S.live.id),pp=pc&&pc.sets[Math.min(j,pc.sets.length-1)],pr0=j>0?pe.series[j-1][pk]:null;pv=pp&&pp[pk]!=null?pp[pk]:pr0!=null?pr0:0;if(pv)pd=0}
+    var st=pk==="kg"?(pv>=20?2.5:1):pk==="sec"?5:pk==="km"?0.5:1;ps[pk]=Math.max(0,Math.round((pv+pd*st)*100)/100);garder();
+    var inp=app.querySelector('.spIn[data-ex="'+i+'"][data-se="'+j+'"][data-k="'+pk+'"]');if(inp)inp.value=fx(ps[pk]);break;
+  case"focus":S.focus=i;S.liste=false;S.deplie=null;rendre();window.scrollTo(0,0);break;
+  case"prec":if(S.focus>0){S.focus--;rendre();window.scrollTo(0,0)}break;
+  case"suiv":if(S.focus<S.live.exos.length-1){S.focus++;rendre();window.scrollTo(0,0)}break;
+  case"modeListe":S.liste=!S.liste;rendre();break;
   case"kind":var s=S.live.exos[i].series[j];s.k=s.k==="e"?"d":s.k==="d"?"n":"e";garder();rendre();break;
   case"copie":var ex=S.live.exos[i],h=histo(ex.nom,S.live.id),p=h.length?h[h.length-1].series.filter(function(x){return x.ok})[j]:null;if(p){colsDe(ex.t,ex).forEach(function(k){if(p[k]!=null)ex.series[j][k]=p[k]});garder();rendre()}break;
   case"chronoLibre":if(S.chr&&S.chr.ex==null){S.chr=null;chrRendre()}else chrLancer(null,null);break;

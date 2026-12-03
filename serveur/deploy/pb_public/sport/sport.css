@@ -254,3 +254,66 @@
 .spRetour{font:inherit;font-size:12.5px;font-weight:700;padding:8px 13px 8px 11px;border-radius:99px;cursor:pointer;flex:none;
   background:var(--tex);color:#fff;border:1px solid color-mix(in srgb,var(--rang) 55%,#000);text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 :root[data-rang="Prisme"] .spRetour{background-size:200% 100%;animation:defile 3s linear infinite}
+/* ───── 03/12 : refonte sur le modèle d'openGym (univers bleu de l'axe sport) ───── */
+#spApp .spJours{display:none}
+.spSem{padding:14px}
+.spSemH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.spSemH b{font-size:15px}.spSemH span{font-size:12px;color:var(--muted)}
+.spSemJ{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.spSemJ div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.spSemJ small{font-size:11px;color:var(--muted)}
+.spSemJ b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.spSemJ .auj b{background:var(--sport);color:#fff}
+.spSemJ .fait b{box-shadow:inset 0 0 0 2px var(--sport)}
+.spSemJ .auj.fait b{box-shadow:none}
+.spSemJ i{width:5px;height:5px;border-radius:50%;background:transparent}
+.spSemJ .fait i{background:var(--sport)}.spSemJ .prevu i{background:var(--rule)}
+.spJourC{position:relative;padding:18px 16px;background:linear-gradient(140deg,color-mix(in srgb,var(--sport) 22%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--sport) 40%,var(--rule))}
+.spJourC .lb{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sport)}
+.spJourC .nm{display:block;font-family:var(--display);font-size:30px;line-height:1.05;margin:6px 0 4px;letter-spacing:.02em}
+.spJourC .sb{display:block;font-size:13px;color:var(--muted)}
+.spJourC .sb2{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.spJx2{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.spJx2 span{font-size:12px;padding:5px 9px;border-radius:99px;background:color-mix(in srgb,var(--sport) 12%,transparent);color:var(--ink)}
+.spGo2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;font:inherit;font-size:16px;font-weight:700;padding:14px;border-radius:14px;border:0;background:var(--sport);color:#fff;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--sport) 35%,transparent)}
+.spGo2 svg{width:20px;height:20px}.spGo2.b2{background:transparent;color:var(--sport);border:1px solid var(--sport);box-shadow:none}
+.spJourC.ok{background:color-mix(in srgb,var(--sante) 10%,var(--surface));border-color:color-mix(in srgb,var(--sante) 40%,var(--rule))}.spJourC.ok .lb{color:var(--sante)}
+.spJourC.repos{background:var(--surface);border-color:var(--rule)}.spJourC.repos .lb{color:var(--muted)}
+.spTuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.spTuiles div{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px}
+.spTuiles b{display:block;font-family:var(--display);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.spTuiles span{font-size:12px;color:var(--muted)}
+/* séance en direct */
+.spLvH{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--paper)}
+.spLvX{width:38px;height:38px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}.spLvX svg{width:20px;height:20px}
+.spLvH .g{flex:1;min-width:0;text-align:center}
+.spLvH input.nom{width:100%;font:inherit;font-weight:700;font-size:16px;text-align:center;border:0;background:transparent;color:var(--ink);padding:0}
+.spLvH input.nom:focus{outline:0}
+.spLvH .sb{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spFinir{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:99px;border:0;background:var(--sport);color:#fff;cursor:pointer;flex:none}
+.spLvP{height:4px;border-radius:99px;background:var(--rule-soft,rgba(127,127,127,.15));overflow:hidden;margin:2px 0 12px}.spLvP i{display:block;height:100%;background:var(--sport);border-radius:99px;transition:width .3s}
+.spPage{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.spPage::-webkit-scrollbar{display:none}
+.spPage button{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:grid;place-items:center}
+.spPage button.cur{border:2px solid var(--sport);color:var(--sport)}
+.spPage button.fini{background:var(--sante);border-color:var(--sante);color:#fff}.spPage button svg{width:16px;height:16px}
+.spPage button.plus{font-size:20px;color:var(--sport)}.spPage button.liste{margin-left:auto}.spPage button.liste svg{width:18px;height:18px}.spPage button.liste.on{background:var(--ink);color:var(--paper)}
+.spTete2{margin:0}.spTete2 .ch:empty{display:none}
+.spExo.focus{padding:16px 14px 12px;border-radius:18px}
+.spExo.focus .nm{font-family:var(--display);font-size:26px;line-height:1.05;letter-spacing:.02em}
+.spTags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+.spTags span{font-size:11.5px;padding:3px 8px;border-radius:6px;background:var(--rule-soft,rgba(127,127,127,.15));color:var(--muted)}
+.spTags span.rec{background:color-mix(in srgb,var(--sport) 15%,transparent);color:var(--sport);font-weight:700}
+.spExoT .mu{font-size:12px}
+.spGrid.pas2{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 44px}
+.spGrid.pas1{grid-template-columns:30px minmax(0,1fr) 44px}
+.spGrid.pas2.tp{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 78px}
+.spGrid.pas1.tp{grid-template-columns:30px minmax(0,1fr) 78px}
+.spGrid.spH span{text-align:center}.spGrid.spH span:first-child{text-align:left}
+.spPas{display:flex;align-items:center;border:1px solid var(--rule);border-radius:10px;background:var(--paper);overflow:hidden;min-width:0}
+.spPas .spIn{border:0;background:transparent;text-align:center;min-width:0;width:100%;padding:9px 0;font-size:16px}
+.spPb{flex:none;width:30px;height:40px;border:0;background:transparent;color:var(--sport);font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+.spPb:disabled{visibility:hidden}
+.spSet.ok .spPas{border-color:transparent;background:transparent}
+.spOk{width:40px;height:40px;border-radius:50%}
+.spNav{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin:4px 0 10px}
+.spNav .spBtn{background:var(--sport);border-color:var(--sport)}
+.spNav button:disabled{opacity:.4}
