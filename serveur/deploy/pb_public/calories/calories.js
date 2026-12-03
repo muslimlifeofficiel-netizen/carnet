@@ -256,7 +256,8 @@
       '<label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" placeholder="Riz, poulet, dattes…" data-q autocomplete="off"></label>' +
       '<div class="kcOut"><button type="button" data-a="code">' + svg('<path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>') + 'Code-barres</button>' +
       '<button type="button" data-a="rapide">' + svg('<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>') + 'Ajout rapide</button>' +
-      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat</button></div>' +
+      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' +
+      '<button type="button" data-a="decrire">' + svg('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>') + 'Décrire' + (iaPrete() ? '<i class="kcIA">IA</i>' : "") + '</button></div>' +
       '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coaching</button></div>' +
       '<div class="kcRes" data-res></div>', "haut");
     var q = f.querySelector("[data-q]"), res = f.querySelector("[data-res]"), ong = f.querySelector(".kcOng"), tq = null, liste = [];
@@ -297,6 +298,7 @@
     });
     f.querySelector("[data-a=code]").onclick = function () { ouvrirCode(repas, f); };
     f.querySelector("[data-a=rapide]").onclick = function () { ouvrirRapide(repas, f); };
+    f.querySelector("[data-a=decrire]").onclick = function () { ouvrirDecrire(repas, f); };
     f.querySelector("[data-a=photo]").onclick = function () { if (!iaPrete()) ouvrirReglagesIA(function () { prendrePhoto(repas, f); }); else prendrePhoto(repas, f); };
     affiche(); setTimeout(function () { q.focus(); }, 300);
   }
@@ -426,24 +428,26 @@
   // réglages communs à tout le Carnet : ia/monia.js (Sami : « pas que pour ça la clé IA, pour tout ce qui a besoin de l'IA »)
   function iaPrete() { return !!(window.__monIA && window.__monIA.pret()); }
   function ouvrirReglagesIA(apres) { if (window.__monIA) window.__monIA.ouvrirReglages(apres); }
-  var CONSIGNE_PHOTO = "Tu identifies les aliments visibles sur la photo d'un repas pour les chercher dans une table d'aliments française (Ciqual).\n" +
-    "Règles :\n- Une entrée par aliment distinct visible. Un plat composé qu'on note en une fois (tajine, couscous, lasagnes) est une seule entrée.\n" +
+  // Pas de grammes devinés sur une photo (Sami, 03/12 : « non, pas de grammage effectivement », comme OpenNutriTracker) : l'IA compte, l'élève pèse.
+  var CONSIGNE_PHOTO = "Tu identifies les aliments d'un repas (photo ou description) pour les chercher dans une table d'aliments française (Ciqual).\n" +
+    "Règles :\n- Une entrée par aliment distinct. Un plat composé qu'on note en une fois (tajine, couscous, lasagnes) est une seule entrée.\n" +
     "- \"nom\" : le nom de l'aliment en français, simple, comme dans une table d'aliments (« riz blanc cuit », « poulet rôti », « œuf dur »), sans quantité.\n" +
     "- \"nombre\" : seulement si on peut compter des pièces (2 œufs, 1 banane, 3 dattes), sinon null.\n" +
-    "- \"grammes\" : ton estimation du poids de la portion visible, en grammes (entier). C'est une estimation : l'élève la corrigera.\n" +
+    "- \"grammes\" : seulement si la description écrit le poids (« 150 g de riz ») ; sur une photo, toujours null. Ne devine jamais un poids.\n" +
     "- N'invente rien : si tu ne reconnais pas un aliment, décris-le simplement (« ragoût de viande »). Pas d'aliment : liste vide.\n" +
-    "Réponds UNIQUEMENT avec un objet JSON valide : {\"aliments\":[{\"nom\":\"\",\"nombre\":null,\"grammes\":0}]}";
-  function appelIA(b64) {
-    var ia = window.__monIA.conf(), F = window.__monIA.FOURN[ia.fournisseur], modele = ia.modele || F.modele, txt = "Quels aliments vois-tu sur cette photo ?";
+    "Réponds UNIQUEMENT avec un objet JSON valide : {\"aliments\":[{\"nom\":\"\",\"nombre\":null,\"grammes\":null}]}";
+  function appelIA(b64, decrit) {
+    var ia = window.__monIA.conf(), F = window.__monIA.FOURN[ia.fournisseur], modele = ia.modele || F.modele;
+    var txt = decrit ? "Repas décrit par l'élève : « " + decrit + " ». Liste ses aliments. Garde les poids écrits en grammes ; n'en devine aucun." : "Quels aliments vois-tu sur cette photo ?";
     var p;
     if (ia.fournisseur === "anthropic") {
       p = fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": ia.cle, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-        body: JSON.stringify({ model: modele, max_tokens: 800, system: CONSIGNE_PHOTO, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } }, { type: "text", text: txt }] }] }) })
+        body: JSON.stringify({ model: modele, max_tokens: 800, system: CONSIGNE_PHOTO, messages: [{ role: "user", content: b64 ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } }, { type: "text", text: txt }] : txt }] }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ("erreur " + r.status)); return (j.content || []).map(function (c) { return c.text || ""; }).join(""); }); });
     } else {
       var url = ia.fournisseur === "openai" ? "https://api.openai.com/v1/chat/completions" : ia.fournisseur === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions" : String(ia.adresse || "").replace(/\/+$/, "") + "/v1/chat/completions";
       var h = { "content-type": "application/json" }; if (ia.cle) h.authorization = "Bearer " + ia.cle;
-      p = fetch(url, { method: "POST", headers: h, body: JSON.stringify({ model: modele, max_tokens: 800, messages: [{ role: "system", content: CONSIGNE_PHOTO }, { role: "user", content: [{ type: "text", text: txt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64 } }] }] }) })
+      p = fetch(url, { method: "POST", headers: h, body: JSON.stringify({ model: modele, max_tokens: 800, messages: [{ role: "system", content: CONSIGNE_PHOTO }, { role: "user", content: b64 ? [{ type: "text", text: txt }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64 } }] : txt }] }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ("erreur " + r.status)); return j.choices && j.choices[0] && j.choices[0].message ? String(j.choices[0].message.content || "") : ""; }); });
     }
     return p.then(function (t) { var a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < a) throw new Error("réponse illisible"); var o = JSON.parse(t.slice(a, b + 1)); return (o.aliments || []).filter(function (x) { return x && x.nom; }); });
@@ -461,37 +465,55 @@
     inp.onchange = function () { var fi = inp.files && inp.files[0]; inp.remove(); if (fi) lirePhoto(fi, repas, parent); };
     inp.click();
   }
-  function lirePhoto(fi, repas, parent) {
-    var f = feuille('<div class="kcFh"><b>Photo du plat</b><button type="button" data-ferme aria-label="Fermer">×</button></div><div class="kcPh" data-ph></div><p class="kcEt" data-et>Lecture de la photo…</p><div data-res></div>', "haut");
-    var et = f.querySelector("[data-et]"), res = f.querySelector("[data-res]"), rp = repas, L = [];
-    reduire(fi).then(function (im) {
+  // Décrire le repas en mots (modèle OpenNutriTracker « Describe ») : ton IA si tu en as une, sinon une lecture simple sans IA
+  function lireTexte(t) {
+    return t.split(/\n|,|;|\+|\bet\b|\bavec\b/i).map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
+      var m = /^(\d+(?:[.,]\d+)?)\s*(kg|g|gr|grammes?|ml|cl|l)?\.?\s*(?:de\s+|d['’]\s*)?(.+)$/i.exec(x), q = m ? parseFloat(m[1].replace(",", ".")) : null, u = m && m[2] ? m[2].toLowerCase() : "", nom = m ? m[3] : x;
+      var g = null, nbr = null;
+      if (q != null && u) g = u === "kg" || u === "l" ? q * 1000 : u === "cl" ? q * 10 : q; else if (q != null) nbr = q;
+      return { nom: nom.replace(/^(un|une|des|du|de la|de l['’]|le|la|les)\s+/i, ""), nombre: nbr, grammes: g };
+    });
+  }
+  function ouvrirDecrire(repas, parent) {
+    var f = feuille('<div class="kcFh"><b>Décrire mon repas</b><button type="button" data-ferme aria-label="Fermer">×</button></div>' +
+      '<textarea class="kcDesc" data-d rows="3" placeholder="Ex. 150 g de riz, 1 blanc de poulet, une salade et 2 dattes"></textarea>' +
+      '<p class="kcTxt">' + (iaPrete() ? "Lu par ton IA (" + esc(window.__monIA.nom()) + ")." : "Lu sans IA : écris les grammes quand tu les connais, sinon tu les régleras ensuite.") + '</p><button type="button" class="kcB" data-ok>Analyser</button>');
+    var d = f.querySelector("[data-d]");
+    f.querySelector("[data-ok]").onclick = function () { var t = d.value.trim(); if (!t) { d.focus(); return; } f.ferme(); analyse({ texte: t }, repas, parent); };
+    setTimeout(function () { d.focus(); }, 300);
+  }
+  function lirePhoto(fi, repas, parent) { analyse({ fichier: fi }, repas, parent); }
+  function analyse(src, repas, parent) {
+    var f = feuille('<div class="kcFh"><b>' + (src.fichier ? "Photo du plat" : "Mon repas") + '</b><button type="button" data-ferme aria-label="Fermer">×</button></div>' + (src.fichier ? '<div class="kcPh" data-ph></div>' : '<p class="kcCite">« ' + esc(src.texte) + ' »</p>') + '<p class="kcEt" data-et>' + (src.fichier ? "Lecture de la photo…" : "Lecture…") + '</p><div data-res></div>', "haut");
+    var et = f.querySelector("[data-et]"), res = f.querySelector("[data-res]"), rp = repas, L = [], sansIA = !src.fichier && !iaPrete();
+    (src.fichier ? reduire(src.fichier).then(function (im) {
       f.querySelector("[data-ph]").innerHTML = '<img src="' + im.url + '" alt=""><span class="kcScanL"></span>';
       et.innerHTML = 'L\'IA regarde ton plat (' + esc(window.__monIA.nom()) + ')…';
       return Promise.all([appelIA(im.b64), chargeBase()]);
-    }).then(function (r) {
+    }) : Promise.all([sansIA ? Promise.resolve(lireTexte(src.texte)) : appelIA(null, src.texte), chargeBase()])).then(function (r) {
       var B = r[1];
       f.querySelector(".kcScanL") && f.querySelector(".kcScanL").remove();
       L = r[0].map(function (x) {
         var m = mots(x.nom), t = cherche(B, m, 1)[0] || (m.length > 1 ? cherche(B, [m[0]], 1)[0] : null);
-        var g = Math.max(5, Math.round(+x.grammes || 0)) || 100;
-        return { ia: x.nom, nb: x.nombre || null, a: t || null, g: g, garde: !!t };
+        var g = src.fichier ? 0 : Math.round(+x.grammes || 0); // photo : jamais de poids venu de l'IA
+        return { ia: x.nom, nb: x.nombre || null, a: t || null, g: g > 0 ? g : null, garde: !!t };
       });
-      if (!L.length) { et.textContent = "Je ne vois pas d'aliment sur cette photo. Essaie la recherche ou l'ajout rapide."; return; }
+      if (!L.length) { et.textContent = src.fichier ? "Je ne vois pas d'aliment sur cette photo. Essaie la recherche ou l'ajout rapide." : "Je n'ai reconnu aucun aliment. Essaie la recherche."; return; }
       rendre2();
     }).catch(function (e) { et.innerHTML = '<span class="ko">La lecture n\'a pas abouti : ' + esc(e.message) + '</span><br>Vérifie ta clé et ton modèle dans les réglages, ou ajoute les aliments à la main.'; res.innerHTML = '<button type="button" class="kcB2" data-regl>Réglages de l\'IA</button>'; res.querySelector("[data-regl]").onclick = function () { ouvrirReglagesIA(); }; });
     function rendre2() {
-      var tot = 0; L.forEach(function (x) { if (x.garde && x.a) tot += x.a.k * x.g / 100; });
-      et.innerHTML = 'Vérifie chaque ligne : <b class="kcEstim">les grammes sont estimés par l\'IA</b>, corrige-les si besoin.';
+      var tot = 0, manque = 0; L.forEach(function (x) { if (x.garde && x.a) { if (x.g > 0) tot += x.a.k * x.g / 100; else manque++; } });
+      et.innerHTML = manque ? 'Indique le poids de chaque aliment <b class="kcEstim">(' + manque + ' à remplir)</b>. L\'IA reconnaît les aliments, elle ne devine pas les poids.' : "Vérifie chaque ligne avant d'ajouter.";
       res.innerHTML = L.map(function (x, i) {
         return '<div class="kcPl' + (x.garde ? "" : " off") + '"><div class="h"><span class="tx"><b>' + esc(x.a ? x.a.nom : x.ia) + '</b><small>' + (x.a ? 'vu : ' + esc(x.ia) + (x.nb ? " · " + x.nb + " pièce" + (x.nb > 1 ? "s" : "") : "") : '<em class="ko">pas trouvé dans la table</em>') + '</small></span>' +
           '<button type="button" class="kcMini" data-chg="' + i + '">' + (x.a ? "Changer" : "Chercher") + '</button><button type="button" class="kcMini x" data-out="' + i + '" aria-label="Retirer">' + (x.garde ? "×" : "↺") + '</button></div>' +
-          (x.a && x.garde ? '<div class="q"><button type="button" data-g="' + i + '" data-d="-10">−</button><input type="number" inputmode="numeric" data-gi="' + i + '" value="' + x.g + '"><button type="button" data-g="' + i + '" data-d="10">+</button><span>g</span><b>' + nb(x.a.k * x.g / 100) + ' kcal</b></div>' : "") + '</div>';
+          (x.a && x.garde ? '<div class="q"><button type="button" data-g="' + i + '" data-d="-10">−</button><input type="number" inputmode="numeric" class="' + (x.g > 0 ? "" : "est") + '" data-gi="' + i + '" value="' + (x.g > 0 ? x.g : "") + '" placeholder="?"><button type="button" data-g="' + i + '" data-d="10">+</button><span>g</span><b>' + nb(x.a.k * x.g / 100) + ' kcal</b></div>' : "") + '</div>';
       }).join("") +
         '<div class="kcRp">' + REPAS.map(function (r) { return '<button type="button" data-rp="' + r.k + '"' + (r.k === rp ? ' class="on"' : "") + '>' + nomRepas(r.k) + '</button>'; }).join("") + '</div>' +
-        '<button type="button" class="kcB" data-tout>Ajouter · ' + nb(tot) + ' kcal</button>';
+        '<button type="button" class="kcB" data-tout' + (manque ? " disabled" : "") + '>' + (manque ? "Remplis les poids" : "Ajouter · " + nb(tot) + " kcal") + '</button>';
     }
     res.addEventListener("click", function (e) {
-      var g = e.target.closest("[data-g]"); if (g) { var x = L[+g.dataset.g]; x.g = Math.max(0, x.g + (+g.dataset.d)); rendre2(); return; }
+      var g = e.target.closest("[data-g]"); if (g) { var x = L[+g.dataset.g]; x.g = Math.max(0, (x.g || 0) + (+g.dataset.d)); rendre2(); return; }
       var o = e.target.closest("[data-out]"); if (o) { var y = L[+o.dataset.out]; y.garde = !y.garde && !!y.a; rendre2(); return; }
       var r = e.target.closest("[data-rp]"); if (r) { rp = r.dataset.rp; rendre2(); return; }
       var c = e.target.closest("[data-chg]"); if (c) { var z = L[+c.dataset.chg]; choisirAliment(z.ia, function (a) { z.a = a; z.garde = true; rendre2(); }); return; }
@@ -500,7 +522,12 @@
         if (!n) return; garde(); rend(); f.ferme(); if (parent) parent.ferme(); dire(n + " aliment" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + " · " + nomRepas(rp));
       }
     });
-    res.addEventListener("change", function (e) { var gi = e.target.dataset.gi; if (gi != null) { L[+gi].g = Math.max(0, Math.round(+e.target.value || 0)); rendre2(); } });
+    // saisie au clavier : mise à jour sans redessiner (le champ garde la main)
+    res.addEventListener("input", function (e) { var gi = e.target.dataset.gi; if (gi == null) return; var x = L[+gi]; x.g = Math.max(0, Math.round(+e.target.value || 0)) || null;
+      e.target.classList.toggle("est", !x.g); var kb = e.target.parentNode.querySelector("b"); if (kb) kb.textContent = x.g ? nb(x.a.k * x.g / 100) + " kcal" : "–";
+      var tot = 0, manque = 0; L.forEach(function (y) { if (y.garde && y.a) { if (y.g > 0) tot += y.a.k * y.g / 100; else manque++; } });
+      var bt = res.querySelector("[data-tout]"); bt.disabled = !!manque; bt.textContent = manque ? "Remplis les poids" : "Ajouter · " + nb(tot) + " kcal";
+      et.innerHTML = manque ? 'Indique le poids de chaque aliment <b class="kcEstim">(' + manque + ' à remplir)</b>. L\'IA reconnaît les aliments, elle ne devine pas les poids.' : "Vérifie chaque ligne avant d'ajouter."; });
   }
   function choisirAliment(q0, cb) {
     var f = feuille('<div class="kcFh"><b>Choisir l\'aliment</b><button type="button" data-ferme aria-label="Fermer">×</button></div><label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" data-q value="' + esc(q0) + '"></label><div class="kcRes" data-res></div>', "haut");

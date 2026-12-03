@@ -340,7 +340,9 @@ function vDefis(){var L=defisMois(),mo=MOISL[new Date().getMonth()],ok=L.filter(
   var h='<div class="spCarte spDefis"><div class="spSemH"><b>Mes défis de '+mo+'</b><span>'+(L.length?ok+" / "+L.length+" réussi"+(ok>1?"s":""):"")+'</span></div>';
   L.forEach(function(d,i){h+='<div class="spDefi2'+(d.ok?" ok":"")+'"><button type="button" class="c" data-a="defiCoche" data-i="'+i+'" aria-label="'+(d.ok?"Pas encore réussi":"Réussi")+'">'+(d.ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'')+'</button>'+
     '<span class="t">'+esc(d.txt)+'</span><button type="button" class="spDx" data-a="defiRetirer" data-i="'+i+'" aria-label="Retirer ce défi">×</button></div>'});
-  h+='<div class="spDefN"><input type="text" maxlength="80" data-defi="1" placeholder="'+(L.length?"Un autre défi…":"Ex. 12 séances ce mois, 10 tractions d\'affilée…")+'"><button type="button" data-a="defiOk" aria-label="Ajouter ce défi">+</button></div>';
+  // Sami (03/12) : un bouton « Ajouter », puis l'élève écrit ce qu'il veut
+  h+=S.defiOuvert?'<div class="spDefN"><input type="text" maxlength="80" data-defi="1" placeholder="Écris ton défi"><button type="button" data-a="defiOk" aria-label="Valider ce défi">OK</button></div>':
+    '<button type="button" class="spAjDefi" data-a="defiAjout">+ Ajouter un défi</button>';
   return h+'</div>'}
 function routinesTri(){return S.routines.slice().sort(function(a,b){if((a.source==="coach")!==(b.source==="coach"))return a.source==="coach"?-1:1;return(a.ordre||0)-(b.ordre||0)||String(a.nom).localeCompare(b.nom)})}
 function derniereDe(rid){var l=seancesTri().filter(function(s){return s.routine===rid});return l[l.length-1]||null}
@@ -782,7 +784,8 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"prec":if(S.focus>0){S.focus--;rendre();window.scrollTo(0,0)}break;
   case"suiv":if(S.focus<S.live.exos.length-1){S.focus++;rendre();window.scrollTo(0,0)}break;
   case"modeListe":S.liste=!S.liste;rendre();break;
-  case"defiOk":var din=app.querySelector("[data-defi]"),dt=din?String(din.value).trim().slice(0,80):"";if(!dt){if(din)din.focus();return}defisBrut().push({txt:dt,ok:false});sauverPrefs();rendre();dire("Défi ajouté");break;
+  case"defiAjout":S.defiOuvert=true;rendre();setTimeout(function(){var i=app.querySelector("[data-defi]");if(i)i.focus()},50);break;
+  case"defiOk":var din=app.querySelector("[data-defi]"),dt=din?String(din.value).trim().slice(0,80):"";if(!dt){S.defiOuvert=false;rendre();return}defisBrut().push({txt:dt,ok:false});S.defiOuvert=false;sauverPrefs();rendre();dire("Défi ajouté");break;
   case"defiCoche":var dc=defisMois()[+b.dataset.i];if(!dc)return;dc.ok=!dc.ok;sauverPrefs();rendre();if(dc.ok){dire("Défi réussi.");son([880,1175,1568],0.09)}break;
   case"defiRetirer":var dl=defisMois()[+b.dataset.i];if(!dl)return;if(!ouiConf("defi"+b.dataset.i,"Touche encore × pour retirer ce défi"))return;var db0=defisBrut();db0.splice(db0.indexOf(dl),1);sauverPrefs();rendre();break;
   case"kind":var s=S.live.exos[i].series[j];s.k=s.k==="e"?"d":s.k==="d"?"n":"e";garder();rendre();break;

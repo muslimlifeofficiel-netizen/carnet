@@ -81,7 +81,7 @@ function iaPerso(app, owner) {
   let rec = null; try { rec = app.findFirstRecordByData("docs", "path", "data/users/" + owner + "/monia"); } catch (_) { return null; }
   let c = {}; try { c = JSON.parse(toString(rec.get("data"))) || {}; } catch (_) { return null; }
   const def = { anthropic: "claude-haiku-5-5", openai: "", openrouter: "", serveur: "" };
-  if (!(c.fournisseur in def)) return null;
+  if (!(c.fournisseur in def) || c.pause) return null;
   c.modele = c.modele || def[c.fournisseur];
   if (!c.modele) return null;
   if (c.fournisseur === "serveur" ? !/^https:\/\//.test(c.adresse || "") : !c.cle) return null;
