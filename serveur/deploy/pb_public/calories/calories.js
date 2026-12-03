@@ -144,7 +144,7 @@
     var kmac = MAC.reduce(function (s, m) { return s + t[m.k] * m.f; }, 0) || 1;
     h += '<div class="kcMacs">' + MAC.map(function (m) { var pc = Math.round(t[m.k] * m.f / kmac * 100);
       return '<div class="kcCarte kcMa"><span class="n"><i style="background:' + m.c + '"></i>' + m.nom + '</span><b>' + nb(t[m.k]) + ' g</b><span class="pc"><em style="width:' + pc + '%;background:' + m.c + '"></em></span><small>' + (t.k && t.inc < doc.items.length ? pc + " % des kcal" : "–") + '</small></div>'; }).join("") + '</div>';
-    if (t.inc) h += '<p class="kcNote">' + t.inc + ' élément' + (t.inc > 1 ? "s" : "") + ' sans macros (recette du coach ou ajout rapide) : ' + (t.inc > 1 ? "ils comptent" : "il compte") + ' dans les kcal seulement.</p>';
+    if (t.inc) h += '<p class="kcNote">' + t.inc + ' élément' + (t.inc > 1 ? "s" : "") + ' sans macros (recette du coaching ou ajout rapide) : ' + (t.inc > 1 ? "ils comptent" : "il compte") + ' dans les kcal seulement.</p>';
     h += '<section class="kcCarte kcNut' + (nutOuvert ? " ouv" : "") + '"><button type="button" class="kcNh" data-nut><b>Nutriments du jour</b><span>' + svg('<path d="m6 9 6 6 6-6"/>', 2) + '</span></button><div class="kcNc">' +
       [["Fibres", t.f, 30, "repère : 30 g par jour (Anses)", true], ["Sel", t.se, 5, "limite : 5 g par jour (OMS)", false], ["Sucres", t.su, null, "", false], ["Graisses saturées", t.ags, null, "", false]].map(function (n) {
         var pc = n[2] ? Math.min(100, Math.round(n[1] / n[2] * 100)) : 0, mau = n[2] && !n[4] && n[1] > n[2];
@@ -158,7 +158,7 @@
         (its.length ? '<small>' + nb(tr.k) + ' kcal · G ' + nb(tr.g) + ' · L ' + nb(tr.l) + ' · P ' + nb(tr.p) + '</small>' : '<small>Rien noté</small>') + '</span>' +
         '<button type="button" class="kcMenu" data-m="' + r.k + '" aria-label="Options">' + svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>', 2.4) + '</button>' +
         '<button type="button" class="kcPlus" data-r="' + r.k + '" aria-label="Ajouter">' + svg('<path d="M12 5v14M5 12h14"/>', 2.2) + '</button></div>' +
-        (cm ? '<p class="kcCoach"><span>Ton coach</span>' + esc(cm.contenu) + '</p>' : "") +
+        (cm ? '<p class="kcCoach"><span>Ton coaching</span>' + esc(cm.contenu) + '</p>' : "") +
         its.map(function (i) { return '<button type="button" class="kcIt" data-id="' + esc(i.id) + '">' + vignette(i) + '<span class="tx"><b>' + esc(i.nom) + '</b><small>' + esc(qteTexte(i)) + '</small></span><span class="k">' + nb(i.kcal) + '<small> kcal</small></span></button>'; }).join("") + '</section>';
     });
     h += '<p class="kcLeg">Aliments : table Ciqual de l\'Anses (2020) et Open Food Facts. Valeurs indicatives.</p>';
@@ -250,12 +250,12 @@
       '<label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" placeholder="Riz, poulet, dattes…" data-q autocomplete="off"></label>' +
       '<div class="kcOut"><button type="button" data-a="code">' + svg('<path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>') + 'Code-barres</button>' +
       '<button type="button" data-a="rapide">' + svg('<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>') + 'Ajout rapide</button></div>' +
-      '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coach</button></div>' +
+      '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coaching</button></div>' +
       '<div class="kcRes" data-res></div>', "haut");
     var q = f.querySelector("[data-q]"), res = f.querySelector("[data-res]"), ong = f.querySelector(".kcOng"), tq = null, liste = [];
     function ligne(a, i) {
       return '<div class="kcAl" data-i="' + i + '">' + vignette(a) + '<span class="tx"><b>' + esc(a.nom) + '</b><small>' +
-        (a.src === "recette" ? nb(a.kp) + " kcal la portion · recette du coach" : nb(a.k) + " kcal · 100 g") +
+        (a.src === "recette" ? nb(a.kp) + " kcal la portion · recette du coaching" : nb(a.k) + " kcal · 100 g") +
         (a.src === "off" ? " · produit du commerce" : "") + (a.porc || a.alcool ? ' · <em class="ko">' + (a.porc ? "porc" : "alcool") + ' ?</em>' : "") + '</small></span>' +
         '<button type="button" class="pl" data-vite="' + i + '" aria-label="Ajouter tout de suite">' + svg('<path d="M12 5v14M5 12h14"/>', 2.2) + '</button></div>';
     }
