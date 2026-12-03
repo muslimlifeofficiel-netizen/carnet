@@ -9,7 +9,7 @@
   function rend(){
     if (!el) return;
     var p = profil(), d = String(p.description || "").trim();
-    if (!p.pseudo){ el.hidden = true; return; }
+    if (!p.pseudo || !d){ el.hidden = true; return; } // affichage seul : la description se change dans le menu (Sami, 03/12)
     el.hidden = false;
     if (edition){
       el.innerHTML = '<textarea id="descIn" maxlength="'+MAX+'" rows="2" placeholder="Quelques mots sur toi"></textarea>'+
@@ -20,7 +20,7 @@
     }
     el.innerHTML = "";
     var s = document.createElement("span");
-    if (d){ s.className = "descTxt"; s.textContent = d; }
+    if (d){ s.className = "descTxt"; s.style.cursor = "default"; s.textContent = d; }
     else { s.className = "descVide"; s.textContent = "+ Ajoute une description"; }
     el.appendChild(s);
   }
@@ -47,7 +47,7 @@
     el.addEventListener("click", function(ev){
       if (ev.target.id === "descOk"){ garde(); return; }
       if (ev.target.id === "descNon"){ edition = false; rend(); return; }
-      if (!edition && ev.target.closest(".descTxt,.descVide")){ edition = true; rend(); }
+
     });
     el.addEventListener("keydown", function(ev){ if (ev.target.id === "descIn" && ev.key === "Enter"){ ev.preventDefault(); garde(); } });
     rend();

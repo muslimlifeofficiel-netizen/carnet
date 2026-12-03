@@ -3288,7 +3288,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       $("pseudoIn").value = pseudo;
       return;
     }
-    q.innerHTML = '<span class="nm" id="pseudoEd" role="button" tabindex="0" title="Toucher pour changer ton prénom"><span>Salam aleykoum</span></span>';
+    q.innerHTML = '<span class="nm" id="pseudoEd"><span>Salam aleykoum</span></span>'; // le pseudo se change dans le menu (Sami, 03/12)
     q.querySelector(".nm").appendChild(document.createTextNode(pseudo));
     q.dataset.long = pseudo.length > 18 ? "2" : pseudo.length > 10 ? "1" : "0";
     requestAnimationFrame(ajusteNom);
@@ -3346,11 +3346,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   }
   $("qui").addEventListener("click", function(e){
     if (e.target.id==="pseudoOk") gardePseudo();
-    if (e.target.closest("#pseudoEd")){ editPseudo=true; rendQui(); $("pseudoIn").focus(); }
   });
   $("qui").addEventListener("keydown", function(e){
     if (e.key==="Enter" && e.target.id==="pseudoIn") gardePseudo();
-    if ((e.key==="Enter"||e.key===" ") && e.target.id==="pseudoEd"){ e.preventDefault(); editPseudo=true; rendQui(); $("pseudoIn").focus(); }
   });
 
   // ───── calendrier ─────
@@ -3953,11 +3951,11 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 <script src="effets/logos.js?v=3"></script>
 <script src="envoi/envoi.js?v=22"></script>
 <script src="aides/aides.js?v=5"></script>
-<script src="compte/compte.js?v=2"></script><script src="menu/menu.js?v=2"></script>
+<script src="compte/compte.js?v=2"></script><script src="menu/menu.js?v=3"></script>
 <link rel="stylesheet" href="etendard/etendard.css?v=18">
 <link rel="stylesheet" href="effets/fer.css?v=1">
-<script src="etendard/etendard.js?v=60"></script>
+<script src="etendard/etendard.js?v=61"></script>
 <link rel="stylesheet" href="profil/description.css?v=2">
-<script src="profil/description.js?v=2"></script>
+<script src="profil/description.js?v=3"></script>
 
 </body></html>

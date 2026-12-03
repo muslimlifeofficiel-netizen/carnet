@@ -27,6 +27,7 @@
 
   // tuile du menu, à côté des autres
   function tuile(){
+    return; // déplacé dans le menu du compte (Sami, 03/12 : « classement, on peut le mettre dans le menu plutôt qu'en bas ») : menu/menu.js
     var menu = document.querySelector(".menu"); if (!menu || menu.querySelector(".clTuile")) return;
     var hf = menu.querySelector('.ligne[data-va="hf"]'); if (!hf) return;
     var b = hf.cloneNode(true); b.removeAttribute("data-va"); b.classList.add("clTuile");
@@ -174,7 +175,7 @@
       if (cl && window.__rendClansML) window.__rendClansML(v.querySelector(".clClans"), window.__dernierClassementML || [], moi());
     });
     var m = moi();
-    if (!m){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Choisis ton pseudo sur la couverture pour entrer dans le classement.</p>'; return; }
+    if (!m){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Choisis ton pseudo dans le menu (les trois traits, Mon profil) pour entrer dans le classement.</p>'; return; }
     if (!m.d.genre){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Indique si tu es un frère ou une sœur dans ton bilan du vendredi pour entrer dans le classement.</p>'; return; }
     if (!db){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Classement indisponible ici.</p>'; return; }
     publie();

@@ -88,6 +88,7 @@
       pan.querySelector(".mcC").innerHTML =
         '<div class="mcVue on" data-v="compte">' +
         '<button type="button" class="mcMoi" data-go="profil"><span class="av">' + mini + '</span><span class="tx"><b>' + esc(pseudo || "Mon profil") + '</b><small>Voir et modifier mon profil</small></span><span class="fl">›</span></button>' +
+        '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-cl><span class="tx">Classement<small>' + esc(window.__placeML ? "#" + window.__placeML.place + " sur " + window.__placeML.n : "Ta place parmi les élèves") + '</small></span><span class="fl">›</span></button></section>' +
         '<section class="mcCarte mcListe">' +
         '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, rappels, IA du Carnet</small></span><span class="fl">›</span></button>' +
         '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
@@ -97,7 +98,7 @@
         '<div class="mcVue" data-v="profil"><section class="mcCarte">' +
         '<div class="mcAv"><label>' + av + '<input type="file" accept="image/*" hidden data-av></label><small>Touche ta photo pour la changer.</small></div>' +
         '<label class="mcCh"><span>Pseudo <i data-np>' + pseudo.length + ' / ' + PSEUDO_MAX + '</i></span><input data-ps maxlength="' + PSEUDO_MAX + '" value="' + esc(pseudo) + '"></label>' +
-        '<label class="mcCh"><span>Une phrase qui te définit <i data-nd>' + String(prof.description || "").length + ' / ' + DESC_MAX + '</i></span><textarea data-de rows="2" maxlength="' + DESC_MAX + '">' + esc(prof.description || "") + '</textarea></label>' +
+        '<label class="mcCh"><span>Description <i data-nd>' + String(prof.description || "").length + ' / ' + DESC_MAX + '</i></span><textarea data-de rows="2" placeholder="Quelques mots sur toi" maxlength="' + DESC_MAX + '">' + esc(prof.description || "") + '</textarea></label>' +
         '<label class="mcCh"><span>Date de naissance</span><input type="date" data-na value="' + esc(naiss) + '" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
         '<label class="mcCh"><span>Taille <i>en cm</i></span><input type="number" inputmode="numeric" min="120" max="230" data-ta value="' + esc(taille) + '"></label>' +
         '<div class="mcFixe"><span>Tu es : <b>' + (genre === "soeur" ? "une sœur" : genre === "frere" ? "un frère" : "non renseigné") + '</b></span><small>Pour le changer, écris à ton coach.</small></div>' +
@@ -115,6 +116,7 @@
       }
       [].forEach.call(pan.querySelectorAll("[data-go]"), function (b) { b.onclick = function () { aller(b.dataset.go); }; });
       q(".mcRet").onclick = function () { aller("compte", true); };
+      q("[data-cl]").onclick = function () { fermer(); setTimeout(function () { window.__ouvrirClassementML && window.__ouvrirClassementML(); }, 320); };
       q("[data-ps]").oninput = function () { q("[data-np]").textContent = this.value.length + " / " + PSEUDO_MAX; };
       q("[data-de]").oninput = function () { q("[data-nd]").textContent = this.value.length + " / " + DESC_MAX; };
       function choisirAv() {
