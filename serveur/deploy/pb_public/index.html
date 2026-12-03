@@ -3918,6 +3918,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         else if (data.type === "hautfait"){ if (!data.supprime) hautsFaits[d.id] = data; }
         else if (data.type === "seance"){ if (data.date) seances[data.date] = data; }
         else if (data.type === "ia"){ if (data.jour) analyses[data.jour] = data; }
+        else if (data.type === "repas" || data.type === "calprefs"){ /* compteur de calories : lu par calories/calories.js */ }
         else if (data.type === "routine" || data.type === "sportencours" || data.type === "sportpref"){ /* carnet de sport v2 : lu par sport/sport.js */ }
         else if (data.type === "coaching"){ (window.__coachingsML = window.__coachingsML || []).push(data); /* affiché par coaching/coaching.js, lu par Le Point ML */ }
         else { var cle = data.date || d.id; if (cle) jours[cle] = data; }
@@ -3951,7 +3952,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 <script src="effets/logos.js?v=3"></script>
 <script src="envoi/envoi.js?v=22"></script>
 <script src="aides/aides.js?v=5"></script>
-<script src="compte/compte.js?v=2"></script><script src="menu/menu.js?v=3"></script>
+<script src="compte/compte.js?v=2"></script><script src="menu/menu.js?v=3"></script><link rel="stylesheet" href="calories/calories.css?v=3"><script src="calories/calories.js?v=3"></script>
 <link rel="stylesheet" href="etendard/etendard.css?v=18">
 <link rel="stylesheet" href="effets/fer.css?v=1">
 <script src="etendard/etendard.js?v=61"></script>

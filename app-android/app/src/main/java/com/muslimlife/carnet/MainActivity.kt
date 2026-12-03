@@ -25,6 +25,9 @@ import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.lifecycleScope
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -155,7 +158,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.2")
+            .put("app", "Carnet Android").put("version", "0.3")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -168,6 +171,17 @@ class MainActivity : ComponentActivity() {
         // Rappels : la page dit ce qui est fait, pour ne pas rappeler pour rien
         @JavascriptInterface fun pointe(date: String) { Rappels.marque(this@MainActivity, "pointe", date) }
         @JavascriptInterface fun bilanFait(date: String) { Rappels.marque(this@MainActivity, "bilan", date) }
+        // Compteur de calories : code-barres lu par le scanner de Google Play (comme le scanner ML Kit d'OpenNutriTracker)
+        @JavascriptInterface fun scanCode() { ui.post { scannerCode() } }
+    }
+    private fun codeRetour(o: JSONObject) { val j = JSONObject.quote(o.toString()); ui.post { web.evaluateJavascript("window.__natifCodeML && window.__natifCodeML(JSON.parse($j))", null) } }
+    private fun scannerCode() {
+        val opts = GmsBarcodeScannerOptions.Builder()
+            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E).build()
+        GmsBarcodeScanning.getClient(this, opts).startScan()
+            .addOnSuccessListener { b -> codeRetour(JSONObject().put("code", b.rawValue ?: "")) }
+            .addOnCanceledListener { codeRetour(JSONObject().put("annule", true)) }
+            .addOnFailureListener { e -> codeRetour(JSONObject().put("erreur", "Le scanner ne s'est pas ouvert (" + (e.message ?: "erreur") + "). Tape les chiffres.")) }
     }
     private val demandeNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
