@@ -84,6 +84,9 @@
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="c18" style="width:auto;margin:3px 0 0"><span><b>J\'ai 18 ans ou plus.</b></span></label>'
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cSante" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que le Carnet garde mes données de santé pour mon suivi</b> : poids, mesures de ma balance, données de ma montre, pointages, bilans et photos (frères seulement). Seul mon coach les voit. Je peux retirer cet accord et faire effacer mes données à tout moment.</span></label>'
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cIA" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que l\'IA prépare mon Résumé du jour et lise mon PDF de coaching.</b> Elle tourne sur le serveur du Carnet : rien ne part ailleurs. Elle ne reçoit ni mon nom, ni mon e-mail, ni mes photos.<br><small class="gris">Facultatif. Sans cette case, le Carnet marche, sans le Résumé du jour.</small></span></label>'
+      // Mon IA choisie dès le départ (Sami, 03/12 : « c'est décidé en amont ou après dans les paramètres »)
+      + '<div style="margin:0 0 16px 30px"><b style="font-size:14px">Mon IA</b><label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="carnet" checked style="width:auto;margin:3px 0 0"><span>L\'IA du Carnet <small class="gris">(conseillé, rien à régler)</small></span></label>'
+      + '<label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="perso" style="width:auto;margin:3px 0 0"><span>J\'ai ma propre clé (Claude, OpenAI…) <small class="gris">: elle lira aussi la photo de mes plats. Je la règle juste après, ou plus tard dans Paramètres.</small></span></label></div>'
       + '<button id="bAccord" disabled>Commencer</button><p class="gris" style="margin-top:14px"><a href="confidentialite.html" style="color:#DBAF42">Lire la page de confidentialité</a></p></div>');
     document.body.appendChild(e);
     function maj() { $("bAccord").disabled = !($("c18").checked && $("cSante").checked); }
@@ -93,9 +96,19 @@
       ecrire("carnet_accord", r);
       var C = window.__connexionML;
       var envoi = (SERVEUR_ACTIF && C && C.connecte()) ? C.profil({ consentement: r }) : Promise.resolve();
+      var perso = (document.querySelector('input[name="rIA"]:checked') || {}).value === "perso";
+      if (perso) ecrire("carnet_monia_a_regler", true);
       envoi.then(function () { e.remove(); fini(); }, function () { e.remove(); fini(); });
     };
   }
+
+  // « J'ai ma propre clé » coché à l'accord : réglages de Mon IA ouverts une fois l'élève connecté
+  (function regleMonIA(n) {
+    if (!lire("carnet_monia_a_regler")) return;
+    var e = window.__etatML ? window.__etatML() : null, pret = e && e.userId && window.__monIA && !document.querySelector(".ecran");
+    if (pret) { try { localStorage.removeItem("carnet_monia_a_regler"); } catch (x) {} window.__monIA.ouvrirReglages(); return; }
+    if (n < 300) setTimeout(function () { regleMonIA(n + 1); }, 2000);
+  })(0);
 
   /* ---------- Inscription en pages, dans le style de la bienvenue (Sami, 01/12/2026) ----------
      Pseudo, frère ou sœur, date de naissance, puis l'avatar (frères seulement : pas de photo pour les sœurs). */
