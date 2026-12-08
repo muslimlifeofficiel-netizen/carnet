@@ -215,7 +215,22 @@
       var f = new FormData();
       f.append("fichier", blob, (blob && blob.name) || ("fichier." + ((blob.type || "").split("/")[1] || "bin")));
       f.append("public", opts && opts.public ? "true" : "false");
-      return api("POST", "/api/collections/fichiers/records", f, true).then(function (rec) {
+      // Avec onProgress : envoi suivi octet par octet (08/12/2026), pour une barre juste pendant l'envoi du PDF.
+      var envoi = opts && opts.onProgress && window.XMLHttpRequest ? new Promise(function (ok, ko) {
+        var x = new XMLHttpRequest();
+        x.open("POST", SERVEUR + "/api/collections/fichiers/records");
+        if (session && session.token) x.setRequestHeader("Authorization", session.token);
+        x.upload.onprogress = function (e) { if (e.lengthComputable) try { opts.onProgress(e.loaded, e.total); } catch (_) {} };
+        x.onload = function () {
+          var j = {}; try { j = JSON.parse(x.responseText || "{}"); } catch (_) {}
+          if (x.status === 401) { deconnexion(); return ko(err("revoked", "Session expirée")); }
+          if (x.status >= 400) return ko(err(x.status >= 500 ? "unavailable" : "invalid_argument", j.message));
+          ok(j);
+        };
+        x.onerror = function () { ko(err("unavailable", "Pas de connexion")); };
+        x.send(f);
+      }) : api("POST", "/api/collections/fichiers/records", f, true);
+      return envoi.then(function (rec) {
         return { id: rec.id, url: "/_blob/" + rec.id, sizeBytes: blob.size, contentType: blob.type };
       });
     },

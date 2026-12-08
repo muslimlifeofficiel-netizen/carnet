@@ -203,7 +203,16 @@
       if(ia==null&&q.ia_ms>0&&q.caracteres_ia>0&&!!q.lu_par_code===!!parCode&&!q.resume_repris)ia=q.ia_ms/q.caracteres_ia;
       if(env==null&&q.envoi_ms>0&&q.taille_mo>0)env=q.envoi_ms/q.taille_mo});
     var tIA=ia!=null?ia*car/1000:defaut,mo=fichier?fichier.size/1048576:0,tEnv=env!=null?env*mo/1000:0;
+    var s=suiviEnvoi;if(s&&!s.fini&&s.fait>0){var e=(performance.now()-s.t0)/1000;tEnv=e+(s.total-s.fait)/(s.fait/e)} // vitesse réelle de cet envoi, déjà en cours
     return Math.max(15,Math.round(Math.max(tIA,tEnv)+3))}
+  // Après la lecture, si le PDF part encore : la barre suit l'envoi réel, et le temps restant se calcule sur la vitesse mesurée (08/12/2026).
+  var suiviEnvoi=null;
+  function suivreEnvoi(){
+    function maj(){var s=suiviEnvoi;if(!s||s.fini){$("cBarreIn").style.width="99%";$("cEst").textContent="Enregistrement de ta fiche…";return}
+      var f=s.total?s.fait/s.total:0,e=(performance.now()-s.t0)/1000,v=e>0?s.fait/e:0,reste=v>0?(s.total-s.fait)/v:null;
+      $("cBarreIn").style.width=(92+7*f).toFixed(1)+"%";
+      $("cEst").innerHTML="Lecture finie. Envoi de ton PDF : "+Math.round(f*100)+" %"+(reste!=null&&f>0.02?"<br>Temps restant : "+duree(Math.max(1,Math.round(reste))):"")}
+    maj();progT=setInterval(maj,500)}
   function progression(est){
     clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;$("cBarreIn").style.width="0%";
     function maj(){var e=(performance.now()-t0)/1000,p=e<est?.92*e/est:.92+.07*(1-Math.exp(-(e-est)/Math.max(est,20)));
@@ -238,7 +247,7 @@
       // le PDF part sur le serveur pendant que l'IA lit
       var envoi=assets?(async function(){try{var blob=fichier;
           if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
-          var te=performance.now();var r=await assets.upload(blob);pdfId=r.id;m.envoi_ms=Math.round(performance.now()-te);
+          var te=performance.now();suiviEnvoi={t0:te,fait:0,total:blob.size,fini:false};var r=await assets.upload(blob,{onProgress:function(f,t){suiviEnvoi.fait=f;suiviEnvoi.total=t}});pdfId=r.id;m.envoi_ms=Math.round(performance.now()-te);suiviEnvoi.fini=true;
         }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
       var resume,infos,detailParIA=!lu;
       if(lu){
@@ -260,7 +269,7 @@
         m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
         var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
       }
-      clearInterval(progT);progT=null;$("cBarreIn").style.width="97%";$("cEst").textContent="Lecture finie. Envoi de ton PDF au Carnet…";await envoi;$("cEst").textContent="Enregistrement de ta fiche…";
+      clearInterval(progT);progT=null;suivreEnvoi();await envoi;clearInterval(progT);progT=null;$("cEst").textContent="Enregistrement de ta fiche…";
       var version=versionDe(fichier.name),doc={type:"coaching",version:version,empreinte:lu?hache(LC.pourResume(lu)):null,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
