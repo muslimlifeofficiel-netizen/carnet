@@ -115,7 +115,7 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
   t.set("owner", e.auth.id); t.set("type", type); t.set("mois", periode); t.set("cle", cle);
   // détail du coaching (02/12) : écrit après le résumé, dans la fiche de l'élève ; jamais en direct
-  if (type === "infos") {
+  if (type === "infos" || type === "phrases") {
     const cible = String(b.doc || "");
     if (cible.indexOf("data/users/" + e.auth.id + "/") !== 0) throw new BadRequestError("fiche invalide");
     t.set("cible", cible);

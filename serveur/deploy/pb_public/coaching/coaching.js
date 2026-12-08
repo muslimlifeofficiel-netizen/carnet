@@ -165,6 +165,21 @@
    '"phrase" : ce que vise la phase en cours, en une phrase. "a_retenir" : la chose la plus importante de ce coaching, en une phrase. '+
    '"sante", "sport", "nutrition" : 2 à 4 phrases chacun, l\'essentiel et ce que l\'élève doit faire.\n'+
    'Réponds UNIQUEMENT par un objet JSON valide, sans texte autour : {"phrase":null,"a_retenir":null,"sante":null,"sport":null,"nutrition":null}';
+  // Phrases du résumé écrites par le code (Sami, 08/12/2026 : « phrases préparées, l'IA les rend plus fluides ») :
+  // la fiche est prête tout de suite ; l'IA réécrit ces phrases ensuite, sur le serveur, sans que l'élève attende.
+  function lisible(t){t=String(t||"").trim();var m=t.split(/\s+/);return t&&m.length>=4&&t.length/m.length<14?t:""} // texte aux lettres collées : écarté
+  function phrasesDe(t,n){t=lisible(t);if(!t)return null;var p=t.match(/[^.!?]+[.!?]+/g)||[t];return p.slice(0,n).join(" ").replace(/\s+/g," ").trim()||null}
+  function phrasesCode(lu){
+    var ob=lu.objectif||{},sp=lu.sport||{},nu=lu.nutrition||{},sa=(lu.sante&&lu.sante.textes)||[];
+    var phrase=phrasesDe(ob.texte,1)||(ob.phase?"Phase en cours : "+String(ob.phase).toLowerCase()+"."+(ob.poids?" Poids visé : "+ob.poids+".":""):null);
+    var plan=(sp.planning||[]).filter(function(x){return x&&x.jour&&x.contenu}).map(function(x){return x.jour.toLowerCase()+" : "+x.contenu});
+    var sport=plan.length?"Ton planning : "+plan.join(" ; ")+".":phrasesDe(((sp.textes||[])[0]||{}).texte,2);
+    var nut=[nu.calories?String(nu.calories).replace(/\s+/g," ").trim().replace(/\.?$/,"."):"",nu.menu&&nu.menu.length?"Ton menu tient en "+nu.menu.length+" repas, suis-le tel quel.":"",phrasesDe(nu.jeune&&(nu.jeune.texte||nu.jeune),1)||""].filter(Boolean).join(" ")||null;
+    return{phrase:phrase,a_retenir:phrasesDe(lu.a_savoir,1),sante:sa.length?phrasesDe(sa.map(function(x){return x.texte}).join(" "),3):null,sport:sport,nutrition:nut}}
+  function resumeDe(lu,ph){var c=lu.chiffres||{},ob=lu.objectif||{};ph=ph||{};
+    return{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
+      objectif_poids:ob.poids||c.poids_final_suggere||null,a_retenir:ph.a_retenir||null},
+      sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:(lu.sport||{}).planning||[]},nutrition:{resume:ph.nutrition||null,calories:(lu.nutrition||{}).calories||null,menu:(lu.nutrition||{}).menu||[]}}}
   function hache(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+"-"+t.length}
   function parseJSON(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse de l’IA illisible");return JSON.parse(t.slice(a,b+1))}
 
@@ -256,12 +271,9 @@
         var avant=docs.filter(function(x){return x&&x.empreinte===empreinte&&x.resume})[0];
         var ph;
         if(avant){ph=null;m.resume_repris=avant.version||true}
-        else{m.estime_s=estimation(court.length,true,Math.round(20+court.length/90));progression(m.estime_s);var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
+        else{progression(3);ph=phrasesCode(lu);m.phrases_code=true}
         m.ia_ms=Math.round(performance.now()-t);
-        var c=lu.chiffres,ob=lu.objectif||{};
-        resume=avant?avant.resume:{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
-            objectif_poids:ob.poids||c.poids_final_suggere||null,a_retenir:ph.a_retenir||null},
-          sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:lu.sport.planning},nutrition:{resume:ph.nutrition||null,calories:lu.nutrition.calories,menu:lu.nutrition.menu}};
+        resume=avant?avant.resume:resumeDe(lu,ph);
         infos=lu;
       }else{
         m.estime_s=estimation(utile.length,false,Math.round(150+utile.length/40));progression(m.estime_s);
@@ -276,6 +288,7 @@
       else throw new Error("Carnet non connecté : la fiche n’a pas été gardée.");
       finProgression(true);
       // PDF hors modèle : le détail complet est écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
+      if(lu&&ph&&m.phrases_code&&sample)try{sample("TEXTE DU PDF (déjà trié) :\n"+LC.pourResume(lu)+"\n\nBROUILLON écrit par l'app (justes, à rendre plus fluides et plus complets, sans rien inventer) :\n"+JSON.stringify(ph)+"\n\n"+CONSIGNE_PHRASES,{carnetType:"phrases",nuit:true,json:true,maxTokens:700,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       if(detailParIA)try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";charger();
     }catch(e){attente(false);$("cDepot").hidden=false;$("cNom").innerHTML='<span class="cErr">Ça a bloqué : '+esc(e.message||e.code||e)+"</span>"}
@@ -306,10 +319,13 @@
     if(!d.resume){
       $("cResume").innerHTML='<div class="carte cAtt" style="display:block"><div class="cRoue"></div><div class="cPhrase">Préparation du résumé…</div></div>';
       try{
-        await capacites();if(!sample)throw new Error("L’IA n’est pas disponible ici.");
+        await capacites();
+        if(d.infos&&d.infos.chiffres){d.resume=resumeDe(d.infos,phrasesCode(d.infos)); // tout est déjà dans la fiche : par le code (Sami, 08/12)
+          if(db&&uid)await db.collection("data/users/"+uid).doc(idDoc(d)).set(d)}
+        else{if(!sample)throw new Error("L’IA n’est pas disponible ici.");
         var rep=await sample('Voici toutes les infos du Coaching Premium d\'un élève de Muslim Life (coach : Ibn Jawad), en JSON. Fais un résumé pour l\'élève en 4 blocs. '+REGLES_RESUME+'\nRéponds UNIQUEMENT par un objet JSON valide, sans texte autour, de la forme {'+FORME_RESUME+'}\n\nINFOS :\n'+JSON.stringify(d.infos||{}),{modelTier:"default"});
         d.resume=(parseJSON(rep.text).resume)||null;
-        if(d.resume&&db&&uid)await db.collection("data/users/"+uid).doc(idDoc(d)).set(d);
+        if(d.resume&&db&&uid)await db.collection("data/users/"+uid).doc(idDoc(d)).set(d);}
       }catch(e){$("cResume").innerHTML='<p class="cErr">Résumé impossible : '+esc(e.message||e.code||e)+"</p>";return}
       if(choisi!==k)return;
     }

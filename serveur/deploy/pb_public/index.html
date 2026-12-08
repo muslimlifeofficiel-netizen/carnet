@@ -3579,6 +3579,17 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     '{"apercu":"…","resume":"…","conseil":"…"}'
   ].join("\n");
 
+  // Consigne courte : l'IA ne fait que rendre le brouillon plus fluide (08/12/2026). Moins de texte à lire, réponse plus rapide.
+  var CONSIGNE_FLUIDE = [
+    "Tu écris le point du jour d'un élève de Muslim Life, à la place de son coach Sami (Ibn Jawad).",
+    "On te donne un brouillon déjà juste, écrit par l'app avec les vrais chiffres. Ton seul travail : le rendre plus fluide et plus humain.",
+    "Garde exactement les mêmes faits et les mêmes chiffres. N'ajoute aucun fait, aucun sujet, aucun chiffre. Ne retire pas le conseil.",
+    "Tutoiement, ton fraternel, comme un grand frère qui suit l'élève. Tu peux dire « on ». Phrases courtes. 60 mots maximum en tout.",
+    "Pas d'emoji, pas de tiret cadratin, pas de liste. Aucune citation religieuse. Aucun nom de maladie.",
+    "Mots interdits : optimiser, incontournable, révolutionnaire, booster, game changer. Jamais la tournure « ce n'est pas X, c'est Y ».",
+    "Réponds uniquement en JSON, sans texte autour : {\"apercu\":\"…\",\"resume\":\"…\",\"conseil\":\"…\"}"
+  ].join("\n");
+
   function texteBilan(sem){
     var b = bilans[sem], L = [];
     L.push("Bilan du vendredi "+sem+" · poids : "+(b.poids!=null ? b.poids+" kg" : "non renseigné"));
@@ -3663,6 +3674,38 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     return L.concat(V).join("\n");
   }
 
+  // Résumé du jour moitié code, moitié IA (Sami, 08/12/2026 : « des phrases préparées et l'IA les rend plus fluides ; l'IA finalise »).
+  // Le code écrit tout de suite aperçu, résumé et conseil avec les vrais chiffres ; l'IA les réécrit dans la nuit, sans toucher aux faits.
+  function resumeCode(){
+    var cles = Object.keys(jours).filter(function(c){ return /^\d{4}-\d{2}-\d{2}$/.test(c) && c<=aujKey; }).sort();
+    if (!cles.length) return null;
+    var d7 = new Date(); d7.setDate(d7.getDate()-6); var lim = dateCle(d7);
+    var sem = cles.filter(function(c){ return c>=lim; }), n = sem.length;
+    var cpt = {}, maux = 0;
+    AXES.forEach(function(a){ var o = {bien:0,moyen:0,mal:0}; sem.forEach(function(c){ var v = jours[c][a.cle]; if (o[v]!=null) o[v]++; }); cpt[a.cle] = o; maux += o.mal; });
+    var note = function(a){ var o = cpt[a.cle]; return o.bien*2+o.moyen-o.mal*2; };
+    var tri = AXES.slice().sort(function(x,y){ return note(y)-note(x); }), top = tri[0], bas = tri[tri.length-1];
+    var serie = serieDe(), total = totalVu(), g = gradeDe(total).grade, nouveau = false;
+    try { var bz = bareme(), gain7 = 0; Object.keys(bz.par).forEach(function(c){ if (c>=lim) gain7 += bz.par[c]; }); nouveau = g.cle!=="NC" && gradeDe(total-gain7).grade!==g; } catch(e){}
+    var ap;
+    if (nouveau) ap = "Nouveau grade : "+g.nom+". Ta régularité paie, continue sur cette lancée.";
+    else if (n>=5 && maux<=2) ap = serie>=3 ? "On est en rythme, "+serie+" jours d'affilée, continue comme ça." : "Belle semaine, "+n+" jours pointés sur 7, continue comme ça.";
+    else if (n<=3) ap = "Attention, "+n+(n>1?" jours pointés":" jour pointé")+" sur 7 cette semaine : on reprend le rythme dès aujourd'hui.";
+    else ap = "La semaine tient, mais le « mal » revient trop souvent : on resserre.";
+    var rs = "Ce qui va le mieux : "+top.nom.toLowerCase()+".";
+    if (bas!==top && (cpt[bas.cle].mal>0 || cpt[bas.cle].moyen>0)) rs += " Ce qui coince le plus : "+bas.nom.toLowerCase()+".";
+    var pp = Object.keys(bilans).sort().filter(function(x){ return bilans[x].poids!=null; });
+    if (!nouveau && pp.length>=2){ var ec = Math.round((bilans[pp[pp.length-1]].poids-bilans[pp[0]].poids)*10)/10;
+      if (ec<0 && (objectif==null || objectif<bilans[pp[0]].poids)) rs += " On a déjà perdu "+String(-ec).replace(".",",")+" kg depuis le départ.";
+      else if (ec>0 && objectif!=null && objectif>bilans[pp[0]].poids) rs += " On a déjà pris "+String(ec).replace(".",",")+" kg depuis le départ."; }
+    var CONSEIL = {
+      sante: "Aujourd'hui, mets ta santé en premier : refais ce qui t'a réussi les jours où c'était bien.",
+      sport: "Aujourd'hui, cale ta séance à une heure fixe et tiens-la, même courte.",
+      nutrition: "Aujourd'hui, suis ton menu du coaching repas par repas, sans improviser." };
+    var co = (bas===top || (cpt[bas.cle].mal===0 && cpt[bas.cle].moyen===0)) ? "Garde exactement le même rythme demain, c'est lui qui fait le résultat." : (CONSEIL[bas.cle] || "Aujourd'hui, une seule chose : pointe ta journée ce soir.");
+    return {jour: cles[cles.length-1], apercu: ap, resume: rs, conseil: co, source: "code"};
+  }
+  window.__resumeCodeML = resumeCode;
   function dernierPoint(){
     var ks = Object.keys(analyses).sort(); return ks.length ? analyses[ks[ks.length-1]] : null;
   }
@@ -3674,11 +3717,14 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     $("iaSem").textContent = a ? "Ta journée du "+joliDate(a.jour) : "Chaque nuit, le point sur ta journée";
     if (!aDesDonnees()){ $("iaCorps").innerHTML = '<p class="iaq">Rien à lire pour l\'instant. Pointe ta première journée.</p>'; return; }
     // la journée d'hier est pointée mais son résumé n'est pas encore écrit (après minuit) : « Réflexion… » (Sami, 02/12)
-    var hier = (function(){ var d = new Date(); d.setDate(d.getDate()-1); return dateCle(d); })();
-    if (jours[hier] && !analyses[hier] && new Date().getHours() < 6){ // la nuit seulement : au-delà, on montre le dernier résumé écrit
-      $("iaSem").textContent = "Ta journée du "+joliDate(hier);
-      $("iaCorps").innerHTML = '<p class="iaq">Ton résumé s\'écrit<span class="iaref">Réflexion<i>.</i><i>.</i><i>.</i></span></p>';
-      guetterResume(hier); return;
+    // Brouillon du code (08/12) : affiché tout de suite tant que l'IA n'a pas fini la version fluide de cette journée.
+    var rc = null; try { rc = resumeCode(); } catch(e){ rc = null; }
+    if (rc && (!a || a.jour < rc.jour)){
+      $("iaSem").textContent = "Ta journée du "+joliDate(rc.jour);
+      $("iaCorps").innerHTML = '<div class="iapara">'+[rc.apercu, rc.resume, rc.conseil].map(function(x){ return '<p>'+ech(x)+'</p>'; }).join("")+'</div>' +
+        '<p class="iaq" style="margin-top:8px;font-size:12px">Version finale cette nuit<span class="iaref">Réflexion<i>.</i><i>.</i><i>.</i></span></p>';
+      if (rc.jour < aujKey) guetterResume(rc.jour);
+      return;
     }
     if (!a){ $("iaCorps").innerHTML = '<p class="iaq">Ton premier résumé arrive après minuit.</p>'; return; }
     var h = '', ap = a.apercu || (typeof a.resume==="string" ? a.resume : "") || "";
@@ -3701,7 +3747,9 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     try { var N = window.CarnetNatif; if (N && N.pointe){ if (jours[aujKey]) N.pointe(aujKey); if (bilans[cleSem]) N.bilanFait(cleSem); } } catch(e){}
     if (!estProprio || !jours[aujKey]) return;
     claude.use("sample").then(function(sample){
-      if (sample) return sample(CONSIGNES_IA+"\n\nDONNÉES DE L'ÉLÈVE :\n"+donneesParcours(), {nuit:true, json:true});
+      if (!sample) return;
+      var rc = resumeCode(); if (!rc) return;
+      return sample(CONSIGNE_FLUIDE+"\n\nBROUILLON (chiffres justes, calculés par l'app) :\n"+JSON.stringify({apercu: rc.apercu, resume: rc.resume, conseil: rc.conseil}), {nuit:true, json:true, carnetType:"point", maxTokens:300});
     }).catch(function(){});
   }
   function pointDuJour(){ deposerPoint(); }
@@ -3939,7 +3987,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 #iaSem{display:none}
 #objPoids{display:none}
 .iacarte h2.iatitre{font-family:var(--display);font-size:32px;line-height:1;letter-spacing:.04em;font-weight:400;margin:2px 0 10px;background:var(--tex);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;display:inline-block}.iaresume .iarub{border-left:3px solid var(--rule);padding:2px 0 2px 10px;margin:8px 0}.iaresume .iarub b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.iaresume .iarub p{margin:0}</style>
-<script src="coaching/lecture.js?v=1"></script><script src="coaching/coaching.js?v=72"></script>
+<script src="coaching/lecture.js?v=1"></script><script src="coaching/coaching.js?v=73"></script>
 <link rel="stylesheet" href="sport/sport.css?v=23">
 <script src="sport/sport.js?v=29"></script>
 <link rel="stylesheet" href="phrases/phrases.css?v=12">

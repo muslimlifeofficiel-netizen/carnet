@@ -3,7 +3,7 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, infos: 3, seances: 2, point: 1, photo: 10 }; // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12) // photo : 10 par jour (08/12)
+const QUOTA_MOIS = { coaching: 3, infos: 3, phrases: 3, seances: 2, point: 1, photo: 10 }; // phrases : l'IA réécrit les phrases du résumé du coaching écrites par le code (08/12) // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12) // photo : 10 par jour (08/12)
 
 // Photo du plat lue par l'IA du Carnet (Sami, 08/12 : « par défaut c'est l'IA du Carnet »). Consigne fixée ici, jamais par l'app.
 // Aucun poids deviné (Sami, 03/12). La photo n'est pas gardée : effacée dès la réponse.
@@ -379,6 +379,7 @@ function traiterTache(app, t) {
     journalIA(app, t.getString("owner"), type, rep.entree, rep.sortie, false, rep);
     try { t.set("mesure", rep.mesure || null); } catch (_) {}
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
+    if (type === "phrases") { try { poserPhrases(app, t.getString("owner"), t.getString("cible"), rep.texte); } catch (x) { console.log("phrases du coaching non posées : " + x); } }
     if (type === "infos") { try { poserInfos(app, t.getString("owner"), t.getString("cible"), rep.texte); } catch (x) { console.log("détail du coaching non posé : " + x); } }
     if (type === "point") { try { poserResume(app, t.getString("owner"), t.getString("mois"), rep.texte); } catch (x) { console.log("résumé du jour non posé : " + x); } }
   } catch (err) {
@@ -417,6 +418,20 @@ function poserInfos(app, owner, path, texte) {
   const rec = app.findFirstRecordByData("docs", "path", path);
   let d = {}; try { d = JSON.parse(toString(rec.get("data"))) || {}; } catch (_) {}
   d.infos = Object.assign({}, d.infos || {}, infos);
+  rec.set("data", d); app.save(rec);
+}
+
+// Phrases du résumé du coaching réécrites par l'IA (08/12/2026) : remplacent celles du code, seulement si elles sont là.
+function poserPhrases(app, owner, path, texte) {
+  if (path.indexOf("data/users/" + owner + "/") !== 0) throw new Error("fiche d'un autre élève");
+  const o = JSON.parse(texte.slice(texte.indexOf("{"), texte.lastIndexOf("}") + 1));
+  const rec = app.findFirstRecordByData("docs", "path", path);
+  let d = {}; try { d = JSON.parse(toString(rec.get("data"))) || {}; } catch (_) {}
+  const r = d.resume; if (!r) return;
+  const ok = (x) => typeof x === "string" && x.trim().length > 0 ? x.trim().slice(0, 900) : null;
+  if (r.ou_tu_en_es) { if (ok(o.phrase)) r.ou_tu_en_es.phrase = ok(o.phrase); if (ok(o.a_retenir)) r.ou_tu_en_es.a_retenir = ok(o.a_retenir); }
+  for (const k of ["sante", "sport", "nutrition"]) if (r[k] && ok(o[k])) r[k].resume = ok(o[k]);
+  d.resume = r; d.phrases_ia = new Date().toISOString();
   rec.set("data", d); app.save(rec);
 }
 
