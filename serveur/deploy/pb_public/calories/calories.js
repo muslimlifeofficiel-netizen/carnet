@@ -490,7 +490,7 @@
     var et = f.querySelector("[data-et]"), res = f.querySelector("[data-res]"), rp = repas, L = [], sansIA = !src.fichier && !iaPrete();
     var perso = iaPrete();
     // sans clé : l'IA du Carnet, sur le serveur (photo plus petite : lue plus vite par le processeur)
-    (src.fichier ? reduire(src.fichier, perso ? 0 : 768).then(function (im) {
+    (src.fichier ? reduire(src.fichier, perso ? 0 : 512).then(function (im) {
       f.querySelector("[data-ph]").innerHTML = '<img src="' + im.url + '" alt=""><span class="kcScanL"></span>';
       et.innerHTML = perso ? 'L\'IA regarde ton plat (' + esc(window.__monIA.nom()) + ')…' : "L'IA du Carnet regarde ton plat… (jusqu'à une minute)";
       return Promise.all([perso ? appelIA(im.b64) : photoCarnet(im.url), chargeBase()]);

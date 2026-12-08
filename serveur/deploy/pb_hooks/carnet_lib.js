@@ -20,7 +20,7 @@ function appelPhoto(image) {
   const res = $http.send({ url: IA_NATIF_URL, method: "POST", timeout: 600, headers: { "content-type": "application/json" },
     body: JSON.stringify({ messages: [{ role: "system", content: CONSIGNE_PHOTO },
       { role: "user", content: [{ type: "text", text: "Quels aliments vois-tu sur cette photo ?" }, { type: "image_url", image_url: { url: image } }] }],
-      max_tokens: 500, temperature: 0.1, response_format: { type: "json_object" }, chat_template_kwargs: { enable_thinking: false } }) });
+      max_tokens: 300, temperature: 0.1, response_format: { type: "json_object" }, chat_template_kwargs: { enable_thinking: false } }) }); // 300 : la liste d'aliments est courte (08/12)
   if (res.statusCode !== 200) throw new Error("IA native " + res.statusCode + " " + toString(res.body, 300));
   const j = res.json || {};
   const t = String((((j.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
