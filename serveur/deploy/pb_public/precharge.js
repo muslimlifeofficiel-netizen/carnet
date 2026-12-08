@@ -21,9 +21,23 @@
   var delai = setTimeout(libere, 4000);
 
   var ecran = null;
+  // Barre animée comme celle du coaching (Sami, 08/12 : « mets des petits effets comme pour la barre de coaching ») :
+  // les couleurs coulent, un reflet la parcourt, la pointe brille.
+  function styleBarre() {
+    if (document.getElementById("pcStyle")) return;
+    var st = document.createElement("style"); st.id = "pcStyle";
+    st.textContent = "#pcBarre{position:relative;overflow:hidden;background:linear-gradient(90deg,#F6F4EF,#E3B544,#A27BFF,#966EFA,#E3B544,#F6F4EF) 0 0/300% 100%!important;" +
+      "animation:pcCoule 3s linear infinite;transition:none;box-shadow:0 0 10px rgba(227,181,68,.55)}" +
+      "#pcBarre::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.6) 50%,transparent 80%);transform:translateX(-100%);animation:pcReflet 1.8s ease-in-out infinite}" +
+      "@keyframes pcCoule{to{background-position:-150% 0}}@keyframes pcReflet{60%,100%{transform:translateX(100%)}}" +
+      "#pcChiffre{font-variant-numeric:tabular-nums}" +
+      "@media (prefers-reduced-motion:reduce){#pcBarre,#pcBarre::after{animation:none}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
   function montre(titre) {
     if (ecran) return;
     clearTimeout(delai);
+    styleBarre();
     var dem = document.getElementById("ecranDemarrage");
     if (dem && window.__carnetPrecharge) {
       ecran = document.createElement("div");
