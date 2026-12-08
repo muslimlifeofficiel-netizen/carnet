@@ -177,13 +177,17 @@
 
   /* ---------- assets (photos, PDF) : protégés, lus avec un jeton ---------- */
   var urls = {};
+  // Un seul jeton de fichier pour toutes les photos, demandé en même temps que la fiche (08/12 : images trop lentes)
+  var jetonF = null, jetonT = 0;
+  function jetonFichier() {
+    if (!jetonF || Date.now() - jetonT > 100000) { jetonT = Date.now(); jetonF = api("POST", "/api/files/token").then(function (t) { return t.token; }, function (e) { jetonF = null; throw e; }); }
+    return jetonF;
+  }
   function urlFichier(id) {
     if (urls[id]) return Promise.resolve(urls[id]);
-    return api("GET", "/api/collections/fichiers/records/" + id).then(function (rec) {
-      return api("POST", "/api/files/token").then(function (t) {
-        urls[id] = SERVEUR + "/api/files/fichiers/" + id + "/" + rec.fichier + "?token=" + t.token;
-        return urls[id];
-      });
+    return Promise.all([api("GET", "/api/collections/fichiers/records/" + id), jetonFichier()]).then(function (r) {
+      urls[id] = SERVEUR + "/api/files/fichiers/" + id + "/" + r[0].fichier + "?token=" + r[1];
+      return urls[id];
     });
   }
   var assets = {
