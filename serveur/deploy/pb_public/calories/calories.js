@@ -14,8 +14,6 @@
     { k: "diner", nom: "Dîner", jeune: null, ic: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>', coach: /^d[îi]ner/i }
   ];
   var MAC = [{ k: "g", nom: "Glucides", c: "#E3A857", f: 4 }, { k: "l", nom: "Lipides", c: "#E07B87", f: 9 }, { k: "p", nom: "Protéines", c: "#B8434F", f: 4 }];
-  var PORC = /\b(porc|lard|lardons?|saindoux|jambon(?! de (dinde|volaille|poulet))|g[ée]latine(?! (de )?(b[œo]euf|poisson|bovine|v[ée]g[ée]tale|halal))|bacon|chorizo|salami|pepperoni)\b/i;
-  var ALCOOL = /\b(alcool|vin|bi[èe]re|rhum|whisky|vodka|liqueur|cognac|calvados|kirsch|cidre)\b/i;
   var FEU = '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 3.6-8.3.5 1.6 1.4 2.6 2.4 3.1.2-2.9 1.6-5.2 3.6-6.6-.4 3 1.4 4.5 2.4 6.7.6 1.3.9 2.6.9 3.8C18.4 18.4 15.9 21 12 21Z"/>';
 
   var db = null, uid = null, base = null, jour = cle(new Date()), doc = null, corps = null, prefs = { type: "calprefs", recents: [] }, vue = null, onglet = "jour", periode = 7, moisVu = null, tous = null, nutOuvert = false;
@@ -96,10 +94,9 @@
     if (k == null && n["energy_100g"] != null) k = n["energy_100g"] / 4.184;
     if (k == null) return null;
     var nom = p.product_name_fr || p.product_name || p.generic_name_fr || "Produit sans nom";
-    var ing = String(p.ingredients_text_fr || p.ingredients_text || "");
     return { src: "off", ref: p.code || p._id, nom: nom + (p.brands ? " · " + String(p.brands).split(",")[0] : ""), k: Math.round(k), p: +n.proteins_100g || 0, g: +n.carbohydrates_100g || 0, l: +n.fat_100g || 0,
       f: +n.fiber_100g || 0, su: +n.sugars_100g || 0, se: +n.salt_100g || 0, ags: +n["saturated-fat_100g"] || 0,
-      portion: parseFloat(p.serving_quantity) || null, porc: PORC.test(ing), alcool: ALCOOL.test(ing) || (+n.alcohol_100g > 0.5), image: p.image_small_url || p.image_front_small_url || null };
+      portion: parseFloat(p.serving_quantity) || null, image: p.image_small_url || p.image_front_small_url || null };
   }
   var CHAMPS = "code,product_name,product_name_fr,generic_name_fr,brands,nutriments,serving_quantity,ingredients_text,ingredients_text_fr,image_small_url,image_front_small_url";
   function offCodeBarres(code) {
@@ -264,7 +261,7 @@
     function ligne(a, i) {
       return '<div class="kcAl" data-i="' + i + '">' + vignette(a) + '<span class="tx"><b>' + esc(a.nom) + '</b><small>' +
         (a.src === "recette" ? nb(a.kp) + " kcal la portion · recette du coaching" : nb(a.k) + " kcal · 100 g") +
-        (a.src === "off" ? " · produit du commerce" : "") + (a.porc || a.alcool ? ' · <em class="ko">' + (a.porc ? "porc" : "alcool") + ' ?</em>' : "") + '</small></span>' +
+        (a.src === "off" ? " · produit du commerce" : "") + '</small></span>' +
         '<button type="button" class="pl" data-vite="' + i + '" aria-label="Ajouter tout de suite">' + svg('<path d="M12 5v14M5 12h14"/>', 2.2) + '</button></div>';
     }
     function montre(L, vide) { liste = L; res.innerHTML = L.length ? L.map(ligne).join("") : '<p class="kcVide">' + vide + '</p>'; }
@@ -313,7 +310,7 @@
   function ajoute(a, rp, q, unite, item, groupe) {
     var v = calc(a, q, unite), it = item || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
     Object.assign(it, { repas: rp, nom: a.nom, src: a.src, ref: a.ref, qte: q, unite: unite, kcal: Math.round(v.k), p: r1(v.p), g: r1(v.g), l: r1(v.l), f: r1(v.f), su: r1(v.su), se: r1(v.se), ags: r1(v.ags), image: a.image || null,
-      base: { k: a.k, p: a.p, g: a.g, l: a.l, f: a.f, su: a.su, se: a.se, ags: a.ags, kp: a.kp, portion: a.portion, portions: a.portions, total: a.total, unite: a.unite, porc: a.porc, alcool: a.alcool, image: a.image } });
+      base: { k: a.k, p: a.p, g: a.g, l: a.l, f: a.f, su: a.su, se: a.se, ags: a.ags, kp: a.kp, portion: a.portion, portions: a.portions, total: a.total, unite: a.unite, image: a.image } });
     if (!item) doc.items.push(it);
     if (a.src !== "rapide") {
       var rec = Object.assign({}, it.base, { src: a.src, ref: a.ref, nom: a.nom, qte: unite === "g" ? q : null });
@@ -330,7 +327,7 @@
     var qte = item ? item.qte : (unite === "portion" ? 1 : unite === "kcal" ? a.k : (a.qte || a.portion || 100)), rp = item ? item.repas : repas;
     function choix() { return unite === "g" ? [50, 100, 150, 200] : unite === "portion" ? [0.5, 1, 1.5, 2] : []; }
     var f = feuille('<div class="kcFh">' + vignette(a) + '<b>' + esc(a.nom) + '</b><button type="button" data-ferme aria-label="Fermer">×</button></div>' +
-      (a.porc || a.alcool ? '<p class="kcAlerte">Attention : les ingrédients de ce produit mentionnent ' + (a.porc ? "du porc ou de la gélatine" : "de l'alcool") + '. Vérifie l\'étiquette.</p>' : "") +
+      
       '<div class="kcQ"><button type="button" data-moins aria-label="Moins">−</button><input type="number" inputmode="decimal" min="0" step="any" data-qte value="' + qte + '"><button type="button" data-plus aria-label="Plus">+</button>' +
       (a.src === "rapide" ? '<span class="u">kcal</span>' : a.src === "recette" ? '<span class="u">portion(s)</span>' : !a.portion ? '<span class="u">grammes</span>' : "") + '</div>' +
       (a.portion && a.src !== "recette" && a.src !== "rapide" ? '<div class="kcSeg kcUn"><button type="button" data-u="g"' + (unite === "g" ? ' class="on"' : "") + '>grammes</button><button type="button" data-u="portion"' + (unite === "portion" ? ' class="on"' : "") + '>portion de ' + nb(a.portion) + ' g</button></div>' : "") +
