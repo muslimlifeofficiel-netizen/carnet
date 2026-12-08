@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.5")
+            .put("app", "Carnet Android").put("version", "0.6")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -215,7 +215,18 @@ class MainActivity : ComponentActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
-            webViewClient = WebViewClient()
+            // Liens hors du Carnet (Sami, 08/12 : « Écrire à mon coach bug ») : mailto:, tel:, WhatsApp, autres sites
+            // s'ouvrent dans l'app du téléphone faite pour ça ; la WebView ne sait pas les ouvrir.
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                    val u = request.url
+                    if ((u.scheme == "https" || u.scheme == "http") && u.host == Uri.parse(URL_CARNET).host) return false
+                    return try {
+                        val i = if (u.scheme == "mailto") Intent(Intent.ACTION_SENDTO, u) else Intent(Intent.ACTION_VIEW, u)
+                        startActivity(i); true
+                    } catch (e: Exception) { true }
+                }
+            }
             // Envoi de fichiers depuis la page (PDF du coaching, photo de profil, photo d'un plat) : sans ceci, le WebView ignore <input type=file>
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
