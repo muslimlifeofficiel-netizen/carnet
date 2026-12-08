@@ -195,6 +195,15 @@
   // barre et temps estimé (Sami, 02/12) : estimation d'après la longueur du texte lu par l'IA ; la barre ralentit vers la fin si l'IA dépasse
   var progT=null;
   function duree(s){s=Math.max(0,Math.round(s));return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"")}
+  // Estimation à partir des vraies lectures précédentes de l'élève (08/12/2026) : temps de l'IA par caractère
+  // et temps d'envoi par Mo, mesurés et gardés dans chaque fiche. Sans mesure : l'ancienne formule.
+  function estimation(car,parCode,defaut){
+    var ia=null,env=null;
+    docs.forEach(function(x){var q=x&&x.mesures;if(!q)return;
+      if(ia==null&&q.ia_ms>0&&q.caracteres_ia>0&&!!q.lu_par_code===!!parCode&&!q.resume_repris)ia=q.ia_ms/q.caracteres_ia;
+      if(env==null&&q.envoi_ms>0&&q.taille_mo>0)env=q.envoi_ms/q.taille_mo});
+    var tIA=ia!=null?ia*car/1000:defaut,mo=fichier?fichier.size/1048576:0,tEnv=env!=null?env*mo/1000:0;
+    return Math.max(15,Math.round(Math.max(tIA,tEnv)+3))}
   function progression(est){
     clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;$("cBarreIn").style.width="0%";
     function maj(){var e=(performance.now()-t0)/1000,p=e<est?.92*e/est:.92+.07*(1-Math.exp(-(e-est)/Math.max(est,20)));
@@ -229,7 +238,7 @@
       // le PDF part sur le serveur pendant que l'IA lit
       var envoi=assets?(async function(){try{var blob=fichier;
           if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
-          var r=await assets.upload(blob);pdfId=r.id;
+          var te=performance.now();var r=await assets.upload(blob);pdfId=r.id;m.envoi_ms=Math.round(performance.now()-te);
         }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
       var resume,infos,detailParIA=!lu;
       if(lu){
@@ -238,7 +247,7 @@
         var avant=docs.filter(function(x){return x&&x.empreinte===empreinte&&x.resume})[0];
         var ph;
         if(avant){ph=null;m.resume_repris=avant.version||true}
-        else{m.estime_s=Math.round(20+court.length/90);progression(m.estime_s);var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
+        else{m.estime_s=estimation(court.length,true,Math.round(20+court.length/90));progression(m.estime_s);var rp=await sample("TEXTE DU PDF (déjà trié) :\n"+court+"\n\n"+CONSIGNE_PHRASES,{modelTier:"default",maxTokens:700});m.tronque=!!rp.truncated;ph=parseJSON(rp.text)}
         m.ia_ms=Math.round(performance.now()-t);
         var c=lu.chiffres,ob=lu.objectif||{};
         resume=avant?avant.resume:{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
@@ -246,7 +255,7 @@
           sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:lu.sport.planning},nutrition:{resume:ph.nutrition||null,calories:lu.nutrition.calories,menu:lu.nutrition.menu}};
         infos=lu;
       }else{
-        m.estime_s=Math.round(150+utile.length/40);progression(m.estime_s);
+        m.estime_s=estimation(utile.length,false,Math.round(150+utile.length/40));progression(m.estime_s);
         var rep=await sample(base+CONSIGNE_RESUME,{modelTier:"default",maxTokens:1500});
         m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
         var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
