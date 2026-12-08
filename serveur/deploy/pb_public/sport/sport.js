@@ -240,10 +240,8 @@ function importCoach(forcer){
       "- Réponds pour CHAQUE nom de la liste, avec le nom recopié à l'identique. UNIQUEMENT un objet JSON valide, sans texte autour, de la forme :\n"+forme;
     var p1="Coaching Premium d'un élève de Muslim Life (coach : Ibn Jawad). Voici la liste des séances de son planning :\n"+JSON.stringify(noms)+"\n\n"+regles+"\n\n"+source;
     // type « seances » nommé (08/12) : la seconde lecture n'était reconnue par aucun type, d'où « Cette demande d'IA n'existe pas dans l'app »
-    return sample(p1,{modelTier:"default",carnetType:"seances"}).then(function(r){var a=lireJSON(r);
-      // seconde lecture : vérification contre le texte
-      var p2="Tu vérifies une extraction. Compare ce JSON au coaching ci-dessous, page par page. Corrige tout écart : exercice oublié, inventé, mal placé dans une autre séance, mauvais nombre de séries, de répétitions, de durée ou de repos, mauvais type. Garde ce qui est juste.\nListe des séances : "+JSON.stringify(noms)+"\n\n"+regles+"\n\nJSON À VÉRIFIER :\n"+JSON.stringify(a)+"\n\n"+source;
-      return sample(p2,{modelTier:"default",carnetType:"seances"}).then(function(r2){try{var b=lireJSON(r2);return b&&b.seances&&b.seances.length?b:a}catch(e){return a}},function(){return a})})})
+    // une seule lecture (Sami, 08/12 : « prend 10 ans ») : la seconde lecture de vérification relisait tout le PDF une deuxième fois
+    return sample(p1,{modelTier:"default",carnetType:"seances"}).then(function(r){return lireJSON(r)})})
   .then(function(out){
     var res=out.seances||[];
     var routs=plan.seances.map(function(ps,i){var m=res.filter(function(x){return x&&norm(x.nom)===norm(ps.nom)})[0]||res.filter(function(x){return x&&x.nom&&(norm(x.nom).indexOf(norm(ps.nom))>=0||norm(ps.nom).indexOf(norm(x.nom))>=0)})[0];
