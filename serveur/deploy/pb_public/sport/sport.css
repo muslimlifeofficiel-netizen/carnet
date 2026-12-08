@@ -345,3 +345,7 @@
 .spDefN input:focus{outline:0;border-color:var(--sport)}
 .spDefN button{width:46px;border-radius:12px;border:0;background:var(--sport);color:#fff;font-size:24px;cursor:pointer}
 .spDefN button{width:auto;padding:0 16px;font-size:15px;font-weight:700}
+
+/* croix de suppression d'une séance (08/12) */
+.spJx .spX{flex:none;width:30px;height:30px;margin-left:2px;border:0;background:none;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;border-radius:50%;padding:0}
+.spJx .spX:hover,.spJx .spX:active{color:var(--ko,#E5484D)}

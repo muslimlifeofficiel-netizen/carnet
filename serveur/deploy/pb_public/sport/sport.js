@@ -290,7 +290,8 @@ function vAccueil(){var h="";
     if((r.jours||[]).length&&rj.indexOf(r)<0)info+=" · "+r.jours.map(function(j){return j.slice(0,3).toLowerCase()}).join(", ");
     if(d&&!ok)info+=" · dernière : "+dateC(d.date);
     return'<div class="spJx'+(ok?" ok":"")+'"><span class="g"><b>'+(ok?"✓ ":"")+esc(r.nom)+'</b><small>'+esc(info)+'</small></span>'+
-      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button></div>'};
+      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button>'+
+      '<button type="button" class="spX" data-a="rsupL" data-r="'+esc(r.id)+'" aria-label="Supprimer cette séance">✕</button></div>'};
   h+=vHaut(rj,fr);
   h+='<div class="spCarte"><h2 class="spT p">Toutes mes séances</h2>';
   if(S.coachEtat==="lecture")h+='<div class="spAtt" style="margin-bottom:10px"><span class="spRoue"></span>Je lis les séances de ton coaching…</div>';
@@ -823,6 +824,9 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
     var rid=R.id||("routine-"+Date.now().toString(36)),doc={type:"routine",nom:R.nom.trim().slice(0,60),jours:R.jours||[],source:R.source||"moi",coachVersion:R.coachVersion||null,ordre:R.ordre!=null?R.ordre:S.routines.length,exos:R.exos,maj:new Date().toISOString()};
     $("spEtat").textContent="Enregistrement…";sauver(rid,doc).then(function(){doc.id=rid;S.routines=S.routines.filter(function(x){return x.id!==rid});S.routines.push(doc);dire("Séance type enregistrée");aller("accueil")}).catch(function(){$("spEtat").textContent="L'enregistrement n'est pas passé."});break;
   case"routDemarrer":var r3=S.routines.filter(function(x){return x.id===S.rout.id})[0];if(r3){if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(r3)}break;
+  // petite croix sur chaque séance de « Toutes mes séances » (Sami, 08/12) ; deux touches pour confirmer
+  case"rsupL":var rid=b.dataset.r,rn=(S.routines.filter(function(x){return x.id===rid})[0]||{}).nom||"cette séance";if(!ouiConf("rsup"+rid,"Touche encore ✕ pour supprimer "+rn))return;
+    effacer(rid).then(function(){S.routines=S.routines.filter(function(x){return x.id!==rid});dire("Séance supprimée");rendre()}).catch(function(){dire("Suppression impossible")});break;
   case"rsuppr":if(!S.confSuppr){S.confSuppr=true;rendre();return}S.confSuppr=false;var did=S.rout.id;effacer(did).then(function(){S.routines=S.routines.filter(function(x){return x.id!==did});dire("Séance type supprimée");aller("accueil")}).catch(function(){$("spEtat").textContent="Suppression impossible."});break;
   }});
 
