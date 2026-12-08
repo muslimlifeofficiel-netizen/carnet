@@ -42,9 +42,15 @@ onRecordUpdateRequest((e) => {
 // fait à la première ouverture du jour et traité par la file ci-dessous. L'ancien résumé de nuit est coupé.
 // cronAdd("carnet_resume_du_jour", "2 * * * *", () => { require(`${__hooks}/carnet_lib.js`).genererResumes($app); });
 
-// ---- File de l'IA native : une demande à la fois, chaque minute ----
+// ---- File de l'IA native : une demande à la fois ; la boucle lancée chaque minute regarde la file toutes les 1,5 s ----
 cronAdd("carnet_ia_file", "* * * * *", () => {
-  require(`${__hooks}/carnet_lib.js`).traiterFile($app);
+  require(`${__hooks}/carnet_lib.js`).boucleFile($app);
+});
+
+// ---- Démarrage : les demandes coupées par un redémarrage repartent tout de suite (08/12/2026) ----
+onBootstrap((e) => {
+  e.next();
+  try { require(`${__hooks}/carnet_lib.js`).relanceCoupees(e.app); } catch (x) { console.log("relance de la file : " + x); }
 });
 
 // ---- Un seul mail le matin si des résumés sont restés sans IA ----
@@ -118,14 +124,8 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   t.set("max", Math.min(Number(b.max) || 3000, 6000)); t.set("json", !!b.json);
   t.set("etat", "attente"); t.set("essais", 0);
   e.app.save(t);
-  // Le point du jour se fait tout de suite si l'IA est libre, sans attendre le passage de la file chaque minute (Sami, 01/12 : « 2-3 min »).
-  // (01/12, Sami : le coaching aussi est long) : même chose pour la lecture du coaching et des séances
-  if (type !== "infos" && !e.app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length
-      && !e.app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) {
-    try { L.traiterTache(e.app, t); } catch (_) {}
-    const t2 = e.app.findRecordById("ia_taches", t.id);
-    return e.json(t2.getString("etat") === "fait" ? 200 : 202, L.tacheVue(t2));
-  }
+  // La demande part en file et la réponse revient tout de suite (08/12/2026) : la boucle de la file la prend en moins de 2 s.
+  // Avant, le calcul se faisait dans cette requête : la connexion restait ouverte plusieurs minutes et pouvait couper.
   return e.json(202, L.tacheVue(t));
 }, $apis.requireAuth("users"));
 

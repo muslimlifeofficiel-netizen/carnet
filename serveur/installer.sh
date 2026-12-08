@@ -198,23 +198,7 @@ CONF
 systemctl reload caddy || systemctl restart caddy
 
 echo "== Mise à jour automatique du Carnet depuis GitHub (toutes les 5 minutes)"
-cat > /usr/local/sbin/carnet-deploie <<'CONF'
-#!/usr/bin/env bash
-# Récupère le dossier serveur/deploy du dépôt carnet et l'applique s'il a changé.
-set -euo pipefail
-D=/opt/carnet-depot
-if [ -d "$D/.git" ]; then git -C "$D" fetch -q --depth 1 origin main && git -C "$D" reset -q --hard origin/main
-else rm -rf "$D"; git clone -q --depth 1 https://github.com/muslimlifeofficiel-netizen/carnet "$D"; fi
-[ -d "$D/serveur/deploy" ] || exit 0
-CHG=0
-for x in pb_hooks pb_migrations pb_public; do
-  [ -d "$D/serveur/deploy/$x" ] || continue
-  OUT=$(rsync -a --delete --itemize-changes --chown=carnet:carnet "$D/serveur/deploy/$x/" "/opt/carnet/$x/")
-  [ -n "$OUT" ] && CHG=1
-done
-[ "$CHG" = 1 ] && systemctl restart carnet && logger -t carnet-deploie "Carnet mis à jour ($(git -C "$D" rev-parse --short HEAD))"
-exit 0
-CONF
+install -m 750 "$(dirname "$0")/carnet-deploie.sh" /usr/local/sbin/carnet-deploie # script dans le dépôt (08/12/2026)
 chmod 750 /usr/local/sbin/carnet-deploie
 cat > /etc/systemd/system/carnet-deploie.service <<CONF
 [Unit]

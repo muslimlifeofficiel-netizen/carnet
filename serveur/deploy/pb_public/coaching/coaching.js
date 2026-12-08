@@ -251,11 +251,12 @@
         m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
         var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
       }
-      finProgression(true);await envoi;
+      clearInterval(progT);progT=null;$("cBarreIn").style.width="97%";$("cEst").textContent="Lecture finie. Envoi de ton PDF au Carnet…";await envoi;$("cEst").textContent="Enregistrement de ta fiche…";
       var version=versionDe(fichier.name),doc={type:"coaching",version:version,empreinte:lu?hache(LC.pourResume(lu)):null,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
       else throw new Error("Carnet non connecté : la fiche n’a pas été gardée.");
+      finProgression(true);
       // PDF hors modèle : le détail complet est écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
       if(detailParIA)try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";charger();

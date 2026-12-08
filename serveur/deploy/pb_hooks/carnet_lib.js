@@ -74,7 +74,8 @@ function journalIA(app, ownerId, type, entree, sortie, echec, rep) {
 function appelNatif(systeme, texte, maxSortie, json) {
   const t0 = Date.now();
   const corps = {
-    messages: [{ role: "system", content: systeme }, { role: "user", content: texte }],
+    // JSON sur une seule ligne : l'indentation coûte des jetons, et chaque jeton coûte du temps sur ce serveur (08/12/2026)
+    messages: [{ role: "system", content: systeme + (json ? "\nÉcris le JSON sur une seule ligne, sans retours à la ligne ni indentation." : "") }, { role: "user", content: texte }],
     max_tokens: maxSortie || 800,
     temperature: json ? 0.1 : 0.4,
     top_p: 0.9,
@@ -319,16 +320,52 @@ function traiterFile(app) {
   for (const c of ["ia_taches", "resumes"]) {
     for (const r of app.findRecordsByFilter(c, "etat = 'en_cours' && updated < {:t}", "", 20, 0, { t: bloque })) { r.set("etat", "attente"); app.save(r); }
   }
-  if (app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length) return;
-  if (app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) return;
+  if (app.findRecordsByFilter("ia_taches", "etat = 'en_cours'", "", 1, 0).length) return false;
+  if (app.findRecordsByFilter("resumes", "etat = 'en_cours'", "", 1, 0).length) return false;
 
   // demandes de l'élève d'abord ; les résumés du jour seulement une fois le jour fini (après minuit UTC)
   const auj = new Date().toISOString().slice(0, 10);
   const t = app.findRecordsByFilter("ia_taches", "etat = 'attente' && type != 'point'", "created", 1, 0)[0]
     || app.findRecordsByFilter("ia_taches", "etat = 'attente' && type = 'point' && mois < {:j}", "created", 1, 0, { j: auj })[0];
-  if (t) { traiterTache(app, t); return; }
+  if (t) { traiterTache(app, t); return true; }
   const r = app.findRecordsByFilter("resumes", "etat = 'attente'", "created", 1, 0)[0];
-  if (r) traiterResume(app, r);
+  if (r) { traiterResume(app, r); return true; }
+  return false;
+}
+
+// Boucle de la file (08/12/2026, chantier vitesse) : lancée chaque minute, elle regarde la file toutes les 1,5 s
+// pendant 55 s. Une demande démarre donc en 2 s au lieu d'attendre la minute suivante, et la demande de l'élève
+// ne garde plus sa connexion ouverte pendant tout le calcul. Un bail en mémoire empêche deux boucles en même temps.
+function boucleFile(app) {
+  const st = app.store();
+  const bail = st.get("ia_boucle");
+  if (bail && bail.jusqua > Date.now()) return;
+  const moi = $security.randomString(10);
+  const prends = (ms) => st.set("ia_boucle", { id: moi, jusqua: Date.now() + ms });
+  const fin = Date.now() + 55000;
+  prends(5000);
+  try {
+    while (Date.now() < fin) {
+      const b = st.get("ia_boucle");
+      if (!b || b.id !== moi) return;
+      prends(45 * 60000); // pendant un calcul (au plus 30 min par demande)
+      let fait = false;
+      try { fait = traiterFile(app); } catch (x) { console.log("file de l'IA : " + x); }
+      prends(5000);
+      if (!fait) sleep(1500);
+    }
+  } finally {
+    const b = st.get("ia_boucle");
+    if (b && b.id === moi) st.remove("ia_boucle");
+  }
+}
+
+// Au démarrage du serveur, aucune demande n'est en cours : celles marquées « en_cours » ont été coupées (mise à jour,
+// redémarrage). Remises en file tout de suite, au lieu d'attendre 40 minutes (08/12/2026).
+function relanceCoupees(app) {
+  for (const c of ["ia_taches", "resumes"]) {
+    for (const r of app.findRecordsByFilter(c, "etat = 'en_cours'", "", 200, 0)) { r.set("etat", "attente"); app.save(r); }
+  }
 }
 
 function traiterTache(app, t) {
@@ -419,4 +456,4 @@ function tacheVue(t) {
   return v;
 }
 
-module.exports = { iaPerso, appelIAPour, tacheVue, genererResumes, traiterFile, traiterTache, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };
+module.exports = { iaPerso, appelIAPour, tacheVue, genererResumes, traiterFile, traiterTache, boucleFile, relanceCoupees, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };

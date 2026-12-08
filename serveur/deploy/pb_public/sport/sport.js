@@ -239,7 +239,7 @@ function importCoach(forcer){
   var lireTexte=(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
   lireTexte.then(function(t){texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?pagesSport(t,noms):"";
     var source=texte?"TEXTE DU PDF (page par page ; \" | \" sépare les colonnes d'un tableau) :\n"+texte:"INFOS DU COACHING (le PDF n'a pas de texte lisible) :\n"+JSON.stringify(co.infos||{});
-    var forme='{"seances":[{"nom":"<nom exact de la liste>","page":<numéro de la page ou null>,"trouve":true,"consigne":null,"exercices":[{"nom":"","type":"muscu","series":null,"rmin":null,"rmax":null,"duree":null,"recup":null,"note":null}]}]}';
+    var forme='{"seances":[{"nom":"<nom exact de la liste>","page":3,"exercices":[{"nom":"Squat","type":"muscu","series":4,"rmin":8,"rmax":10,"recup":90},{"nom":"Gainage","type":"temps","series":3,"duree":45}]}]}';
     var regles="Règles :\n- Chaque séance de la liste a sa propre page (ou son propre bloc) dans le coaching, dont le titre porte son nom ou un nom très proche (accents, majuscules, pluriel, abréviation). Lis le contenu de CETTE page seulement.\n"+
       "- Reprends tout ce que la page demande, dans l'ordre, exercice par exercice, sans rien inventer et sans rien oublier (circuits, séries de 100, rounds, retour au calme compris).\n"+
       "- EXCLUS toujours l'échauffement articulaire et l'échauffement cardio-vasculaire (ni comme exercice, ni dans les consignes) : l'élève ne les note jamais.\n"+
@@ -247,6 +247,7 @@ function importCoach(forcer){
       "- series = nombre de séries ; rmin/rmax = répétitions (une seule valeur : rmin = rmax ; « 100 pompes » = rmin 100) ; duree = secondes par série (temps, rounds, cardio) ; recup = repos en secondes. null si ce n'est pas écrit.\n"+
       "- note = une consigne du coach pour cet exercice qui apporte une info en plus (technique, tempo, charge, placement), avec ses mots, courte. null si elle ne fait que redire les séries, répétitions ou durées (ex. « Série de 100 » : null). consigne = la consigne générale de la séance, ou null.\n"+
       "- Si aucune page ne correspond à une séance : trouve = false, exercices = [] (n'invente pas son contenu).\n"+
+      "- Réponse courte, pour aller vite (08/12/2026) : n'écris PAS les clés qui valent null (une clé absente vaut null), ni « trouve » quand il vaut true, et écris le JSON sur une seule ligne, sans espaces ni retours à la ligne.\n"+
       "- Réponds pour CHAQUE nom de la liste, avec le nom recopié à l'identique. UNIQUEMENT un objet JSON valide, sans texte autour, de la forme :\n"+forme;
     var p1="Coaching Premium d'un élève de Muslim Life (coach : Ibn Jawad). Voici la liste des séances de son planning :\n"+JSON.stringify(noms)+"\n\n"+regles+"\n\n"+source;
     // type « seances » nommé (08/12) : la seconde lecture n'était reconnue par aucun type, d'où « Cette demande d'IA n'existe pas dans l'app »

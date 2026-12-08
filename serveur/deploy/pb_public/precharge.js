@@ -1,0 +1,124 @@
+/* Pré-téléchargement du Carnet (Sami, 08/12/2026 : « comme les autres apps, un téléchargement avant de jouer, et pareil lors des maj »).
+   Premier lancement : tout le Carnet est rangé dans le téléphone, avec une barre de progression.
+   Mise à jour : seuls les fichiers changés sont téléchargés, puis l'app redémarre sur la nouvelle version.
+   Ensuite sw.js sert l'app depuis le téléphone. Sans réseau, l'app s'ouvre avec ce qu'elle a. */
+(function () {
+  if (!("serviceWorker" in navigator) || !window.caches || !window.fetch) return;
+  if (location.protocol !== "https:" && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+  var CLE_PRET = "carnet-pret";
+  function lit(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function ecrit(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  navigator.serviceWorker.register("/sw.js").catch(function () {});
+
+  // L'écran de démarrage (logo ML) reste affiché tant qu'on ne sait pas s'il faut télécharger, 4 s au plus.
+  // S'il faut télécharger, la barre s'affiche dans cet écran (Sami, 08/12 : « j'ai déjà la page d'attente »).
+  window.__carnetPrecharge = true;
+  function libere() {
+    if (!window.__carnetPrecharge) return;
+    window.__carnetPrecharge = false;
+    if (window.__carnetFinDemarrage) window.__carnetFinDemarrage();
+  }
+  var delai = setTimeout(libere, 4000);
+
+  var ecran = null;
+  function montre(titre) {
+    if (ecran) return;
+    clearTimeout(delai);
+    var dem = document.getElementById("ecranDemarrage");
+    if (dem && window.__carnetPrecharge) {
+      ecran = document.createElement("div");
+      ecran.setAttribute("style", "display:flex;flex-direction:column;align-items:center;font-family:Archivo,system-ui,sans-serif;color:#EDEBE5;text-align:center;opacity:0;transition:opacity .3s");
+      ecran.innerHTML = '<div id="pcTitre" style="font-size:14px;font-weight:600;margin-bottom:4px"></div>' +
+        '<div id="pcSous" style="font-size:12px;opacity:.6;margin-bottom:14px;max-width:80vw">Une seule fois. Ensuite le Carnet s’ouvre depuis ton téléphone.</div>' +
+        '<div style="width:min(260px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pcBarre" style="height:100%;width:0;background:linear-gradient(135deg,#F6F4EF 0%,#E3B544 50%,#A27BFF 82%,#966EFA 100%);border-radius:6px"></div></div>' +
+        '<div id="pcChiffre" style="font-size:12px;opacity:.7;margin-top:8px">0 %</div>';
+      dem.appendChild(ecran);
+      setTimeout(function () { if (ecran) ecran.style.opacity = "1"; }, 20);
+      ecran.querySelector("#pcTitre").textContent = titre;
+      ecran.dansDemarrage = true;
+      return;
+    }
+    ecran = document.createElement("div");
+    ecran.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:#0B0B0A;color:#EDEBE5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Archivo,system-ui,sans-serif;padding:24px;text-align:center");
+    ecran.innerHTML = '<img src="/icone-192.png" alt="" style="width:96px;height:96px;border-radius:22%;margin-bottom:22px">' +
+      '<div id="pcTitre" style="font-size:18px;font-weight:600;margin-bottom:6px"></div>' +
+      '<div id="pcSous" style="font-size:13px;opacity:.65;margin-bottom:18px">Une seule fois. Ensuite le Carnet s’ouvre depuis ton téléphone.</div>' +
+      '<div style="width:min(320px,80vw);height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pcBarre" style="height:100%;width:0;background:#fff;border-radius:8px"></div></div>' +
+      '<div id="pcChiffre" style="font-size:13px;opacity:.75;margin-top:10px">0 %</div>';
+    (document.body || document.documentElement).appendChild(ecran);
+    ecran.querySelector("#pcTitre").textContent = titre;
+  }
+  function progres(fait, total) {
+    if (!ecran) return;
+    var p = total ? Math.min(100, Math.floor(fait * 100 / total)) : 100;
+    ecran.querySelector("#pcBarre").style.width = p + "%";
+    ecran.querySelector("#pcChiffre").textContent = p + " %  ·  " + (fait / 1048576).toFixed(1).replace(".", ",") + " / " + (total / 1048576).toFixed(1).replace(".", ",") + " Mo";
+  }
+  function ferme() {
+    if (ecran && !ecran.dansDemarrage) ecran.remove();
+    ecran = null;
+    clearTimeout(delai); libere();
+  }
+  function cache(nom) { return caches.open(nom); }
+
+  function telecharge(liste, nom, ancienNom) {
+    var total = 0, fait = 0;
+    liste.forEach(function (f) { total += f[1]; });
+    return Promise.all([cache(nom), ancienNom ? cache(ancienNom) : Promise.resolve(null)]).then(function (cs) {
+      var neuf = cs[0], vieux = cs[1], i = 0;
+      function un(f) {
+        var cle = "/" + f[0], sig = f[1] + ":" + f[2];
+        var reprise = vieux ? vieux.match(cle).then(function (r) { return r && r.headers.get("x-carnet-sig") === sig ? r : null; }) : Promise.resolve(null);
+        return reprise.then(function (r) {
+          if (r) return neuf.put(cle, r);
+          var essai = function (n) {
+            return fetch(cle, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+              if (!res.ok) throw new Error(res.status);
+              return res.blob().then(function (b) {
+                var h = new Headers(res.headers); h.set("x-carnet-sig", sig);
+                return neuf.put(cle, new Response(b, { status: 200, headers: h }));
+              });
+            }).catch(function (x) { if (n < 3) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
+          };
+          return essai(1);
+        }).then(function () { fait += f[1]; progres(fait, total); });
+      }
+      function suivant() { if (i >= liste.length) return Promise.resolve(); var f = liste[i++]; return un(f).then(suivant); }
+      progres(0, total);
+      return Promise.all([suivant(), suivant(), suivant(), suivant()]); // 4 fichiers à la fois
+    });
+  }
+
+  function verifie() {
+    return fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
+      if (!m || !m.version || !m.fichiers || !m.fichiers.length) return;
+      var nom = "carnet-" + m.version;
+      return caches.keys().then(function (ks) {
+        var miens = ks.filter(function (k) { return k.indexOf("carnet-") === 0; });
+        var autres = miens.filter(function (k) { return k !== nom; });
+        if (lit(CLE_PRET) === nom && miens.indexOf(nom) >= 0) {
+          ferme();
+          return Promise.all(autres.map(function (k) { return caches.delete(k); }));
+        }
+        var ancien = lit(CLE_PRET);
+        var premier = !ancien || miens.indexOf(ancien) < 0;
+        montre(premier ? "Téléchargement du Carnet" : "Mise à jour du Carnet");
+        if (!premier) ecran.querySelector("#pcSous").textContent = "Seuls les fichiers modifiés se téléchargent.";
+        return caches.delete(nom).then(function () {
+          return telecharge(m.fichiers, nom, premier ? null : ancien);
+        }).then(function () {
+          ecrit(CLE_PRET, nom);
+          return Promise.all(autres.map(function (k) { return caches.delete(k); }));
+        }).then(function () {
+          if (premier) { ferme(); return; } // l'app tourne déjà depuis le réseau
+          location.reload(); // nouvelle version : on redémarre dessus
+        });
+      });
+    }).catch(function () {
+      // pas de réseau ou téléchargement raté : l'app continue avec ce qu'elle a, on réessaiera à la prochaine ouverture
+      ferme();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", verifie); else verifie();
+})();
