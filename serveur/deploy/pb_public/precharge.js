@@ -73,6 +73,26 @@
     ecran = null;
     clearTimeout(delai); libere();
   }
+  function pret(premier) {
+    if (!ecran) { if (premier) ferme(); else location.reload(); return; }
+    progres(1, 1);
+    ecran.querySelector("#pcTitre").textContent = premier ? "Ton Carnet est prêt" : "Mise à jour terminée";
+    ecran.querySelector("#pcSous").textContent = premier ? "Tout est dans ton téléphone." : "La nouvelle version est dans ton téléphone.";
+    ecran.querySelector("#pcChiffre").textContent = "100 %";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = premier ? "Continuer" : "Ouvrir le Carnet";
+    b.setAttribute("style", "margin-top:22px;padding:13px 34px;border:0;border-radius:99px;font:600 15px Archivo,system-ui,sans-serif;color:#0B0B0A;cursor:pointer;" +
+      "background:linear-gradient(135deg,#F6F4EF 0%,#F6F4EF 20%,#E3B544 50%,#A27BFF 82%,#966EFA 100%);box-shadow:0 6px 22px rgba(162,123,255,.35);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s");
+    ecran.appendChild(b);
+    setTimeout(function () { b.style.opacity = "1"; b.style.transform = "none"; }, 30);
+    return new Promise(function (ok) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        if (premier) { ferme(); ok(); } else location.reload(); // nouvelle version : on redémarre dessus
+      });
+    });
+  }
   function cache(nom) { return caches.open(nom); }
 
   function telecharge(liste, nom, ancienNom) {
@@ -124,8 +144,8 @@
           ecrit(CLE_PRET, nom);
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }).then(function () {
-          if (premier) { ferme(); return; } // l'app tourne déjà depuis le réseau
-          location.reload(); // nouvelle version : on redémarre dessus
+          // Fin : bouton pour passer à la suite (Sami, 08/12 : « un bouton fini où tu dois appuyer pour passer à la suite »)
+          return pret(premier);
         });
       });
     }).catch(function () {
