@@ -3,7 +3,31 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, infos: 3, seances: 2, point: 1 }; // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12)
+const QUOTA_MOIS = { coaching: 3, infos: 3, seances: 2, point: 1, photo: 10 }; // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12) // photo : 10 par jour (08/12)
+
+// Photo du plat lue par l'IA du Carnet (Sami, 08/12 : « par défaut c'est l'IA du Carnet »). Consigne fixée ici, jamais par l'app.
+// Aucun poids deviné (Sami, 03/12). La photo n'est pas gardée : effacée dès la réponse.
+const CONSIGNE_PHOTO = "Tu identifies les aliments d'un repas sur une photo pour les chercher dans une table d'aliments française (Ciqual).\n" +
+  "Règles :\n- Une entrée par aliment distinct. Un plat composé qu'on note en une fois (tajine, couscous, lasagnes) est une seule entrée.\n" +
+  "- \"nom\" : le nom de l'aliment en français, simple (« riz blanc cuit », « poulet rôti », « œuf dur »), sans quantité.\n" +
+  "- \"nombre\" : seulement si on peut compter des pièces (2 œufs, 1 banane, 3 dattes), sinon null.\n" +
+  "- \"grammes\" : toujours null. Ne devine jamais un poids.\n" +
+  "- N'invente rien : si tu ne reconnais pas un aliment, décris-le simplement. Pas d'aliment : liste vide.\n" +
+  "Réponds UNIQUEMENT avec un objet JSON valide : {\"aliments\":[{\"nom\":\"\",\"nombre\":null,\"grammes\":null}]}";
+function appelPhoto(image) {
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(image)) throw new Error("photo invalide");
+  const t0 = Date.now();
+  const res = $http.send({ url: IA_NATIF_URL, method: "POST", timeout: 600, headers: { "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "system", content: CONSIGNE_PHOTO },
+      { role: "user", content: [{ type: "text", text: "Quels aliments vois-tu sur cette photo ?" }, { type: "image_url", image_url: { url: image } }] }],
+      max_tokens: 500, temperature: 0.1, response_format: { type: "json_object" }, chat_template_kwargs: { enable_thinking: false } }) });
+  if (res.statusCode !== 200) throw new Error("IA native " + res.statusCode + " " + toString(res.body, 300));
+  const j = res.json || {};
+  const t = String((((j.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  if (!t) throw new Error("réponse vide");
+  return { texte: t, entree: (j.usage || {}).prompt_tokens || 0, sortie: (j.usage || {}).completion_tokens || 0, moteur: "natif", secondes: Math.round((Date.now() - t0) / 1000),
+    mesure: { total_s: Math.round((Date.now() - t0) / 100) / 10 } };
+}
 function moteur() { return ($os.getenv("IA_MOTEUR") || "natif") === "claude" ? "claude" : "natif"; }
 const IA_NATIF_URL = "http://127.0.0.1:8091/v1/chat/completions";
 
@@ -311,7 +335,7 @@ function traiterTache(app, t) {
   t.set("etat", "en_cours"); t.set("essais", t.getInt("essais") + 1); app.save(t);
   const type = t.getString("type");
   try {
-    const rep = appelIAPour(app, t.getString("owner"), t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
+    const rep = type === "photo" ? appelPhoto(t.getString("texte")) : appelIAPour(app, t.getString("owner"), t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
       t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
     if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; } // annulée pendant le calcul (l'élève a quitté l'app)
@@ -323,6 +347,7 @@ function traiterTache(app, t) {
   } catch (err) {
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; }
     journalIA(app, t.getString("owner"), type, 0, 0, true);
+    if (type === "photo") { t.set("etat", "echec"); t.set("texte", ""); t.set("resultat", String(err).slice(0, 300)); app.save(t); return; } // l'élève attend : pas de seconde chance, photo effacée
     if (t.getInt("essais") < 2) { t.set("etat", "attente"); app.save(t); return; } // une seconde chance
     t.set("etat", "echec"); t.set("texte", ""); app.save(t);
     alerte(app, "IA indisponible", "Une demande « " + type + " » a échoué deux fois : " + err);
@@ -388,7 +413,10 @@ function bilanNuit(app) {
 // Ce que l'app voit d'une demande : son état, et le résultat quand il est prêt.
 function tacheVue(t) {
   let mesure = null; try { mesure = JSON.parse(toString(t.get("mesure"))); } catch (_) {}
-  return { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "", mesure: mesure };
+  const v = { id: t.id, etat: t.getString("etat"), text: t.getString("etat") === "fait" ? t.getString("resultat") : "", mesure: mesure };
+  // photo en échec : l'app dit si c'est la lecture d'image qui manque au serveur (projecteur de vision pas encore installé)
+  if (t.getString("type") === "photo" && v.etat === "echec") v.raison = /image|mmproj|multimodal|vision/i.test(t.getString("resultat")) ? "vision" : "autre";
+  return v;
 }
 
 module.exports = { iaPerso, appelIAPour, tacheVue, genererResumes, traiterFile, traiterTache, bilanNuit, appelIA, moteur, resumeSur, calculs, analyseChemin, compteMois, journalIA, appelClaude, alerte, donneesAnonymes, resumeCalcule, SYSTEME_RESUME, QUOTA_MOIS };

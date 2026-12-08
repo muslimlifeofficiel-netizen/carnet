@@ -129,6 +129,8 @@ print(f["rfilename"], f["lfs"]["sha256"], j["sha"])' "$MODELE_QUANT")
   echo "$MODELE_DEPOT $FICHIER $REV $SHA" > "$MODELE.ok"
 fi
 NC=$(nproc); TG=$(( NC > 2 ? NC - 1 : 1 ))
+# Vision (photos de plats, 08/12/2026) : gardée si vision-ia.sh l'a déjà installée
+OPT_VISION=""; [ -f /opt/carnet-ia/modeles/vision.gguf.ok ] && OPT_VISION=" --mmproj /opt/carnet-ia/modeles/vision.gguf"
 # Points de reprise fréquents : le Résumé ML ne relit que ce qui a changé (01/12/2026, voir regler-ia.sh)
 AIDE_LLAMA=$(/opt/carnet-ia/llama-server --help 2>&1 || true); OPTS_MEMOIRE=""
 grep -q -- "--ctx-checkpoints" <<<"$AIDE_LLAMA" && OPTS_MEMOIRE="$OPTS_MEMOIRE --ctx-checkpoints 64"
@@ -144,7 +146,7 @@ User=carnetia
 Group=carnetia
 # Écoute seulement sur la machine elle-même : inaccessible depuis internet.
 # Réflexion du modèle coupée, une demande à la fois, contexte de 16 000 jetons (PDF de coaching).
-ExecStart=/opt/carnet-ia/llama-server -m $MODELE --host 127.0.0.1 --port 8091 --jinja --reasoning-budget 0 \\
+ExecStart=/opt/carnet-ia/llama-server -m $MODELE$OPT_VISION --host 127.0.0.1 --port 8091 --jinja --reasoning-budget 0 \\
   --parallel 1 --ctx-size 16384 --threads $TG --threads-batch $NC --flash-attn on \\
   --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mlock --no-webui --metrics $OPTS_MEMOIRE
 # L'app passe avant l'IA : l'IA prend ce qui reste du processeur.

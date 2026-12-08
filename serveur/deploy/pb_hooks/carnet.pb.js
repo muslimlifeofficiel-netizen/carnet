@@ -80,12 +80,13 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   if (consent.ia !== true) throw new ForbiddenError("L'IA est désactivée dans ton profil.");
   // Période : le jour de l'élève pour le Point ML (1 par jour, pas relançable), le mois pour le coaching.
   let periode = new Date().toISOString().slice(0, 7);
-  if (type === "point") {
+  if (type === "point" || type === "photo") { // photo : quota par jour (08/12)
     const j = String(b.jour || "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(j) || Math.abs(new Date(j + "T12:00:00Z").getTime() - Date.now()) > 2 * 86400000) throw new BadRequestError("jour invalide");
     periode = j;
   }
-  const texte = String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000);
+  if (type === "photo" && (String(b.texte || "").length > 300000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(String(b.texte || "")))) throw new BadRequestError("photo invalide");
+  const texte = type === "photo" ? String(b.texte) : String(b.texte || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").slice(0, 300000);
   if (!texte.trim()) throw new BadRequestError("texte vide");
   const cle = $security.sha256(texte);
   // Résumé du jour (Sami, 02/12 : « jour par jour à 00 h, pas de refaire le point ») : l'app dépose les données du jour
@@ -104,7 +105,7 @@ routerAdd("POST", "/api/carnet/ia", (e) => {
   // Même texte : on rend le même point. Texte changé (nouveau pointage, nouveau bilan) : nouveau point (Sami, 01/12 : bouton pour rafraîchir).
   const deja = b.nouveau === true ? null : memes.filter((x) => x.getString("cle") === cle)[0]; // « Refaire le point » à la main : toujours un nouveau point
   if (deja) return e.json(200, L.tacheVue(deja));
-  if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Assez de points pour aujourd'hui. Reviens demain." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
+  if (memes.length >= L.QUOTA_MOIS[type]) throw new TooManyRequestsError(type === "point" ? "Assez de points pour aujourd'hui. Reviens demain." : type === "photo" ? "Assez de photos lues pour aujourd'hui. Ajoute la suite à la main ou avec Décrire." : "Déjà fait ce mois-ci. Prochain le mois prochain.");
   const t = new Record(e.app.findCollectionByNameOrId("ia_taches"));
   t.set("owner", e.auth.id); t.set("type", type); t.set("mois", periode); t.set("cle", cle);
   // détail du coaching (02/12) : écrit après le résumé, dans la fiche de l'élève ; jamais en direct

@@ -242,6 +242,17 @@
     });
   }
   sample.json = function (input, opts) { opts = Object.assign({}, opts || {}, { json: true }); return sample(input, opts).then(function (r) { var t = r.text.replace(/^```(json)?|```$/g, "").trim(); return JSON.parse(t); }); };
+  // Photo du plat lue par l'IA du Carnet (08/12) : la consigne est fixée par le serveur ; la photo y est effacée dès la réponse.
+  sample.photo = function (image) {
+    var d = new Date(), jour = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    function suit(r, essai) {
+      if (r.etat === "fait") return r.text;
+      if (r.etat === "echec") return Promise.reject(err("unavailable", r.raison === "vision" ? "L'IA du Carnet ne lit pas encore les photos. Utilise Décrire ou ta propre IA (Menu › Paramètres › Mon IA)." : "L'IA du Carnet n'a pas pu lire la photo. Réessaie ou utilise Décrire."));
+      if (essai > 120) return Promise.reject(err("timeout", "L'IA du Carnet est occupée. Réessaie dans quelques minutes."));
+      return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return api("GET", "/api/carnet/ia/" + r.id).then(function (n) { return suit(n, essai + 1); }); });
+    }
+    return api("POST", "/api/carnet/ia", { type: "photo", texte: image, jour: jour }).then(function (r) { return suit(r, 0); });
+  };
   sample.limits = function () { return Promise.resolve({ images: false }); };
 
   /* ---------- mcp : seule action gardée, envoyer la fiche au coach (adresse fixée par le serveur) ---------- */

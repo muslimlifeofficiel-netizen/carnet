@@ -141,7 +141,7 @@
     var brule = corps && corps.montre && corps.montre.calories ? Math.round(corps.montre.calories) : null, eau = doc.eau || 0;
     var h = '<div class="kcDate"><button type="button" data-j="-1" aria-label="Jour précédent">‹</button><b>' + esc(titreJour(jour)) + '</b><button type="button" data-j="1" aria-label="Jour suivant"' + (jour >= cle(new Date()) ? " disabled" : "") + '>›</button></div>';
     h += '<div class="kcPuces"><button type="button" class="kcPuce eau" data-eau>' + svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>') + '<b>' + nb(eau / 1000, eau % 1000 ? 2 : 0) + ' L d\'eau</b><span class="pl">+250 ml</span></button>' +
-      '<button type="button" class="kcPuce jeune' + (fj ? " on" : "") + '" data-jeune aria-pressed="' + fj + '">' + svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>') + '<b>' + (fj ? "Jour de jeûne" : "Je jeûne aujourd'hui") + '</b></button></div>';
+      '<button type="button" class="kcPuce jeune' + (fj ? " on" : "") + '" data-jeune aria-pressed="' + fj + '">' + svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>') + '<b>' + (fj ? "Jour de jeûne" : "Je jeûne") + '</b></button></div>';
     h += '<section class="kcCarte kcTete"><div class="kcHaut">' +
       '<div class="kcCol"><span class="ico">' + svg('<path d="M12 5v14M6 13l6 6 6-6"/>', 2) + '</span><b>' + nb(t.k) + '</b><span>mangées</span></div>' +
       '<div class="kcAnW">' + anneau(t.k, obj, 160) + '<div class="kcAnT">' + (obj ? '<b>' + nb(Math.abs(rest)) + '</b><span>' + (rest >= 0 ? "kcal restantes" : "kcal en trop") + '</span>' : '<b>' + nb(t.k) + '</b><span>kcal</span>') + '</div></div>' +
@@ -256,7 +256,7 @@
       '<label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" placeholder="Riz, poulet, dattes…" data-q autocomplete="off"></label>' +
       '<div class="kcOut"><button type="button" data-a="code">' + svg('<path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>') + 'Code-barres</button>' +
       '<button type="button" data-a="rapide">' + svg('<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>') + 'Ajout rapide</button>' +
-      (iaPrete() ? '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' : "") +
+      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' + // toujours là (Sami, 08/12) : ton IA, sinon l'IA du Carnet
       '<button type="button" data-a="decrire">' + svg('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>') + 'Décrire' + (iaPrete() ? '<i class="kcIA">IA</i>' : "") + '</button></div>' +
       '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coaching</button></div>' +
       '<div class="kcRes" data-res></div>', "haut");
@@ -451,11 +451,11 @@
     }
     return p.then(function (t) { var a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < a) throw new Error("réponse illisible"); var o = JSON.parse(t.slice(a, b + 1)); return (o.aliments || []).filter(function (x) { return x && x.nom; }); });
   }
-  function reduire(fichier) {
+  function reduire(fichier, max) {
     return new Promise(function (ok, ko) {
       var u = URL.createObjectURL(fichier), im = new Image();
-      im.onload = function () { var k = Math.min(1, 1024 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); var d = c.toDataURL("image/jpeg", 0.82); ok({ url: d, b64: d.split(",")[1] }); };
+      im.onload = function () { var k = Math.min(1, (max || 1024) / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); var d = c.toDataURL("image/jpeg", max ? 0.75 : 0.82); ok({ url: d, b64: d.split(",")[1] }); };
       im.onerror = function () { ko(new Error("photo illisible")); }; im.src = u;
     });
   }
@@ -481,14 +481,22 @@
     f.querySelector("[data-ok]").onclick = function () { var t = d.value.trim(); if (!t) { d.focus(); return; } f.ferme(); analyse({ texte: t }, repas, parent); };
     setTimeout(function () { d.focus(); }, 300);
   }
+  function photoCarnet(url) {
+    return (window.claude && window.claude.use ? window.claude.use("sample") : Promise.resolve(null)).then(function (s) {
+      if (!s || !s.photo) throw new Error("connecte-toi pour utiliser l'IA du Carnet.");
+      return s.photo(url);
+    }).then(function (t) { var a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b < a) throw new Error("réponse illisible"); var o = JSON.parse(t.slice(a, b + 1)); return (o.aliments || []).filter(function (x) { return x && x.nom; }); });
+  }
   function lirePhoto(fi, repas, parent) { analyse({ fichier: fi }, repas, parent); }
   function analyse(src, repas, parent) {
     var f = feuille('<div class="kcFh"><b>' + (src.fichier ? "Photo du plat" : "Mon repas") + '</b><button type="button" data-ferme aria-label="Fermer">×</button></div>' + (src.fichier ? '<div class="kcPh" data-ph></div>' : '<p class="kcCite">« ' + esc(src.texte) + ' »</p>') + '<p class="kcEt" data-et>' + (src.fichier ? "Lecture de la photo…" : "Lecture…") + '</p><div data-res></div>', "haut");
     var et = f.querySelector("[data-et]"), res = f.querySelector("[data-res]"), rp = repas, L = [], sansIA = !src.fichier && !iaPrete();
-    (src.fichier ? reduire(src.fichier).then(function (im) {
+    var perso = iaPrete();
+    // sans clé : l'IA du Carnet, sur le serveur (photo plus petite : lue plus vite par le processeur)
+    (src.fichier ? reduire(src.fichier, perso ? 0 : 768).then(function (im) {
       f.querySelector("[data-ph]").innerHTML = '<img src="' + im.url + '" alt=""><span class="kcScanL"></span>';
-      et.innerHTML = 'L\'IA regarde ton plat (' + esc(window.__monIA.nom()) + ')…';
-      return Promise.all([appelIA(im.b64), chargeBase()]);
+      et.innerHTML = perso ? 'L\'IA regarde ton plat (' + esc(window.__monIA.nom()) + ')…' : "L'IA du Carnet regarde ton plat… (jusqu'à une minute)";
+      return Promise.all([perso ? appelIA(im.b64) : photoCarnet(im.url), chargeBase()]);
     }) : Promise.all([sansIA ? Promise.resolve(lireTexte(src.texte)) : appelIA(null, src.texte), chargeBase()])).then(function (r) {
       var B = r[1];
       f.querySelector(".kcScanL") && f.querySelector(".kcScanL").remove();
@@ -499,7 +507,8 @@
       });
       if (!L.length) { et.textContent = src.fichier ? "Je ne vois pas d'aliment sur cette photo. Essaie la recherche ou l'ajout rapide." : "Je n'ai reconnu aucun aliment. Essaie la recherche."; return; }
       rendre2();
-    }).catch(function (e) { et.innerHTML = '<span class="ko">La lecture n\'a pas abouti : ' + esc(e.message) + '</span><br>Vérifie ta clé dans Menu › Paramètres › Mon IA, ou ajoute les aliments à la main.'; });
+    }).catch(function (e) { f.querySelector(".kcScanL") && f.querySelector(".kcScanL").remove();
+      et.innerHTML = '<span class="ko">La lecture n\'a pas abouti : ' + esc(e.message) + '</span>' + (perso ? '<br>Vérifie ta clé dans Menu › Paramètres › Mon IA, ou ajoute les aliments à la main.' : ""); });
     function rendre2() {
       var tot = 0, manque = 0; L.forEach(function (x) { if (x.garde && x.a) { if (x.g > 0) tot += x.a.k * x.g / 100; else manque++; } });
       et.innerHTML = manque ? 'Indique le poids de chaque aliment <b class="kcEstim">(' + manque + ' à remplir)</b>. L\'IA reconnaît les aliments, elle ne devine pas les poids.' : "Vérifie chaque ligne avant d'ajouter.";
