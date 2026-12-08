@@ -253,8 +253,8 @@
       '<label class="kcCh">' + svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', 1.8) + '<input type="search" placeholder="Riz, poulet, dattes…" data-q autocomplete="off"></label>' +
       '<div class="kcOut"><button type="button" data-a="code">' + svg('<path d="M4 7V5h2M18 5h2v2M4 17v2h2M18 19h2v-2M8 8v8M11 8v8M14 8v8M17 8v8"/>') + 'Code-barres</button>' +
       '<button type="button" data-a="rapide">' + svg('<path d="M13 3 5 14h6l-1 7 8-11h-6Z"/>') + 'Ajout rapide</button>' +
-      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button>' + // toujours là (Sami, 08/12) : ton IA, sinon l'IA du Carnet
-      '<button type="button" data-a="decrire">' + svg('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>') + 'Décrire' + (iaPrete() ? '<i class="kcIA">IA</i>' : "") + '</button></div>' +
+      '<button type="button" data-a="decrire">' + svg('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/>') + 'Décrire' + (iaPrete() ? '<i class="kcIA">IA</i>' : "") + '</button>' +
+      '<button type="button" data-a="photo">' + svg('<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>') + 'Photo du plat<i class="kcIA">IA</i></button></div>' + // toujours là (Sami, 08/12) : ton IA, sinon l'IA du Carnet
       '<div class="kcOng"><button type="button" data-o="recents" class="on">Récents</button><button type="button" data-o="recettes">Recettes du coaching</button></div>' +
       '<div class="kcRes" data-res></div>', "haut");
     var q = f.querySelector("[data-q]"), res = f.querySelector("[data-res]"), ong = f.querySelector(".kcOng"), tq = null, liste = [];
