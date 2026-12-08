@@ -102,7 +102,7 @@
         }
         var ancien = lit(CLE_PRET);
         var premier = !ancien || miens.indexOf(ancien) < 0;
-        montre(premier ? "Téléchargement du Carnet" : "Mise à jour du Carnet");
+        montre(premier ? "Téléchargement des données" : "Mise à jour du Carnet");
         if (!premier) ecran.querySelector("#pcSous").textContent = "Seuls les fichiers modifiés se téléchargent.";
         return caches.delete(nom).then(function () {
           return telecharge(m.fichiers, nom, premier ? null : ancien);
