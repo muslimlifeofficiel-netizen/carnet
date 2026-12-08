@@ -229,15 +229,53 @@ function pagesSport(t,noms){var parts=String(t).split(/(=== PAGE \d+ ===)/),P=[]
   var out=P.filter(function(p,i){return garde[i]||(i>0&&garde[i-1]&&p.c.trim().length>0)});
   var txt=out.map(function(p){return p.h+"\n"+p.c.trim()}).join("\n");
   return txt.replace(/=== PAGE \d+ ===/g,"").trim().length>150?txt:t}
+// Séances lues par le code dans la fiche du coaching (Sami, 08/12/2026 : « optimiser au maximum avec du code pour remplacer l'IA,
+// et mettre l'IA que en plus » ; « relire le coaching, il peut relire le résumé déjà présent dans l'app »).
+// La lecture du PDF par le code (coaching/lecture.js) a déjà gardé chaque page de séance : un titre et ses lignes.
+// Ici, chaque ligne devient un exercice. Si une séance du planning n'est pas retrouvée, on rend null et l'IA prend le relais.
+function secondesDe(n,u){u=String(u||"").toLowerCase();return /^(m|mn|min)/.test(u)||u==="'"?n*60:n}
+function ligneExo(l){
+  var t=String(l||"").replace(/\s*\|\s*/g," ").replace(/\s+/g," ").trim();if(!/\d/.test(t))return null;
+  var e={series:null,rmin:null,rmax:null,duree:null,recup:null},m;
+  var R=/(?:r[ée]cup(?:[ée]ration)?|repos)\s*:?\s*(\d+(?:[.,]\d+)?)\s*(min|mn|sec|s|'|")?/i;
+  if(m=t.match(R)){e.recup=Math.round(secondesDe(num(m[1]),m[2]||"s"));t=t.replace(m[0]," ")}
+  // séries × répétitions ou séries × durée : « 4 x 8 », « 4x8-10 », « 3 x 45 sec », « 5 × 1 min »
+  if(m=t.match(/(\d+)\s*[x×]\s*(\d+)(?:\s*(?:-|à|a)\s*(\d+))?\s*(min|mn|sec|secondes?|s\b|'|"|reps?|r[ée]p[ée]titions?|rep)?/i)){
+    e.series=+m[1];var u=(m[4]||"").toLowerCase();
+    if(/^(min|mn|sec|s|'|")/.test(u)&&!/^r/.test(u))e.duree=Math.round(secondesDe(+m[2],u));else{e.rmin=+m[2];e.rmax=m[3]?+m[3]:+m[2]}
+    t=t.replace(m[0]," ")}
+  else if(m=t.match(/(\d+)\s*(?:s[ée]ries?|tours?|rounds?)\s*(?:de\s*)?(\d+)\s*(min|mn|sec|secondes?|s\b|'|"|reps?|r[ée]p[ée]titions?)?/i)){
+    e.series=+m[1];var u2=(m[3]||"").toLowerCase();
+    if(/^(min|mn|sec|s|'|")/.test(u2))e.duree=Math.round(secondesDe(+m[2],u2));else{e.rmin=+m[2];e.rmax=+m[2]}
+    t=t.replace(m[0]," ")}
+  else if(m=t.match(/(\d+(?:[.,]\d+)?)\s*(min|mn|sec|secondes?|s\b|'|")/i)){e.series=1;e.duree=Math.round(secondesDe(num(m[1]),m[2]));t=t.replace(m[0]," ")}
+  else if(m=t.match(/(\d+)\s*(reps?|r[ée]p[ée]titions?|fois)\b/i)||t.match(/(?:^|\s)(\d{1,3})\s*$/)||t.match(/^(\d{1,3})(?=\s+\D)/)){e.series=1;e.rmin=e.rmax=+m[1];t=t.replace(m[0]," ")}
+  else return null;
+  var nom=t.replace(/[:;\-–—,.]+\s*$/,"").replace(/^\s*[\-–—•·*\d.)]+\s*/,"").replace(/\s+/g," ").trim();
+  e.nom=nom.length<2?"":nom;return e}
+function seancesParCode(co,plan){
+  var S0=co&&co.infos&&co.infos.sport&&co.infos.sport.seances;if(!S0||!S0.length)return null;
+  var res=[];
+  for(var i=0;i<plan.seances.length;i++){var n=norm(plan.seances[i].nom);
+    var p=S0.filter(function(x){return x&&norm(x.nom)===n})[0]||S0.filter(function(x){var k=norm(x&&x.nom||"");return k&&(k.indexOf(n)>=0||n.indexOf(k)>=0)})[0];
+    if(!p)return null;
+    var ex=[],att=null;
+    (p.exercices||[]).forEach(function(l){var e=ligneExo(l);
+      if(e){if(!e.nom&&att)e.nom=att;if(e.nom)ex.push(e);att=null}
+      else if(!/\d/.test(l))att=String(l).replace(/\s*\|\s*/g," ").trim()}); // une ligne de nom seule, suivie de ses chiffres
+    if(ex.length<2)return null;
+    res.push({nom:plan.seances[i].nom,exercices:ex})}
+  return res}
 function importCoach(forcer){
   var co=coachEnCours();if(!co||coachEnVol)return;var ver=String(co.version||"1.0"),cle=ver+"|"+IMPORT_V;
   if(!forcer&&(S.prefs.coachFait||{})[cle])return;
   var plan=planningDe(co);if(!plan.seances.length)return;
-  if(!sample){S.coachEtat="L'IA n'est pas disponible ici : ouvre le Carnet dans claude.ai pour lire ton programme.";rendre();return}
+  var parCode=null;try{parCode=seancesParCode(co,plan)}catch(_){parCode=null}
+  if(!parCode&&!sample){S.coachEtat="L'IA n'est pas disponible ici : ouvre le Carnet dans claude.ai pour lire ton programme.";rendre();return}
   coachEnVol=true;S.coachEtat="lecture";rendre();
   var noms=plan.seances.map(function(x){return x.nom}),texte="";
-  var lireTexte=(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
-  lireTexte.then(function(t){texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?pagesSport(t,noms):"";
+  var lireTexte=parCode?null:(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
+  (parCode?Promise.resolve(""):lireTexte).then(function(t){if(parCode)return {seances:parCode};texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?pagesSport(t,noms):"";
     var source=texte?"TEXTE DU PDF (page par page ; \" | \" sépare les colonnes d'un tableau) :\n"+texte:"INFOS DU COACHING (le PDF n'a pas de texte lisible) :\n"+JSON.stringify(co.infos||{});
     var forme='{"seances":[{"nom":"<nom exact de la liste>","page":3,"exercices":[{"nom":"Squat","type":"muscu","series":4,"rmin":8,"rmax":10,"recup":90},{"nom":"Gainage","type":"temps","series":3,"duree":45}]}]}';
     var regles="Règles :\n- Chaque séance de la liste a sa propre page (ou son propre bloc) dans le coaching, dont le titre porte son nom ou un nom très proche (accents, majuscules, pluriel, abréviation). Lis le contenu de CETTE page seulement.\n"+
