@@ -47,6 +47,11 @@
       }, function () { throw err("unavailable", "Pas de connexion"); });
   }
   function deconnexion() { session = null; try { localStorage.removeItem(CLE); } catch (e) {} }
+  // Rester connecté (Sami, 08/12 : « recevoir tout le temps un nouveau code ») : à chaque ouverture, la session repart pour 7 jours.
+  // Sans réseau, rien ne change ; session révoquée (401) : retour à l'écran de connexion, comme avant.
+  if (session && session.token) api("POST", "/api/collections/users/auth-refresh").then(function (r) {
+    if (r && r.token) { session = { token: r.token, user: r.record || session.user }; try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {} }
+  }, function () {});
   function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
 
   /* ---------- Connexion par code e-mail ---------- */
