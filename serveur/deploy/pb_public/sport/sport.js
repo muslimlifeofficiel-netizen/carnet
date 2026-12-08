@@ -219,6 +219,16 @@ function noteUtile(n){n=String(n||"").trim();if(!n)return"";var k=norm(n).replac
 function propreExo(e){if(!e||!e.nom)return null;if(ECHAUF_EXCLU.test(norm(e.nom))||ECHAUF_EXCLU.test(norm(e.note||"")))return null;var t=TYPES[e.type]?e.type:TYPES[e.t]?e.t:typeDe(e.nom);
   var n=function(x,max){x=num(x);return x!=null&&x>0&&x<=max?x:null};
   return{nom:String(e.nom).trim().slice(0,70),t:t,series:n(e.series,200),rmin:n(e.rmin,1000),rmax:n(e.rmax,1000)||n(e.rmin,1000),duree:n(e.duree,36000),recup:n(e.recup,1800),note:noteUtile(e.note).slice(0,240)}}
+// Seulement les pages des séances (Sami, 08/12 : « ça devrait être juste 1 min ») : le PDF entier (bilans, recettes, menu…)
+// faisait lire dix fois trop de texte à l'IA du Carnet. Une page est gardée si elle porte le nom d'une séance du planning,
+// des séries (« 3x12 »), un mot d'entraînement, ou si elle suit une telle page. Rien de trouvé : tout le PDF, comme avant.
+function pagesSport(t,noms){var parts=String(t).split(/(=== PAGE \d+ ===)/),P=[];for(var i=1;i<parts.length;i+=2)P.push({h:parts[i],c:parts[i+1]||""});if(!P.length)return t;
+  var mots=(noms||[]).map(function(n){return norm(n)}).filter(function(n){return n.length>=3});
+  var sport=/\d+\s*[x×]\s*\d+|\b(series?|repetitions?|reps|rounds?|tours?|chipper|metcon|amrap|emom|tabata|circuit|for time|musculation|recup|repos entre)\b/;
+  var garde=P.map(function(p){var c=norm(p.c);return mots.some(function(m){return c.indexOf(m)>=0})||sport.test(c)});
+  var out=P.filter(function(p,i){return garde[i]||(i>0&&garde[i-1]&&p.c.trim().length>0)});
+  var txt=out.map(function(p){return p.h+"\n"+p.c.trim()}).join("\n");
+  return txt.replace(/=== PAGE \d+ ===/g,"").trim().length>150?txt:t}
 function importCoach(forcer){
   var co=coachEnCours();if(!co||coachEnVol)return;var ver=String(co.version||"1.0"),cle=ver+"|"+IMPORT_V;
   if(!forcer&&(S.prefs.coachFait||{})[cle])return;
@@ -227,7 +237,7 @@ function importCoach(forcer){
   coachEnVol=true;S.coachEtat="lecture";rendre();
   var noms=plan.seances.map(function(x){return x.nom}),texte="";
   var lireTexte=(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
-  lireTexte.then(function(t){texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?t:"";
+  lireTexte.then(function(t){texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?pagesSport(t,noms):"";
     var source=texte?"TEXTE DU PDF (page par page ; \" | \" sépare les colonnes d'un tableau) :\n"+texte:"INFOS DU COACHING (le PDF n'a pas de texte lisible) :\n"+JSON.stringify(co.infos||{});
     var forme='{"seances":[{"nom":"<nom exact de la liste>","page":<numéro de la page ou null>,"trouve":true,"consigne":null,"exercices":[{"nom":"","type":"muscu","series":null,"rmin":null,"rmax":null,"duree":null,"recup":null,"note":null}]}]}';
     var regles="Règles :\n- Chaque séance de la liste a sa propre page (ou son propre bloc) dans le coaching, dont le titre porte son nom ou un nom très proche (accents, majuscules, pluriel, abréviation). Lis le contenu de CETTE page seulement.\n"+
