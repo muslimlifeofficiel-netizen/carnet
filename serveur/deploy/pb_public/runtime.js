@@ -72,6 +72,21 @@
         return api("PATCH", "/api/collections/users/records/" + r.record.id, { decalage: new Date().getTimezoneOffset() }).then(function () { return r.record; });
       });
     },
+    // Mot de passe (08/12) : connexion, et choix ou changement du mot de passe
+    connexionMdp: function (email, mdp) {
+      return api("POST", "/api/collections/users/auth-with-password", { identity: String(email || "").trim().toLowerCase(), password: mdp }).then(function (r) {
+        session = { token: r.token, user: r.record };
+        try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {}
+        return api("PATCH", "/api/collections/users/records/" + r.record.id, { decalage: new Date().getTimezoneOffset() }).then(function () { return r.record; }, function () { return r.record; });
+      });
+    },
+    choisirMdp: function (mdp, ancien) {
+      return api("POST", "/api/carnet/mot-de-passe", { motDePasse: mdp, ancien: ancien || "" }).then(function (r) {
+        session = { token: r.token, user: r.record };
+        try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {}
+        return r.record;
+      });
+    },
     deconnecter: deconnexion,
     moi: function () { return session && session.user; },
     profil: function (champs) { return api("PATCH", "/api/collections/users/records/" + session.user.id, champs).then(function (u) { session.user = u; try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {} return u; }); }

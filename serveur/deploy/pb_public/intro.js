@@ -33,15 +33,18 @@
   ].join("\n");
   document.head.appendChild(css);
 
-  /* ---------- Connexion (code par e-mail) ---------- */
+  /* ---------- Connexion : mot de passe, ou code par e-mail (première fois et oubli) ---------- */
+  // Sami, 08/12 : « un nouveau code pour la première fois, mais ensuite on passe par mot de passe »
   function ecranConnexion(fini) {
-    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>Connexion</h2><p class="gris">Entre l\'e-mail que tu as donné à ton coach.<br>Tu reçois un code à 6 chiffres. Pas de mot de passe.</p>'
-      + '<label class="t">Ton e-mail</label><input id="iMail" type="email" autocomplete="email">'
+    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>Connexion</h2><p class="gris" id="pCo">Ton e-mail et ton mot de passe.</p>'
+      + '<label class="t">Ton e-mail</label><input id="iMail" type="email" autocomplete="username email">'
+      + '<div id="zMdp"><label class="t">Ton mot de passe</label><input id="iMdp" type="password" autocomplete="current-password"></div>'
       + '<div id="zCode" hidden><label class="t">Le code reçu</label><input id="iCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>'
-      + '<button id="bCo">Recevoir mon code</button><div class="etat" id="eCo"></div>'
-      + '<div id="zRenvoi" class="renvoi" hidden><button type="button" id="bRenvoi" class="lien">Renvoyer le code</button><button type="button" id="bAutre" class="lien">Changer d\'adresse</button></div></div>');
+      + '<button id="bCo">Me connecter</button><div class="etat" id="eCo"></div>'
+      + '<div id="zLien" class="renvoi"><button type="button" id="bVersCode" class="lien">Première connexion ou mot de passe oublié : recevoir un code</button></div>'
+      + '<div id="zRenvoi" class="renvoi" hidden><button type="button" id="bRenvoi" class="lien">Renvoyer le code</button><button type="button" id="bAutre" class="lien">Revenir au mot de passe</button></div></div>');
     document.body.appendChild(e);
-    var otp = null, attente = null;
+    var mode = "mdp", otp = null, attente = null;
     function minuteur() {
       // Renvoi possible au bout de 30 secondes (le serveur limite aussi les demandes).
       var n = 30; $("bRenvoi").disabled = true; $("bRenvoi").textContent = "Renvoyer le code (" + n + " s)";
@@ -50,6 +53,16 @@
         n--; if (n > 0) { $("bRenvoi").textContent = "Renvoyer le code (" + n + " s)"; return; }
         clearInterval(attente); $("bRenvoi").disabled = false; $("bRenvoi").textContent = "Renvoyer le code";
       }, 1000);
+    }
+    function versCode() {
+      mode = "code"; otp = null; $("zMdp").hidden = true; $("zLien").hidden = true; $("iMdp").value = "";
+      $("pCo").innerHTML = "Entre l'e-mail que tu as donné à ton coach.<br>Tu reçois un code à 6 chiffres, puis tu choisis ton mot de passe.";
+      $("bCo").textContent = "Recevoir mon code"; $("eCo").textContent = ""; $("iMail").focus();
+    }
+    function versMdp() {
+      mode = "mdp"; otp = null; clearInterval(attente); $("iMail").disabled = false;
+      $("zCode").hidden = true; $("zRenvoi").hidden = true; $("iCode").value = ""; $("zMdp").hidden = false; $("zLien").hidden = false;
+      $("pCo").textContent = "Ton e-mail et ton mot de passe."; $("bCo").textContent = "Me connecter"; $("eCo").textContent = "";
     }
     function envoyer() {
       var C = window.__connexionML;
@@ -65,17 +78,51 @@
     }
     $("bCo").onclick = function () {
       var C = window.__connexionML;
+      if (mode === "mdp") {
+        var m = $("iMail").value.trim(), p = $("iMdp").value;
+        if (!m || !p) { $("eCo").textContent = "Remplis ton e-mail et ton mot de passe."; return; }
+        $("eCo").textContent = "Connexion…";
+        return C.connexionMdp(m, p).then(function () { location.reload(); }, function (er) {
+          $("eCo").textContent = er && er.code === "resource_exhausted" ? er.message
+            : "E-mail ou mot de passe faux. Première connexion ou oubli : reçois un code.";
+        });
+      }
       if (!otp) return envoyer();
-      C.validerCode(otp, $("iCode").value.trim()).then(function () { location.reload(); },
-        function () { $("eCo").textContent = "Code faux ou expiré."; });
+      C.validerCode(otp, $("iCode").value.trim()).then(function (u) {
+        // après un code : l'élève choisit son mot de passe (première fois ou oubli)
+        e.remove(); ecranMdp(!(u && u.mdp), function () { location.reload(); });
+      }, function () { $("eCo").textContent = "Code faux ou expiré."; });
     };
+    $("iMdp").onkeydown = function (ev) { if (ev.key === "Enter") $("bCo").click(); };
+    $("bVersCode").onclick = versCode;
     $("bRenvoi").onclick = function () { $("iCode").value = ""; envoyer(); };
-    $("bAutre").onclick = function () {
-      otp = null; clearInterval(attente); $("iMail").disabled = false; $("iMail").focus();
-      $("zCode").hidden = true; $("zRenvoi").hidden = true; $("iCode").value = "";
-      $("bCo").textContent = "Recevoir mon code"; $("eCo").textContent = "";
-    };
+    $("bAutre").onclick = versMdp;
   }
+
+  // Choix du mot de passe : après le premier code, après un oubli, ou pour un élève déjà connecté qui n'en a pas encore.
+  function ecranMdp(premier, fini, opts) {
+    opts = opts || {};
+    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>' + (premier ? "Choisis ton mot de passe" : "Nouveau mot de passe") + '</h2>'
+      + '<p class="gris">' + (premier ? "Tu t'en serviras pour te connecter. Plus besoin de code." : "Il remplace l'ancien.") + '</p>'
+      + (opts.ancien ? '<label class="t">Mot de passe actuel</label><input id="iAmdp" type="password" autocomplete="current-password" maxlength="72">' : "")
+      + '<label class="t">' + (opts.ancien ? "Nouveau mot de passe" : "Mot de passe") + ' <small class="gris">(8 caractères au moins)</small></label><input id="iNmdp" type="password" autocomplete="new-password" maxlength="72">'
+      + '<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" id="cVoir" style="width:auto;margin:0"><span class="gris">Afficher</span></label>'
+      + '<button id="bNmdp" disabled>Enregistrer</button><div class="etat" id="eNmdp"></div>'
+      + (opts.annuler ? '<div class="renvoi"><button type="button" id="bAnMdp" class="lien">Annuler</button></div>' : "") + '</div>');
+    document.body.appendChild(e);
+    $("iNmdp").oninput = function () { $("bNmdp").disabled = this.value.length < 8; };
+    $("cVoir").onchange = function () { $("iNmdp").type = this.checked ? "text" : "password"; if ($("iAmdp")) $("iAmdp").type = $("iNmdp").type; };
+    if (opts.annuler) $("bAnMdp").onclick = function () { e.remove(); };
+    $("bNmdp").onclick = function () {
+      var v = $("iNmdp").value; if (v.length < 8) return;
+      $("bNmdp").disabled = true; $("eNmdp").textContent = "Enregistrement…";
+      window.__connexionML.choisirMdp(v, $("iAmdp") ? $("iAmdp").value : "").then(function () { e.remove(); fini(); }, function (er) {
+        $("bNmdp").disabled = false; $("eNmdp").textContent = er && er.message ? er.message : "Pas enregistré. Réessaie.";
+      });
+    };
+    setTimeout(function () { $("iNmdp").focus(); }, 200);
+  }
+  window.__ecranMdpML = ecranMdp;
 
 
   /* ---------- Accord (3 cases), gardé sur le téléphone et envoyé au serveur ---------- */
@@ -362,6 +409,7 @@
     if (!lire("carnet_profil")) return ecranInscription(function () { suite(); });
     var A = lire("carnet_accord");
     if (!(A && A.sante && A.majeur)) return ecranAccord(suite);
+    if (moi && moi.mdp === false) return ecranMdp(true, suite); // compte d'avant le mot de passe (08/12)
     if (!lire("carnet_tuto_vu")) return lancerVisite();
     guetterPremierRang();
   }

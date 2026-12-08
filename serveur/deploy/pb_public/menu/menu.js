@@ -108,6 +108,7 @@
         '<div class="mcLi"><span class="tx">Rappels<small>Chaque jour à 21 h pour pointer, le vendredi à 7 h pour le bilan. Dans l\'app Android.</small></span></div>' +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
         '<button type="button" class="mcLi" data-monia><span class="tx">Mon IA<small>' + esc(window.__monIA ? window.__monIA.nom() : "IA du Carnet") + ' · ou ta propre clé</small></span><span class="fl">›</span></button>' +
+        '<button type="button" class="mcLi" data-mdp><span class="tx">Mot de passe<small>Changer mon mot de passe</small></span><span class="fl">›</span></button>' +
         '</section><section class="mcCarte mcListe"><button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button></section></div>';
       var q = function (s) { return pan.querySelector(s); };
       var TITRES = { compte: "Mon compte", profil: "Mon profil", param: "Paramètres" };
@@ -130,6 +131,7 @@
         b.onclick = function () { if (b.dataset.mode !== (document.documentElement.dataset.mode === "clair" ? "clair" : "sombre")) { var m = document.getElementById("modeBtn"); m && m.click(); }
           [].forEach.call(pan.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("on", x === b); }); };
       });
+      q("[data-mdp]").onclick = function () { var u = C() && C().moi(); fermer(); setTimeout(function () { if (window.__ecranMdpML) window.__ecranMdpML(!(u && u.mdp), function () { var t = document.createElement("div"); t.className = "mlToast on"; t.innerHTML = '<span class="ok">✓</span><b>Mot de passe enregistré</b>'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2500); }, { ancien: !!(u && u.mdp), annuler: true }); }, 300); };
       q("[data-monia]").onclick = function () { fermer(); setTimeout(function () { if (window.__monIA) window.__monIA.ouvrirReglages(); }, 300); };
       q("[data-ia]").onclick = function () {
         var sw = this.querySelector(".mcSw"), on = !sw.classList.contains("on"); if (!moi) return;
