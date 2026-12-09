@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Muslim Life : le Fitness sans Fitnah</title>
+<link rel="icon" href="img/m-blanc.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:inherit}a:hover{opacity:.85}
+.halo{background:radial-gradient(640px 420px at 6% 0%,rgba(16,140,90,.22),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 50% 0%,rgba(22,109,215,.16),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 94% 0%,rgba(217,34,38,.15),rgba(255,255,255,0) 72%),#FFFFFF}
+.halo-sombre{background:radial-gradient(700px 420px at 10% 0%,rgba(109,124,255,.14),rgba(0,0,0,0) 72%),radial-gradient(600px 400px at 90% 100%,rgba(46,158,107,.18),rgba(0,0,0,0) 70%),#0B0B0C}
+.vert-degrade{background:linear-gradient(120deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}
+.carte{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease,background-color .35s ease}
+.c-or:hover{background-color:#FCFBFF !important}
+.c-vert:hover{background-color:#FDFBF9 !important}
+.c-rouge:hover{background-color:#FFFBFB !important}
+.carte:hover{transform:translateY(-6px) scale(1.03)}
+.lien-carte{display:inline-block;color:#111111;transition:transform .35s ease,color .35s ease}
+.c-or:hover .lien-carte{color:#7C5CD6}
+.c-vert:hover .lien-carte{color:#7A4E2D}
+.c-rouge:hover .lien-carte{color:#E5484D}
+.carte:hover .lien-carte{transform:translateX(6px)}
+.carte .ico{transition:transform .35s ease}
+.carte:hover .ico{transform:scale(1.12)}
+.boite-mail{border:1px solid #ECECEC;box-shadow:0 12px 32px rgba(0,0,0,.05);transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.boite-mail:hover,.boite-mail:focus-within{transform:scale(1.03);border-color:#E6D3A6;box-shadow:0 0 0 4px rgba(224,176,79,.16),0 0 60px rgba(224,176,79,.35),0 24px 60px rgba(0,0,0,.06)}
+.bande-guide{position:relative;overflow:hidden}
+.bande-guide::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 50% 120%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%);opacity:0;transition:opacity .35s ease;pointer-events:none}
+.bande-guide:hover::before{opacity:1}
+.bande-guide>div{position:relative}
+.btn-guide{box-shadow:0 0 24px rgba(255,255,255,.25);transition:transform .35s ease,box-shadow .35s ease}
+.bande-guide:hover .btn-guide{transform:scale(1.06);box-shadow:0 0 40px rgba(255,255,255,.6)}
+.vedette{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+@media (max-width:720px){.vedette{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media (max-width:640px){
+.entete{padding:16px 20px !important;flex-wrap:nowrap !important;gap:12px !important}
+.entete img{height:40px !important;width:40px !important}
+.titre-hero{font-size:9vw !important;letter-spacing:0 !important}
+.preuves{flex-direction:column;gap:6px}
+.preuves>span{border-left:0 !important;padding:2px 0 !important}
+section{padding-top:56px !important;padding-bottom:56px !important}
+section[style*="padding: 24px 32px 72px"]{padding-top:20px !important}
+section,section>div,header{padding-left:20px !important;padding-right:20px !important}
+h2{font-size:46px !important}
+.carte span[style*="Bebas"]{font-size:26px !important}
+.boite-mail{padding:24px 18px !important}
+.boite-mail:hover,.boite-mail:focus-within{transform:none}
+}
+.menu-case{display:none}
+.burger{display:none}
+@media (max-width:640px){
+.entete{position:relative}
+.burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;cursor:pointer;margin-left:auto}
+.burger span{display:block;height:2px;width:24px;margin:0 auto;background:#FFFFFF;border-radius:2px;transition:transform .3s ease,opacity .3s ease}
+.menu-case:checked+.burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-case:checked+.burger span:nth-child(2){opacity:0}
+.menu-case:checked+.burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-haut{position:absolute;top:100%;left:0;right:0;z-index:20;background:#0B0B0C;flex-direction:column !important;gap:0 !important;font-size:17px !important;max-height:0;overflow:hidden;transition:max-height .35s ease;align-items:stretch !important}
+.nav-haut a{padding:16px 20px;border-top:1px solid #222226}
+.nav-haut svg{display:none}
+.nav-haut a[aria-label="Panier"]::after{content:"Panier"}
+.entete:has(.menu-case:checked) .nav-haut{max-height:320px}
+}
+.p-mund{--c1:#003A4C;--c2:#005068;--g:0,80,104}
+.p-pro{--c1:#4E6271;--c2:#6F9493;--g:111,148,147}
+.p-ouss{--c1:#355412;--c2:#487018;--g:72,112,24}
+.p-prem{--c1:#9C8A30;--c2:#D8D06C;--g:216,208,108}
+.btn-produit{position:relative;overflow:hidden;isolation:isolate;background:#000000;transition:box-shadow .35s ease,transform .35s ease}
+.btn-produit::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,var(--c1),var(--c2));opacity:0;transition:opacity .35s ease}
+.btn-produit:hover::before,.produit:hover .btn-produit::before,.p-prem:hover .btn-produit::before{opacity:1}
+.btn-produit:hover,.produit:hover .btn-produit,.p-prem:hover .btn-produit{box-shadow:0 0 26px rgba(var(--g),.55);transform:translateY(-2px)}
+.produit:hover{box-shadow:0 0 50px rgba(var(--g),.25),0 24px 50px rgba(0,0,0,.08) !important;background-color:rgba(var(--g),.025) !important}
+.p-prem .btn-produit:hover{transform:scale(1.04)}
+.trois-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:640px){.trois-cartes{grid-template-columns:minmax(0,1fr)}}
+.c-or{--trace:#7C5CD6}.c-vert{--trace:#7A4E2D}.c-rouge{--trace:#E5484D}
+.c-or,.c-vert,.c-rouge{position:relative}
+.c-or:hover,.c-vert:hover,.c-rouge:hover{transform:none;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.trace rect{fill:none;stroke:var(--trace);stroke-width:2;stroke-dasharray:2400;stroke-dashoffset:2400;transition:stroke-dashoffset .7s ease}
+.c-or:hover .trace rect,.c-vert:hover .trace rect,.c-rouge:hover .trace rect{stroke-dashoffset:0}
+@keyframes dessin{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+.c-or .ico svg *,.c-vert .ico svg *,.c-rouge .ico svg *{stroke-dasharray:80;stroke-dashoffset:0}
+.c-or:hover .ico svg *,.c-vert:hover .ico svg *,.c-rouge:hover .ico svg *{animation:dessin .7s ease}
+.c-or:hover .ico,.c-vert:hover .ico,.c-rouge:hover .ico{transform:none}
+.play{fill:none}
+.c-rouge:hover .play{fill:#FFFFFF;transition:fill .3s ease .45s}
+@keyframes remplir{0%,70%{fill:rgba(255,255,255,0)}100%{fill:#FFFFFF}}
+.carrousel{position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.piste{overflow:hidden}
+.defile{display:flex;gap:20px;width:max-content;animation:defile 45s linear infinite}
+.carrousel:hover .defile{animation-play-state:paused}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 10px))}}
+@media (max-width:640px){.temoin{flex-basis:270px}.defile{animation-duration:35s}}
+@media (prefers-reduced-motion:reduce){.defile{animation:none}}
+.c-or,.c-vert,.c-rouge{overflow:hidden;isolation:isolate}
+.c-or>*:not(.trace):not(.hachures),.c-vert>*:not(.trace):not(.hachures),.c-rouge>*:not(.trace):not(.hachures){position:relative;z-index:1}
+.hachures{position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(-55deg,var(--trace) 0 2px,transparent 2px 7px);opacity:.16;clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.6,.1,.3,1)}
+.c-or:hover .hachures,.c-vert:hover .hachures,.c-rouge:hover .hachures{clip-path:inset(0 0 0 0)}
+.c-or .ico,.c-vert .ico,.c-rouge .ico{background:#FFFFFF;box-shadow:inset 0 0 0 2px var(--trace);position:relative;overflow:hidden;transition:box-shadow .35s ease}
+.c-or .ico::before,.c-vert .ico::before,.c-rouge .ico::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-55deg,var(--trace) 0 3px,rgba(255,255,255,0) 3px 4px),var(--trace);clip-path:inset(0 100% 0 0);transition:clip-path .5s ease .15s}
+.c-or:hover .ico::before,.c-vert:hover .ico::before,.c-rouge:hover .ico::before{clip-path:inset(0 0 0 0)}
+.c-or .ico svg,.c-vert .ico svg,.c-rouge .ico svg{position:relative;z-index:1}
+.c-or .ico svg *,.c-vert .ico svg *,.c-rouge .ico svg *{stroke:var(--trace);transition:stroke .3s ease .35s}
+.c-or:hover .ico svg *,.c-vert:hover .ico svg *,.c-rouge:hover .ico svg *{stroke:#FFFFFF}
+.c-or:hover,.c-vert:hover,.c-rouge:hover{background-color:#FFFFFF !important;opacity:1}
+.video-temoin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:16/9;border-radius:14px;text-decoration:none;color:#BDBDBD;font-size:13px;background:radial-gradient(260px 160px at 50% 40%,rgba(235,212,154,.14),rgba(0,0,0,0) 70%),#1C1C20;border:1px solid #2A2A2E;transition:border-color .35s ease,box-shadow .35s ease}
+.lecture{width:58px;height:58px;border-radius:50%;background:#F7E9B8;display:flex;align-items:center;justify-content:center;padding-left:3px;box-shadow:0 0 0 6px rgba(247,233,184,.12),0 0 26px rgba(235,212,154,.45);transition:transform .35s ease,box-shadow .35s ease}
+.video-temoin:hover{border-color:rgba(235,212,154,.5);box-shadow:0 0 34px rgba(235,212,154,.18)}
+.video-temoin:hover .lecture{transform:scale(1.1);box-shadow:0 0 0 8px rgba(247,233,184,.16),0 0 36px rgba(235,212,154,.7)}
+.temoin{flex:0 0 340px}
+.btn-oummah{background:#F7E9B8;cursor:pointer;transition:background .35s ease,box-shadow .35s ease,transform .1s}
+.boite-mail:hover .btn-oummah,.boite-mail:focus-within .btn-oummah,.btn-oummah:hover{background:#EBD49A;box-shadow:0 0 22px rgba(235,212,154,.9)}
+.btn-oummah:active{background:#EBD49A;box-shadow:0 0 22px rgba(235,212,154,.9);transform:scale(.98)}
+.lien-or{color:#000000;text-decoration-color:#000000;transition:color .2s,text-decoration-color .2s,text-shadow .2s}
+.lien-or:hover,.lien-or:active{color:#B08A35;text-decoration-color:#C9A24A;text-shadow:0 0 14px rgba(235,212,154,.9);opacity:1}
+.ico{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+</style>
+
+<style>
+.yt{background-size:cover;background-position:center;cursor:pointer;padding:0;font:inherit}
+.yt::before{content:"";position:absolute;inset:0;border-radius:14px;background:rgba(0,0,0,.25);transition:background .35s ease}
+.yt:hover::before{background:rgba(0,0,0,.05)}
+.yt .lecture{position:relative}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px}
+.carrousel.lecture-en-cours .defile{animation-play-state:paused}
+</style>
+</head>
+<body>
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #111111; background: #FFFFFF">
+
+<div style="background: #0B0B0C">
+<header class="entete" style="max-width: 1180px; margin: 0 auto; padding: 26px 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center">
+<a href="#" aria-label="Muslim Life, accueil"><img src="img/m-blanc.png" alt="Muslim Life" style="height: 56px; width: 56px; display: block"></a>
+<nav class="nav-haut" style="display: flex; flex-wrap: wrap; align-items: center; gap: 34px; font-size: 17px; font-weight: 700; color: #FFFFFF">
+<a href="#" style="text-decoration: none">Blog</a>
+<a href="#" style="text-decoration: none">Les produits</a>
+<a href="#" style="text-decoration: none">Espace membre</a>
+<a href="#" aria-label="Panier" style="text-decoration: none; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"></path><path d="M9 7V6a3 3 0 0 1 6 0v1"></path></svg></a>
+</nav>
+<input type="checkbox" id="menu-tel" class="menu-case" aria-hidden="true">
+<label for="menu-tel" class="burger" aria-label="Ouvrir le menu"><span></span><span></span><span></span></label>
+
+</header>
+</div>
+<a href="#" class="vert-degrade" style="display: block; color: #FFFFFF; text-decoration: none; text-align: center; padding: 11px 20px; font-size: 14px; font-weight: 500">
+<span style="color: #CFE3DA">Offert</span> · <strong>Le Guide de la Santé</strong> : construis des bases qui tiennent, quel que soit ton objectif. <span style="text-decoration: underline; font-weight: 700">Recevoir gratuitement →</span></a>
+<div class="halo" style="color: #111111">
+
+
+<section style="max-width: 1040px; margin: 0 auto; padding: 64px 32px 40px; text-align: center">
+<img src="img/trois-piliers.svg" alt="" aria-hidden="true" style="width: 440px; max-width: 90%; height: auto; display: block; margin: 0 auto">
+<h1 class="titre-hero" style="margin: 18px 0 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(40px, 7vw, 100px); line-height: 1; letter-spacing: 1px; white-space: nowrap">LE FITNESS SANS FITNAH</h1>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 3px">
+<span style="color: #14513D; padding: 0 4px">SANTÉ</span>
+<span aria-hidden="true" style="color: #BBBBBB">·</span>
+<span style="color: #172C6B; padding: 0 4px">SPORT</span>
+<span aria-hidden="true" style="color: #BBBBBB">·</span>
+<span style="color: #6E1423; padding: 0 4px">NUTRITION</span>
+</div>
+<p style="margin: 26px auto 0; max-width: 720px; font-size: 19px; line-height: 1.65; color: #444444">Je m'appelle <strong style="color: #000000">Sami Ibn Jawad</strong>. J'accompagne la <strong style="color: #000000">oummah</strong> à prendre soin de sa <strong style="color: #000000">amana</strong> et à dompter son <strong style="color: #000000">nafs</strong>. <a href="#" class="lien-or" style="font-weight: 700; text-decoration: underline; text-underline-offset: 3px">Me découvrir</a>.</p>
+<div class="preuves" style="margin: 26px auto 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 15px; color: #222222">
+<span style="padding: 4px 22px"><span style="color: #C9A24A">✦</span>&nbsp; Vice-champion d'Europe <strong>2023</strong></span>
+<span style="padding: 4px 22px; border-left: 1px solid #DDDDDD"><span style="color: #C9A24A">✦</span>&nbsp; Formé dans <strong>3 pays</strong></span>
+<span style="padding: 4px 22px; border-left: 1px solid #DDDDDD"><span style="color: #C9A24A">✦</span>&nbsp; Coach de <strong>savants de la Sounnah</strong></span>
+</div>
+<div class="boite-mail" style="margin: 44px auto 0; max-width: 620px; background: #FFFFFF; padding: 30px 28px; border-radius: 16px">
+<p style="margin: 0 0 16px; font-size: 18px; font-weight: 700">Entrez votre mail pour être informé de la prochaine offre</p>
+<form style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+<label for="mail-f" style="position: absolute; left: -9999px">Ton e-mail</label>
+<input id="mail-f" type="email" placeholder="Email" style="flex: 1 1 240px; padding: 17px 16px; border: 1px solid #DADADA; border-radius: 10px; background: #FFFFFF; color: #111111; font-size: 15px; font-family: Inter, sans-serif">
+<button type="button" class="btn-oummah" style="color: #111111; border: 0; border-radius: 10px; padding: 17px 26px; font-weight: 700; font-size: 16px; font-family: Inter, sans-serif">Rejoins la oummah !</button>
+</form>
+<p style="margin: 12px 0 0; font-size: 13px; color: #777777">Vos données resteront privées. Vous pouvez vous désinscrire à tout moment.</p>
+</div>
+</section>
+</div>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 24px 32px 72px" class="trois-cartes">
+<a href="#" class="carte c-or" style="text-decoration: none; background: #FFFFFF; border: 1px solid #ECECEC; border-radius: 18px; padding: 30px; min-height: 230px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.05)">
+<svg class="trace" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="18" ry="18"></rect></svg>
+<span class="hachures" aria-hidden="true"></span>
+<span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></span>
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; margin-top: 6px">LE CATALOGUE</span>
+<span style="font-size: 15px; line-height: 1.55; color: #555555">Tout mon savoir-faire et mon expertise pour t'aider à prendre soin de ton corps, de ton mental et de ta santé.</span>
+<span class="lien-carte" style="margin-top: auto; font-weight: 700; font-size: 15px">Découvrir →</span></a>
+<a href="#" class="carte c-vert" style="text-decoration: none; background: #FFFFFF; border: 1px solid #ECECEC; border-radius: 18px; padding: 30px; min-height: 230px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.05)">
+<svg class="trace" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="18" ry="18"></rect></svg>
+<span class="hachures" aria-hidden="true"></span>
+<span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"></path><path d="M8 7h6M8 11h6"></path></svg></span>
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; margin-top: 6px">LE BLOG</span>
+<span style="font-size: 15px; line-height: 1.55; color: #555555">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</span>
+<span class="lien-carte" style="margin-top: auto; font-weight: 700; font-size: 15px">Lire →</span></a>
+<a href="#" class="carte c-rouge" style="text-decoration: none; background: #FFFFFF; border: 1px solid #ECECEC; border-radius: 18px; padding: 30px; min-height: 230px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.05)">
+<svg class="trace" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="18" ry="18"></rect></svg>
+<span class="hachures" aria-hidden="true"></span>
+<span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"><path class="play" d="M8 5.5v13l11-6.5z"></path></svg></span>
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; margin-top: 6px">LA CHAÎNE YOUTUBE</span>
+<span style="font-size: 15px; line-height: 1.55; color: #555555">J'y partage des séances, des tutos, des documentaires et plein d'autres formats.</span>
+<span class="lien-carte" style="margin-top: auto; font-weight: 700; font-size: 15px">Regarder →</span></a>
+</section>
+
+<section class="vert-degrade bande-guide" style="color: #FFFFFF">
+<div style="max-width: 860px; margin: 0 auto; padding: 64px 32px; text-align: center">
+<h2 class="titre-guide" style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 56px; line-height: 1">LE GUIDE DE LA SANTÉ</h2>
+<p style="margin: 14px auto 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: #E4EFEA">Avant le sport et avant la diète, il y a la santé : je t'offre mon guide complet pour construire des bases qui tiennent, quel que soit ton objectif.</p>
+<a href="#" class="btn-guide" style="display: inline-block; margin-top: 26px; background: #FFFFFF; color: #14513D; padding: 16px 30px; border-radius: 10px; font-weight: 700; text-decoration: none">Recevoir gratuitement</a>
+</div>
+</section>
+
+<section class="vedette p-prem" style="max-width: 1120px; margin: 0 auto; padding: 96px 32px">
+<div style="aspect-ratio: 1 / 1; background: #F2F2F2; display: flex; align-items: center; justify-content: center; color: #777777; font-size: 14px; overflow: hidden"><img src="img/premium.webp" alt="Coaching Premium" style="width: 100%; height: 100%; object-fit: contain; display: block"></div>
+<div>
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #666666">EN VEDETTE</p>
+<h2 style="margin: 10px 0 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 72px; line-height: 0.95">LE COACHING PREMIUM</h2>
+<p style="margin: 20px 0 0; font-size: 18px; line-height: 1.6; color: #333333">Beaucoup plus qu'un simple coaching, c'est mon programme d'accompagnement le plus complet.</p>
+<p style="margin: 14px 0 0; font-size: 16px; font-weight: 700">Sélection par appel uniquement.</p>
+<a href="#" class="btn-produit" style="display: inline-block; margin-top: 24px; color: #FFFFFF; padding: 18px 30px; font-weight: 700; text-decoration: none; border-radius: 10px">Réserver un appel</a>
+</div>
+</section>
+
+<section style="background: #FFFFFF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 88px 32px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 36px">
+<h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 56px">LES BEST-SELLERS</h2>
+<a href="#" style="font-weight: 700; font-size: 15px">Voir tout le catalogue</a>
+</div>
+<div class="trois-cartes" style="gap: 20px">
+<div class="carte produit p-mund" style="background: #FFFFFF; display: flex; flex-direction: column; border: 0; border-radius: 14px; overflow: hidden">
+<div style="aspect-ratio: 4 / 3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #777777; font-size: 14px; overflow: hidden"><img src="img/mundabit2.webp" alt="MUNDABIT" style="width: 100%; height: 100%; object-fit: contain; display: block"></div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 32px; border-left: 0; line-height: 1.05">MUNDABIT™ : comment se motiver et ne plus procrastiner quand on s'entraîne seul ou qu'on a la flemme</span>
+<span style="color: #444444; line-height: 1.5; font-size: 15px">Les plans d'action du haut niveau pour se mettre en mouvement, débloquer son mental et atteindre son objectif.</span>
+<span style="font-weight: 700; margin-top: auto">199 €</span>
+<a href="#" class="btn-produit" style="text-align: center; color: #FFFFFF; padding: 14px; font-weight: 700; text-decoration: none; border-radius: 10px">Voir le coaching</a>
+</div></div>
+<div class="carte produit p-pro" style="background: #FFFFFF; display: flex; flex-direction: column; border: 0; border-radius: 14px; overflow: hidden">
+<div style="aspect-ratio: 4 / 3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #777777; font-size: 14px; overflow: hidden"><img src="img/pro.webp" alt="COACHING PRO" style="width: 100%; height: 100%; object-fit: contain; display: block"></div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1.05">COACHING PRO : prends soin de ton corps sans corrompre ton cœur</span>
+<span style="color: #444444; line-height: 1.5; font-size: 15px">Le coaching qui a aidé des centaines de personnes du monde entier et de tous niveaux à perdre du poids, prendre du muscle et atteindre leurs objectifs.</span>
+<span style="font-weight: 700; margin-top: auto">357 € ou 3 paiements mensuels de 119 €</span>
+<a href="#" class="btn-produit" style="text-align: center; color: #FFFFFF; padding: 14px; font-weight: 700; text-decoration: none; border-radius: 10px">Voir le coaching</a>
+</div></div>
+<div class="carte produit p-ouss" style="background: #FFFFFF; display: flex; flex-direction: column; border: 0; border-radius: 14px; overflow: hidden">
+<div style="aspect-ratio: 4 / 3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #777777; font-size: 14px; overflow: hidden"><img src="img/oussoul.webp" alt="OUSSOUL" style="width: 100%; height: 100%; object-fit: contain; display: block"></div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<span style="font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1.05">OUSSOUL™ : le guide pratique et précis pour apprendre les fondements du fitness, ne plus être perdu et débuter sa transformation</span>
+<span style="color: #444444; line-height: 1.5; font-size: 15px">La méthode précise qui m'a permis + 1.000 transformations dans le monde et d'apprendre tout ce que le croyant doit connaître dans le domaine du fitness, étapes par étapes, même quand on est débutant.</span>
+<span style="font-weight: 700; margin-top: auto">199 €</span>
+<a href="#" class="btn-produit" style="text-align: center; color: #FFFFFF; padding: 14px; font-weight: 700; text-decoration: none; border-radius: 10px">Voir le coaching</a>
+</div></div>
+</div>
+</div>
+</section>
+
+<section style="background: #0B0B0C; color: #FFFFFF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 96px 32px">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #9A9A9A">PARMIS MES ACCOMPLISSEMENT LES PLUS MARQUANTS...</p>
+<h2 style="margin: 10px 0 12px; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 56px">LEURS TÉMOIGNAGES</h2>
+<p style="margin: 0 0 36px; color: #CFCFCF; font-size: 16px; line-height: 1.6; max-width: 820px">Notre positionnement est clair : Nous souhaitons, avec l’aide d’Allah, aider la Oummah à reprendre le contrôle de sa santé physique et mentale, pour mieux adorer Son Seigneur. Par la grâce d’Allah, nous avons eu l’honneur de coacher plusieurs acteurs engagés dans la da‘wah, parmi lesquels le frère Youssef Abou Anas (hafidhahouLlah), prédicateur de la Sounnah sur la Voie Droite.</p>
+<div class="carrousel">
+<div class="piste">
+<div class="defile">
+<div class="temoin"><button type="button" class="video-temoin yt" data-id="X384qqdWFi4" aria-label="Lire le témoignage vidéo de Salim" style="background-image:url(https://i.ytimg.com/vi/X384qqdWFi4/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Salim - Lyon</div><div style="color: #BDBDBD; font-size: 15px">Il explose en 1 mois</div></div>
+<div class="temoin"><button type="button" class="video-temoin yt" data-id="0lBNQAuvXXE" aria-label="Lire le témoignage vidéo de Djibril" style="background-image:url(https://i.ytimg.com/vi/0lBNQAuvXXE/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Djibril - Paris</div><div style="color: #BDBDBD; font-size: 15px">Il voit ses abdos pour la 1er fois</div></div>
+<div class="temoin"><button type="button" class="video-temoin yt" data-id="T4mvuq8bes4" aria-label="Lire le témoignage vidéo de Zakaria" style="background-image:url(https://i.ytimg.com/vi/T4mvuq8bes4/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Zakaria - Paris</div><div style="color: #BDBDBD; font-size: 15px">Il apprend se qui le bloquait et change</div></div>
+<div class="temoin"><button type="button" class="video-temoin yt" data-id="0fPDuYBHPK0" aria-label="Lire le témoignage vidéo de Mehdi" style="background-image:url(https://i.ytimg.com/vi/0fPDuYBHPK0/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Mehdi - Casablanca</div><div style="color: #BDBDBD; font-size: 15px">Il a perdu 22kg</div></div>
+<div class="temoin" aria-hidden="true"><button type="button" class="video-temoin yt" data-id="X384qqdWFi4" aria-label="Lire le témoignage vidéo de Salim" style="background-image:url(https://i.ytimg.com/vi/X384qqdWFi4/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Salim - Lyon</div><div style="color: #BDBDBD; font-size: 15px">Il explose en 1 mois</div></div>
+<div class="temoin" aria-hidden="true"><button type="button" class="video-temoin yt" data-id="0lBNQAuvXXE" aria-label="Lire le témoignage vidéo de Djibril" style="background-image:url(https://i.ytimg.com/vi/0lBNQAuvXXE/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Djibril - Paris</div><div style="color: #BDBDBD; font-size: 15px">Il voit ses abdos pour la 1er fois</div></div>
+<div class="temoin" aria-hidden="true"><button type="button" class="video-temoin yt" data-id="T4mvuq8bes4" aria-label="Lire le témoignage vidéo de Zakaria" style="background-image:url(https://i.ytimg.com/vi/T4mvuq8bes4/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Zakaria - Paris</div><div style="color: #BDBDBD; font-size: 15px">Il apprend se qui le bloquait et change</div></div>
+<div class="temoin" aria-hidden="true"><button type="button" class="video-temoin yt" data-id="0fPDuYBHPK0" aria-label="Lire le témoignage vidéo de Mehdi" style="background-image:url(https://i.ytimg.com/vi/0fPDuYBHPK0/hqdefault.jpg)"><span class="lecture" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#0B0B0C"></path></svg></span></button><div style="margin-top: 12px; font-weight: 700">Mehdi - Casablanca</div><div style="color: #BDBDBD; font-size: 15px">Il a perdu 22kg</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="halo-sombre" style="color: #FFFFFF">
+<footer style="border-top: 1px solid #222226">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; font-size: 13px; color: #9A9A9A">
+<img src="img/logo-ml-blanc.png" alt="Muslim Life" style="height: 20px; width: auto">
+<span style="display: flex; flex-wrap: wrap; gap: 18px"><a href="#" style="text-decoration: none">CGV</a><a href="#" style="text-decoration: none">Confidentialité</a><a href="#" style="text-decoration: none">Mentions légales</a><a href="#" style="text-decoration: none">Affiliation</a></span>
+</div>
+</footer>
+</section>
+
+</div>
+
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('.yt');if(!b||b.querySelector('iframe'))return;
+var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.id+'?autoplay=1&rel=0';
+f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='Témoignage vidéo';
+b.innerHTML='';b.appendChild(f);var c=b.closest('.carrousel');if(c)c.classList.add('lecture-en-cours');});
+</script>
+</body>
+</html>

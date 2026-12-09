@@ -1,0 +1,16 @@
+# Site Muslim Life, page d'essai (09/12/2026). Fichiers : dossier site/ du dépôt, copié par carnet-deploie.
+# Pas référencé par Google (noindex). Rien à voir avec le Carnet : ce bloc ne touche pas carnet.muslimlifefitness.com.
+test.muslimlifefitness.com {
+	root * /opt/carnet-depot/site
+	encode zstd gzip
+	file_server
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	@cache path /img/*
+	header @cache Cache-Control "public, max-age=3600"
+}
