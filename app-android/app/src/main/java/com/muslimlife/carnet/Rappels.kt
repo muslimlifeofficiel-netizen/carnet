@@ -65,14 +65,15 @@ object Rappels {
     fun notifier(c: Context, type: String) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CANAL, "Notifications du Carnet", NotificationManager.IMPORTANCE_DEFAULT))
-        val (titre, texte, id) = if (type == BILAN) Triple("Bilan du vendredi", "Remplis ton bilan de la semaine.", 2)
-                                 else Triple("Ta journée", "Pointe ta journée avant minuit.", 1)
+        // Textes de Sami (09/12/2026)
+        val (titre, texte, id) = if (type == BILAN) Triple("Bilan du vendredi", "On est vendredi, n'oublie pas de remplir ton bilan de la semaine !", 2)
+                                 else Triple("Ton pointage", "N'oublie pas de pointer ta journée avant minuit !", 1)
         val ouvrir = PendingIntent.getActivity(c, id, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = (if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(c, CANAL) else @Suppress("DEPRECATION") android.app.Notification.Builder(c))
             .setSmallIcon(R.drawable.ic_notif).setColor(0xFFE3B544.toInt()) // logo ML (09/12)
             .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.mipmap.ic_launcher))
-            .setContentTitle(titre).setContentText(texte)
+            .setContentTitle(titre).setContentText(texte).setStyle(android.app.Notification.BigTextStyle().bigText(texte)) // texte entier, sans coupure
             .setContentIntent(ouvrir).setAutoCancel(true).build()
         try { nm.notify(id, n) } catch (_: SecurityException) {} // notifications refusées par l'élève
     }
