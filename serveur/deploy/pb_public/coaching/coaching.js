@@ -177,7 +177,7 @@
     var nut=[nu.calories?String(nu.calories).replace(/\s+/g," ").trim().replace(/\.?$/,"."):"",nu.menu&&nu.menu.length?"Ton menu tient en "+nu.menu.length+" repas, suis-le tel quel.":"",phrasesDe(nu.jeune&&(nu.jeune.texte||nu.jeune),1)||""].filter(Boolean).join(" ")||null;
     return{phrase:phrase,a_retenir:phrasesDe(lu.a_savoir,1),sante:sa.length?phrasesDe(sa.map(function(x){return x.texte}).join(" "),3):null,sport:sport,nutrition:nut}}
   function resumeDe(lu,ph){var c=lu.chiffres||{},ob=lu.objectif||{};ph=ph||{};
-    return{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,body_fat:c.body_fat||null,
+    return{ou_tu_en_es:{phase:ob.phase||null,phrase:ph.phrase||null,poids:c.poids_depart||null,metabolisme_base:c.metabolisme_base||null,depense_journaliere:c.depense_journaliere||null,body_fat:c.body_fat||null,
       objectif_poids:ob.poids||c.poids_final_suggere||null,a_retenir:ph.a_retenir||null},
       sante:{resume:ph.sante||null},sport:{resume:ph.sport||null,planning:(lu.sport||{}).planning||[]},nutrition:{resume:ph.nutrition||null,calories:(lu.nutrition||{}).calories||null,menu:(lu.nutrition||{}).menu||[]}}}
   function hache(t){var h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+"-"+t.length}
@@ -299,14 +299,14 @@
   function T(rows,a,b){rows=Array.isArray(rows)?rows.filter(function(r){return r&&(r[a]||r[b])}):[];return rows.length?'<table class="cTab">'+rows.map(function(r){return "<tr><th>"+esc(r[a])+"</th><td>"+esc(r[b])+"</td></tr>"}).join("")+"</table>":""}
   function P(t){return t?"<p>"+esc(t)+"</p>":""}
   function nd(v){return v==null||v===""?"non indiqué":v}
-  // Kcal du jour du coaching à la place du MB (Sami, 09/12 : « on a tout dans l'app maintenant ») : le nombre seul, ex. « 2 200 »
+  // Kcal = dépense énergétique journalière (DEJ) du coaching, à la place du MB (Sami, 09/12) : le nombre seul, ex. « 2 200 »
   function kcalDe(c){var m=String(c||"").replace(/(\d)[\s\u202f\u00a0.](?=\d{3}\b)/g,"$1").match(/\d{3,5}/);return m?(+m[0]).toLocaleString("fr-FR"):null}
   function rendResume(d){
     var r=d.resume,o=r.ou_tu_en_es||{},sa=r.sante||{},sp=r.sport||{},nu=r.nutrition||{};
     var lien=d.pdf&&d.pdf.id?'<button type="button" class="cBtn go cLien" id="cOuvrirPdf">Ouvrir le coaching '+esc(d.version||"")+'</button>':'<p class="cNom">PDF non gardé dans le carnet.</p>';
     return '<div class="cBloc0 carte"><div class="cEt">Où tu en es</div>'+
         (o.phase?'<div class="cPhase">'+esc(o.phase)+'</div>':"")+P(o.phrase)+
-        '<div class="cChiffres"><span><b>'+esc(nd(o.poids))+'</b>Poids de départ</span><span><b>'+esc(nd(kcalDe(nu.calories)))+'</b>Kcal</span><span><b>'+esc(nd(o.body_fat))+'</b>Body fat</span></div>'+
+        '<div class="cChiffres"><span><b>'+esc(nd(o.poids))+'</b>Poids de départ</span><span><b>'+esc(nd(kcalDe(o.depense_journaliere||(d.infos&&d.infos.chiffres&&d.infos.chiffres.depense_journaliere))))+'</b>Kcal</span><span><b>'+esc(nd(o.body_fat))+'</b>Body fat</span></div>'+
         (o.a_retenir?'<p class="cRetenir">'+esc(o.a_retenir)+"</p>":"")+'</div>'+
       '<div class="cObjectif carte"><span>Objectif de poids du moment</span><b>'+esc(nd(o.objectif_poids))+'</b></div>'+
       '<div class="cBloc1 s carte"><div class="cEt">Santé</div>'+P(sa.resume)+'</div>'+
