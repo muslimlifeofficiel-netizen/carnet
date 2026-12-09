@@ -10,6 +10,8 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.indexOf("/api/") === 0 || url.pathname.indexOf("/_/") === 0) return;
+  // téléchargement de mise à jour (precharge.js, cache: "no-cache") : toujours le réseau, jamais l'ancien cache (09/12 : sinon l'ancien fichier était recopié sous la nouvelle version)
+  if (req.cache === "no-cache" || req.cache === "no-store" || req.cache === "reload") return;
   var cle = url.pathname.slice(-1) === "/" ? url.pathname + "index.html" : url.pathname; // « / » = index.html ; une autre page (confidentialite.html, iframe) garde son nom
   // precharge.js : servi depuis le téléphone, et rafraîchi en arrière-plan (une correction arrive à l'ouverture suivante)
   var rafraichir = url.pathname === "/precharge.js";

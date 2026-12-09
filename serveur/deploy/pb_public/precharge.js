@@ -123,8 +123,18 @@
     });
   }
 
+  // Réparation unique (09/12) : jusque-là, la mise à jour recopiait l'ancien fichier sous la nouvelle version.
+  // On vide une fois tous les caches du Carnet : tout se retélécharge depuis le serveur.
+  var CLE_REPARE = "carnet-reparation", repareIci = false;
+  function repare() {
+    if (lit(CLE_REPARE) === "0912") return Promise.resolve();
+    return caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf("carnet-") === 0; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { try { localStorage.removeItem(CLE_PRET); } catch (_) {} ecrit(CLE_REPARE, "0912"); repareIci = true; }).catch(function () {});
+  }
+
   function verifie() {
-    return fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
+    return repare().then(function () { return fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
       if (!m || !m.version || !m.fichiers || !m.fichiers.length) return;
       var nom = "carnet-" + m.version;
       return caches.keys().then(function (ks) {
@@ -145,10 +155,10 @@
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }).then(function () {
           // Fin : bouton pour passer à la suite (Sami, 08/12 : « un bouton fini où tu dois appuyer pour passer à la suite »)
-          return pret(premier);
+          return pret(premier && !repareIci); // après la réparation : redémarrage sur les fichiers neufs
         });
       });
-    }).catch(function () {
+    }); }).catch(function () {
       // pas de réseau ou téléchargement raté : l'app continue avec ce qu'elle a, on réessaiera à la prochaine ouverture
       ferme();
     });
