@@ -114,6 +114,15 @@ h2{font-size:46px !important}
 .video-temoin:hover{border-color:rgba(235,212,154,.5);box-shadow:0 0 34px rgba(235,212,154,.18)}
 .video-temoin:hover .lecture{transform:scale(1.1);box-shadow:0 0 0 8px rgba(247,233,184,.16),0 0 36px rgba(235,212,154,.7)}
 .temoin{flex:0 0 220px}
+.titre-aa{margin:64px 0 24px;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:40px;letter-spacing:1px;color:#FFFFFF}
+.grille-aa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.aa{margin:0}
+.aa-photo{display:block;width:100%;padding:0;border:0;background:#1C1C20;border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .35s ease,box-shadow .35s ease}
+.aa-photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.aa-photo:hover{transform:scale(1.03);box-shadow:0 0 34px rgba(235,212,154,.28)}
+.aa figcaption{margin-top:10px;color:#BDBDBD;font-size:14px}
+.aa figcaption b{color:#FFFFFF}
+@media (max-width:900px){.grille-aa{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 .btn-oummah{background:#F7E9B8;cursor:pointer;transition:background .35s ease,box-shadow .35s ease,transform .1s}
 .boite-mail:hover .btn-oummah,.boite-mail:focus-within .btn-oummah,.btn-oummah:hover{background:#EBD49A;box-shadow:0 0 22px rgba(235,212,154,.9)}
 .btn-oummah:active{background:#EBD49A;box-shadow:0 0 22px rgba(235,212,154,.9);transform:scale(.98)}
@@ -130,6 +139,8 @@ h2{font-size:46px !important}
 .boite-video{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
 .boite-video[hidden]{display:none}
 .boite-video .cadre{height:min(86vh,calc((100vw - 40px) * 16 / 9));aspect-ratio:9/16;border-radius:14px;overflow:hidden;box-shadow:0 0 60px rgba(235,212,154,.25)}
+.boite-video .cadre.photo{height:auto;aspect-ratio:auto;width:min(900px,100%)}
+.boite-video .cadre.photo img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain}
 .boite-video iframe{width:100%;height:100%;border:0;display:block}
 .boite-video .fermer{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333336;background:#0B0B0C;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
 </style>
@@ -282,6 +293,13 @@ h2{font-size:46px !important}
 </div>
 </div>
 </div>
+<h3 class="titre-aa">LEURS TRANSFORMATIONS</h3>
+<div class="grille-aa">
+<figure class="aa"><button type="button" class="aa-photo" aria-label="Agrandir l'avant / après de Salim"><img src="img/aa1.webp" alt="Avant / après de Salim : 1 mois" loading="lazy"></button><figcaption><b>Salim - Lyon</b> · 1 mois</figcaption></figure>
+<figure class="aa"><button type="button" class="aa-photo" aria-label="Agrandir l'avant / après de Djibril"><img src="img/aa2.webp" alt="Avant / après de Djibril : −25 kg" loading="lazy"></button><figcaption><b>Djibril - Paris</b> · −25 kg</figcaption></figure>
+<figure class="aa"><button type="button" class="aa-photo" aria-label="Agrandir l'avant / après de Zakaria"><img src="img/aa3.webp" alt="Avant / après de Zakaria : −32 kg" loading="lazy"></button><figcaption><b>Zakaria - Paris</b> · −32 kg</figcaption></figure>
+<figure class="aa"><button type="button" class="aa-photo" aria-label="Agrandir l'avant / après de Mehdi"><img src="img/aa4.webp" alt="Avant / après de Mehdi : −22 kg" loading="lazy"></button><figcaption><b>Mehdi - Casablanca</b> · −22 kg</figcaption></figure>
+</div>
 </div>
 </section>
 
@@ -299,9 +317,11 @@ h2{font-size:46px !important}
 <div class="boite-video" id="boite-video" hidden><button type="button" class="fermer" aria-label="Fermer la vidéo">×</button><div class="cadre"></div></div>
 <script>
 (function(){var bx=document.getElementById('boite-video'),cd=bx.querySelector('.cadre');
-function ouvrir(id){cd.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="Témoignage vidéo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';bx.hidden=false;document.body.style.overflow='hidden';}
+function photo(src,alt){cd.className='cadre photo';cd.innerHTML='<img src="'+src+'" alt="'+alt+'">';bx.hidden=false;document.body.style.overflow='hidden';}
+function ouvrir(id){cd.className='cadre';cd.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="Témoignage vidéo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';bx.hidden=false;document.body.style.overflow='hidden';}
 function fermer(){cd.innerHTML='';bx.hidden=true;document.body.style.overflow='';}
 document.addEventListener('click',function(e){var b=e.target.closest('.yt');if(b){ouvrir(b.dataset.id);return;}
+var a=e.target.closest('.aa-photo');if(a){var im=a.querySelector('img');photo(im.src,im.alt);return;}
 if(!bx.hidden&&(e.target===bx||e.target.closest('.fermer')))fermer();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)fermer();});})();
 </script>
