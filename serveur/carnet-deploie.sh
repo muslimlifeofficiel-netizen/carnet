@@ -18,6 +18,27 @@ done
 H=$(git -C "$D" rev-parse --short HEAD)
 if [ "$REDEMARRE" = 1 ]; then systemctl restart carnet && logger -t carnet-deploie "Carnet mis à jour et redémarré ($H)"
 elif [ "$PUBLIC" = 1 ]; then logger -t carnet-deploie "Pages du Carnet mises à jour sans redémarrage ($H)"; fi
+# Copie chiffrée de la sauvegarde de la nuit, pour le PC de Sami (09/12/2026, règle 3-2-1).
+# Chiffrée avec la clé publique de Sami (serveur/sauvegarde-cle.pub) : seule sa clé privée l'ouvre.
+CLE="$D/serveur/sauvegarde-cle.pub"; S=/opt/carnet/sauvegarde-chiffree
+if [ -s "$CLE" ]; then
+  if ! command -v age >/dev/null; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq age >/dev/null 2>&1 || {
+      T=$(mktemp -d); curl -fsSL https://github.com/FiloSottile/age/releases/download/v1.2.1/age-v1.2.1-linux-amd64.tar.gz | tar -xz -C "$T" \
+        && install -m 755 "$T/age/age" /usr/local/bin/age; rm -rf "$T"; }
+  fi
+  B=$(ls -t /opt/carnet/pb_data/backups/@auto*.zip 2>/dev/null | head -1 || true)
+  if [ -n "$B" ] && command -v age >/dev/null; then
+    install -d -m 750 -o carnet -g carnet "$S"
+    if [ ! -f "$S/source.txt" ] || [ "$(cat "$S/source.txt")" != "$(basename "$B")" ] || ! cmp -s "$CLE" "$S/cle.pub"; then
+      if age -R "$CLE" -o "$S/.tmp.age" "$B"; then
+        mv -f "$S/.tmp.age" "$S/derniere.zip.age"; basename "$B" > "$S/source.txt"; cp "$CLE" "$S/cle.pub"
+        date -u -r "$B" +%Y-%m-%d_%H%M > "$S/date.txt"; chown carnet:carnet "$S"/*
+        logger -t carnet-deploie "Sauvegarde chiffrée prête ($(basename "$B"))"
+      fi
+    fi
+  fi
+fi
 # mise à jour de ce script lui-même
 if ! cmp -s "$D/serveur/carnet-deploie.sh" /usr/local/sbin/carnet-deploie; then
   install -m 750 "$D/serveur/carnet-deploie.sh" /usr/local/sbin/carnet-deploie
