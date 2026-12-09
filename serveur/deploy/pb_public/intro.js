@@ -36,12 +36,13 @@
   /* ---------- Connexion : mot de passe, ou code par e-mail (première fois et oubli) ---------- */
   // Sami, 08/12 : « un nouveau code pour la première fois, mais ensuite on passe par mot de passe »
   function ecranConnexion(fini) {
-    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>Connexion</h2><p class="gris" id="pCo">Ton e-mail et ton mot de passe.</p>'
+    var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2 id="tCo">Connexion</h2><p class="gris" id="pCo">Ton e-mail et ton mot de passe.</p>'
       + '<label class="t">Ton e-mail</label><input id="iMail" type="email" autocomplete="username email">'
       + '<div id="zMdp"><label class="t">Ton mot de passe</label><input id="iMdp" type="password" autocomplete="current-password"></div>'
       + '<div id="zCode" hidden><label class="t">Le code reçu</label><input id="iCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>'
       + '<button id="bCo">Me connecter</button><div class="etat" id="eCo"></div>'
-      + '<div id="zLien" class="renvoi"><button type="button" id="bVersCode" class="lien">Première connexion ou mot de passe oublié : recevoir un code</button></div>'
+      + '<div id="zLien" class="renvoi"><button type="button" id="bVersCode" class="lien">Mot de passe oublié ?</button><button type="button" id="bCreer" class="lien">Créer mon compte</button></div>'
+      + '<div id="zDeja" class="renvoi" hidden><button type="button" id="bDeja" class="lien">J\'ai déjà un compte</button></div>'
       + '<div id="zRenvoi" class="renvoi" hidden><button type="button" id="bRenvoi" class="lien">Renvoyer le code</button><button type="button" id="bAutre" class="lien">Revenir au mot de passe</button></div></div>');
     document.body.appendChild(e);
     var mode = "mdp", otp = null, attente = null;
@@ -54,15 +55,17 @@
         clearInterval(attente); $("bRenvoi").disabled = false; $("bRenvoi").textContent = "Renvoyer le code";
       }, 1000);
     }
-    function versCode() {
-      mode = "code"; otp = null; $("zMdp").hidden = true; $("zLien").hidden = true; $("iMdp").value = "";
+    // Ouverture sur « Créer mon compte », « J'ai déjà un compte » en dessous (Sami, 09/12)
+    function versCode(oubli) {
+      mode = "code"; otp = null; $("zMdp").hidden = true; $("zLien").hidden = true; $("zDeja").hidden = false; $("iMdp").value = "";
+      $("tCo").textContent = oubli === true ? "Mot de passe oublié" : "Créer mon compte";
       $("pCo").innerHTML = "Entre l'e-mail que tu as donné à ton coach.<br>Tu reçois un code à 6 chiffres, puis tu choisis ton mot de passe.";
       $("bCo").textContent = "Recevoir mon code"; $("eCo").textContent = ""; $("iMail").focus();
     }
     function versMdp() {
       mode = "mdp"; otp = null; clearInterval(attente); $("iMail").disabled = false;
-      $("zCode").hidden = true; $("zRenvoi").hidden = true; $("iCode").value = ""; $("zMdp").hidden = false; $("zLien").hidden = false;
-      $("pCo").textContent = "Ton e-mail et ton mot de passe."; $("bCo").textContent = "Me connecter"; $("eCo").textContent = "";
+      $("zCode").hidden = true; $("zRenvoi").hidden = true; $("iCode").value = ""; $("zMdp").hidden = false; $("zLien").hidden = false; $("zDeja").hidden = true;
+      $("tCo").textContent = "Connexion"; $("pCo").textContent = "Ton e-mail et ton mot de passe."; $("bCo").textContent = "Me connecter"; $("eCo").textContent = "";
     }
     function envoyer() {
       var C = window.__connexionML;
@@ -82,19 +85,24 @@
         var m = $("iMail").value.trim(), p = $("iMdp").value;
         if (!m || !p) { $("eCo").textContent = "Remplis ton e-mail et ton mot de passe."; return; }
         $("eCo").textContent = "Connexion…";
-        return C.connexionMdp(m, p).then(function () { location.reload(); }, function (er) {
+        return C.connexionMdp(m, p).then(function () { ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "compte existant" }); location.reload(); }, function (er) {
           $("eCo").textContent = er && er.code === "resource_exhausted" ? er.message
-            : "E-mail ou mot de passe faux. Première connexion ou oubli : reçois un code.";
+            : "E-mail ou mot de passe faux. Mot de passe oublié : reçois un code.";
         });
       }
       if (!otp) return envoyer();
       C.validerCode(otp, $("iCode").value.trim()).then(function (u) {
         // après un code : l'élève choisit son mot de passe (première fois ou oubli)
+        // un compte qui avait déjà un mot de passe (oubli) n'est pas nouveau : pas de visite (Sami, 09/12 : « la visite, que pour les nouveaux »)
+        if (u && u.mdp) ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "compte existant" });
         e.remove(); ecranMdp(!(u && u.mdp), function () { location.reload(); });
       }, function () { $("eCo").textContent = "Code faux ou expiré."; });
     };
     $("iMdp").onkeydown = function (ev) { if (ev.key === "Enter") $("bCo").click(); };
-    $("bVersCode").onclick = versCode;
+    $("bVersCode").onclick = function () { versCode(true); };
+    $("bCreer").onclick = function () { versCode(false); };
+    $("bDeja").onclick = versMdp;
+    versCode(false); // on arrive sur « Créer mon compte »
     $("bRenvoi").onclick = function () { $("iCode").value = ""; envoyer(); };
     $("bAutre").onclick = versMdp;
   }
