@@ -236,14 +236,14 @@
   function etapesVisite(genre) {
     var soeur = genre === "soeur";
     return [
-      { q: ".couv", t: "Ta couverture", p: "Ton pseudo, ton rang, tes points. Tu entres au classement à ton premier pointage." },
-      { q: ".action", t: "Ton pointage", p: "Chaque jour : santé, sport, nutrition. Bien, moyen ou mauvais. 30 secondes, le jour même." },
-      { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: soeur ? "Ton poids, tes réponses. En l'enregistrant, ta fiche part à ton coach." : "Ton poids, tes 4 photos, tes réponses. En l'enregistrant, ta fiche part à ton coach." },
-      { q: "#btnCoaching", t: "Ton coaching", p: "Dépose ton PDF chaque mois. Le Carnet en tire ton objectif, tes calories et ton planning." },
-      { q: "#iaCarte", t: "Ton résumé du jour", p: "Dès que tu pointes, ton résumé et un conseil pour demain. Il est affiné chaque nuit." },
-      { q: ".menu", t: "Tes outils", p: "Ton carnet de sport, ton compteur de calories, ta progression, tes hauts faits, ton parcours et ton historique." },
-      { q: "#menuBtn", t: "Ton menu", p: "Ton profil, le classement, et les paramètres : notifications, IA, mot de passe." },
-      { q: ".action", t: "À toi", p: "Commence par ton premier pointage.", fin: true }
+      { q: ".couv", t: "Ton dashboard", p: "Tu trouveras ton pseudo, ton rang, tes points et tes infos, comme ta place au classement." },
+      { q: ".action", t: "Ton pointage", p: "Chaque jour, tu pointes ta journée en 30 secondes. Plus tu es assidu, plus tu gagnes de points." },
+      { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: "Tu fais le point sur ta semaine. Les infos sont envoyées à ton coach automatiquement." },
+      { q: "#btnCoaching", t: "Ton coaching", p: "Installe ton coaching du mois. Le Carnet le lit, en tire les informations et te guide à travers lui." },
+      { q: "#iaCarte", t: "Ton résumé du jour", p: "Les points forts et les points faibles du moment, avec les conseils de l'IA." },
+      { q: ".menu", t: "Tes outils", p: "Ton carnet de sport, ton compteur de calories et tout le reste." },
+      { q: "#menuBtn", t: "Ton menu", p: "Ton profil, le classement et les paramètres." },
+      { q: ".action", t: "À toi", p: "Commence par ton premier pointage !", fin: true }
     ];
   }
   function tutoriel(fini, etapes) {
