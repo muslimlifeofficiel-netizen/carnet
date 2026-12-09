@@ -580,6 +580,14 @@
     var ae = document.activeElement;
     if (b && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest(".kcFond, .kcVue")) e.preventDefault();
   }, true);
+  // filet : si le clavier qui se ferme fait perdre le clic (écran qui bouge sous le doigt), on rejoue le clic sur le bouton appuyé
+  var appui = null;
+  document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(".kcFond button"); appui = b ? { b: b, t: Date.now(), clic: false } : null; }, true);
+  document.addEventListener("click", function (e) { if (appui && e.target.closest && e.target.closest("button") === appui.b) appui.clic = true; }, true);
+  document.addEventListener("pointerup", function (e) {
+    var a = appui; if (!a || Date.now() - a.t > 800) return;
+    setTimeout(function () { if (appui === a && !a.clic && a.b.isConnected && !a.b.disabled) { a.clic = true; a.b.click(); } }, 450);
+  }, true);
   window.__caloriesML = { ouvrir: ouvrir, totalJour: function () { return doc ? totaux(doc.items) : null; } };
 
   function brancher() {
