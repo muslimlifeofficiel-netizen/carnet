@@ -20,7 +20,13 @@
   function semaine(){ try { return window.__bilanSemML ? window.__bilanSemML() : null; } catch(e){ return null; } }
 
   /* ───── frère ou sœur (gardé sur le téléphone et dans le profil) ───── */
-  function genre(){ return lireLS(CLE_GENRE); }
+  // Le bilan reprend le choix fait à l'inscription (« Faisons connaissance ») ; il reste modifiable ici (veille 09/12)
+  function genre(){
+    var g = lireLS(CLE_GENRE); if (g) return g;
+    try { var p = JSON.parse(localStorage.getItem("carnet_profil") || "null"); if (p && (p.genre === "frere" || p.genre === "soeur")) return p.genre; } catch (e) {}
+    try { var m = window.__connexionML && window.__connexionML.moi && window.__connexionML.moi(); if (m && (m.genre === "frere" || m.genre === "soeur")) return m.genre; } catch (e) {}
+    return null;
+  }
   function poserGenre(g){
     ecrireLS(CLE_GENRE, g);
     try {

@@ -210,6 +210,7 @@
       $("bIns").disabled = true; $("bIns").textContent = "Enregistrement…";
       var p = { pseudo: r.pseudo.trim().slice(0, PSEUDO_MAX), genre: r.genre, naissance: r.naissance };
       ecrire("carnet_profil", p);
+      var fini0 = fini; fini = function (x) { try { window.__pseudoML && window.__pseudoML(x && x.pseudo); } catch (_) {} fini0(x); };
       var C = window.__connexionML;
       if (!(SERVEUR_ACTIF && C && C.connecte() && window.claude)) { e.remove(); fini(p); return; }
       var uid = C.moi().id, avatar = null;

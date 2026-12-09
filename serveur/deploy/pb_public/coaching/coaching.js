@@ -254,7 +254,7 @@
       var pdf=await ouvrePdf(new Uint8Array(await fichier.arrayBuffer()));
       var texte=await lireTexte(pdf,function(){});
       m.pages=pdf.numPages;m.caracteres=texte.length;m.lecture_ms=Math.round(performance.now()-t);
-      if(!sample)throw new Error("L’IA n’est pas disponible : ouvre le Carnet dans claude.ai, connecté.");
+      if(!sample)throw new Error("L’IA n’est pas disponible pour l’instant : vérifie ta connexion et réessaie.");
       t=performance.now();
       var utile=texteUtile(texte);m.caracteres_ia=utile.length;var base="TEXTE DU PDF :\n"+utile+"\n\n";
       // lecture par le code (Sami, 02/12) : tout ce qui a un format fixe, sans IA ; l'IA n'écrit que les phrases du résumé

@@ -94,6 +94,7 @@
   function lieu(n){ return n === 1 ? "1re" : n+"e"; }
   function majSous(L, monId){
     var me = L.filter(function(x){ return x.id === monId; })[0];
+    if (me && !me.total) me = null; // 0 point : « Pointe ta première journée pour entrer dans le classement », pas de « #1 » (veille 09/12)
     window.__placeML = me ? {place: me.place, n: L.length} : null;
     var s = document.querySelector(".clTuile .s");
     if (s) s.textContent = me ? "#"+me.place+" sur "+L.length : "Ta place";

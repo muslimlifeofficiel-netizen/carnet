@@ -180,7 +180,7 @@ function charger(){
       else if(x.type==="sportencours"&&x.live){try{brouillon=JSON.parse(x.live)}catch(e){}}});
     if(!S.live){var loc=lireLocal();S.live=loc||brouillon||null}
     S.charge=true;S.erreur="";
-  }).catch(function(e){S.charge=true;S.erreur=(e&&e.message==="hors")?"Carnet hors ligne : ouvre-le dans claude.ai, connecté, pour enregistrer tes séances.":"Lecture impossible. Recharge la page."})}
+  }).catch(function(e){S.charge=true;S.erreur=(e&&e.message==="hors")?"Carnet hors ligne : reconnecte-toi à internet pour enregistrer tes séances.":"Lecture impossible. Recharge la page."})}
 function sauver(id,doc){if(!col)return Promise.reject(new Error("hors ligne"));return col().doc(id).set(doc)}
 function effacer(id){if(!col)return Promise.reject(new Error("hors ligne"));return col().doc(id).delete()}
 function sauverPrefs(){var d=Object.assign({},S.prefs,{type:"sportpref",maj:new Date().toISOString()});delete d.id;return sauver("sport-prefs",d).catch(function(){})}
@@ -271,7 +271,7 @@ function importCoach(forcer){
   if(!forcer&&(S.prefs.coachFait||{})[cle])return;
   var plan=planningDe(co);if(!plan.seances.length)return;
   var parCode=null;try{parCode=seancesParCode(co,plan)}catch(_){parCode=null}
-  if(!parCode&&!sample){S.coachEtat="L'IA n'est pas disponible ici : ouvre le Carnet dans claude.ai pour lire ton programme.";rendre();return}
+  if(!parCode&&!sample){S.coachEtat="L'IA n'est pas disponible pour l'instant : vérifie ta connexion et réessaie.";rendre();return}
   coachEnVol=true;S.coachEtat="lecture";rendre();
   var noms=plan.seances.map(function(x){return x.nom}),texte="";
   var lireTexte=parCode?null:(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
