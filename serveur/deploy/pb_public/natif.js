@@ -112,3 +112,16 @@
     return {poids:kg, gras:(kg-ffm)/kg*100, maigre:ffm, eau:0.73*ffm/kg*100, muscle:smm, bmr:10*kg + 6.25*p.cm - 5*p.age + (p.femme ? -161 : 5), imc:kg/Math.pow(p.cm/100, 2)};
   };
 })();
+
+/* Bouton « retour » du téléphone (Sami, 09/12/2026 : « quand je fais retour, ça sort de l'app, ça devrait faire un retour »).
+   L'app Android appelle __retourML() : on ferme d'abord la fenêtre ouverte (feuille, menu, carte), sinon on revient au tableau de bord.
+   Renvoie true si quelque chose a été fermé ; false si on est déjà sur le tableau de bord (l'app se met alors en arrière-plan). */
+(function () {
+  function visible(e) { return !!(e && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"); }
+  function dernier(sel) { var l = [].slice.call(document.querySelectorAll(sel)).filter(visible); return l[l.length - 1] || null; }
+  window.__retourML = function () {
+    var groupes = ["[data-ferme], .cX, .cxX, .dbFerme, .invX", ".mcRet", ".mcX", ".retour"]; // dans le menu : sous-page puis menu
+    for (var i = 0; i < groupes.length; i++) { var b = dernier(groupes[i]); if (b) { b.click(); return true; } }
+    return false;
+  };
+})();

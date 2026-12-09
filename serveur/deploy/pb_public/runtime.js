@@ -243,12 +243,19 @@
     var a = el.getAttribute && el.getAttribute("src");
     if (a && a.indexOf("/_blob/") === 0) { el.removeAttribute("src"); urlFichier(a.slice(7).split("?")[0]).then(function (u) { el.setAttribute("src", u); }, function () {}); }
   }
-  new MutationObserver(function (ms) {
+  var OBS = { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] };
+  var obsBlob = new MutationObserver(function (ms) {
     ms.forEach(function (m) {
       if (m.type === "attributes") corrige(m.target);
       (m.addedNodes || []).forEach(function (n) { if (n.nodeType === 1) { corrige(n); n.querySelectorAll && n.querySelectorAll("[src^='/_blob/']").forEach(corrige); } });
     });
-  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+  });
+  obsBlob.observe(document.documentElement, OBS);
+  // Les étendards du classement sont dans des « shadow DOM » que l'observateur ne voyait pas : photos de profil absentes (Sami, 09/12).
+  try {
+    var attache = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (o) { var sr = attache.call(this, o); try { obsBlob.observe(sr, OBS); } catch (_) {} return sr; };
+  } catch (_) {}
 
   /* ---------- sample (IA) : seulement lecture du coaching et import des séances, 1 fois par mois ---------- */
   function sample(input, opts) {

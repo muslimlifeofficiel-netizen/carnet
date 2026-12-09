@@ -215,7 +215,7 @@
       if (!(SERVEUR_ACTIF && C && C.connecte() && window.claude)) { e.remove(); fini(p); return; }
       var uid = C.moi().id, avatar = null;
       C.profil({ pseudo: p.pseudo, genre: p.genre, naissance: p.naissance + " 00:00:00.000Z" })
-        .then(function () { return r.photo ? claude.use("assets").then(function (a) { return a.upload(new File([r.photo], "avatar.jpg", { type: "image/jpeg" })); }).then(function (x) { avatar = x && (x.id || x.url); }, function () {}) : null; })
+        .then(function () { return r.photo ? claude.use("assets").then(function (a) { return a.upload(new File([r.photo], "avatar.jpg", { type: "image/jpeg" }), { public: true }) /* photo de profil visible au classement (09/12) */; }).then(function (x) { avatar = x && (x.id || x.url); }, function () {}) : null; })
         .then(function () { return claude.use("db"); })
         .then(function (db) {
           var prof = { type: "profil", pseudo: p.pseudo, genre: p.genre, maj: new Date().toISOString() };

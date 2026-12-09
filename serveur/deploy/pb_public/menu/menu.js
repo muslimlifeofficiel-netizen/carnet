@@ -181,7 +181,7 @@
         bt.disabled = true; et.textContent = "Enregistrement…";
         var avatar = null;
         c.profil({ pseudo: ps, naissance: na + " 00:00:00.000Z" })
-          .then(function () { return nouvellePhoto ? claude.use("assets").then(function (a) { return a.upload(new File([nouvellePhoto], "avatar.jpg", { type: "image/jpeg" })); }).then(function (x) { avatar = x && (x.id || x.url); }) : null; })
+          .then(function () { return nouvellePhoto ? claude.use("assets").then(function (a) { return a.upload(new File([nouvellePhoto], "avatar.jpg", { type: "image/jpeg" }), { public: true }) /* photo de profil visible au classement (09/12) */; }).then(function (x) { avatar = x && (x.id || x.url); }) : null; })
           .then(function () { return Promise.all([lireDoc(base, "profil"), lireDoc(base, "corps-profil")]); })
           .then(function (r2) {
             var p = Object.assign({}, r2[0], { type: "profil", pseudo: ps, description: de, maj: new Date().toISOString() }); if (avatar) p.avatar = avatar;

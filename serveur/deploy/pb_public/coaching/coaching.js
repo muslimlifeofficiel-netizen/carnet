@@ -450,7 +450,7 @@
       try{
         var b=await recadrer(f);rond.innerHTML='<img src="'+URL.createObjectURL(b)+'" alt="">';
         await capacites();if(!assets)throw new Error("envoi d’image indisponible");
-        var r=await assets.upload(new File([b],"avatar.jpg",{type:"image/jpeg"}));
+        var r=await assets.upload(new File([b],"avatar.jpg",{type:"image/jpeg"}),{public:true});
         var sid=srcExistant||null;
         if(!sid){try{var o=await reduit(f);sid=(await assets.upload(new File([o],"avatar_source.jpg",{type:"image/jpeg"}))).id}catch(_){sid=null}}
         window.__avatarML=r.id;window.__avatarSrcML=sid;var p=window.__profilML||{};p.avatar=r.id;if(sid)p.avatarSrc=sid;window.__profilML=p;

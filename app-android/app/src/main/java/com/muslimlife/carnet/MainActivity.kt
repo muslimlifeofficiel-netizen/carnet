@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.7")
+            .put("app", "Carnet Android").put("version", "0.8")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -266,7 +266,13 @@ class MainActivity : ComponentActivity() {
     }
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
     @Deprecated("Retour arrière dans la page")
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+    // Retour du téléphone : ferme la fenêtre ouverte ou revient au tableau de bord ; sur le tableau de bord, l'app passe en arrière-plan (09/12/2026)
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        web.evaluateJavascript("(window.__retourML && window.__retourML()) ? 'oui' : 'non'") { r ->
+            if (r != "\"oui\"") { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
+        }
+    }
     override fun onDestroy() { ble.deconnecter(); super.onDestroy() }
 }
 
