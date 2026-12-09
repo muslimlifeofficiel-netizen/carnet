@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.8")
+            .put("app", "Carnet Android").put("version", "0.9")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -218,8 +218,11 @@ class MainActivity : ComponentActivity() {
     private val demandeNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     @SuppressLint("SetJavaScriptEnabled")
+    override fun onResume() { super.onResume(); MiseAJour.reprendre(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        MiseAJour.verifier(this) // nouvelle version de l'app ? (09/12/2026)
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#0B0B0A"))
             settings.javaScriptEnabled = true

@@ -9,8 +9,8 @@ android {
         applicationId = "com.muslimlife.carnet"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8"
+        versionCode = 9
+        versionName = "0.9"
     }
     // Clé de signature fixe (09/12/2026) : chaque nouvelle APK s'installe par-dessus l'ancienne, sans désinstaller.
     // La clé vit dans les secrets GitHub (CARNET_CLE_*), jamais dans le dépôt. Sans elle : clé de débogage, comme avant.
