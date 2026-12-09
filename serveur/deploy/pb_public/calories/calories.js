@@ -47,7 +47,9 @@
     uid = e.userId;
     return claude.use("db").then(function (d) { db = d; if (!db) throw new Error("Carnet non connecté."); });
   }
-  function lireDoc(id) { return coll().doc(id).get().then(function (s) { return s && s.exists ? (s.data() || null) : null; }).catch(function () { return null; }); }
+  // copie : la base renvoie des données gelées (runtime.js), on ne pourrait pas y ajouter un aliment
+  function copie(o) { return o == null ? null : JSON.parse(JSON.stringify(o)); }
+  function lireDoc(id) { return coll().doc(id).get().then(function (s) { return s && s.exists ? copie(s.data()) : null; }).catch(function () { return null; }); }
   function chargeJour(k) {
     jour = k;
     return connecte().then(function () { return Promise.all([lireDoc("repas-" + k), prefs.charge ? prefs : lireDoc("calprefs"), lireDoc("corps-" + k)]); })
@@ -67,7 +69,7 @@
   function chargeTous() {
     return connecte().then(function () { return coll().get(); }).then(function (snap) {
       var arr = (snap && snap.docs) ? snap.docs : (Array.isArray(snap) ? snap : []); tous = {};
-      arr.forEach(function (x) { var d = x.data ? x.data() : x; if (d && d.type === "repas" && d.date) tous[d.date] = d; });
+      arr.forEach(function (x) { var d = copie(x.data ? x.data() : x); if (d && d.type === "repas" && d.date) tous[d.date] = d; });
       if (doc) tous[doc.date] = doc; return tous;
     });
   }
