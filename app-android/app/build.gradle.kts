@@ -12,6 +12,18 @@ android {
         versionCode = 8
         versionName = "0.8"
     }
+    // Clé de signature fixe (09/12/2026) : chaque nouvelle APK s'installe par-dessus l'ancienne, sans désinstaller.
+    // La clé vit dans les secrets GitHub (CARNET_CLE_*), jamais dans le dépôt. Sans elle : clé de débogage, comme avant.
+    val fichierCle = System.getenv("CARNET_CLE_FICHIER")
+    signingConfigs {
+        if (fichierCle != null && file(fichierCle).exists()) create("ml") {
+            storeFile = file(fichierCle)
+            storePassword = System.getenv("CARNET_CLE_MDP")
+            keyAlias = System.getenv("CARNET_CLE_ALIAS")
+            keyPassword = System.getenv("CARNET_CLE_MDP")
+        }
+    }
+    buildTypes { getByName("debug") { signingConfigs.findByName("ml")?.let { signingConfig = it } } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
