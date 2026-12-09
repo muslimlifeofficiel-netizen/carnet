@@ -51,7 +51,9 @@
   function chargeJour(k) {
     jour = k;
     return connecte().then(function () { return Promise.all([lireDoc("repas-" + k), prefs.charge ? prefs : lireDoc("calprefs"), lireDoc("corps-" + k)]); })
-      .then(function (r) { if (jour !== k) return; doc = r[0] || { type: "repas", date: k, items: [] }; if (!doc.items) doc.items = []; corps = r[2];
+      .then(function (r) { if (jour !== k) return;
+        if (doc && doc.date === k && doc.maj && !(r[0] && r[0].maj && r[0].maj >= doc.maj)) { corps = r[2]; prefs.charge = true; return; } // ajout local plus récent : on le garde
+        doc = r[0] || { type: "repas", date: k, items: [] }; if (!doc.items) doc.items = []; corps = r[2];
         if (r[1] && !prefs.charge) { prefs = r[1]; prefs.recents = prefs.recents || []; } prefs.charge = true; });
   }
   function garde() {
@@ -221,6 +223,7 @@
 
   // ───── feuilles (bas de l'écran) ─────
   function feuille(html, cls) {
+    var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) ae.blur(); // le clavier se ferme maintenant, pas au premier appui dans la nouvelle feuille
     var f = document.createElement("div"); f.className = "kcFond";
     f.innerHTML = '<div class="kcF ' + (cls || "") + '" role="dialog"><span class="kcPoig"></span>' + html + '</div>';
     document.body.appendChild(f); requestAnimationFrame(function () { f.classList.add("on"); });
@@ -328,7 +331,7 @@
     function choix() { return unite === "g" ? [50, 100, 150, 200] : unite === "portion" ? [0.5, 1, 1.5, 2] : []; }
     var f = feuille('<div class="kcFh">' + vignette(a) + '<b>' + esc(a.nom) + '</b><button type="button" data-ferme aria-label="Fermer">×</button></div>' +
       
-      '<div class="kcQ"><button type="button" data-moins aria-label="Moins">−</button><input type="number" inputmode="decimal" min="0" step="any" data-qte value="' + qte + '"><button type="button" data-plus aria-label="Plus">+</button>' +
+      '<div class="kcQ"><button type="button" data-moins aria-label="Moins">−</button><input type="text" inputmode="decimal" autocomplete="off" data-qte value="' + qte + '"><button type="button" data-plus aria-label="Plus">+</button>' +
       (a.src === "rapide" ? '<span class="u">kcal</span>' : a.src === "recette" ? '<span class="u">portion(s)</span>' : !a.portion ? '<span class="u">grammes</span>' : "") + '</div>' +
       (a.portion && a.src !== "recette" && a.src !== "rapide" ? '<div class="kcSeg kcUn"><button type="button" data-u="g"' + (unite === "g" ? ' class="on"' : "") + '>grammes</button><button type="button" data-u="portion"' + (unite === "portion" ? ' class="on"' : "") + '>portion de ' + nb(a.portion) + ' g</button></div>' : "") +
       '<div class="kcVite" data-vites></div>' +
@@ -356,7 +359,7 @@
       if (e.target.closest("[data-moins]")) { inp.value = Math.max(0, r1(lit() - pas)); maj(); }
     });
     f.querySelector("[data-ok]").onclick = function () {
-      var q = lit(); if (!(q > 0)) { inp.focus(); return; }
+      var q = lit(); if (!(q > 0)) { dire("Indique une quantité."); inp.focus(); return; }
       ajoute(a, rp, q, unite, item); f.ferme(); if (parent) parent.ferme();
     };
     var sup = f.querySelector("[data-sup]");
@@ -374,7 +377,7 @@
       '<div class="kcTrois"><label class="kcLab"><span>Glucides (g)</span><input type="number" inputmode="decimal" data-g></label><label class="kcLab"><span>Lipides (g)</span><input type="number" inputmode="decimal" data-l></label><label class="kcLab"><span>Protéines (g)</span><input type="number" inputmode="decimal" data-p></label></div>' +
       '<button type="button" class="kcB" data-ok>Ajouter</button>');
     f.querySelector("[data-ok]").onclick = function () {
-      var k = parseFloat(f.querySelector("[data-k]").value); if (!(k > 0)) { f.querySelector("[data-k]").focus(); return; }
+      var k = parseFloat(String(f.querySelector("[data-k]").value).replace(",", ".")); if (!(k > 0)) { dire("Indique les calories."); f.querySelector("[data-k]").focus(); return; }
       var v = function (s) { var x = parseFloat(f.querySelector(s).value); return x >= 0 ? x : null; };
       ajoute({ src: "rapide", ref: null, nom: f.querySelector("[data-n]").value.trim() || "Ajout rapide", k: Math.round(k), p: v("[data-p]"), g: v("[data-g]"), l: v("[data-l]") }, repas, Math.round(k), "kcal");
       f.ferme(); if (parent) parent.ferme();
@@ -561,7 +564,7 @@
       if (e.target.closest("[data-eau]")) { if (!doc) return; if (eauZero) { eauZero = false; return; } doc.eau = (doc.eau || 0) + 250; garde(); rend(); dire("+250 ml · appui long : remise à zéro"); return; }
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Jour de jeûne : Sahour, Ftor et Collation." : "Repas habituels."); return; }
       var m = e.target.closest("[data-m]"); if (m) { if (doc) menuRepas(m.dataset.m); return; }
-      var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); return; }
+      var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); else { dire("Chargement de ta journée…"); chargeJour(jour).then(function () { rend(); if (doc) ouvrirAjout(a.dataset.r); }); } return; }
       var it = e.target.closest(".kcIt"); if (it && doc) { var x = doc.items.filter(function (i) { return i.id === it.dataset.id; })[0]; if (x) ouvrirFiche(Object.assign({ nom: x.nom, src: x.src, ref: x.ref, image: x.image }, x.base || { k: x.kcal, p: x.p, g: x.g, l: x.l }), x.repas, x); }
     });
     var eauLong = null, eauZero = false;
@@ -572,6 +575,11 @@
     chargeJour(cle(new Date())).then(rend).catch(function (e) { vue.querySelector(".kcC").innerHTML = '<p class="kcVide">' + esc(e.message) + '</p>'; });
   }
   function fermer() { if (!vue) return; var v = vue; vue = null; v.classList.remove("on"); document.documentElement.classList.remove("kcOuvert"); setTimeout(function () { v.remove(); }, 200); if (jour !== cle(new Date())) chargeJour(cle(new Date())).then(majTuile).catch(function () {}); }
+  document.addEventListener("mousedown", function (e) {
+    var b = e.target.closest && e.target.closest(".kcFond button, .kcVue button");
+    var ae = document.activeElement;
+    if (b && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest(".kcFond, .kcVue")) e.preventDefault();
+  }, true);
   window.__caloriesML = { ouvrir: ouvrir, totalJour: function () { return doc ? totaux(doc.items) : null; } };
 
   function brancher() {
