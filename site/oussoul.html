@@ -168,7 +168,7 @@ html{scroll-behavior:smooth}
 .boite-video .fermer{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333336;background:#0B0B0C;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
 </style>
 <style>
-.halo-ouss{background:radial-gradient(640px 420px at 12% 0%,rgba(72,112,24,.22),rgba(255,255,255,0) 72%),radial-gradient(560px 380px at 88% 10%,rgba(72,112,24,.14),rgba(255,255,255,0) 72%),radial-gradient(500px 300px at 50% 0%,rgba(150,190,90,.14),rgba(255,255,255,0) 72%),#FFFFFF}
+.halo-ouss{background:radial-gradient(ellipse 560px 460px at 2% 0%,rgba(72,112,24,.26) 0%,rgba(72,112,24,.10) 40%,rgba(72,112,24,0) 70%),radial-gradient(ellipse 420px 320px at 34% 0%,rgba(110,72,50,.26) 0%,rgba(110,72,50,.10) 40%,rgba(110,72,50,0) 70%),#FFFFFF}
 .hero-ouss{max-width:1120px;margin:0 auto;padding:72px 32px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
 .halo-ouss .sur-titre{color:#487018;margin:0}
 .titre-ouss{margin:10px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(64px,9vw,128px);line-height:.9;letter-spacing:2px}
@@ -182,9 +182,9 @@ html{scroll-behavior:smooth}
 .achat .btn-produit{display:inline-block}
 .garantie-mini{margin:14px 0 0;font-size:14px;color:#666666}
 .garantie-mini::before{content:"✓ ";color:#487018;font-weight:700}
-.visuel-ouss{aspect-ratio:1/1;border-radius:24px;background:#FFFFFF;box-shadow:0 0 80px rgba(72,112,24,.18),0 30px 60px rgba(0,0,0,.06);overflow:hidden;transition:transform .5s ease,box-shadow .5s ease}
-.visuel-ouss:hover{transform:translateY(-6px);box-shadow:0 0 100px rgba(72,112,24,.3),0 30px 60px rgba(0,0,0,.08)}
-.visuel-ouss img{width:100%;height:100%;object-fit:contain;display:block}
+.visuel-ouss{aspect-ratio:1/1;background:#FFFFFF;transition:transform .5s ease}
+.visuel-ouss:hover{transform:translateY(-6px)}
+.visuel-ouss img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
 .bloc-ouss{overflow:hidden}
 .colonne{max-width:760px;margin:0 auto;padding:88px 32px}
 .large{max-width:1120px;margin:0 auto;padding:88px 32px}
@@ -220,7 +220,7 @@ html{scroll-behavior:smooth}
 .carte-garantie{margin-top:30px;display:flex;gap:22px;align-items:flex-start;background:#FFFFFF;border-radius:16px;padding:28px;box-shadow:0 0 50px rgba(72,112,24,.12)}
 .carte-garantie p{margin:0 0 8px;font-size:18px;line-height:1.55}
 .carte-garantie .condition{font-size:14px;color:#777777;margin-top:10px}
-.final-ouss{background:linear-gradient(120deg,#26400C 0%,#355412 45%,#487018 100%);color:#FFFFFF}
+.final-ouss{background:radial-gradient(600px 320px at 90% 110%,rgba(90,64,56,.55),rgba(0,0,0,0) 70%),linear-gradient(120deg,#26400C 0%,#355412 45%,#487018 100%);color:#FFFFFF}
 .achat-final{justify-content:center}
 .btn-final{display:inline-block;background:#FFFFFF;color:#355412;padding:17px 34px;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 0 24px rgba(255,255,255,.25);transition:transform .35s ease,box-shadow .35s ease}
 .btn-final:hover{transform:scale(1.06);box-shadow:0 0 40px rgba(255,255,255,.6);opacity:1}
@@ -378,7 +378,6 @@ html{scroll-behavior:smooth}
 <h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(44px, 7vw, 72px); line-height: 1">COMMENCE PAR LES FONDEMENTS</h2>
 <p style="margin: 16px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: #E6F0DA">Applique les leçons le plus vite possible. C'est là que tout commence.</p>
 <div class="achat achat-final p-ouss"><span class="prix" style="color: #FFFFFF">199&nbsp;€</span><a href="#" class="btn-final">Acheter maintenant</a></div>
-<p lang="ar" dir="rtl" style="margin: 22px 0 0; color: #CFE3B8; font-weight: 700; font-size: 20px">إن شاء الله</p>
 </div>
 </section>
 
