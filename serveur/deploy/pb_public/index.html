@@ -2880,6 +2880,8 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       rendTete(); rendSemaine(); rendPointage();
       rendVue();
       setTimeout(function(){ if(/^Journée enregistrée/.test($("etat").textContent)) $("etat").textContent=""; }, 3500);
+      // Journée pointée : retour au tableau de bord, avec ou sans passage de grade (Sami, 09/12 : bouton retour hors de l'écran après le pointage)
+      setTimeout(function(){ if (vue === "jour"){ aller("accueil"); try { window.scrollTo(0, 0); } catch(e){} } }, 1300);
     }).catch(function(){
       enCours = false; rendPointage();
       $("etat").textContent = "L'enregistrement n'est pas passé. Réessaie.";
