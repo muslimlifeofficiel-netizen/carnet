@@ -236,7 +236,7 @@
   function etapesVisite(genre) {
     var soeur = genre === "soeur";
     return [
-      { q: ".couv", t: "Ton dashboard", p: "Tu trouveras ton pseudo, ton rang, tes points et tes infos, comme ta place au classement." },
+      { q: ".couv", t: "Ton dashboard", p: "Tu trouveras ton pseudo, ton rang, tes points et tes infos." },
       { q: ".action", t: "Ton pointage", p: "Chaque jour, tu pointes ta journée en 30 secondes. Plus tu es assidu, plus tu gagnes de points." },
       { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: "Tu fais le point sur ta semaine. Les infos sont envoyées à ton coach automatiquement." },
       { q: "#btnCoaching", t: "Ton coaching", p: "Installe ton coaching du mois. Le Carnet le lit, en tire les informations et te guide à travers lui." },
