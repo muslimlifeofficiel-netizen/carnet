@@ -318,6 +318,7 @@
   }
   function poserGenreBloc(){
     var vue = $("vueBilan"); if (!vue || $("genreBilan")) return;
+    if (genre()) { majGenre(); return; } // choisi à l'inscription : plus demandé dans le bilan (Sami, 09/12) ; reste seulement si inconnu
     blocGenre = document.createElement("section"); blocGenre.className = "carte"; blocGenre.id = "genreBilan";
     blocGenre.innerHTML = '<h2>Je suis</h2><div class="ouinon genreBtns">'+
       '<button type="button" data-g="frere" aria-pressed="false">Un frère</button>'+

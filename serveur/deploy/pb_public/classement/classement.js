@@ -187,7 +187,7 @@
       v.querySelector(".clSous").textContent = (m.d.genre === "soeur" ? "Les sœurs" : "Les frères")+" · "+L.length+(L.length > 1 ? " élèves" : " élève");
       var box = v.querySelector(".clListe");
       // podium : l'image de Sami (marches or, argent, bronze), le vrai étendard de chacun posé sur sa marche (25/11)
-      var podium = L.length >= 3 ? '<div class="clPodium"><span class="clFx" aria-hidden="true"><span class="clRay"></span><span class="clSol"></span>'+[[50,5,0],[19,22,1.1],[81,25,2.2],[35,14,.6],[66,16,1.7],[50,58,2.8],[10,48,.3],[90,50,1.4]].map(function(t){ return '<i style="left:'+t[0]+'%;top:'+t[1]+'%;animation-delay:'+t[2]+'s"></i>'; }).join("")+'</span><img class="clPodImg" src="podium/podium.webp?v=3" alt="" draggable="false">'+[1,0,2].map(function(i){ var x = L[i];
+      var podium = L.length >= 1 ? '<div class="clPodium"><span class="clFx" aria-hidden="true"><span class="clRay"></span><span class="clSol"></span>'+[[50,5,0],[19,22,1.1],[81,25,2.2],[35,14,.6],[66,16,1.7],[50,58,2.8],[10,48,.3],[90,50,1.4]].map(function(t){ return '<i style="left:'+t[0]+'%;top:'+t[1]+'%;animation-delay:'+t[2]+'s"></i>'; }).join("")+'</span><img class="clPodImg" src="podium/podium.webp?v=3" alt="" draggable="false">'+[1,0,2].map(function(i){ var x = L[i]; if (!x) return '';
           return '<button type="button" class="clLig clPod p'+(i+1)+(x.id === m.id ? " moi" : "")+'" data-i="'+i+'" aria-label="'+esc(x.place+"e, "+x.pseudo)+'">'+
             (i === 0 ? '<span class="clCour" aria-hidden="true"><svg viewBox="0 0 24 16"><path d="M2 14 1 3l6 5 5-7 5 7 6-5-1 11Z"/></svg></span>' : '')+
             '<span class="clEtd"></span></button>'; }).join("")+'</div>' : '';

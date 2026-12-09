@@ -70,7 +70,9 @@ object Rappels {
         val ouvrir = PendingIntent.getActivity(c, id, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = (if (Build.VERSION.SDK_INT >= 26) android.app.Notification.Builder(c, CANAL) else @Suppress("DEPRECATION") android.app.Notification.Builder(c))
-            .setSmallIcon(R.drawable.ic_rappel).setContentTitle(titre).setContentText(texte)
+            .setSmallIcon(R.drawable.ic_notif).setColor(0xFFE3B544.toInt()) // logo ML (09/12)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(c.resources, R.mipmap.ic_launcher))
+            .setContentTitle(titre).setContentText(texte)
             .setContentIntent(ouvrir).setAutoCancel(true).build()
         try { nm.notify(id, n) } catch (_: SecurityException) {} // notifications refusées par l'élève
     }

@@ -154,7 +154,7 @@
   }, true);
   // page Classement (Sami, 25/11), chargée d'ici pour ne pas toucher au reste de l'app
   (function(){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "classement/classement.css?v=22"; document.head.appendChild(l);
-    var sc = document.createElement("script"); sc.src = "classement/classement.js?v=24"; document.head.appendChild(sc);
+    var sc = document.createElement("script"); sc.src = "classement/classement.js?v=25"; document.head.appendChild(sc);
     // pacte (Sami, 25/11)
     var l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = "pacte/pacte.css?v=2"; document.head.appendChild(l2);
     var s2 = document.createElement("script"); s2.src = "pacte/pacte.js?v=3"; document.head.appendChild(s2);
