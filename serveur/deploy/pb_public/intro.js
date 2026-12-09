@@ -239,7 +239,7 @@
       { q: ".couv", t: "Ton dashboard", p: "Tu trouveras ton pseudo, ton rang, tes points et tes infos." },
       { q: ".action", t: "Ton pointage", p: "Chaque jour, tu pointes ta journée en 30 secondes. Plus tu es assidu, plus tu gagnes de points." },
       { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: "Tu fais le point sur ta semaine. Les infos sont envoyées à ton coach automatiquement." },
-      { q: "#btnCoaching", t: "Ton coaching", p: "Installe ton coaching du mois. Le Carnet le lit, en tire les informations et te guide à travers lui." },
+      { q: "#btnCoaching", t: "Ton coaching", p: "Infuse ton coaching ici. Le Carnet le lit, en tire les informations et te guide à travers lui." },
       { q: "#iaCarte", t: "Ton résumé du jour", p: "Les points forts et les points faibles du moment, avec les conseils de l'IA." },
       { q: ".menu", t: "Tes outils", p: "Ton carnet de sport, ton compteur de calories et tout le reste." },
       { q: "#menuBtn", t: "Ton menu", p: "Ton profil, le classement et les paramètres." },
