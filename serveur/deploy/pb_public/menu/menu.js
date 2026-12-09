@@ -1,8 +1,37 @@
 /* Menu du compte (Sami, 02/12/2026 : « un menu avec les paramètres en bas, au-dessus le profil et comment le changer », « les 3 traits »,
    « en haut à gauche les trois traits puis juste après mon logo, comme Facebook »). Panneau qui glisse depuis la gauche.
    Profil : avatar, pseudo, phrase, date de naissance, taille (frère ou sœur affiché, non modifiable : le serveur le refuse).
-   Paramètres : apparence, rappels, IA du Carnet, contacter le coach, confidentialité, déconnexion, suppression du compte. */
+   Paramètres : apparence, notifications, IA du Carnet, contacter le coach, confidentialité, déconnexion, suppression du compte. */
 (function () {
+  // Notifications (Sami, 08/12/2026 : « dans les paramètres il y a même pas le bouton ; ça devrait être notifications »).
+  // Réglées dans l'app Android (CarnetNatif) ; sur le site, on dit qu'elles sont dans l'app.
+  function natifN() { var N = window.CarnetNatif; return N && N.notifs ? N : null; }
+  function notifsEtat() { try { return JSON.parse(natifN().notifs()); } catch (e) { return null; } }
+  function notifsHtml() {
+    var N = natifN(), e = N ? notifsEtat() : null;
+    if (!e) return '<div class="mcLi"><span class="tx">Notifications<small>' + (window.CarnetNatif ? "Mets à jour l'app Android pour les régler ici." : "Dans l'app Android : rappel pour pointer ta journée et pour ton bilan du vendredi.") + '</small></span></div>';
+    var h = '<button type="button" class="mcLi" data-nf="point"><span class="tx">Notification du soir<small>Pointer ta journée, à ' + e.heure + ' h, si ce n\'est pas déjà fait</small></span><span class="mcSw' + (e.point ? " on" : "") + '"></span></button>';
+    h += '<label class="mcLi" data-nfh' + (e.point ? "" : " hidden") + '><span class="tx">Heure de la notification du soir</span><select data-nfheure style="font:inherit;background:var(--surface);color:inherit;border:1px solid var(--rule);border-radius:10px;padding:6px 8px">';
+    for (var k = 17; k <= 23; k++) h += '<option value="' + k + '"' + (k === e.heure ? " selected" : "") + '>' + k + ' h</option>';
+    h += '</select></label>';
+    h += '<button type="button" class="mcLi" data-nf="bilan"><span class="tx">Notification du vendredi<small>Remplir ton bilan, à 7 h, si ce n\'est pas déjà fait</small></span><span class="mcSw' + (e.bilan ? " on" : "") + '"></span></button>';
+    if (e.autorise === false) h += '<button type="button" class="mcLi" data-nfsys><span class="tx">Notifications bloquées par ton téléphone<small>Touche ici pour les autoriser</small></span><span class="fl">›</span></button>';
+    return h;
+  }
+  function branchNotifs(pan) {
+    var N = natifN(); if (!N) return;
+    function enregistre() {
+      var p = pan.querySelector('[data-nf="point"] .mcSw'), b = pan.querySelector('[data-nf="bilan"] .mcSw'), hr = pan.querySelector("[data-nfheure]");
+      try { N.notifsRegle(!!(p && p.classList.contains("on")), !!(b && b.classList.contains("on")), hr ? +hr.value : 21); } catch (e) {}
+    }
+    [].forEach.call(pan.querySelectorAll("[data-nf]"), function (bt) {
+      bt.onclick = function () { var sw = bt.querySelector(".mcSw"); sw.classList.toggle("on");
+        if (bt.dataset.nf === "point") { var l = pan.querySelector("[data-nfh]"); if (l) l.hidden = !sw.classList.contains("on"); }
+        enregistre(); };
+    });
+    var hr = pan.querySelector("[data-nfheure]"); if (hr) hr.onchange = function () { enregistre(); var t = pan.querySelector('[data-nf="point"] small'); if (t) t.textContent = "Pointer ta journée, à " + hr.value + " h, si ce n'est pas déjà fait"; };
+    var sys = pan.querySelector("[data-nfsys]"); if (sys) sys.onclick = function () { try { N.notifsReglages(); } catch (e) {} };
+  }
   var PSEUDO_MAX = 16, DESC_MAX = 100;
   var css = document.createElement("style");
   css.textContent =
@@ -90,7 +119,7 @@
         '<button type="button" class="mcMoi" data-go="profil"><span class="av">' + mini + '</span><span class="tx"><b>' + esc(pseudo || "Mon profil") + '</b><small>Voir et modifier mon profil</small></span><span class="fl">›</span></button>' +
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-cl><span class="tx">Classement<small>' + esc(window.__placeML ? "#" + window.__placeML.place + " sur " + window.__placeML.n : "Ta place parmi les élèves") + '</small></span><span class="fl">›</span></button></section>' +
         '<section class="mcCarte mcListe">' +
-        '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, rappels, IA</small></span><span class="fl">›</span></button>' +
+        '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, notifications, IA</small></span><span class="fl">›</span></button>' +
         '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
         '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a></section>' +
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button></section>' +
@@ -105,12 +134,13 @@
         '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section></div>' +
         '<div class="mcVue" data-v="param"><section class="mcCarte mcListe">' +
         '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
-        '<div class="mcLi"><span class="tx">Rappels<small>Chaque jour à 21 h pour pointer, le vendredi à 7 h pour le bilan. Dans l\'app Android.</small></span></div>' +
+        notifsHtml() +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
         '<button type="button" class="mcLi" data-monia><span class="tx">Mon IA<small>' + esc(window.__monIA ? window.__monIA.nom() : "IA du Carnet") + ' · ou ta propre clé</small></span><span class="fl">›</span></button>' +
         '<button type="button" class="mcLi" data-mdp><span class="tx">Mot de passe<small>Changer mon mot de passe</small></span><span class="fl">›</span></button>' +
         '</section><section class="mcCarte mcListe"><button type="button" class="mcLi ko" data-del><span class="tx">Supprimer mon compte</span><span class="fl">›</span></button></section></div>';
       var q = function (s) { return pan.querySelector(s); };
+      branchNotifs(pan);
       var TITRES = { compte: "Mon compte", profil: "Mon profil", param: "Paramètres" };
       function aller(v, retour) {
         [].forEach.call(pan.querySelectorAll(".mcVue"), function (x) { var on = x.dataset.v === v; x.classList.toggle("on", on); x.classList.toggle("ar", on && !!retour); });

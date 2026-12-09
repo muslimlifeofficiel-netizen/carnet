@@ -228,7 +228,7 @@
     f.addEventListener("click", function (e) { if (e.target === f || e.target.closest("[data-ferme]")) f.ferme(); });
     return f;
   }
-  function nomRepas(k) { var r = REPAS.filter(function (x) { return x.k === k; })[0]; return jeune(jour) && r.jeune ? r.jeune : r.nom; }
+  function nomRepas(k) { var r = REPAS.filter(function (x) { return x.k === k; })[0]; if (!r) return "Repas"; return jeune(jour) && r.jeune ? r.jeune : r.nom; }
 
   function menuRepas(k) {
     var hier = decale(jour, -1), its = doc.items.filter(function (i) { return i.repas === k; });
@@ -561,7 +561,7 @@
       if (e.target.closest("[data-eau]")) { if (!doc) return; if (eauZero) { eauZero = false; return; } doc.eau = (doc.eau || 0) + 250; garde(); rend(); dire("+250 ml · appui long : remise à zéro"); return; }
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Jour de jeûne : Sahour, Ftor et Collation." : "Repas habituels."); return; }
       var m = e.target.closest("[data-m]"); if (m) { if (doc) menuRepas(m.dataset.m); return; }
-      var a = e.target.closest("[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); return; }
+      var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); return; }
       var it = e.target.closest(".kcIt"); if (it && doc) { var x = doc.items.filter(function (i) { return i.id === it.dataset.id; })[0]; if (x) ouvrirFiche(Object.assign({ nom: x.nom, src: x.src, ref: x.ref, image: x.image }, x.base || { k: x.kcal, p: x.p, g: x.g, l: x.l }), x.repas, x); }
     });
     var eauLong = null, eauZero = false;

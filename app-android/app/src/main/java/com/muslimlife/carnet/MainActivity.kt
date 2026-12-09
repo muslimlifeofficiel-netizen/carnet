@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.6")
+            .put("app", "Carnet Android").put("version", "0.7")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -178,6 +178,16 @@ class MainActivity : ComponentActivity() {
         // Rappels : la page dit ce qui est fait, pour ne pas rappeler pour rien
         @JavascriptInterface fun pointe(date: String) { Rappels.marque(this@MainActivity, "pointe", date) }
         @JavascriptInterface fun bilanFait(date: String) { Rappels.marque(this@MainActivity, "bilan", date) }
+        // Notifications : réglées dans Menu › Paramètres (08/12/2026)
+        @JavascriptInterface fun notifs(): String = JSONObject()
+            .put("point", Rappels.actif(this@MainActivity, Rappels.POINT)).put("bilan", Rappels.actif(this@MainActivity, Rappels.BILAN))
+            .put("heure", Rappels.heurePoint(this@MainActivity))
+            .put("autorise", (getSystemService(android.app.NotificationManager::class.java)?.areNotificationsEnabled() ?: true)).toString()
+        @JavascriptInterface fun notifsRegle(point: Boolean, bilan: Boolean, heure: Int) { Rappels.regler(this@MainActivity, point, bilan, heure) }
+        @JavascriptInterface fun notifsReglages() { ui.post {
+            val i = if (Build.VERSION.SDK_INT >= 26) Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                    else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            try { startActivity(i) } catch (_: Exception) {} } }
         // Compteur de calories : code-barres lu par le scanner de Google Play (comme le scanner ML Kit d'OpenNutriTracker)
         @JavascriptInterface fun scanCode() { ui.post { scannerCode() } }
     }

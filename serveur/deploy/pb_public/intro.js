@@ -103,7 +103,7 @@
   function ecranMdp(premier, fini, opts) {
     opts = opts || {};
     var e = el('<div class="ecran centre"><img class="logo" src="icone-192.png" alt=""><h2>' + (premier ? "Choisis ton mot de passe" : "Nouveau mot de passe") + '</h2>'
-      + '<p class="gris">' + (premier ? "Tu t'en serviras pour te connecter. Plus besoin de code." : "Il remplace l'ancien.") + '</p>'
+      + (premier ? '' : '<p class="gris">Il remplace l\'ancien.</p>') // Sami, 09/12 : phrase inutile sur le premier écran
       + (opts.ancien ? '<label class="t">Mot de passe actuel</label><input id="iAmdp" type="password" autocomplete="current-password" maxlength="72">' : "")
       + '<label class="t">' + (opts.ancien ? "Nouveau mot de passe" : "Mot de passe") + ' <small class="gris">(8 caractères au moins)</small></label><input id="iNmdp" type="password" autocomplete="new-password" maxlength="72">'
       + '<label style="display:flex;gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" id="cVoir" style="width:auto;margin:0"><span class="gris">Afficher</span></label>'
@@ -132,8 +132,8 @@
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cSante" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que le Carnet garde mes données de santé pour mon suivi</b> : poids, mesures de ma balance, données de ma montre, pointages, bilans et photos (frères seulement). Seul mon coach les voit. Je peux retirer cet accord et faire effacer mes données à tout moment.</span></label>'
       + '<label style="display:flex;gap:10px;margin:0 0 14px"><input type="checkbox" id="cIA" style="width:auto;margin:3px 0 0"><span><b>J\'accepte que l\'IA prépare mon Résumé du jour et lise mon PDF de coaching.</b> Elle tourne sur le serveur du Carnet : rien ne part ailleurs. Elle ne reçoit ni mon nom, ni mon e-mail, ni mes photos.<br><small class="gris">Facultatif. Sans cette case, le Carnet marche, sans le Résumé du jour.</small></span></label>'
       // Mon IA choisie dès le départ (Sami, 03/12 : « c'est décidé en amont ou après dans les paramètres »)
-      + '<div style="margin:0 0 16px 30px"><b style="font-size:14px">Mon IA</b><label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="carnet" checked style="width:auto;margin:3px 0 0"><span>L\'IA du Carnet <small class="gris">(conseillé, rien à régler)</small></span></label>'
-      + '<label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="perso" style="width:auto;margin:3px 0 0"><span>J\'ai ma propre clé (Claude, OpenAI…) <small class="gris">: elle lira aussi la photo de mes plats. Je la règle juste après, ou plus tard dans Paramètres.</small></span></label></div>'
+      + '<div style="margin:0 0 16px 30px"><b style="font-size:14px">Mon IA</b><label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="carnet" checked style="width:auto;margin:3px 0 0"><span>L\'IA du Carnet <small class="gris">(conseillé, rien à régler, elle lit aussi la photo de tes plats)</small></span></label>'
+      + '<label style="display:flex;gap:10px;margin:8px 0 0"><input type="radio" name="rIA" value="perso" style="width:auto;margin:3px 0 0"><span>J\'ai ma propre clé (Claude, OpenAI…) <small class="gris">: je la règle juste après, ou plus tard dans Paramètres.</small></span></label></div>'
       + '<button id="bAccord" disabled>Commencer</button><p class="gris" style="margin-top:14px"><a href="confidentialite.html" style="color:#DBAF42">Lire la page de confidentialité</a></p></div>');
     document.body.appendChild(e);
     function maj() { $("bAccord").disabled = !($("c18").checked && $("cSante").checked); }
@@ -240,8 +240,9 @@
       { q: ".action", t: "Ton pointage", p: "Chaque jour : santé, sport, nutrition. Bien, moyen ou mauvais. 30 secondes, le jour même." },
       { q: ".bilanbtn:not(#btnCoaching)", t: "Ton bilan du vendredi", p: soeur ? "Ton poids, tes réponses. En l'enregistrant, ta fiche part à ton coach." : "Ton poids, tes 4 photos, tes réponses. En l'enregistrant, ta fiche part à ton coach." },
       { q: "#btnCoaching", t: "Ton coaching", p: "Dépose ton PDF chaque mois. Le Carnet en tire ton objectif, tes calories et ton planning." },
-      { q: "#iaCarte", t: "Le Résumé du jour", p: "Chaque nuit, le point sur ta journée." },
-      { q: ".menu", t: "Tout le reste", p: "Ton carnet de sport, ta progression, tes hauts faits, ton calendrier et le classement." },
+      { q: "#iaCarte", t: "Ton résumé du jour", p: "Dès que tu pointes, ton résumé et un conseil pour demain. Il est affiné chaque nuit." },
+      { q: ".menu", t: "Tes outils", p: "Ton carnet de sport, ton compteur de calories, ta progression, tes hauts faits, ton parcours et ton historique." },
+      { q: "#menuBtn", t: "Ton menu", p: "Ton profil, le classement, et les paramètres : notifications, IA, mot de passe." },
       { q: ".action", t: "À toi", p: "Commence par ton premier pointage.", fin: true }
     ];
   }
@@ -380,8 +381,8 @@
     ["Le vendredi", "Chaque vendredi, ton bilan", "<p>Le vendredi, tu fais le point sur ta semaine. Tu vois ton évolution, et chaque bilan reste écrit dans l'app.</p><p>Ta fiche part automatiquement à ton coach, tu n'as rien à envoyer.</p>", false, "bilan"],
     ["Tout se mérite", "Chaque effort te rapporte", "<p>Tout ce que tu fais te rapporte des points !</p><p>Plus tu en gagnes, plus ton rang monte. Ton app change avec toi, et tu grimpes au classement.</p>", false, "rangs"],
     ["Ton coaching", "Infuse ton coaching !", "<p>Mets ton Coaching Premium dans l'app. Elle lit ta partie santé, ta partie sport et ta partie nutrition, et range tout au bon endroit.</p><p>Tu sais quoi faire sans fouiller dans le document.</p>", false, "infusion"],
-    ["L'IA t'accompagne", "Une IA qui te suit", "<p>Elle lit ton coaching, tes pointages, tes bilans du vendredi et tout le reste. Elle te conseille, te met en garde et t'encourage !</p><p>Et elle tourne sur notre propre serveur : personne d'autre ne voit tes données.</p>", false, "resume"],
-    ["Des outils", "Des outils pour t'aider", "<p>En plus de tout ça, tu as un carnet de sport, un chrono, ta balance et ta montre connectées, et plein d'autres outils.</p><p>De quoi profiter à fond de ton aventure chez Muslim Life !</p>", false, "outils"]
+    ["L'IA t'accompagne", "Une IA qui te suit", "<p>Ton coaching, tes pointages, tes bilans du vendredi : tout est lu et résumé pour toi. Le Carnet te conseille, te met en garde et t'encourage !</p><p>Et elle tourne sur notre propre serveur : personne d'autre ne voit tes données.</p>", false, "resume"],
+    ["Des outils", "Des outils pour t'aider", "<p>En plus de tout ça, tu as un carnet de sport, un compteur de calories avec photo du plat et code-barres, un chrono, ta balance et ta montre connectées.</p><p>De quoi profiter à fond de ton aventure chez Muslim Life !</p>", false, "outils"]
   ];
   function bienvenue(fini) {
     var e = el('<div class="ecran tuto"><button class="passer">Passer</button><div class="pistes"></div><div class="points"></div><div class="bas"><button id="bBv">Suivant</button></div></div>');

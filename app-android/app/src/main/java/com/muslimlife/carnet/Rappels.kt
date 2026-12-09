@@ -29,14 +29,29 @@ object Rappels {
     fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun marque(c: Context, cle: String, date: String) { prefs(c).edit().putString(cle, date).apply() }
 
+    // Réglages de l'élève (Sami, 08/12/2026 : « ça devrait être notifications », avec un vrai bouton dans les paramètres)
+    fun actif(c: Context, type: String) = prefs(c).getBoolean("notif_$type", true)
+    fun heurePoint(c: Context) = prefs(c).getInt("heure_point", 21).coerceIn(0, 23)
+    fun regler(c: Context, point: Boolean, bilan: Boolean, heure: Int) {
+        prefs(c).edit().putBoolean("notif_$POINT", point).putBoolean("notif_$BILAN", bilan).putInt("heure_point", heure.coerceIn(0, 23)).apply()
+        programmer(c)
+    }
+
     fun programmer(c: Context) {
         val maintenant = LocalDateTime.now()
-        var point = LocalDate.now().atTime(21, 0)
+        var point = LocalDate.now().atTime(heurePoint(c), 0)
         if (!point.isAfter(maintenant)) point = point.plusDays(1)
         var bilan = LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)).atTime(7, 0)
         if (!bilan.isAfter(maintenant)) bilan = bilan.plusWeeks(1)
-        alarme(c, POINT, 1, point)
-        alarme(c, BILAN, 2, bilan)
+        if (actif(c, POINT)) alarme(c, POINT, 1, point) else annule(c, POINT, 1)
+        if (actif(c, BILAN)) alarme(c, BILAN, 2, bilan) else annule(c, BILAN, 2)
+    }
+
+    private fun annule(c: Context, type: String, code: Int) {
+        val am = c.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(c, code, Intent(c, RappelRecepteur::class.java).putExtra("type", type),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE) ?: return
+        am.cancel(pi); pi.cancel()
     }
 
     private fun alarme(c: Context, type: String, code: Int, quand: LocalDateTime) {
@@ -49,7 +64,7 @@ object Rappels {
 
     fun notifier(c: Context, type: String) {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CANAL, "Rappels", NotificationManager.IMPORTANCE_DEFAULT))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CANAL, "Notifications du Carnet", NotificationManager.IMPORTANCE_DEFAULT))
         val (titre, texte, id) = if (type == BILAN) Triple("Bilan du vendredi", "Remplis ton bilan de la semaine.", 2)
                                  else Triple("Ta journée", "Pointe ta journée avant minuit.", 1)
         val ouvrir = PendingIntent.getActivity(c, id, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -69,7 +84,7 @@ class RappelRecepteur : BroadcastReceiver() {
             else -> {
                 val type = i.getStringExtra("type") ?: Rappels.POINT
                 val fait = Rappels.prefs(c).getString(if (type == Rappels.BILAN) "bilan" else "pointe", null) == auj
-                if (!fait) Rappels.notifier(c, type)
+                if (!fait && Rappels.actif(c, type)) Rappels.notifier(c, type)
             }
         }
         Rappels.programmer(c) // le suivant
