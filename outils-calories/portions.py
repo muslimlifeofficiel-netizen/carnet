@@ -1,0 +1,63 @@
+# Portions usuelles (poids : USDA FoodData Central, SR Legacy, domaine public).
+# Chaque règle : (regex sur le nom Ciqual, regex d'exclusion ou None, [[singulier, pluriel, grammes], ...])
+import re
+OEUF = [["œuf moyen", "œufs moyens", 50]]
+R = [
+ (r"^Oeuf (cru|dur|poché|à la coque)$", None, OEUF),
+ (r"^Oeuf brouillé", None, [["œuf brouillé", "œufs brouillés", 61]]),
+ (r"^Oeuf au plat", None, [["œuf au plat", "œufs au plat", 46]]),
+ (r"^(Oeuf|Œuf), blanc|^Blanc d'(oeuf|œuf)", r"poudre|déshydrat", [["blanc d'œuf", "blancs d'œufs", 33]]),
+ (r"^(Oeuf|Œuf), jaune|^Jaune d'(oeuf|œuf)", r"poudre|déshydrat", [["jaune d'œuf", "jaunes d'œufs", 17]]),
+ (r"^Banane, chair sans peau, crue", r"plantain|séchée", [["banane moyenne", "bananes moyennes", 118]]),
+ (r"^Pomme, chair (et|sans) peau, crue", None, [["pomme moyenne", "pommes moyennes", 182]]),
+ (r"^Orange(,| \(variété locale\)).*crue", None, [["orange moyenne", "oranges moyennes", 131]]),
+ (r"^Clémentine|^Mandarine", r"jus|conserve", [["clémentine", "clémentines", 74]]),
+ (r"^Kiwi", r"séché", [["kiwi", "kiwis", 69]]),
+ (r"^Datte, (pulpe et peau|sèche|séchée)|^Datte sèche|^Datte\b", r"pâte|fourrée", [["datte", "dattes", 7.1], ["datte medjool", "dattes medjool", 24]]),
+ (r"^Poire(,| Conférence| Williams).*crue", None, [["poire moyenne", "poires moyennes", 177]]),
+ (r"^Pêche, (pulpe|crue)|^Nectarine|^Brugnon", r"sirop|jus", [["pêche moyenne", "pêches moyennes", 150]]),
+ (r"^Abricot(,| pays).*cru", r"sec|sirop", [["abricot", "abricots", 35]]),
+ (r"^Mangue.*crue", r"verte", [["mangue", "mangues", 336]]),
+ (r"^Fraise, crue", None, [["fraise moyenne", "fraises moyennes", 12]]),
+ (r"^Raisin.*cru", r"sec|jus", [["grain de raisin", "grains de raisin", 4.9]]),
+ (r"^Figue, sèche|^Figue séchée", None, [["figue sèche", "figues sèches", 8.4]]),
+ (r"^Citron(,| vert).*cru", r"zeste", [["citron", "citrons", 58]]),
+ (r"^Avocat, chair", None, [["avocat entier", "avocats entiers", 201], ["demi-avocat", "demi-avocats", 100]]),
+ (r"^Tomate (ronde|grappe|allongée|marmande|côtelée|noire|sans précision|verte).*crue", None, [["tomate moyenne", "tomates moyennes", 123]]),
+ (r"^Tomate cerise, crue", None, [["tomate cerise", "tomates cerises", 17]]),
+ (r"^Pomme de terre, (crue|chair, crue)|^Pomme de terre, sans peau, crue", None, [["pomme de terre moyenne", "pommes de terre moyennes", 213]]),
+ (r"^Carotte, crue", r"râpée|jus", [["carotte moyenne", "carottes moyennes", 61]]),
+ (r"^Oignon, cru", r"frit|séché", [["oignon moyen", "oignons moyens", 110]]),
+ (r"^Concombre, chair et peau, cru$", None, [["concombre", "concombres", 301]]),
+ (r"^Olive (noire|verte)", r"huile|tapenade", [["olive", "olives", 4.4]]),
+ (r"^Pain blanc \(par ex|^Pain blanc, (passé|sans sel|fait maison)", None, [["tranche (25 g)", "tranches (25 g)", 25]]),
+ (r"^Pain de mie", r"chapelure|croûton", [["tranche", "tranches", 25]]),
+ (r"^Pain complet|^Pain, complet", r"chapelure|croûton", [["tranche", "tranches", 32]]),
+ (r"^Croissant", r"jambon|amande|chocolat", [["croissant", "croissants", 57]]),
+ (r"^Pain pita|^Pain libanais", None, [["pain pita", "pains pita", 60]]),
+ (r"^Tortilla souple", None, [["tortilla moyenne", "tortillas moyennes", 49]]),
+ (r"^Bagel", None, [["bagel", "bagels", 99]]),
+ (r"^Huile d'olive|^Huile, olive|^Huile de ", r"poisson|foie", [["c. à soupe", "c. à soupe", 13.5], ["c. à café", "c. à café", 4.5]]),
+ (r"^Beurre (à|sans|ou)", None, [["c. à soupe", "c. à soupe", 14.2], ["noisette de beurre", "noisettes de beurre", 5]]),
+ (r"^Miel", None, [["c. à soupe", "c. à soupe", 21]]),
+ (r"^Sucre (blanc|roux|de canne)|^Sucre, (blanc|roux)", r"glace|vanill|cube", [["c. à café", "c. à café", 4.2], ["morceau de sucre", "morceaux de sucre", 2.3]]),
+ (r"^Beurre de cacahuète|^Pâte d'arachide|^Beurre d'arachide|^Purée de cacahuète", None, [["c. à soupe", "c. à soupe", 16]]),
+ (r"^Amande(,| grillée| décortiquée|$)", r"lait|boisson|pâte|purée|poudre|effilée|dragée", [["amande", "amandes", 1.2], ["poignée (23 amandes)", "poignées (23 amandes)", 28.35]]),
+ (r"^Noix(,| décortiquée|$)", r"coco|cajou|pécan|macadamia|brésil|muscade|huile", [["cerneau de noix", "cerneaux de noix", 2]]),
+ (r"^Noix de cajou", r"beurre|purée", [["poignée (28 g)", "poignées (28 g)", 28]]),
+ (r"^Cacahuète|^Arachide", r"beurre|pâte|huile|purée", [["poignée (28 g)", "poignées (28 g)", 28]]),
+ (r"^Lait (demi-écrémé|entier|écrémé)", r"poudre|concentré|chocolat|fermenté|ribot|infantile", [["verre (250 ml)", "verres", 258], ["tasse (240 ml)", "tasses", 245]]),
+ (r"^Riz .*cuit|^Riz, .*cuit", None, [["tasse cuite", "tasses cuites", 158]]),
+ (r"^Flocons d'avoine|^Avoine, flocons", None, [["tasse", "tasses", 81], ["c. à soupe", "c. à soupe", 5]]),
+ (r"^Pâtes .*cuites|^Pâtes, .*cuites|^Spaghetti.*cuit", None, [["tasse cuite", "tasses cuites", 124]]),
+ (r"^Pois chiche.*cuit", None, [["tasse", "tasses", 164]]),
+ (r"^Yaourt|^Lait fermenté|^Fromage blanc", r"boisson|à boire|glacé|fondu|portion|carré", [["pot de 125 g", "pots de 125 g", 125]]),
+ (r"^Fromage, (cheddar|emmental|gouda|édam|comté)|^(Cheddar|Emmental|Gouda|Édam|Comté)", r"râpé", [["tranche (28 g)", "tranches", 28]]),
+ (r"^Chocolat noir", None, [["carré (5 g)", "carrés", 5]]),
+ (r"^Cookie", None, [["cookie moyen", "cookies moyens", 12.2]]),
+]
+C = [(re.compile(a, re.I), re.compile(b, re.I) if b else None, p) for a, b, p in R]
+def portions(nom):
+    for a, b, p in C:
+        if a.search(nom) and not (b and b.search(nom)): return p
+    return None

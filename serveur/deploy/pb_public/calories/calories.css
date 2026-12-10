@@ -175,3 +175,6 @@ html.kcOuvert,html.kcOuvert body{overflow:hidden}
 .kcLigne{display:flex;align-items:center;border-top:1px solid var(--rule);margin-top:6px}
 .kcLigne .kcIt{border-top:0;margin-top:0;flex:1;min-width:0}
 .kcDel{flex:none;width:40px;height:40px;margin-left:2px;padding:0;border:0;background:none;color:#E5484D;font:inherit;font-size:26px;font-weight:400;line-height:1;cursor:pointer}
+
+/* portions (10/12) */
+.kcPo{width:auto;max-width:100%}
