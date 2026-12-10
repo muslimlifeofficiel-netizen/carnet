@@ -296,9 +296,13 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .carte-art .lire{margin-top:auto;font-weight:700;color:#111}
 .carte-art .lire span{color:#C9A24A}
 .filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px 0 0}
-.filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.filtres button[data-c]{color:rgb(var(--cat));border-color:rgba(var(--cat),.35)}
+.filtres button[data-c]:hover{border-color:rgb(var(--cat));box-shadow:0 0 18px rgba(var(--cat),.3)}
+.filtres button[data-c].actif{background:rgb(var(--cat));color:#FFF;border-color:rgb(var(--cat));box-shadow:0 6px 20px rgba(var(--cat),.35)}
+.filtres button[data-c].actif::before{background:#FFF}
 .filtres button[data-c]::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--cat))}
-.filtres button:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
+.filtres button:not([data-c]):hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
 .titre-blog{white-space:nowrap}@media (max-width:640px){.titre-blog{font-size:22vw !important}}
 .filtres button.actif{background:#111;color:#FFF;border-color:#111}
 </style>

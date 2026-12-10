@@ -268,6 +268,7 @@ BLOG_META = {'couleur': '#111111', 'fonce': '#000000', 'texte': '#111111', 'halo
 CATS_BLOG = {'Santé': '16,140,90', 'Sport': '22,109,215', 'Nutrition': '217,34,38'}
 
 
+V_JS = "{'Santé':['16,140,90','10,92,62','96,190,140'],'Sport':['22,109,215','14,62,150','110,170,240'],'Nutrition':['217,34,38','150,20,30','240,110,100']}"
 ORDRE_BLOG = ['citron-eau-chaude', 'le-regard-des-autres', 'perdre-du-gras', 'le-muscle-n-est-pas-une-parure',
               'pourquoi-les-gens-abandonnent', 'bienfaits-du-sport', 'manger-bio', 'importance-de-la-sante-en-islam',
               'le-meilleur-exercice-en-musculation', 'le-cafe']
@@ -342,9 +343,13 @@ CSS_BLOG = '''<style>
 .carte-art .lire{margin-top:auto;font-weight:700;color:#111}
 .carte-art .lire span{color:#C9A24A}
 .filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px 0 0}
-.filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.filtres button[data-c]{color:rgb(var(--cat));border-color:rgba(var(--cat),.35)}
+.filtres button[data-c]:hover{border-color:rgb(var(--cat));box-shadow:0 0 18px rgba(var(--cat),.3)}
+.filtres button[data-c].actif{background:rgb(var(--cat));color:#FFF;border-color:rgb(var(--cat));box-shadow:0 6px 20px rgba(var(--cat),.35)}
+.filtres button[data-c].actif::before{background:#FFF}
 .filtres button[data-c]::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--cat))}
-.filtres button:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
+.filtres button:not([data-c]):hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
 .titre-blog{white-space:nowrap}@media (max-width:640px){.titre-blog{font-size:22vw !important}}
 .filtres button.actif{background:#111;color:#FFF;border-color:#111}
 </style>
@@ -377,10 +382,17 @@ def blog():
         cartes.append('<a class="carte-art" data-cat="%s" style="--cat:%s" href="%s">%s%s<h3>%s</h3><p>%s</p><span class="lire">Lire <span>→</span></span></a>' % (c, rgb, fichier, vign, cat, html.escape(meta['title']), html.escape(court)))
         print('écrit', fichier)
     filtres = '<div class="filtres"><button class="actif" data-f="">Tout</button>' + ''.join('<button data-f="%s" data-c style="--cat:%s">%s</button>' % (k, v, k) for k, v in CATS_BLOG.items()) + '</div>'
-    script = ("<script>document.querySelectorAll('.filtres button').forEach(function(b){b.addEventListener('click',function(){"
-              "document.querySelectorAll('.filtres button').forEach(function(x){x.classList.toggle('actif',x===b)});"
-              "var f=b.getAttribute('data-f');document.querySelectorAll('.carte-art').forEach(function(c){"
-              "c.style.display=(!f||c.getAttribute('data-cat')===f)?'':'none'})})})</script>")
+    script = """<script>(function(){
+var V=%s,T=['16,140,90','22,109,215','217,34,38'];
+function grad(c,a){return 'radial-gradient(closest-side,rgba('+c+','+a+'),rgba('+c+','+(a*.45).toFixed(3)+') 55%%,rgba('+c+',0))'}
+function teinte(cs){var h=document.querySelector('.ml-halo');if(!h)return;
+h.style.background='linear-gradient(90deg,rgba('+cs[0]+',.11),rgba('+cs[1]+',.11) 50%%,rgba('+cs[2]+',.11))';
+[].slice.call(h.querySelectorAll('.ml-blob:not(.part)')).forEach(function(b,i){var n=b.cloneNode(false);n.style.background=grad(cs[i%%3],.31);
+h.appendChild(n);b.classList.add('part');var a=b.animate([{opacity:getComputedStyle(b).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});a.onfinish=function(){b.remove()}})}
+document.querySelectorAll('.filtres button').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('.filtres button').forEach(function(x){x.classList.toggle('actif',x===b)});
+var f=b.getAttribute('data-f');document.querySelectorAll('.carte-art').forEach(function(c){c.style.display=(!f||c.getAttribute('data-cat')===f)?'':'none'});
+teinte(f?V[f]:T)})})})();</script>""" % V_JS
     index = [tete_blog('Le blog : Muslim Life', halo_blog(list(CATS_BLOG.values()))), CORPS_DEBUT,
              '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:clamp(100px,13vw,160px) 32px 40px"><h1 class="titre-ouss titre-blog" style="font-size:clamp(64px,12vw,150px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
              '<section class="bloc-ouss" style="background:#F7F7F7"><div class="large"><div class="liste-articles">%s</div></div></section>' % ''.join(cartes),
