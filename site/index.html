@@ -179,6 +179,8 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .carrousel{position:relative;margin:0 auto;max-width:1060px;touch-action:pan-y;user-select:none}
 .car-piste{position:relative;height:var(--h,640px)}
 .car-piste>.carte{position:absolute !important;top:0;left:50%;width:min(380px,80vw);transform:translateX(-50%) translateX(calc(var(--o,0) * 84%)) scale(var(--s,1)) !important;opacity:var(--op,1);z-index:var(--z,1);transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .8s,filter .8s,box-shadow .8s;filter:saturate(var(--sat,1));cursor:pointer}
+.car-piste>.carte{height:calc(var(--h,640px) - 10px)}
+@media (max-width:900px){.car-piste>.carte:not(.actif){opacity:0 !important}}
 .car-piste>.carte.actif{cursor:default;box-shadow:0 24px 60px rgba(0,0,0,.10)}
 .car-piste>.carte:not(.actif) a{pointer-events:none}
 .car-fl{position:absolute;top:calc(var(--h,640px) / 2 - 24px);width:48px;height:48px;border-radius:50%;border:1px solid #E2E2E2;background:#FFF;font:400 30px/1 Inter,sans-serif;color:#111;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;transition:box-shadow .3s,border-color .3s}
@@ -378,7 +380,7 @@ fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);add
 <script>
 (function(){var c=document.querySelector('.carrousel');if(!c)return;var piste=c.querySelector('.car-piste'),cartes=[].slice.call(piste.children),n=cartes.length,i=0,t,pts=c.querySelector('.car-points');
 cartes.forEach(function(_,k){var b=document.createElement('button');b.setAttribute('aria-label','Produit '+(k+1));b.onclick=function(){va(k)};pts.appendChild(b)});
-function haut(){var h=0;cartes.forEach(function(e){h=Math.max(h,e.offsetHeight)});piste.style.setProperty('--h',(h+10)+'px');c.style.setProperty('--h',(h+10)+'px')}
+function haut(){var h=0;cartes.forEach(function(e){e.style.height='auto';h=Math.max(h,e.offsetHeight);e.style.height=''});piste.style.setProperty('--h',(h+10)+'px');c.style.setProperty('--h',(h+10)+'px')}
 function place(){cartes.forEach(function(e,k){var o=((k-i)%n+n)%n;if(o>n/2)o-=n;var a=Math.abs(o);
 e.style.setProperty('--o',o);e.style.setProperty('--s',a?.86:1);e.style.setProperty('--op',a>1?0:(a?.45:1));e.style.setProperty('--z',10-a);e.style.setProperty('--sat',a?.5:1);e.classList.toggle('actif',!a)});
 [].forEach.call(pts.children,function(b,k){b.classList.toggle('actif',k===i)})}
