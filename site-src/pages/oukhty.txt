@@ -1,6 +1,7 @@
 fichier: oukhty.html
 titre: OUKHTY : Muslim Life
 couleur: #E048B8
+halos: 224,72,184,.26|160,64,160,.22|240,150,210,.3
 fonce: #A040A0
 texte: #A040A0
 halo2: #A040A0

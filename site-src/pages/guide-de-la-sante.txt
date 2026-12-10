@@ -1,6 +1,7 @@
 fichier: guide-de-la-sante.html
 titre: Le Guide de la Santé : Muslim Life
 couleur: #1F7A58
+halos: 31,122,88,.26|20,81,61,.22|90,170,130,.28
 fonce: #14513D
 halo2: #0F3F2F
 visuel: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiYTd6ZDM0cGU5ZXczNW5pZWx0bjdoNjJ3bm03NiIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.KJBmyzgniuDp_sTM4U-79lCcCubmvTgS9J4WzyjAMv8

@@ -38,6 +38,27 @@ CORPS_DEBUT = OUSS[OUSS.index('<body>'):OUSS.index('<section class="halo-ouss">'
 PIED = OUSS[OUSS.index('<section class="halo-sombre"'):]
 
 
+def halo_blog(rgbs):
+    """Halo du haut de page : toujours trois couleurs (3 du logo, ou 3 variantes d'une même couleur).
+    Chaque entrée : "r,g,b" ou "r,g,b,alpha"."""
+    if len(rgbs) == 1:
+        rgbs = CAT_VARIANTES.get(rgbs[0], rgbs * 3)
+    pos = ['18% 20%', '50% 10%', '82% 20%']
+    g = []
+    for p, c in zip(pos, rgbs):
+        parts = c.split(',')
+        rgb, al = ','.join(parts[:3]), (parts[3] if len(parts) > 3 else '.24')
+        g.append('radial-gradient(38%% 56%% at %s,rgba(%s,%s),rgba(%s,0) 70%%)' % (p, rgb, al, rgb))
+    return '<style>.halo-ouss::before{background:%s !important}</style>\n' % ','.join(g)
+
+
+CAT_VARIANTES = {
+    '16,140,90': ['16,140,90', '10,92,62', '96,190,140'],     # Santé : vert, vert foncé, vert clair
+    '22,109,215': ['22,109,215', '14,62,150', '110,170,240'],  # Sport : bleu, bleu nuit, bleu ciel
+    '217,34,38': ['217,34,38', '150,20,30', '240,110,100'],    # Nutrition : rouge, bordeaux, rouge corail
+}
+
+
 def tete(meta):
     c2 = meta['couleur']            # couleur exacte du visuel
     c1 = meta.get('fonce') or mix(c2, '#000000', .28)
@@ -63,6 +84,8 @@ def tete(meta):
         t += '<style>.p-ouss .btn-produit:hover,.p-ouss:hover .btn-produit{color:#111111 !important}</style>\n'
     t += '<style>.sans-visuel{grid-template-columns:minmax(0,1fr) !important;max-width:900px !important;text-align:center}.sans-visuel .faits,.sans-visuel .achat{justify-content:center}.sans-visuel .promesse,.sans-visuel .promesse-2{margin-left:auto;margin-right:auto}</style>\n'
     t += '<style>.cartes2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;margin-top:24px}@media (max-width:640px){.cartes2{grid-template-columns:minmax(0,1fr) !important}}</style>\n'
+    if meta.get('halos'):
+        t += halo_blog([x.strip() for x in meta['halos'].split('|')])
     return t + '</head>\n'
 
 
@@ -244,15 +267,6 @@ BLOG_META = {'couleur': '#111111', 'fonce': '#000000', 'texte': '#111111', 'halo
 CATS_BLOG = {'Santé': '16,140,90', 'Sport': '22,109,215', 'Nutrition': '217,34,38'}
 
 
-def halo_blog(rgbs):
-    """Nappe de couleur en haut de page : la seule couleur des pages du blog."""
-    pos = ['18% 20%', '50% 10%', '82% 20%'] if len(rgbs) == 3 else ['30% 22%', '70% 18%']
-    if len(rgbs) == 1:
-        rgbs = rgbs * 2
-    g = ','.join('radial-gradient(38%% 56%% at %s,rgba(%s,.24),rgba(%s,0) 70%%)' % (p, c, c) for p, c in zip(pos, rgbs))
-    return '<style>.halo-ouss::before{background:%s !important}</style>\n' % g
-
-
 ORDRE_BLOG = ['citron-eau-chaude', 'le-regard-des-autres', 'perdre-du-gras', 'le-muscle-n-est-pas-une-parure',
               'pourquoi-les-gens-abandonnent', 'bienfaits-du-sport', 'manger-bio', 'importance-de-la-sante-en-islam',
               'le-meilleur-exercice-en-musculation', 'le-cafe']
@@ -330,6 +344,7 @@ CSS_BLOG = '''<style>
 .filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:border-color .25s,box-shadow .25s}
 .filtres button[data-c]::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--cat))}
 .filtres button:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
+.titre-blog{white-space:nowrap}@media (max-width:640px){.titre-blog{font-size:22vw !important}}
 .filtres button.actif{background:#111;color:#FFF;border-color:#111}
 </style>
 '''
@@ -366,7 +381,7 @@ def blog():
               "var f=b.getAttribute('data-f');document.querySelectorAll('.carte-art').forEach(function(c){"
               "c.style.display=(!f||c.getAttribute('data-cat')===f)?'':'none'})})})</script>")
     index = [tete_blog('Le blog : Muslim Life', halo_blog(list(CATS_BLOG.values()))), CORPS_DEBUT,
-             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:72px 32px 40px"><p class="sur-titre">Santé · Sport · Nutrition</p><h1 class="titre-ouss" style="font-size:clamp(56px,9vw,110px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
+             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:72px 32px 40px"><h1 class="titre-ouss titre-blog" style="font-size:clamp(64px,12vw,150px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
              '<section class="bloc-ouss" style="background:#F7F7F7"><div class="large"><div class="liste-articles">%s</div></div></section>' % ''.join(cartes),
              script, PIED]
     with open(os.path.join(SITE, 'blog.html'), 'w', encoding='utf-8') as f:

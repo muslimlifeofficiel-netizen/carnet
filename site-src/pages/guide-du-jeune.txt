@@ -1,6 +1,7 @@
 fichier: guide-du-jeune.html
 titre: Le Guide du Jeûne : Muslim Life
 couleur: #1F7A58
+halos: 31,122,88,.26|227,199,126,.34|20,81,61,.2
 fonce: #14513D
 halo2: #C9A24A
 visuel: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5Ijoiazlpc2RiaWczY3NqaGV2ZG14dHJ4d3hybTlybyIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.SLn2hudGhSJDt1SZQX6hutPmYlsUDkP334JV4npBVpc

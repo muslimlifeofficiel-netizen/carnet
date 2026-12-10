@@ -262,13 +262,14 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .achat .prix-detail{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#666666;margin-top:4px}
 .carte-garantie>div{min-width:0;overflow-wrap:anywhere}@media (max-width:640px){.carte-garantie{flex-direction:column;padding:22px}}
 .halo-ouss{position:relative;isolation:isolate;overflow:hidden;background:#FFFFFF}
-.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(111,148,147,0.3),rgba(111,148,147,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(78,98,113,0.24),rgba(78,98,113,0) 70%),radial-gradient(70% 50% at 50% 10%,rgba(111,148,147,.12),rgba(111,148,147,0) 78%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
+.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(111,148,147,0.3),rgba(111,148,147,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(78,98,113,0.24),rgba(78,98,113,0) 70%),radial-gradient(38% 56% at 50% 10%,rgba(128,170,60,.24),rgba(128,170,60,0) 70%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
 @keyframes halo-flotte{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-1%,0) scale(1.02)}}@media (prefers-reduced-motion:reduce){[class*=halo]::before{animation:none}}
 @media (max-width:640px){.halo-ouss::before{top:-12%;height:70%}}
 </style>
 <style>.titre-ouss{font-size:clamp(46px,6.2vw,92px)}@media (max-width:640px){.titre-ouss{font-size:clamp(40px,12.5vw,70px)}}</style>
 <style>.sans-visuel{grid-template-columns:minmax(0,1fr) !important;max-width:900px !important;text-align:center}.sans-visuel .faits,.sans-visuel .achat{justify-content:center}.sans-visuel .promesse,.sans-visuel .promesse-2{margin-left:auto;margin-right:auto}</style>
 <style>.cartes2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;margin-top:24px}@media (max-width:640px){.cartes2{grid-template-columns:minmax(0,1fr) !important}}</style>
+<style>.halo-ouss::before{background:radial-gradient(38% 56% at 18% 20%,rgba(16,140,90,.24),rgba(16,140,90,0) 70%),radial-gradient(38% 56% at 50% 10%,rgba(22,109,215,.2),rgba(22,109,215,0) 70%),radial-gradient(38% 56% at 82% 20%,rgba(217,34,38,.2),rgba(217,34,38,0) 70%) !important}</style>
 </head>
 
 <body>

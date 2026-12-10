@@ -262,7 +262,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .achat .prix-detail{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#666666;margin-top:4px}
 .carte-garantie>div{min-width:0;overflow-wrap:anywhere}@media (max-width:640px){.carte-garantie{flex-direction:column;padding:22px}}
 .halo-ouss{position:relative;isolation:isolate;overflow:hidden;background:#FFFFFF}
-.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(17,17,17,0.3),rgba(17,17,17,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(201,162,74,0.24),rgba(201,162,74,0) 70%),radial-gradient(70% 50% at 50% 10%,rgba(17,17,17,.12),rgba(17,17,17,0) 78%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
+.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(17,17,17,0.3),rgba(17,17,17,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(201,162,74,0.24),rgba(201,162,74,0) 70%),radial-gradient(38% 56% at 50% 10%,rgba(128,170,60,.24),rgba(128,170,60,0) 70%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
 @keyframes halo-flotte{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-1%,0) scale(1.02)}}@media (prefers-reduced-motion:reduce){[class*=halo]::before{animation:none}}
 @media (max-width:640px){.halo-ouss::before{top:-12%;height:70%}}
 </style>
@@ -297,9 +297,10 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:border-color .25s,box-shadow .25s}
 .filtres button[data-c]::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--cat))}
 .filtres button:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
+.titre-blog{white-space:nowrap}@media (max-width:640px){.titre-blog{font-size:22vw !important}}
 .filtres button.actif{background:#111;color:#FFF;border-color:#111}
 </style>
-<style>.halo-ouss::before{background:radial-gradient(38% 56% at 30% 22%,rgba(22,109,215,.24),rgba(22,109,215,0) 70%),radial-gradient(38% 56% at 70% 18%,rgba(22,109,215,.24),rgba(22,109,215,0) 70%) !important}</style>
+<style>.halo-ouss::before{background:radial-gradient(38% 56% at 18% 20%,rgba(22,109,215,.24),rgba(22,109,215,0) 70%),radial-gradient(38% 56% at 50% 10%,rgba(14,62,150,.24),rgba(14,62,150,0) 70%),radial-gradient(38% 56% at 82% 20%,rgba(110,170,240,.24),rgba(110,170,240,0) 70%) !important}</style>
 </head>
 
 <body>

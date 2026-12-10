@@ -1,6 +1,7 @@
 fichier: mundabit.html
 titre: MUNDABIT : Muslim Life
 couleur: #005068
+halos: 0,80,104|79,154,174,.3|0,58,76,.22
 fonce: #003A4C
 halo2: #4F9AAE
 visuel: img/mundabit2.webp

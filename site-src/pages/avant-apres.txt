@@ -1,6 +1,7 @@
 fichier: avant-apres.html
 titre: Avant / après : Muslim Life
 couleur: #C9A24A
+halos: 227,199,126,.34|201,162,74,.22|247,233,184,.5
 fonce: #8C6E22
 texte: #8C6E22
 halo2: #EBD49A

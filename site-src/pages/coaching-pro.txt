@@ -1,6 +1,7 @@
 fichier: coaching-pro.html
 titre: COACHING PRO : Muslim Life
 couleur: #6F9493
+halos: 16,140,90|22,109,215,.2|217,34,38,.2
 fonce: #4E6271
 texte: #4E6271
 halo2: #4E6271
