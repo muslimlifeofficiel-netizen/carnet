@@ -87,7 +87,7 @@
   css.textContent = [
     '.ml-halo-on{position:relative;isolation:isolate}',
     '.ml-halo-on::before{background:none !important;animation:none !important}',
-    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
+    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
     '@media (max-width:760px){.ml-halo{top:-70px;height:400px}}',
     '.ml-blob{position:absolute;width:52%;height:88%;margin-left:-26%;border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
     'animation:ml-nait 2.4s cubic-bezier(.16,1,.3,1) var(--in) forwards,var(--k) var(--t) ease-in-out var(--dl) infinite alternate}',
