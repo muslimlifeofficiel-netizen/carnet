@@ -76,7 +76,7 @@
   function chargeBase() {
     if (base) return Promise.resolve(base);
     return fetch("calories/ciqual.json?v=3").then(function (r) { return r.json(); }).then(function (j) {
-      base = j.aliments.map(function (a) { return { src: "ciqual", ref: a[0], nom: a[1], k: a[2], p: a[3], g: a[4], l: a[5], f: a[6], su: a[7], se: a[8], ags: a[9], po: a[11] || null, cle: sansAccent(a[1]) }; });
+      base = j.aliments.map(function (a) { return { src: "ciqual", ref: a[0], nom: a[1], k: a[2], p: a[3], g: a[4], l: a[5], f: a[6], su: a[7], se: a[8], ags: a[9], po: a[11] || null, us: a[0] >= 900000, cle: sansAccent(a[1]) }; });
       return base;
     });
   }
@@ -317,7 +317,7 @@
   function ajoute(a, rp, q, unite, item, groupe, pu) {
     var v = calc(a, q, unite, pu), it = item || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
     Object.assign(it, { repas: rp, nom: a.nom, src: a.src, ref: a.ref, qte: q, unite: unite, pu: unite === "pu" ? pu : null, kcal: Math.round(v.k), p: r1(v.p), g: r1(v.g), l: r1(v.l), f: r1(v.f), su: r1(v.su), se: r1(v.se), ags: r1(v.ags), image: a.image || null,
-      base: { k: a.k, p: a.p, g: a.g, l: a.l, f: a.f, su: a.su, se: a.se, ags: a.ags, kp: a.kp, portion: a.portion, portions: a.portions, total: a.total, unite: a.unite, image: a.image, po: a.po || null } });
+      base: { us: a.us || false, k: a.k, p: a.p, g: a.g, l: a.l, f: a.f, su: a.su, se: a.se, ags: a.ags, kp: a.kp, portion: a.portion, portions: a.portions, total: a.total, unite: a.unite, image: a.image, po: a.po || null } });
     if (!item) doc.items.push(it);
     if (a.src !== "rapide") {
       var rec = Object.assign({}, it.base, { src: a.src, ref: a.ref, nom: a.nom, qte: unite === "g" ? q : null, pq: unite === "pu" ? q : null, pi: unite === "pu" && a.po ? Math.max(0, a.po.map(String).indexOf(String(pu))) : null });
@@ -346,7 +346,7 @@
       '<div class="kcRp">' + REPAS.map(function (r) { return '<button type="button" data-rp="' + r.k + '"' + (r.k === rp ? ' class="on"' : "") + '>' + nomRepas(r.k) + '</button>'; }).join("") + '</div>' +
       '<button type="button" class="kcB" data-ok>' + (item ? "Enregistrer" : "Ajouter") + '</button>' +
       (item ? '<button type="button" class="kcB2 ko" data-sup>Retirer de la journée</button>' : "") +
-      (a.src === "recette" ? '<p class="kcSrc">Recette de ton coaching : ' + nb(a.total) + ' kcal pour ' + a.portions + ' portion' + (a.portions > 1 ? "s" : "") + '.</p>' : a.src === "ciqual" ? '<p class="kcSrc">Table Ciqual (Anses, 2025), pour 100 g : ' + nb(a.k) + ' kcal.' + (po ? ' Portions : USDA.' : '') + '</p>' : a.src === "off" ? '<p class="kcSrc">Open Food Facts, pour 100 g : ' + nb(a.k) + ' kcal.</p>' : ""));
+      (a.src === "recette" ? '<p class="kcSrc">Recette de ton coaching : ' + nb(a.total) + ' kcal pour ' + a.portions + ' portion' + (a.portions > 1 ? "s" : "") + '.</p>' : a.src === "ciqual" ? '<p class="kcSrc">' + (a.us ? 'USDA FoodData Central' : 'Table Ciqual (Anses, 2025)') + ', pour 100 g : ' + nb(a.k) + ' kcal.' + (po && !a.us ? ' Portions : USDA.' : '') + '</p>' : a.src === "off" ? '<p class="kcSrc">Open Food Facts, pour 100 g : ' + nb(a.k) + ' kcal.</p>' : ""));
     var inp = f.querySelector("[data-qte]"), val = f.querySelector("[data-val]"), dj = f.querySelector("[data-jour]"), vites = f.querySelector("[data-vites]");
     function lit() { return parseFloat(String(inp.value).replace(",", ".")) || 0; }
     function majVites() { vites.innerHTML = choix().map(function (x) { return '<button type="button" data-v="' + x + '"' + (lit() === x ? ' class="on"' : "") + '>' + nb(x, x % 1 ? 1 : 0) + (unite === "g" ? " g" : "") + '</button>'; }).join(""); vites.hidden = !choix().length; }

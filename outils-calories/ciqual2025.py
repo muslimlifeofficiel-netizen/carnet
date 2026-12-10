@@ -9,10 +9,11 @@ d = json.load(open(SRC)); x20 = pd.read_excel(X20, dtype=str); cur = json.load(o
 noms_ss = dict(zip(x20.alim_ssgrp_code, x20.alim_ssgrp_nom_fr))
 gardes20 = set(str(a[0]) for a in cur["aliments"]); codes20 = set(x20.alim_code)
 retires20 = codes20 - gardes20
-ALC = re.compile(r"\b(vins?|bières?|rhum|kirsch|cognac|armagnac|whisky|vodka|liqueurs?|cidre|champagne|porto|pastis|alcool\w*|marsala|sangria|calvados|saké|gin|punch|sherry|xérès|madère|kir|panaché|mousseux|brandy|tequila)\b", re.I)
-SANS = re.compile(r"vinaigre|levure de bière|citron punch|sans alcool(?!.*bière)", re.I)
-PORC = re.compile(r"porc|jambon|\blard\b|\blardons?\b|bacon|saucisson|saucisses?|chorizo|rillettes?|andouill|boudin|pâté|terrine|salami|mortadelle|coppa|pancetta|chipolata|cervelas|knack|francfort|strasbourg|choucroute|cassoulet|carbonara|tartiflette|lorraine|croque-monsieur|croque monsieur|saindoux|gélatine|potée|petit salé|cochon|museau|fromage de tête|grattons|jambonneau|cochonnaille|charcuterie|hot[- ]?dog|feuilleté.*jambon|pizza.*(royale|reine|jambon|chorizo|lardons)|quiche", re.I)
-VOL = re.compile(r"volaille|dinde|poulet|de bœuf|de boeuf|pur bœuf|pur boeuf|de thon|de saumon|de poisson|de la mer|végétal|végan|vegan|soja|halal|crabe|maquereau|fruits de mer|crevettes|légumes|\(bun\)|^fromage|^raclette|fromage pour", re.I)
+# Retirés (Sami, 10/12 : « garde ce qui peut avoir une version sans ») : boissons alcoolisées, et aliments dont le nom dit le porc.
+ALC = re.compile(r"^(Vins?\b|Bières?\b|Cidre|Champagne|Pastis|Whisky|Rhum|Gin\b|Vodka|Liqueur|Eau de vie|Apéritif à base de vin|Kir\b|Sangria|Panaché|Saké|Alcool|Cocktail à base de|Cocktail type punch|Marsala|Crème de cassis|Pétillant de fruits|Vanille, extrait alcoolique)", re.I)
+SANS = re.compile(r"sans alcool(?!.*bière)", re.I)
+PORC = re.compile(r"porc|cochon|\bjambon|\blard\b|\blardons?\b|bacon|saindoux|couenne|andouill|pancetta|coppa|fromage de tête|grattons", re.I)
+VOL = re.compile(r"jambon de (dinde|volaille|poulet)|(dinde|volaille|poulet).*jambon|porc ou poulet|goût bacon", re.I)
 def num(s):
     s = (s or "").replace(",", ".").strip()
     if s in ("", "-", "traces"): return 0.0 if s == "traces" else None
@@ -27,10 +28,10 @@ def val(c, *cles):
 groupes = [""]; gi = {}
 out = []; retires = []; nouveaux_retires = []
 for a in d:
-    nom = a["alim_nom_fr"].strip(); code = a["alim_code"]; c = a["composition"]
+    nom = a["alim_nom_fr"].strip().replace("Ceriser,", "Cerise,"); code = a["alim_code"]; c = a["composition"]
     ss = a.get("alim_ssgrp_code", ""); gnom = noms_ss.get(ss, "")
     gnom = gnom if isinstance(gnom, str) else ""
-    alc = ((gnom.startswith("boisson alcool") or ALC.search(nom)) and not (SANS.search(nom) and not re.search(r"bière", nom, re.I)))
+    alc = ((gnom.startswith("boisson alcool") or ALC.search(nom)) and not SANS.search(nom))
     porc = PORC.search(nom) and not VOL.search(nom)
     eau_marque = bool(re.match(r"Eau minérale [A-ZÉ]", nom)) and "aliment moyen" not in nom
     if eau_marque: continue  # marques d'eau minérale : 0 kcal, doublons de « Eau minérale (aliment moyen) »
