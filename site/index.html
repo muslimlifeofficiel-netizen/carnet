@@ -44,7 +44,7 @@ a{color:inherit}a:hover{opacity:.85}
 @media (max-width:640px){
 .entete{padding:16px 20px !important;flex-wrap:nowrap !important;gap:12px !important}
 .entete img{height:40px !important;width:40px !important}
-.titre-hero{font-size:10vw !important;letter-spacing:0 !important}
+.titre-hero{font-size:8.2vw !important;letter-spacing:0 !important}
 .preuves{flex-wrap:nowrap !important;font-size:2.6vw !important;gap:0;white-space:nowrap;letter-spacing:-.1px;margin-left:-24px !important;margin-right:-24px !important}
 .halo>section:first-of-type{padding-top:140px !important}
 .preuves>span{padding:2px 1vw !important}
@@ -192,7 +192,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 
 <section style="max-width: 1040px; margin: 0 auto; padding: clamp(150px, 13vw, 160px) 32px 40px; text-align: center">
 <div class="logo-anime" role="img" aria-label="Muslim Life"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-m" style="clip-path:inset(-20% 79.00% -20% 0.00%);--i:0"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-l" style="clip-path:inset(-20% 68.33% -20% 21.00%);--i:1"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-l" style="clip-path:inset(-20% 58.22% -20% 31.67%);--i:2"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-l" style="clip-path:inset(-20% 50.11% -20% 41.78%);--i:3"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-l" style="clip-path:inset(-20% 43.78% -20% 49.89%);--i:4"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-l" style="clip-path:inset(-20% 31.67% -20% 56.22%);--i:5"><img src="img/logo-ml-noir.png?v=2" alt="" class="lg-p lg-f" style="clip-path:inset(-20% 0.00% -20% 68.33%);--i:6"><div class="lg-eclat"></div></div>
-<h1 class="titre-hero" style="margin: 18px 0 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: min(62px, 10vw); line-height: 1; letter-spacing: 1px; white-space: nowrap">LE FITNESS SANS FITNAH</h1>
+<h1 class="titre-hero" style="margin: 18px 0 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: min(50px, 8.2vw); line-height: 1; letter-spacing: 1px; white-space: nowrap">LE FITNESS SANS FITNAH</h1>
 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 3px">
 <span style="color: #14513D; padding: 0 4px">SANTÉ</span>
 <span aria-hidden="true" style="color: #BBBBBB">·</span>
@@ -346,5 +346,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)
 </script>
 <script src="anim.js" defer></script>
 <script>setTimeout(function(){var l=document.querySelector(".logo-anime");if(l)l.classList.add("pret")},2200)</script>
+<script>
+(function(){var p=document.querySelector('.preuves');if(!p)return;
+function fit(){p.style.removeProperty('font-size');if(innerWidth>640)return;var fs=parseFloat(getComputedStyle(p).fontSize),n=0;
+while(p.scrollWidth>p.clientWidth+1&&fs>7&&n<40){fs-=.25;n++;p.style.setProperty('font-size',fs+'px','important')}}
+fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);setTimeout(fit,1500)})();
+</script>
 </body>
 </html>
