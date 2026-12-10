@@ -369,6 +369,7 @@ function relanceCoupees(app) {
 }
 
 function traiterTache(app, t) {
+  const texteTache = t.getString("texte"); // gardé pour contrôler le résumé réécrit (10/12)
   t.set("etat", "en_cours"); t.set("essais", t.getInt("essais") + 1); app.save(t);
   const type = t.getString("type");
   try {
@@ -381,7 +382,7 @@ function traiterTache(app, t) {
     t.set("resultat", rep.texte); t.set("etat", "fait"); t.set("texte", ""); app.save(t); // le texte du PDF n'est pas gardé
     if (type === "phrases") { try { poserPhrases(app, t.getString("owner"), t.getString("cible"), rep.texte); } catch (x) { console.log("phrases du coaching non posées : " + x); } }
     if (type === "infos") { try { poserInfos(app, t.getString("owner"), t.getString("cible"), rep.texte); } catch (x) { console.log("détail du coaching non posé : " + x); } }
-    if (type === "point") { try { poserResume(app, t.getString("owner"), t.getString("mois"), rep.texte); } catch (x) { console.log("résumé du jour non posé : " + x); } }
+    if (type === "point") { try { poserResume(app, t.getString("owner"), t.getString("mois"), pointFidele(texteTache, rep.texte)); } catch (x) { console.log("résumé du jour non posé : " + x); } }
   } catch (err) {
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; }
     journalIA(app, t.getString("owner"), type, 0, 0, true);
@@ -390,6 +391,29 @@ function traiterTache(app, t) {
     t.set("etat", "echec"); t.set("texte", ""); app.save(t);
     alerte(app, "IA indisponible", "Une demande « " + type + " » a échoué deux fois : " + err);
   }
+}
+
+// Résumé du jour (10/12/2026, Sami : « le résumé voit tous les jours comme pointés alors que j'en ai raté plein ») :
+// l'IA ne fait que rendre fluide le brouillon de l'app. Si elle perd un chiffre du brouillon, en ajoute un,
+// ou parle de « tous les jours » alors que le brouillon ne le dit pas, on garde le brouillon tel quel.
+function pointFidele(texteTache, texteIA) {
+  const i = String(texteTache || "").indexOf("BROUILLON");
+  if (i < 0) return texteIA;
+  let b = null;
+  try { b = JSON.parse(String(texteTache).slice(String(texteTache).indexOf("{", i))); } catch (_) { return texteIA; }
+  if (!b || !b.apercu) return texteIA;
+  const brouillon = JSON.stringify({ apercu: b.apercu, resume: b.resume || "", conseil: b.conseil || "" });
+  let r = null;
+  try { r = JSON.parse(String(texteIA).replace(/^```(json)?|```$/g, "").trim()); } catch (_) { return brouillon; }
+  if (!r || typeof r.apercu !== "string") return brouillon;
+  const src = [b.apercu, b.resume, b.conseil].join(" "), ia = [r.apercu, r.resume, r.conseil].join(" ");
+  const MOTS = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
+  const chiffres = (x) => String(x).replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/gi, (m) => MOTS[m.toLowerCase()]);
+  const nombres = (x) => (chiffres(x).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(".", ",")).sort().join("|");
+  if (nombres(src) !== nombres(ia)) return brouillon;
+  const tous = /tous les jours|chaque jour de la semaine|sans (en )?(rater|manquer)|aucun jour (raté|manqué)|7 jours sur 7|7 sur 7|semaine (complète|parfaite)/i;
+  if (tous.test(ia) && !tous.test(src) && !/7 jours pointés sur 7/.test(src)) return brouillon;
+  return texteIA;
 }
 
 // Le résumé du jour écrit dans le carnet de l'élève (document ia-AAAA-MM-JJ), comme le faisait l'app.
