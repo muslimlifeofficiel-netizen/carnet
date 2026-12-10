@@ -84,6 +84,7 @@ def tete(meta):
         t += '<style>.p-ouss .btn-produit:hover,.p-ouss:hover .btn-produit{color:#111111 !important}</style>\n'
     t += '<style>.sans-visuel{grid-template-columns:minmax(0,1fr) !important;max-width:900px !important;text-align:center}.sans-visuel .faits,.sans-visuel .achat{justify-content:center}.sans-visuel .promesse,.sans-visuel .promesse-2{margin-left:auto;margin-right:auto}</style>\n'
     t += '<style>.cartes2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;margin-top:24px}@media (max-width:640px){.cartes2{grid-template-columns:minmax(0,1fr) !important}}</style>\n'
+    t += '<style>.hero-centre{grid-template-columns:minmax(0,1fr) !important;max-width:920px !important;text-align:center;gap:24px !important;padding-top:110px !important}.hero-centre .visuel-ouss{order:0 !important;max-width:360px !important;margin:0 auto}.hero-centre .faits,.hero-centre .achat,.hero-centre .garantie-mini{justify-content:center}.hero-centre .promesse,.hero-centre .promesse-2{margin-left:auto;margin-right:auto}@media (max-width:640px){.hero-centre{padding-top:72px !important}.hero-centre .visuel-ouss{max-width:260px !important}}</style>\n'
     if meta.get('halos'):
         t += halo_blog([x.strip() for x in meta['halos'].split('|')])
     return t + '</head>\n'
@@ -149,7 +150,7 @@ def page_produit(src):
 </div>
 </div>
 </section>
-''' % dict(sv='' if meta.get('visuel') else ' sans-visuel',
+''' % dict(sv=('' if meta.get('visuel') else ' sans-visuel') + (' hero-centre' if meta.get('hero') == 'centre' else ''),
            vis=('<div class="visuel-ouss"><img src="%s" alt="%s"></div>' % (meta['visuel'], html.escape(meta.get('alt', '')))) if meta.get('visuel') else '', sur=meta.get('sur_titre', ''),
            t1=meta.get('titre_1', ''), t2=meta.get('titre_2', ''), tm=meta.get('tm', ''),
            prom=inline(meta.get('promesse', '')),

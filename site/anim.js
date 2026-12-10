@@ -89,9 +89,9 @@
     '.ml-halo-on::before{background:none !important;animation:none !important}',
     '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
     '@media (max-width:760px){.ml-halo{top:-70px;height:400px}}',
-    '.ml-blob{position:absolute;width:52%;height:88%;margin-left:-26%;border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
+    '.ml-blob{position:absolute;width:62%;height:92%;margin-left:-31%;translate:var(--mx,0px) var(--my,0px);transition:translate 1.1s cubic-bezier(.2,.7,.2,1);border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
     'animation:ml-nait 2.4s cubic-bezier(.16,1,.3,1) var(--in) forwards,var(--k) var(--t) ease-in-out var(--dl) infinite alternate}',
-    '@media (max-width:760px){.ml-blob{width:80%;margin-left:-40%}}',
+    '@media (max-width:760px){.ml-blob{width:90%;margin-left:-45%}}',
     '@keyframes ml-nait{0%{opacity:0;scale:.35;filter:blur(30px)}60%{opacity:1}100%{opacity:1;scale:1;filter:blur(0)}}',
     '@keyframes ml-b1{0%{transform:translate3d(-14%,-6%,0) scale(.9)}25%{transform:translate3d(16%,10%,0) scale(1.22)}50%{transform:translate3d(4%,22%,0) scale(.95)}75%{transform:translate3d(-18%,8%,0) scale(1.15)}100%{transform:translate3d(10%,-10%,0) scale(1.05)}}',
     '@keyframes ml-b2{0%{transform:translate3d(12%,4%,0) scale(1.1)}30%{transform:translate3d(-20%,16%,0) scale(.88)}60%{transform:translate3d(14%,20%,0) scale(1.25)}100%{transform:translate3d(-10%,-8%,0) scale(1)}}',
@@ -99,7 +99,7 @@
   ].join('\n');
   document.head.appendChild(css);
 
-  var places = [[18, 2], [50, -8], [82, 2]];
+  var places = [[16, 2], [50, -8], [84, 2]];
   var cadres = [];
   document.querySelectorAll('.halo, .halo-violet, .halo-ouss').forEach(function (sec) {
     var fond = getComputedStyle(sec, '::before').backgroundImage || '';
@@ -114,6 +114,8 @@
 
     var cadre = document.createElement('div');
     cadre.className = 'ml-halo';
+    var lav = couleurs.map(function (c) { return 'rgba(' + c[0] + ',' + Math.min(c[1] * 0.45, 0.16).toFixed(3) + ')'; });
+    cadre.style.background = 'linear-gradient(90deg,' + lav[0] + ',' + lav[1] + ' 50%,' + lav[2] + ')';
     couleurs.forEach(function (c, i) {
       var b = document.createElement('div');
       var a = Math.min(c[1] * 1.3, 0.5);
@@ -137,8 +139,16 @@
     window.addEventListener('pointermove', function (e) {
       if (att) return; att = true;
       requestAnimationFrame(function () {
-        var x = (e.clientX / innerWidth - 0.5) * 40, y = (e.clientY / innerHeight - 0.5) * 22;
-        cadres.forEach(function (c) { c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; });
+        var nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+        cadres.forEach(function (c) {
+          c.style.transform = 'translate3d(' + (nx * 30).toFixed(1) + 'px,' + (ny * 16).toFixed(1) + 'px,0)';
+          var r = c.getBoundingClientRect();
+          [].forEach.call(c.children, function (b, i) {
+            var k = [90, 140, 110][i] || 100;
+            b.style.setProperty('--mx', (nx * k * 2).toFixed(1) + 'px');
+            b.style.setProperty('--my', (Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.35)) * k).toFixed(1) + 'px');
+          });
+        });
         att = false;
       });
     }, { passive: true });

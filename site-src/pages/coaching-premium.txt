@@ -1,6 +1,7 @@
 fichier: coaching-premium.html
 titre: COACHING PREMIUM : Muslim Life
 couleur: #EBD49A
+hero: centre
 halos: 227,199,126,.34|201,162,74,.22|247,233,184,.5
 fonce: #E3C77E
 texte: #BFA35A

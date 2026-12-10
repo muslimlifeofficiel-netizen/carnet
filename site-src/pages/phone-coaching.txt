@@ -1,6 +1,7 @@
 fichier: phone-coaching.html
 titre: PHONE COACHING : Muslim Life
 couleur: #1A8ACC
+hero: centre
 halos: 26,138,204,.26|194,24,20,.2|19,106,158,.22
 fonce: #136A9E
 halo2: #C21814
