@@ -174,5 +174,4 @@ html.kcOuvert,html.kcOuvert body{overflow:hidden}
 /* croix pour retirer un aliment (10/12) */
 .kcLigne{display:flex;align-items:center;border-top:1px solid var(--rule);margin-top:6px}
 .kcLigne .kcIt{border-top:0;margin-top:0;flex:1;min-width:0}
-.kcDel{flex:none;min-width:36px;height:36px;margin-left:4px;padding:0 10px;border:1px solid var(--rule);border-radius:99px;background:none;color:var(--muted);font:inherit;font-size:18px;line-height:1;cursor:pointer}
-.kcDel.sur{font-size:12px;font-weight:600;color:#fff;background:#C0392B;border-color:#C0392B}
+.kcDel{flex:none;width:40px;height:40px;margin-left:2px;padding:0;border:0;background:none;color:#E5484D;font:inherit;font-size:26px;font-weight:400;line-height:1;cursor:pointer}

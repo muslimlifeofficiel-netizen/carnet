@@ -567,15 +567,9 @@
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Jour de jeûne : Sahour, Ftor et Collation." : "Repas habituels."); return; }
       var m = e.target.closest("[data-m]"); if (m) { if (doc) menuRepas(m.dataset.m); return; }
       var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); else { dire("Chargement de ta journée…"); chargeJour(jour).then(function () { rend(); if (doc) ouvrirAjout(a.dataset.r); }); } return; }
-      // croix : un appui arme (« Retirer ? »), le second retire l'aliment
+      // croix : un appui retire l'aliment (Sami, 10/12 : « la croix suffit »)
       var del = e.target.closest("[data-del]"); if (del) {
         if (!doc) return;
-        if (!del.classList.contains("sur")) {
-          vue.querySelectorAll(".kcDel.sur").forEach(function (d) { d.classList.remove("sur"); d.textContent = "×"; });
-          del.classList.add("sur"); del.textContent = "Retirer ?";
-          clearTimeout(del._t); del._t = setTimeout(function () { if (del.isConnected) { del.classList.remove("sur"); del.textContent = "×"; } }, 3000);
-          return;
-        }
         var nomX = (doc.items.filter(function (i) { return i.id === del.dataset.del; })[0] || {}).nom;
         doc.items = doc.items.filter(function (i) { return i.id !== del.dataset.del; }); garde(); rend();
         if (nomX) dire(nomX + " retiré.");
