@@ -1,9 +1,10 @@
 fichier: appel-bilan.html
 titre: Appel Bilan gratuit : Muslim Life
-couleur: #D8D06C
-fonce: #9C8A30
-texte: #8C7A22
-halo2: #E8DFA0
+couleur: #EBD49A
+fonce: #C9A24A
+texte: #A8832F
+halo2: #D9B864
+texte_bouton_noir: oui
 sur_titre: Appel Bilan gratuit · 30 minutes · Sans engagement
 titre_1: TRANSFORME TON CORPS ET TON MENTAL…&nbsp;
 titre_2: SANS FITNAH

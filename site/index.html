@@ -25,8 +25,8 @@ a{color:inherit}a:hover{opacity:.85}
 .c-rouge:hover{background-color:#FFFBFB !important}
 .carte:hover{transform:translateY(-6px) scale(1.03)}
 .lien-carte{display:inline-block;color:#111111;transition:transform .35s ease,color .35s ease}
-.c-or:hover .lien-carte{color:#C9A24A}
-.c-vert:hover .lien-carte{color:#111111}
+.c-or:hover .lien-carte{color:#7C5CD6}
+.c-vert:hover .lien-carte{color:#7A4E2D}
 .c-rouge:hover .lien-carte{color:#E5484D}
 .carte:hover .lien-carte{transform:translateX(6px)}
 .carte .ico{transition:transform .35s ease}
@@ -73,7 +73,7 @@ h2{font-size:46px !important}
 .p-mund{--c1:#003A4C;--c2:#005068;--g:0,80,104}
 .p-pro{--c1:#4E6271;--c2:#6F9493;--g:111,148,147}
 .p-ouss{--c1:#355412;--c2:#487018;--g:72,112,24}
-.p-prem{--c1:#9C8A30;--c2:#D8D06C;--g:216,208,108}
+.p-prem{--c1:#C9A24A;--c2:#EBD49A;--g:235,212,154}.p-prem:hover .btn-produit,.p-prem .btn-produit:hover{color:#111111 !important}
 .btn-produit{position:relative;overflow:hidden;isolation:isolate;background:#000000;transition:box-shadow .35s ease,transform .35s ease}
 .btn-produit::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,var(--c1),var(--c2));opacity:0;transition:opacity .35s ease}
 .btn-produit:hover::before,.produit:hover .btn-produit::before,.p-prem:hover .btn-produit::before{opacity:1}
@@ -82,7 +82,7 @@ h2{font-size:46px !important}
 .p-prem .btn-produit:hover{transform:scale(1.04)}
 .trois-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media (max-width:640px){.trois-cartes{grid-template-columns:minmax(0,1fr)}}
-.c-or{--trace:#C9A24A}.c-vert{--trace:#111111}.c-rouge{--trace:#E5484D}
+.c-or{--trace:#7C5CD6}.c-vert{--trace:#7A4E2D}.c-rouge{--trace:#E5484D}
 .c-or,.c-vert,.c-rouge{position:relative}
 .c-or:hover,.c-vert:hover,.c-rouge:hover{transform:none;box-shadow:0 8px 24px rgba(0,0,0,.05)}
 .trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
