@@ -1,0 +1,66 @@
+fichier: cgv.html
+titre: Conditions générales de vente : Muslim Life
+couleur: #6B6B6B
+fonce: #3A3A3A
+texte: #3A3A3A
+halo2: #BBBBBB
+sur_titre: Projet à relire par un professionnel avant la mise en ligne
+titre_1: CONDITIONS&nbsp;
+titre_2: DE VENTE
+promesse: Les conditions qui s'appliquent à tout achat sur le site Muslim Life.
+---
+== VENDEUR | QUI VEND
+### Article 1. Qui vend
+Les produits Muslim Life sont vendus par [Nom de l'entreprise], [forme juridique], [adresse], [numéro d'immatriculation], représentée par Sami Cadoux, dit Ibn Jawad.
+Contact : [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com)
+### Article 2. Ce que couvrent ces conditions
+Ces conditions s'appliquent à tout achat sur le site. Acheter, c'est les accepter.
+Elles priment sur tout autre document, sauf accord écrit contraire.
+== PRODUITS | LES PRODUITS
+### Article 3. Les produits
+**Formations vidéo** (OUSSOUL, MUNDABIT, OUKHTY) : contenus vidéo et fiches, accès à vie depuis l'espace membre.
+**Phone Coaching** : un appel unique, le week-end, sur une question précise.
+**Coaching Pro** : coaching personnalisé en ligne de 90 jours.
+**Coaching Premium** : accompagnement personnalisé de 6 mois, accessible uniquement après un Appel Bilan gratuit. Le prix est communiqué pendant l'Appel Bilan.
+**Pack Couple Premium** : deux coachings et trois formations.
+Le détail de chaque produit figure sur sa page de vente.
+### Article 4. Le coaching des sœurs
+Le coaching individuel d'une femme se fait par l'intermédiaire de son mahram. La formation OUKHTY est accessible sans intermédiaire.
+== PAIEMENT | PRIX ET PAIEMENT
+### Article 5. Prix et paiement
+Les prix sont indiqués en euros sur chaque page de vente, [TTC / hors taxes : à fixer avec le professionnel].
+Le paiement se fait par carte bancaire, via Stripe, au moment de la commande.
+Certains produits peuvent se payer en plusieurs fois, sans frais, selon l'échéancier affiché. Un paiement en plusieurs fois engage à payer toutes les échéances. En cas d'échéance impayée, l'accès au produit peut être suspendu jusqu'au paiement.
+Les codes de réduction ne s'appliquent que sur le site, aux conditions indiquées.
+### Article 6. Accès
+Les formations sont accessibles dès le paiement, dans l'espace membre.
+Les coachings démarrent après le paiement et la remise du questionnaire d'entrée.
+Les accès sont personnels. Les partager entraîne la fermeture de l'accès, sans remboursement.
+== RÉTRACTATION | RÉTRACTATION ET GARANTIES
+### Article 7. Droit de rétractation
+Le client dispose de 14 jours après l'achat pour se rétracter, sans donner de raison, en écrivant à contact@muslimlifefitness.com.
+**Formations vidéo** : en demandant l'accès immédiat, le client accepte que la formation commence tout de suite et renonce à son droit de rétractation dès le premier accès au contenu. La garantie « Satisfaction Assurée » (article 9) reste valable.
+**Coachings** : en demandant que le coaching commence avant la fin des 14 jours, le client accepte de payer la part déjà réalisée s'il se rétracte. Si le coaching est entièrement réalisé avant la fin des 14 jours, le droit de rétractation ne s'applique plus.
+Le remboursement se fait sous 14 jours, par le même moyen de paiement.
+### Article 8. Engagements du client
+Le client remplit le questionnaire d'entrée de façon exacte et complète. Il signale tout problème de santé, blessure, traitement ou grossesse. Il applique le programme comme indiqué et envoie les éléments demandés (carnet de suivi, photos, repas) dans les délais.
+### Article 9. Garanties
+**« Satisfaction Assurée »** (formations vidéo) : le client regarde une seule leçon. S'il n'est pas satisfait, il est remboursé en entier, sans question. Condition : n'avoir ouvert aucun autre module, bonus ou mindmap.
+**« Sérénité Absolue »** (Coaching Pro, Coaching Premium, Pack Couple) : le client applique le coaching en entier et n'obtient aucun résultat : il est remboursé en entier. Délai : 3 mois pour le Coaching Pro, 6 mois pour le Coaching Premium. Preuve demandée : captures d'écran et liens montrant l'application du programme. Pour le Coaching Premium, la garantie s'applique à chaque bloc de 6 mois, renouvellements compris.
+**Phone Coaching** : pas de garantie de résultat.
+Le détail figure dans la [politique de remboursement](remboursement.html).
+== SANTÉ | SANTÉ ET RESPONSABILITÉ
+### Article 10. Santé : ce que Muslim Life n'est pas
+Muslim Life propose du coaching sportif, nutritionnel et d'hygiène de vie. Ce n'est pas un acte médical. Rien ne remplace l'avis d'un médecin.
+Avant de commencer, le client vérifie avec son médecin qu'il peut pratiquer une activité physique et changer son alimentation, surtout en cas de maladie, de traitement ou de grossesse.
+Le client reste responsable de l'exécution des exercices et de ses choix alimentaires.
+### Article 11. Propriété intellectuelle
+Les vidéos, textes, programmes, schémas et fiches restent la propriété de [Nom de l'entreprise]. Ils sont réservés à l'usage personnel du client. Les copier, les partager ou les revendre est interdit.
+### Article 12. Responsabilité
+[Nom de l'entreprise] fait tout pour fournir un contenu exact et un suivi sérieux. Elle ne répond pas d'un résultat qui dépend de l'application du client, ni d'une coupure des outils utilisés (paiement, appels, hébergement).
+### Article 13. Données personnelles
+Voir la [politique de confidentialité](confidentialite.html).
+### Article 14. Litiges
+En cas de problème, le client écrit d'abord à contact@muslimlifefitness.com. Une réponse est donnée sous 7 jours ouvrés.
+[Médiateur de la consommation : à compléter.]
+Droit applicable : [à fixer avec le professionnel]. Le client qui vit dans l'Union européenne garde la protection des lois de consommation de son pays.

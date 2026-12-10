@@ -1,0 +1,112 @@
+fichier: coaching-pro.html
+titre: COACHING PRO : Muslim Life
+couleur: #6F9493
+fonce: #4E6271
+texte: #4E6271
+halo2: #4E6271
+visuel: img/pro.webp
+alt: COACHING PRO
+sur_titre: Coaching personnalisé · 90 jours
+titre_1: COACHING&nbsp;
+titre_2: PRO
+tm:
+promesse: Prends soin de ton corps sans corrompre ton cœur.
+promesse_2: Le coaching qui a aidé des centaines de personnes du monde entier et de tous niveaux à perdre du poids, prendre du muscle et atteindre leurs objectifs.
+faits: <strong>90</strong> jours|Plus de <strong>80</strong> pages|<strong>100 %</strong> personnalisé|Sans <strong>contact</strong>
+prix: 357&nbsp;€
+prix_detail: ou 3 paiements mensuels de 119&nbsp;€, sans frais
+cta: Acheter maintenant
+lien: #
+garantie: Garantie Sérénité Absolue
+final: C'EST MOI QUI PRENDS LES RISQUES À TA PLACE|Ton coaching personnalisé de A à Z, pour 357&nbsp;€ ou 3 × 119&nbsp;€ sans frais.
+---
+== SEUL | TU N'ES PAS SEUL
+### Si tu n'arrives pas à atteindre ton objectif, tu es loin d'être seul
+Il faut dire que le monde moderne ne nous aide pas… À travers la désinformation, les mensonges et les fitan, en fin de compte, beaucoup ont été trompés sur le domaine du fitness.
+En nous montrant des personnes dopées et en mettant en avant le mensonge, ils nous ont vendu du rêve et de la tromperie.
+En nous faisant faire des exercices dangereux et folkloriques, ils nous ont éloignés des fondations et des bases du fitness.
+**Résultat : beaucoup se sentent incapables d'atteindre leurs objectifs.**
+### Et je peux l'affirmer avec certitude
+L'apprentissage auprès de personnes reconnues dans leur domaine de prédilection est le meilleur moyen d'atteindre son objectif.
+La plupart des gens se jettent sur la dernière nouveauté à la mode sans avoir aucune connaissance du sujet.
+> C'est exactement ce dont protège le savoir : un bouclier contre la désinformation et une épée pour l'efficacité.
+Chaque expert a sa compétence, qui enlève des ambiguïtés sur certains sujets et ajoute de la compréhension sur d'autres.
+== GOUROUS | LES GOUROUS
+### Suivre aveuglément des gourous est le pire moyen de réussir
+Parce que la quasi-totalité de ce que l'on voit sur internet n'est pas de l'information, c'est du divertissement.
+Le business-modèle des YouTubeurs, Instagrameurs et autres influenceurs est le même que celui des « stars » de télé-réalité : le nombre de vues.
+L'information n'est donc pas hiérarchisée en fonction de sa pertinence, de sa véracité et de son intérêt, mais en fonction de son taux de clics.
+**Il faut savoir faire le tri et prendre les connaissances à leur source.**
+### J'ai fait ce travail pour vous
+Depuis plus de 10 ans, j'ai étudié auprès des meilleurs en leur posant des questions, en autodidacte. J'ai testé sur le terrain, sur moi et sur des élèves, je me suis trompé, j'ai réessayé, j'ai redécouvert…
+Cela m'a amené à me former dans 3 pays. Ces formations se complètent et me permettent d'avoir un regard holistique sur les problématiques et les cas de chacun.
+Mais j'ai aussi une expérience fantastique en ayant coaché des savants de la Sounnah, qui m'ont à vrai dire plus apporté que je ne leur ai apporté. Et en participant à des compétitions nationales et internationales, j'ai pu acquérir l'expérience du terrain.
+**Tout cela, je vous l'offre dans mon coaching.**
+== ORGUEIL | SE FAIRE AIDER
+### Dois-je « m'abaisser » à me faire aider ?
+Cet avis fait que la plupart des gens n'atteignent pas leurs objectifs. Par orgueil et par manque de raisonnement, ils choisissent de faire le chemin seuls au lieu de faire appel à des gens compétents qui peuvent trier le vrai du faux.
+Cela amène inexorablement à la chute et aux ratages : un temps précieux qui aurait pu être rattrapé par un coach expérimenté, impliqué et honnête.
+Cette mauvaise habitude amène au déclin de la société moderne : la preuve, le nombre d'obèses n'a jamais été aussi haut, alors que la société n'a jamais été aussi informée.
+### Les gens sérieux font attention au contenu
+Les autres préfèrent se divertir. Le contenu n'est donc pas leur priorité, alors, pour remplir le vide, ils s'occupent avec le reste : divertir en vendant sa dignité pour un peu de bien mondain, faire rêver les gens en promettant monts et merveilles, créer des vidéos ultra-travaillées ressemblant à des films hollywoodiens, reformater leurs contenus pour toutes les plateformes, faire des placements de produit pour des compléments complètement inutiles et surtout, appeler à avoir un maximum de followers et de likes pour faire gonfler leur ego, pourtant déjà bien épais.
+### C'est de là que vient mon envie de créer ce format
+Si j'ai créé ce coaching, c'est parce que j'en ai marre de voir la oummah perdue, ne sachant pas comment prendre soin de sa santé, juste parce que des créateurs de contenu souhaitent se faire de l'argent sur son dos.
+**Ne sachant pas où aller, ils perdent leur temps, leur argent et malheureusement, bien souvent, leur volonté.**
+== DEDANS | TON COACHING
+Ce que tu trouveras dans ton coaching.
+@cartes
+☑️ Personnalisé de A à Z|Je ne laisse rien : tout est entièrement géré, de l'emploi du temps au niveau, et même à la maladie.
+🧳 Il te suit partout|Peu importe ton emploi du temps, que tu sois en voyage ou invité par des amis, je m'occupe de tout.
+📈 Une progression sur 3 mois|Pour que tu ne sois pas perdu, j'ai échelonné les objectifs de manière logique : tu sais facilement et rapidement où tu vas.
+🌱 Une partie santé|On verra ensemble, si besoin, comment se soigner via la naturopathie, la médecine prophétique, des exercices de mobilité ou même de respiration.
+💪🏼 Une partie sport|Un planning pensé en fonction du temps et du repos nécessaires, et des exercices de toute forme : cross training, musculation, renforcement cardiovasculaire ou autres.
+🍎 Une partie nutrition|3 recettes délicieuses et adaptées aux envies et aux goûts de chacun, un menu aux calories calculées et une partie compléments alimentaires selon les besoins.
+💡 Une méthode facile à comprendre|Tout est fait pour que ce soit ultra accessible pour tous : du compétiteur au débutant, tout est simplifié pour le bien de tous.
+🎯 Des objectifs clairs dès le départ|Pour que tu atteignes ton objectif principal, il doit être clair et fractionné en sous-objectifs qui te font avancer pas à pas.
+@fin
+== CONTENU | LE COACHING
+Voici ce que tu vas apprendre dans ce coaching.
+@programme
+١. Introduction|📊 L'introduction|Ton ebook exclusif « Initiation » contenant un questionnaire à remplir, accompagné d'astuces pour améliorer la lecture de tes progrès;Fondations : ce que j'ai déduit de ton profil et mes choix stratégiques. Tu verras comment t'organiser sur le court, moyen et long terme;Bilan : de combien de calories as-tu besoin au repos, quelle est ta morpho-anatomie… je t'explique tout
+٢. Santé|🌱 Partie santé|Médecine prophétique : avec des traitements tirés du Qur'an et de la Sunnah;Naturopathie : en voyant la problématique d'un point de vue médical;Récupération : avec les dernières techniques et stratégies connues et reconnues;Mobilité : avec des exercices de mobilité et de stretching modernes et anciens
+٣. Sport|💪🏼 Partie sport|Planning : en fonction de ton niveau, de ton temps et de tes disponibilités;Programme : la méthode, les exercices et même les temps de repos sont choisis en fonction de ta morpho-anatomie, de ton bagage sportif et de ton objectif;Exercices (bêta) : explication de chaque mouvement avec application spécifique
+٤. Nutrition|🍎 Partie nutrition|Menu : défini en fonction de tes goûts, de ton métabolisme et de tes besoins;Recettes : 3 recettes par mois pour découvrir un univers que tu ne soupçonnais même pas;Compléments alimentaires : un pack avec la posologie de chaque complément en fonction du planning de chacun et chacune
+@fin
+== BONUS | BONUS OFFERTS
+Voici ce que tu vas recevoir en plus du coaching.
+### 🧠 Ton profil physique et psychologique
+Plutôt que de chercher pendant des années ce qui fonctionne sur toi et comment l'adapter, un coach se penche sur ton cas et te donne toutes les informations dont tu as besoin pour te comprendre, et donc comprendre où tu vas.
+Que tu sois un homme ou une femme, tout le monde a un profil différent : apprendre à se connaître est une réelle victoire sur son nafs.
+### 🎁 « Mon espace stratégique »
+Pour te donner un avantage sur tout le monde et propulser tes résultats, je t'ai écrit un livre qui te donne les informations les plus importantes à connaître avant de commencer.
+**C'est un véritable raccourci vers ton objectif.**
+== GARANTIE | SÉRÉNITÉ ABSOLUE
+### Si le coaching ne te donne pas de résultats, je te rembourse tout !
+@garantie
+Je crois que mon coaching est le meilleur coaching du marché, mais si je me trompe, je tiens à ce que tu sois dédommagé.
+Si tu appliques les méthodes de ce coaching en entier et qu'à la fin des 3 mois tu n'atteins pas ton objectif…
+Envoie simplement un mail à contact@muslimlifefitness.com avec des captures d'écran et des liens qui prouvent que tu as tout appliqué.
+Si c'est le cas, mon équipe te remboursera l'intégralité de ton paiement.
+**C'est moi qui prends les risques à ta place.**
+@fin
+== QUESTIONS | TES QUESTIONS
+@faq
+? Est-il pour tout le monde ?
+Peu importe le sexe (il n'y a aucun contact), l'âge ou l'objectif, peu importe le matériel ou le niveau : il est fondamental d'être suivi par un coach compétent et sincère dans sa démarche pour avoir des résultats optimaux.
+L'important est tout simplement d'être déterminé à avoir la santé et de rester humble, pour ne pas aller trop vite en besogne et perdre du temps en voulant en gagner.
+En réunissant la science des meilleurs, il y a ici la meilleure approche que je connaisse à ce jour quant à la santé, au sport et à la nutrition.
+? Est-ce la méthode parfaite ?
+Elle n'existe pas, ou du moins, elle n'est pas préétablie. D'ailleurs, le programme que je vous propose est PERSONNALISÉ, et ça change tout…
+Le programme parfait est un programme adapté à tes besoins et à ta vie, cela va de soi. En revanche, une personne ayant l'habitude des couscous et tajines mais qui est sportive se distingue d'une personne à l'alimentation saine.
+Pour un maximum de résultats, il faut gérer tous les paramètres : voyez cela comme des voitures. Elles ont toutes la même cohérence, mais chaque modèle a sa spécificité.
+? N'est-ce pas trop difficile ?
+Ce qui est trop difficile, c'est d'entendre ce genre de parole alors que la santé est simple et douce.
+Le problème, lorsque l'on veut faire attention à sa santé, c'est que l'on est souvent trop extrême (en ne mangeant plus que comme un lapin, avec de la salade verte et des escalopes tous les jours) ou trop laxiste (en prenant non plus le principe du « cheat meal » mais de la « cheat life »), comme si la santé était un bouton on/off.
+La santé est une hygiène de vie. Manger sain ne veut pas dire arrêter la mayonnaise toute sa vie et ne plus aller au restaurant. Avoir un mode de vie sain, c'est manger ce que l'on souhaite, à condition de connaître les répercussions et que cela entre dans nos objectifs et nos conditions.
+Notre religion nous indique le juste milieu en toutes choses, et cela vaut aussi pour la santé.
+? Que vais-je recevoir ?
+En plus d'une vidéo d'introduction et d'une vidéo de motivation, tu auras accès à ton ebook « INITIATION », qui contient une partie questionnaire.
+Ensuite, tu recevras par mail ton coaching de plus de 80 pages.
+? En combien de temps vais-je recevoir mon coaching ?
+Tu recevras les 2 vidéos et l'ebook « INITIATION » immédiatement après le paiement. Puis, après avoir reçu ton questionnaire, je me mets au travail, avec une date limite de 10 jours pour finaliser ton coaching.
+@fin

@@ -1,0 +1,49 @@
+fichier: phone-coaching.html
+titre: PHONE COACHING : Muslim Life
+couleur: #1A8ACC
+fonce: #136A9E
+halo2: #C21814
+visuel: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiNXZsYWQ5eXR3bGs0c2NqcXVrMW1lZWo2cG1jbyIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.Wtg7Y-EOYmEVf9NE-pvvUiraffeR8uvEtX_sFsPjTNM
+alt: PHONE COACHING
+sur_titre: Appel unique · Week-end uniquement
+titre_1: PHONE&nbsp;
+titre_2: COACHING
+tm:
+promesse: La méthode rapide pour répondre à tes questions et tes problèmes.
+promesse_2: Je réponds à tes questions en tant que coach sportif, nutritionniste, expert du combat et coach en préparation mentale.
+faits: <strong>1</strong> appel|En <strong>week-end</strong>|<strong>5</strong> domaines|Réponses <strong>claires</strong>
+prix: 79&nbsp;€
+cta: Acheter maintenant
+lien: #
+final: IL SUFFIT PARFOIS D'UN APPEL|Un regard extérieur sur ton cas, pour avancer et briser la glace. 79&nbsp;€.
+---
+== LE CHOC | J'ÉTAIS SOUS LE CHOC
+En faisant plusieurs fois des quiz sur Instagram, je me suis rendu compte que j'étais à côté du problème.
+En vous posant des questions sur le sport ou la nutrition, j'ai reçu bon nombre de réponses, et je vais être direct :
+**La plupart des réponses que j'ai reçues étaient mauvaises.**
+### Tu sais ce que j'en pense ?
+Je pense qu'être en bonne santé devrait être un droit fondamental.
+Pas un droit à réclamer à coups de compléments alimentaires et de méthodes révolutionnaires, mais un droit qu'il serait honteux de ne pas saisir.
+> Un droit qui consiste à comprendre ce qui ne va pas et à y apporter une réponse simple et accessible à tous.
+== L'APPEL | LE PHONE COACHING
+### Pour t'aider, j'ai créé le PHONE COACHING
+Via un appel, nous voyons ensemble quelles sont tes problématiques, pour y répondre de manière claire, améliorer ton programme actuel, en peaufiner les détails, corriger tes erreurs et maximiser tes résultats.
+### 📞 Prends rendez-vous avec ton coach
+Parfois, il suffit d'un appel pour tout changer. Il suffit d'avoir la bonne personne qui nous donne les bons conseils, d'avoir un regard extérieur sur son cas pour avancer et briser la glace.
+**En week-end uniquement.**
+@cartes
+Conseil santé|Face à une blessure ou une difficulté, nous examinons ensemble les possibilités, en adaptant nos conseils pour te guider vers des solutions personnalisées.
+Étude de programme|Étudions ensemble ton programme sportif en temps réel : améliorations techniques personnalisées et ajustements pour maximiser tes résultats.
+Analyse nutritionnelle|On corrige ensemble d'éventuelles erreurs et on perfectionne ton menu, pour te guider vers des choix adaptés à tes objectifs.
+Tactique de combat|Analyse tactique des combats passés, ajustements stratégiques en temps réel et conseils pointus sur les techniques spécifiques.
+Préparation mentale|On explore ensemble des stratégies personnalisées pour renforcer ta concentration, gérer le stress et renforcer ta discipline.
+@fin
+== QUI SUIS-JE | QUI SUIS-JE ?
+Je m'appelle Sami Ibn Jawad, et j'aide les gens à prendre soin de leur corps sans corrompre leur cœur.
+Je me suis formé dans 3 pays :
+@liste
+Nutritionniste (l'École Française)
+Certificat d'aptitude en Wushu (kung-fu), 3 disciplines
+Ceinture noire de karaté
+En cours en Angleterre : LVL 2 Certificate in Fitness Instruction, LVL 3 Certificate in Personal Training, et 6 CPD (Strength & Conditioning, Boxing & Pad Work, Suspension Training, Kettlebells, Group Training, Circuits)
+@fin

@@ -1,0 +1,106 @@
+fichier: mundabit.html
+titre: MUNDABIT : Muslim Life
+couleur: #005068
+fonce: #003A4C
+halo2: #4F9AAE
+visuel: img/mundabit2.webp
+alt: MUNDABIT
+sur_titre: Formation vidéo · Accès à vie
+titre_1: MUND
+titre_2: ABIT
+tm: ™
+promesse: Comment se motiver et ne plus procrastiner quand on s'entraîne seul ou qu'on a la flemme.
+promesse_2: Les plans d'action du haut niveau pour se mettre en mouvement, débloquer son mental et atteindre son objectif.
+faits: <strong>4</strong> leçons|<strong>3</strong> fiches d'action|La <strong>mindmap</strong>|Accès <strong>à vie</strong>
+prix: 199&nbsp;€
+cta: Acheter maintenant
+lien: #
+garantie: Garantie Satisfaction Assurée
+final: CETTE ANNÉE AUSSI, TU AS LE CHOIX|Les secrets des champions du monde pour s'améliorer chaque jour, à vie, pour 199&nbsp;€.
+---
+== RÉSOLUTIONS | LES RÉSOLUTIONS
+### Comme beaucoup, tu as sûrement pris de bonnes résolutions.
+Manger sainement, faire plus de sport, faire décoller ton business…
+Tu sais déjà sûrement ce que tu devrais faire.
+Pourtant, désolé de te le dire, mais tu ne vas sûrement pas les tenir… et tu auras une amère odeur de défaite.
+### Si tu as toujours plein d'idées, mais que tu ne sais pas par où commencer…
+Abandonne les bonnes résolutions : 90 % des gens ne les tiennent pas.
+Pour atteindre tes objectifs personnels, fitness, santé et business, il te faut un système basé sur des objectifs réalistes et des habitudes solides.
+**Cette formation est conçue pour t'aider à réussir, même face à la procrastination et aux échecs.**
+== HISTOIRE | MON HISTOIRE
+### J'ai traversé la France à pied, sans argent, sans nourriture et sans aide.
+Et je peux te le garantir : je n'ai pas utilisé les techniques de motivation des charlatans du net.
+On croit que les gens qui réussissent ont une motivation débordante, qu'ils sont plus forts que les autres…
+**Moi, je ne suis pas plus fort que les autres…**
+### J'ai travaillé avec le très haut niveau
+Et ils sont comme vous et moi.
+Mike Tyson pleurait avant ses combats, Usain Bolt a eu nombre de blessures, Arnold Schwarzenegger venait d'un petit village où il fit face à de nombreux rejets…
+== STRUCTURE | COMMENT RÉUSSISSENT-ILS ?
+Imagine-toi constructeur automobile, et que tu veuilles créer une toute nouvelle voiture.
+**Plan A** : tu y vas au feeling et avec les moyens du bord, en te renseignant là où tu peux.
+**Plan B** : tu montes ta voiture pièce par pièce avec une structure réfléchie, en te basant sur les méthodes qui marchent.
+Quel plan est le plus efficace ?
+**Le plan B, bien sûr.**
+> Parce que tu as un plan structuré.
+Qui te permet de faciliter, d'encourager et de rendre plus agréable la quête de ton objectif.
+Tu ne comptes pas sur tes humeurs, car les humeurs, ça ne dure pas.
+**Les gens qui réussissent ne comptent pas sur leur feeling !**
+Ils construisent une structure à force de labeur et d'expérience.
+Ils tombent, se relèvent, gagnent et analysent…
+Puis ils en font un système adapté à eux et à leurs besoins, leurs envies, leur fatigue…
+== DISCIPLINE | LA FORMATION
+### C'est pour t'enseigner cet univers que j'ai créé ma toute nouvelle formation.
+Je l'ai appelée MUNDABIT, car cela signifie DISCIPLINE en arabe.
+Les objectifs : t'aider à faire le point, t'apprendre à fixer des objectifs et t'enseigner les stratégies pour les atteindre.
+Réussir à atteindre ton objectif cette année : que ce soit faire décoller tes performances, construire ton physique, perdre du poids, te débarrasser d'une mauvaise habitude ou structurer ta vie.
+### C'est une formation d'optimisation de soi.
+Remplie de conseils pratiques et d'outils utilisés par des athlètes de haut niveau.
+**Dedans, j'ai mis tout ce que j'ai appris dans ma vie d'athlète et auprès des savants de la Sunnah, ainsi que des champions du monde que j'ai côtoyés et coachés.**
+== PROGRAMME | AU PROGRAMME
+Une introduction, trois leçons, et deux bonus offerts.
+@programme
+Leçons|Les leçons|Introduction;Se fixer un objectif;Progression;Aime ce que tu fais
+Bonus 1|Les fiches d'action|Fiche d'action : l'objectif;Fiche d'action : la time-line;Fiche d'action : la zone de confort
+Bonus 2|La mindmap|Toute la formation sur une grande carte mentale, à télécharger
+@fin
+== BONUS | BONUS OFFERTS
+### 📝 Les fiches d'action
+Mes fiches d'action pour chaque étape.
+Conçues et affinées pour te motiver.
+Fournies avec explications, détails et exemples.
+Tu vas pouvoir les utiliser pour atteindre tes objectifs, concrétiser ce que tu as appris et y voir plus clair.
+### 🗒 La mindmap aide-mémoire
+Pas besoin de prendre de notes !
+Tout le contenu de la formation (+ exemples, liens et ressources) a été retranscrit sur une grande carte mentale que tu pourras télécharger immédiatement.
+== GARANTIE | SATISFACTION ASSURÉE
+@garantie
+Choisis une leçon de la formation et suis-la jusqu'au bout.
+Si à un moment donné, tu réalises que cela ne répond pas à tes attentes, tu demandes un remboursement intégral en nous envoyant simplement un e-mail.
+Aucune question ne te sera posée, et tu recevras le remboursement dans les jours suivants.
+!Seule condition : n'avoir suivi qu'une seule leçon, sans explorer les autres modules, les bonus ou la mindmap.
+@fin
+== LE CHOIX | LE CHOIX
+### Parce que cette année aussi, tu as le choix :
+Soit, comme 90 % des gens, tu te fixes des résolutions que tu ne tiendras pas…
+Soit tu essaies une méthode différente, basée sur l'optimisation plutôt que sur le forçage.
+Je vais t'emmener dans l'univers des champions du monde. Tu vas découvrir leurs secrets pour réussir à s'améliorer chaque jour, décrocher des titres et performer malgré la flemme.
+Cette formation pourrait avoir un impact dans tous les domaines de ta vie : sur ta santé bien sûr, mais aussi dans ton business, ton mental et ton bonheur général.
+> Parce qu'on ne peut pas être heureux en subissant sa vie.
+On ne peut pas s'épanouir en étant esclave de ses pulsions, on ne peut pas réussir sa vie en cédant à la paresse et en répétant les mêmes erreurs.
+**Il faut apprendre à se connaître, à trouver ce qui fonctionne pour soi et surtout… à optimiser.**
+== QUESTIONS | TES QUESTIONS
+@faq
+? À quoi ressemble la formation ?
+Il s'agit d'une formation vidéo que tu vas pouvoir suivre depuis ton espace membre.
+Elle n'est pas en direct : une fois ton achat effectué, tu pourras la suivre quand tu le veux et autant de fois que tu le veux.
+Le formateur filme son écran et t'explique chaque étape une par une, simplement, comme s'il était à côté de toi.
+La formation est fournie avec une mindmap, que tu pourras télécharger.
+? Combien de temps aurai-je accès à la formation ?
+La formation ainsi que les bonus sont accessibles directement après l'achat, et disponibles à vie.
+? Que faire si je change d'avis après l'achat ?
+Toutes mes formations sont couvertes par ma garantie Satisfaction Assurée.
+Elle te permet de regarder une leçon de la formation en entier (celle que tu veux)…
+Puis, si ça ne te convient pas (peu importe la raison), de demander un remboursement intégral.
+Mon équipe vérifiera que tu as regardé une seule leçon (et que tu n'as pas ouvert les autres, ni les documents annexes).
+Si c'est bien le cas, tu seras intégralement remboursé.
+@fin

@@ -1,0 +1,39 @@
+fichier: remboursement.html
+titre: Politique de remboursement : Muslim Life
+couleur: #6B6B6B
+fonce: #3A3A3A
+texte: #3A3A3A
+halo2: #BBBBBB
+sur_titre: Projet à relire par un professionnel avant la mise en ligne
+titre_1: REMBOUR
+titre_2: SEMENT
+promesse: Nos garanties, produit par produit, et comment les demander.
+---
+== FORMATIONS | SATISFACTION ASSURÉE
+### Formations vidéo (OUSSOUL, MUNDABIT, OUKHTY)
+Tu regardes une seule leçon.
+Tu n'es pas satisfait : on te rembourse en entier, sans question.
+Condition : tu n'as ouvert aucun autre module, aucun bonus, aucune mindmap.
+== COACHINGS | SÉRÉNITÉ ABSOLUE
+### Coaching Pro
+Tu appliques le coaching en entier pendant 3 mois. Tu n'as aucun résultat : on te rembourse en entier.
+Preuve demandée : captures d'écran et liens qui montrent que tu as appliqué le programme.
+### Coaching Premium
+Tu appliques le programme en entier pendant 6 mois. Tu n'as aucun résultat : on te rembourse en entier.
+Même preuve que pour le Coaching Pro. La garantie vaut pour chaque bloc de 6 mois, renouvellements compris.
+### Pack Couple Premium
+« Sérénité Absolue », aux conditions du coaching inclus. [Durée à préciser.]
+### Phone Coaching
+Pas de garantie de résultat : c'est un appel unique.
+Un appel annulé par Muslim Life est reprogrammé ou remboursé.
+Un rendez-vous manqué sans prévenir [24 h] avant n'est pas remboursé. [Délai à valider.]
+== DEMANDER | COMMENT DEMANDER
+Écris à [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com) avec ton nom et l'adresse e-mail de ton achat, le produit, et les preuves demandées pour la garantie concernée.
+Réponse sous 7 jours ouvrés. Remboursement sous 14 jours, par le même moyen de paiement.
+Un paiement en plusieurs fois est remboursé à hauteur de ce qui a été payé, et les échéances suivantes sont annulées.
+### Ce qui n'est pas remboursé
+@liste
+Une formation dont plusieurs modules, bonus ou mindmaps ont été ouverts.
+Un coaching qui n'a pas été appliqué en entier.
+Un accès fermé pour partage des accès.
+@fin

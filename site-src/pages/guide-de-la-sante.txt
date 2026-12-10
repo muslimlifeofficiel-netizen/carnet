@@ -1,0 +1,29 @@
+fichier: guide-de-la-sante.html
+titre: Le Guide de la Santé : Muslim Life
+couleur: #1F7A58
+fonce: #14513D
+halo2: #0F3F2F
+visuel: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiYTd6ZDM0cGU5ZXczNW5pZWx0bjdoNjJ3bm03NiIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.KJBmyzgniuDp_sTM4U-79lCcCubmvTgS9J4WzyjAMv8
+alt: Le Guide de la Santé
+sur_titre: Offert · Livré par e-mail
+titre_1: LE GUIDE DE&nbsp;
+titre_2: LA SANTÉ
+promesse: Ton guide offert pour comprendre les bases de la santé.
+promesse_2: Comment l'améliorer ? Quelles sont les erreurs à éviter ?
+faits: <strong>Gratuit</strong>|PDF de <strong>2,28 Mo</strong>|Livré <strong>par e-mail</strong>
+cta: Recevoir gratuitement
+lien: #recevoir
+---
+== RECEVOIR | TON GUIDE GRATUIT
+Avant le sport et avant la diète, il y a la santé.
+Entre ton mail pour récupérer ton guide 👇
+@html
+<div id="recevoir" class="boite-mail" style="margin: 24px 0 0; background: #FFFFFF; padding: 30px 28px; border-radius: 16px">
+<form style="display: flex; flex-wrap: wrap; gap: 10px" onsubmit="return false">
+<label for="mail-guide" style="position: absolute; left: -9999px">Ton e-mail</label>
+<input id="mail-guide" type="email" placeholder="Email" style="flex: 1 1 240px; padding: 17px 16px; border: 1px solid #DADADA; border-radius: 10px; font-size: 15px; font-family: Inter, sans-serif">
+<button type="submit" class="btn-oummah" style="color: #111111; border: 0; border-radius: 10px; padding: 17px 26px; font-weight: 700; font-size: 16px; font-family: Inter, sans-serif">Recevoir</button>
+</form>
+<p style="margin: 12px 0 0; font-size: 13px; color: #777777">Tes données resteront privées. Tu peux te désinscrire à tout moment. Tu recevras aussi la newsletter de Muslim Life.</p>
+</div>
+@fin

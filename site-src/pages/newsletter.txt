@@ -1,0 +1,25 @@
+fichier: newsletter.html
+titre: La newsletter : Muslim Life
+couleur: #C9A24A
+fonce: #8C6E22
+texte: #8C6E22
+halo2: #EBD49A
+sur_titre: La newsletter de Muslim Life
+titre_1: LES MAILS PRIVÉS&nbsp;
+titre_2: DE MUSLIM LIFE
+promesse: Inscris-toi pour recevoir les dernières méthodes de fitness sans fitnah, mon nouveau contenu et mes idées dans ta boîte mail.
+promesse_2: C'est gratuit, et tu pourras te désinscrire à tout moment.
+cta: Rejoindre
+lien: #rejoindre
+---
+== REJOINDRE | REJOINS LA OUMMAH
+@html
+<div id="rejoindre" class="boite-mail" style="margin: 10px 0 0; background: #FFFFFF; padding: 30px 28px; border-radius: 16px">
+<form style="display: flex; flex-wrap: wrap; gap: 10px" onsubmit="return false">
+<label for="mail-news" style="position: absolute; left: -9999px">Ton e-mail</label>
+<input id="mail-news" type="email" placeholder="Email" style="flex: 1 1 240px; padding: 17px 16px; border: 1px solid #DADADA; border-radius: 10px; font-size: 15px; font-family: Inter, sans-serif">
+<button type="submit" class="btn-oummah" style="color: #111111; border: 0; border-radius: 10px; padding: 17px 26px; font-weight: 700; font-size: 16px; font-family: Inter, sans-serif">Rejoindre</button>
+</form>
+<p style="margin: 12px 0 0; font-size: 13px; color: #777777">🔒 Tes données resteront privées.</p>
+</div>
+@fin

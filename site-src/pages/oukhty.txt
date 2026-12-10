@@ -1,0 +1,60 @@
+fichier: oukhty.html
+titre: OUKHTY : Muslim Life
+couleur: #E048B8
+fonce: #A040A0
+texte: #A040A0
+halo2: #A040A0
+visuel: img/oukhty.webp
+alt: OUKHTY
+sur_titre: Formation vidéo · Accès à vie · Pour les sœurs
+titre_1: OUK
+titre_2: HTY
+tm: ™
+promesse: Les stratégies pour prendre soin de sa santé en tant que femme.
+promesse_2: Comment perdre du gras, se tonifier et se raffermir sans douleurs en tant que femme, même en période de grossesse et post-partum.
+faits: <strong>4</strong> leçons|La <strong>mindmap</strong>|Sans <strong>mixité</strong>|Accès <strong>à vie</strong>
+prix: 199&nbsp;€
+cta: Acheter maintenant
+lien: #
+garantie: Garantie Satisfaction Assurée
+final: HONORE LE DÉPÔT QU'ALLAH T'A CONFIÉ|La formation pensée pour la femme musulmane, à vie, pour 199&nbsp;€.
+---
+== CONSTAT | LE CONSTAT
+### Les femmes musulmanes sont souvent soucieuses de leur santé et de leur bien-être.
+Pourtant, bon nombre d'entre elles n'arrivent pas à atteindre leurs objectifs. Cela s'explique par plusieurs paramètres.
+La gestion du poids est catastrophique : entre les problèmes d'hyperphagie, les TCA, la culture du fast-food et la désinformation… les sœurs ne savent plus où donner de la tête.
+L'équilibre hormonal est aux fraises, entre les régimes extrêmes et les compléments miracles qui ne font qu'aggraver la situation…
+**Et je ne mentionne pas les périodes difficiles telles que la grossesse et le post-partum.**
+== PARCOURS | MON PARCOURS
+La communauté musulmane peut avoir des difficultés à se prendre en main sans être éprouvée d'un point de vue religieux.
+C'est pourquoi j'ai mis en place des programmes de coaching et des formations visant à l'éduquer et à l'aider à atteindre ses objectifs.
+Je m'appelle Ibn Jawad, et je suis coach et athlète depuis plus de 10 ans (déjà). Je suis double médaillé national et international, ceinture noire de karaté, et j'ai fréquemment eu comme sparring-partner un champion de boxe thaï qui a été sparring d'un champion de l'UFC.
+Je n'aime pas beaucoup parler de moi. Si je dis tout cela, c'est pour vous faire comprendre que c'est possible : on peut s'entraîner en respectant nos limites religieuses.
+> Il ne faut pas voir cela comme un bridage, mais comme une protection qui nous permet de faire les bons choix.
+== RÉALITÉ | LA RÉALITÉ
+### La réalité, c'est que les femmes recherchent un équilibre entre leur quotidien chargé et leurs besoins personnels.
+Mais sur internet, on ne voit que du contenu pour hommes… Les experts parlent peu des femmes, et les influenceuses et autres coachs sans diplôme ni formation sont légion.
+Évidemment, il devient alors difficile de prendre soin de soi en tant que femme, et beaucoup plus facile de vouloir baisser les bras et se laisser aller.
+**La femme a alors plus envie de prendre soin des autres que de prendre soin d'elle-même.**
+### C'est pourquoi j'ai créé cette formation
+Bien que similaire sur certains aspects, la femme a des besoins différents de ceux de l'homme, que ce soit au niveau anatomique, alimentaire ou physique.
+De plus, en tant que musulmans, nous respectons des valeurs souvent omises dans le monde du fitness moderne, entre nudité, musique et mixité.
+== PROGRAMME | AU PROGRAMME
+Une introduction, trois leçons, et la mindmap offerte.
+@programme
+Introduction|Bienvenue|Introduction à la formation
+Leçon 1|🌸 Santé|Santé féminine et prévention
+Leçon 2|👟 Entraînement|Entraînement et activité physique
+Leçon 3|🥑 Nutrition|Nutrition spécifique à la femme
+@fin
+== LE DÉPÔT | LE DÉPÔT
+### J'ai créé une formation spécifique à la femme pour honorer le dépôt qu'Allah nous a confié.
+Être en pleine santé, c'est te permettre d'être plus disponible pour tes adorations, de t'occuper plus facilement de ta famille, d'être en bonne santé moralement, d'avoir un gain d'énergie constant : bref, d'être libre tout le temps.
+**Pour cela, j'ai expliqué de la manière la plus complète et la plus simple possible comment une femme prend soin de son corps.**
+== GARANTIE | SATISFACTION ASSURÉE
+@garantie
+Choisis une leçon de la formation et suis-la jusqu'au bout.
+Si à un moment donné, tu réalises que cela ne répond pas à tes attentes, tu demandes un remboursement intégral en nous envoyant simplement un e-mail.
+Aucune question ne te sera posée, et tu recevras le remboursement dans les jours suivants.
+!Seule condition : n'avoir suivi qu'une seule leçon, sans explorer les autres modules, les bonus ou la mindmap.
+@fin

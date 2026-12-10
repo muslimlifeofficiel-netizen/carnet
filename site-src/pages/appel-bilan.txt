@@ -1,0 +1,44 @@
+fichier: appel-bilan.html
+titre: Appel Bilan gratuit : Muslim Life
+couleur: #D8D06C
+fonce: #9C8A30
+texte: #8C7A22
+halo2: #E8DFA0
+sur_titre: Appel Bilan gratuit · 30 minutes · Sans engagement
+titre_1: TRANSFORME TON CORPS ET TON MENTAL…&nbsp;
+titre_2: SANS FITNAH
+promesse: Avec un coach formé dans 3 pays, vice-champion d'Europe et coach de savants.
+faits: <strong>100 %</strong> gratuit|<strong>30</strong> minutes|Sans <strong>engagement</strong>
+cta: Rejoindre le bilan
+lien: #reserver
+---
+== POUR TOI ? | EST-CE POUR TOI ?
+Si tu n'en peux plus :
+@liste
+de tourner en rond et de ne jamais atteindre ton objectif ;
+d'avoir tout essayé, sans résultat ;
+d'être perdu dans la masse d'information et de désinformation.
+@fin
+**Alors j'ai tout ce qu'il faut pour t'aider.**
+== L'APPEL | L'APPEL BILAN
+### Appel Bilan gratuit : voyons comment atteindre ton objectif
+L'objectif de l'appel est de voir ensemble comment transformer ton physique et reprendre le contrôle de ta discipline, en accord avec ta foi.
+@html
+<div id="reserver" class="boite-mail" style="margin: 30px 0 0; background: #FFFFFF; padding: 30px 28px; border-radius: 16px">
+<p style="margin: 0 0 16px; font-size: 18px; font-weight: 700">Entre ton mail pour choisir ton créneau</p>
+<form style="display: flex; flex-wrap: wrap; gap: 10px" onsubmit="return false">
+<label for="mail-bilan" style="position: absolute; left: -9999px">Ton e-mail</label>
+<input id="mail-bilan" type="email" placeholder="Email" style="flex: 1 1 240px; padding: 17px 16px; border: 1px solid #DADADA; border-radius: 10px; font-size: 15px; font-family: Inter, sans-serif">
+<button type="submit" class="btn-oummah" style="color: #111111; border: 0; border-radius: 10px; padding: 17px 26px; font-weight: 700; font-size: 16px; font-family: Inter, sans-serif">Rejoindre le bilan</button>
+</form>
+<p style="margin: 12px 0 0; font-size: 13px; color: #777777">L'appel est 100 % gratuit et sans engagement. Après avoir inscrit ton mail, tu choisiras ton créneau.</p>
+</div>
+<div style="margin-top: 34px; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0B0B0C"><iframe src="https://www.youtube-nocookie.com/embed/tVNBpiQWV2c?rel=0" title="Présentation de l'Appel Bilan" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" style="width: 100%; height: 100%; border: 0; display: block"></iframe></div>
+@fin
+@@temoignages
+== MIRACLE | PAS DE MIRACLE
+### Tu veux un régime miracle ou le complément qui change tout en 1 semaine ?
+Alors tu peux passer ton chemin.
+Muslim Life est là pour t'apprendre et t'aider profondément, ce qu'aucun régime, exercice ou complément ne pourra jamais t'offrir.
+> La précipitation ne donne jamais rien de bon.
+**+100 élèves ont déjà suivi Muslim Life.**

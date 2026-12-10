@@ -1,0 +1,41 @@
+fichier: confidentialite.html
+titre: Politique de confidentialité : Muslim Life
+couleur: #6B6B6B
+fonce: #3A3A3A
+texte: #3A3A3A
+halo2: #BBBBBB
+sur_titre: Projet à relire par un professionnel avant la mise en ligne
+titre_1: CONFIDEN
+titre_2: TIALITÉ
+promesse: Ce que Muslim Life fait de tes données, et tes droits.
+---
+== RESPONSABLE | QUI EST RESPONSABLE
+[Nom de l'entreprise], [adresse], représentée par Sami Cadoux.
+Contact pour toute question sur tes données : [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com)
+== DONNÉES | QUELLES DONNÉES, ET POURQUOI
+@cartes
+Nom, e-mail, téléphone|Créer ton compte, te livrer le produit, te contacter. Base : exécution du contrat.
+Paiement|Encaisser ta commande. Géré par Stripe : Muslim Life ne voit pas ton numéro de carte. Base : exécution du contrat.
+Questionnaire d'entrée|Âge, poids, taille, santé, blessures, traitements, sommeil, alimentation : construire ton coaching. Base : ton consentement explicite (données de santé).
+Photos et vidéos|Analyser ta progression et corriger tes mouvements. Base : ton consentement explicite.
+Enregistrement des appels|Préparer ton suivi et t'envoyer le résumé de l'appel. Base : ton consentement, demandé avant l'appel.
+Messages et newsletter|Te suivre au quotidien (exécution du contrat). T'envoyer « Les mails privés de Muslim Life » (consentement, retirable à tout moment).
+@fin
+Tu peux refuser l'enregistrement d'un appel : l'appel a lieu quand même, sans enregistrement.
+== PARTAGE | QUI D'AUTRE LES VOIT
+Personne ne les achète. Muslim Life ne vend aucune donnée.
+Elles passent par les outils qui font tourner le service : paiement (Stripe), prise de rendez-vous, e-mails, appels et stockage, enregistrement et transcription des appels, messagerie de suivi, notes internes, et un outil d'aide à la rédaction des résumés et des documents de coaching.
+[Liste précise des outils à vérifier au moment de la publication.]
+Plusieurs de ces outils sont basés aux États-Unis, et le coach travaille depuis le Maroc. Tes données peuvent donc sortir de l'Union européenne. Ces transferts s'appuient sur les garanties prévues par le RGPD (clauses contractuelles types) proposées par ces prestataires. [À vérifier prestataire par prestataire.]
+== DURÉE | COMBIEN DE TEMPS
+@liste
+Données de coaching (questionnaire, photos, suivis) : 3 ans après la fin de ton dernier coaching, puis suppression. [Durée à valider.]
+Factures et paiements : le temps exigé par la loi comptable.
+Newsletter : jusqu'à ta désinscription.
+@fin
+== DROITS | TES DROITS
+Tu peux à tout moment voir les données qu'on a sur toi, les corriger, les faire effacer, retirer ton consentement (santé, photos, enregistrements), t'opposer à un usage ou le limiter, et les récupérer dans un format lisible.
+Écris à contact@muslimlifefitness.com. Réponse sous 30 jours.
+Si tu vis dans l'Union européenne et que la réponse ne te convient pas, tu peux saisir l'autorité de ton pays (en France : la CNIL, cnil.fr).
+### Sécurité
+Accès protégés par mot de passe et double authentification. Seul le coach accède à tes données de santé et à tes photos.

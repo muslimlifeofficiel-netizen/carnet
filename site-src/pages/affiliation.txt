@@ -1,0 +1,36 @@
+fichier: affiliation.html
+titre: Affiliation : Muslim Life
+couleur: #C9A24A
+fonce: #8C6E22
+texte: #8C6E22
+halo2: #EBD49A
+sur_titre: Programme d'affiliation
+titre_1: ENVIE DE TRAVAILLER&nbsp;
+titre_2: AVEC NOUS ?
+promesse: Fais-nous de la pub et reçois une commission sur chaque vente.
+promesse_2: Profite de notre catalogue pour ne pas créer de produits, gagner de l'argent et vendre tout de suite.
+faits: <strong>30 %</strong> par vente|Un <strong>code unique</strong>|Une <strong>banque</strong> de contenus
+---
+== QUI | QUI PEUT ÊTRE AFFILIÉ ?
+@liste
+Avoir déjà commandé chez moi
+Avoir plus de 1 000 abonnés
+Respecter le Qur'an et la Sounnah
+@fin
+== CONSEILS | QUELQUES CONSEILS
+@cartes
+📈 Lance avec moi|Pour maximiser tes ventes, je recommande de lancer en même temps que moi. N'oublie pas de relancer tes prospects à l'approche de la date limite.
+🤜🏼🤛🏾 Sois authentique|Partage ton expérience en tant qu'élève : tes motivations pour l'achat de mes programmes, ce qu'ils t'ont permis, et ce qu'ils pourraient apporter à ceux à qui tu en parles. Sois transparent sur le lien de partenariat.
+🚀 Connais les produits|Explore nos produits en profondeur pour en maîtriser chaque nuance. Comprends les besoins de tes clients et mets en avant ce qui distingue nos produits.
+@fin
+== ON S'OCCUPE DE TOUT | ON S'OCCUPE DE TOUT
+Tu débutes dans l'affiliation et tu ne sais pas comment ça fonctionne ? Pas de soucis !
+Nous sommes une entreprise de niche qui veut le rester, donc les nouveaux venus sont bien accueillis.
+Nous avons une banque de stories, d'images et de vidéos à disposition de chacun(e), et nous sommes ouverts aux questions.
+### Tout le monde y gagne
+✅ Les élèves bénéficient de ton code unique, qui leur donne accès à une réduction exclusive.
+✅ Tu gagnes 30 % sur chaque vente.
+✅ Je gagne en visibilité.
+== INTÉRESSÉ ? | ÇA T'INTÉRESSE ?
+Envoie simplement un message avec ton profil à [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com).
+**Et on voit tout cela ensemble !**

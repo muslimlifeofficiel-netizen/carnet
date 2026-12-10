@@ -1,0 +1,135 @@
+fichier: coaching-premium.html
+titre: COACHING PREMIUM : Muslim Life
+couleur: #D8D06C
+fonce: #9C8A30
+texte: #8C7A22
+halo2: #E8DFA0
+visuel: img/premium.webp
+alt: COACHING PREMIUM
+sur_titre: Coaching suivi · 6 mois · Sélection par appel
+titre_1: COACHING&nbsp;
+titre_2: PREMIUM
+tm:
+promesse: Apprends les secrets du fitness et deviens ton propre coach.
+promesse_2: Une expérience de coaching unique, entièrement suivie et mise à jour par le coach Ibn Jawad en personne.
+faits: <strong>6</strong> mois|Suivi <strong>chaque semaine</strong>|Mise à jour <strong>chaque mois</strong>|Sélection <strong>par appel</strong>
+cta: Réserver un appel
+lien: appel-bilan.html
+garantie: Garantie Sérénité Absolue
+final: C'EST TON OPPORTUNITÉ|L'accès au Coaching Premium passe par un Appel Bilan gratuit et sans engagement.
+---
+== OBJECTIFS | LE CONSTAT
+### Des millions de personnes n'arrivent pas à atteindre leurs objectifs
+La faute à un mauvais cadre : quand ils se reprennent en main, ils se forcent à le faire seuls et « à leur façon ». À cause de ça, ils boivent la désinformation ambiante comme une éponge.
+Peut-être que c'est aussi ton cas. Du coup, peut-être que tu culpabilises.
+Tu as l'impression que tu n'en es pas capable, et ça te rend triste.
+**Tu te dis depuis trop longtemps qu'un jour tu atteindras ton objectif, mais ce jour n'arrive pas. Et plus le temps passe, plus tu te dis que ce jour n'arrivera peut-être jamais.**
+== ENTOURAGE | BIEN ENTOURÉ
+### Les athlètes le savent : ce qui compte, c'est d'être bien entouré
+Je pourrais te dire que c'est pour progresser très vite et améliorer sa vie, je pourrais dire que c'est pour prendre de bonnes habitudes, je pourrais dire que c'est parce que la force est dans le nombre, mais j'ai un argument qui les bat tous :
+> Rien n'est plus efficace qu'avoir un bon coach, point final.
+### Ceux qui sont bien entourés ont une longueur d'avance
+Que ce soit lorsqu'il s'agit de comparer leurs évolutions, leurs performances, mais aussi leurs connaissances.
+Ceux qui sont seuls se retrouvent bien souvent face à un mur : ils ont du mal à franchir les étapes, à ne pas tourner en rond et subir l'effet yo-yo, à évoluer de manière stable, à ne pas stresser et, de manière générale, à réussir.
+### N'écoute pas la masse des gens influencés par des vendeurs de rêves
+Entoure-toi d'experts, prends leur expertise et leurs expériences, écoute, sois attentif, prends de la valeur et du savoir, améliore-toi et sois digne, deviens la meilleure version de toi-même.
+Oublie les méthodes stupidement complexes créées par des influenceurs.
+**Tu peux atteindre ton objectif juste en mettant en pratique ce qui fonctionne vraiment, simplement et intelligemment.**
+== SPÉCIALISTES | LES SPÉCIALISTES
+### La réalité, c'est qu'on n'a jamais été autant informés
+On peut apprendre la pharmacologie et la morphologie avec les plus grands spécialistes depuis le téléphone que l'on a dans la poche, et pourtant l'humanité n'a jamais été aussi peu en forme, et l'obésité ne fait qu'augmenter.
+### Le truc, c'est d'être entouré de spécialistes reconnus
+Comprendre l'anatomie chez les meilleures références au monde, comme Frédéric Delavier. Apprendre à lire une étude scientifique avec des experts de renommée mondiale, comme Michael D. Gundill. Faire le lien entre science du combat et performance physique chez des coachs de champions du monde, comme Nicolas Ott.
+**D'ailleurs, ces noms-là, je les ai tous reçus en podcast, et certains d'entre eux m'ont énormément appris sur le fitness.**
+### Sois encadré par des pros
+Être accompagné te permet d'être encadré de manière polyvalente. Tu pourras avoir réponse à tes questions et mettre des mots sur ce qui ne va pas.
+### Et ce n'est pas tout
+Être suivi t'aidera même à en apprendre plus sur toi, à te discipliner, à rencontrer des gens qui partagent les mêmes valeurs et les mêmes passions. C'est un véritable couteau suisse.
+### Mais attention
+L'idée, c'est que tu découvres, si tu ne la connais pas encore, la puissance d'un accompagnement.
+Si tu vois ça comme une petite astuce de plus à ajouter en haut de la pile, ne prends pas ce coaching. Respecte mon travail.
+**Je ne vends pas des « hacks ». Ce que je propose, c'est un vrai accompagnement. Prends-le au sérieux.**
+== HISTOIRE | MON HISTOIRE
+### Quand j'ai débuté, j'étais gras
+J'ai testé tout ce qu'un athlète peut faire pour progresser : méthodes révolutionnaires, compléments miracles, nouveaux exercices, programmes à la mode, formations d'experts. Et je peux l'affirmer avec certitude : être supervisé par un coach expert dans son domaine est le meilleur moyen d'atteindre son objectif.
+Les gens sont souvent trop occupés à se moquer ou à prendre de haut. Ils pensent que tu es paresseux, mais ne se rendent pas compte du travail acharné que tu as mis pour te sortir de ta situation, que tu sois trop gras ou trop maigre. Moi, je le sais, car je l'ai vécu. Je sais ce que c'est de stagner, d'être perdu, de penser que l'on ne pourra jamais évoluer.
+Pendant longtemps, j'ai remis ma santé au lendemain. Je passais des heures à apprendre auprès des piliers du sport, de l'anatomie ou de la nutrition. Je me laissais aller, en passant mon temps à m'occuper de mon travail en fast-food ou à améliorer la qualité de mon contenu, et étant victime de TCA, ça n'a pas aidé.
+Et puis un jour, j'ai arrêté d'avoir le choix. J'ai quitté le monde du salariat et j'ai vécu avec presque aucun moyen. J'étais au pied du mur : si je voulais payer mon loyer, déjà bien endetté, je devais vivre de ma passion maintenant.
+**Alors j'ai commencé à bosser pour coacher le lendemain, à appliquer mes connaissances le jour même, à arrêter de procrastiner et à faire. J'ai lancé des programmes, créé une communauté fiable, je me suis repris en main, j'ai perdu du poids, et ça a révolutionné ma vie.**
+== TON COACH | IBN JAWAD
+Je m'appelle Sami Ibn Jawad, et j'aide les gens à prendre soin de leur corps sans corrompre leur cœur.
+Depuis plus de 10 ans, j'ai étudié auprès des meilleurs en leur posant des questions, en autodidacte. J'ai testé sur le terrain, sur moi et sur des élèves, je me suis trompé, j'ai réessayé, j'ai redécouvert… Cela m'a amené à me former dans 3 pays. Ces formations se complètent et me permettent d'avoir un regard holistique sur les problématiques et les cas de chacun.
+Mais j'ai aussi une expérience fantastique en ayant coaché des savants de la Sounnah, qui m'ont à vrai dire plus apporté que je ne leur ai apporté. Et en participant à des compétitions nationales et internationales, j'ai pu acquérir l'expérience du terrain.
+**Tout cela, je te l'offre dans mon coaching.**
+### Formé dans 3 pays
+@liste
+Nutritionniste (l'École Française)
+Certificat d'aptitude en Wushu (kung-fu), 3 disciplines
+Ceinture noire de karaté
+En cours en Angleterre : LVL 2 Certificate in Fitness Instruction, LVL 3 Certificate in Personal Training, et 6 CPD (Strength & Conditioning, Boxing & Pad Work, Suspension Training, Kettlebells, Group Training, Circuits)
+@fin
+### 🚀 Maximise tes résultats sans prise de tête
+Tu pourras comprendre comment ton corps fonctionne sans chercher sur internet et avoir l'impression de chercher un trésor perdu en mer.
+**Tu pourras apprendre et enfin faire de ton corps le tien : tu pourras devenir ton propre coach.**
+== DEDANS | TON COACHING
+Ce que tu trouveras dans ton coaching.
+@cartes
+☑️ Personnalisé de A à Z|Je ne laisse rien : tout est entièrement géré, de l'emploi du temps au niveau, et même à la maladie.
+🧳 Je te suis partout|Peu importe ton emploi du temps, que tu sois en voyage ou invité par des amis, je m'occupe de tout.
+📈 Une progression sur 6 mois|Pour que tu ne sois pas perdu, j'ai échelonné les objectifs de manière logique : tu sais facilement et rapidement où tu vas.
+🌱 Une partie santé|On verra ensemble, si besoin, comment se soigner via la naturopathie, la médecine prophétique, des exercices de mobilité ou même de respiration.
+💪🏼 Une partie sport|Un planning pensé en fonction du temps et du repos nécessaires, et des exercices de toute forme : cross training, musculation, renforcement cardiovasculaire ou autres.
+🍎 Une partie nutrition|5 recettes délicieuses et adaptées aux envies et aux goûts de chacun, un menu aux calories calculées et une partie compléments alimentaires selon les besoins.
+💡 Une méthode facile à comprendre|Tout est fait pour que ce soit ultra accessible pour tous : du compétiteur au débutant, tout est simplifié pour le bien de tous.
+🎯 Des objectifs clairs dès le départ|Pour que tu atteignes ton objectif principal, il doit être clair et fractionné en plusieurs étapes qui te font avancer d'un pas à la fois.
+@fin
+### ✨ Et ce n'est pas tout
+@cartes
+🚀 Les secrets du fitness|Avec la proximité que tu as avec le coach, tu apprendras tout ce dont tu as besoin dans le domaine du fitness.
+🔎 Un suivi minutieux|Rien ne m'échappe : je surveille tout ce que tu fais, de l'exécution des mouvements à la qualité des repas.
+🥊 Un coup au foie|En cas de baisse de motivation, pour les plus cancres d'entre vous, je procède à un retour en règle, à ma manière.
+📞 Un appel par semaine|Tu m'expliques tout ce qui va ou ne va pas, des problèmes familiaux et financiers aux obstacles sportifs et nutritionnels.
+🗒 Un carnet de suivi partagé|Toutes les semaines, on fait le bilan ensemble via photos, vidéos et carnet de suivi.
+@fin
+== CONTENU | LE COACHING
+Dans les minutes qui suivent, je vais te présenter une à une les techniques que j'utilise pour faire atteindre leur objectif à plus de 100 élèves, et pour transformer leur physique en une véritable machine de guerre.
+J'ai aussi créé une méthode intuitive pour te suivre, dans tous les domaines. Et c'est loin d'être terminé.
+### Partie 1 : ton coaching entièrement personnalisé
+@programme
+١. Introduction|📊 L'introduction|Fondations : ce que j'ai déduit de ton profil et mes choix stratégiques. Tu verras comment t'organiser sur le court, moyen et long terme;Bilan : de combien de calories as-tu besoin au repos, quelle est ta morpho-anatomie… je t'explique tout
+٢. Santé|🌱 Partie santé|Médecine prophétique : avec des traitements tirés du Qur'an et de la Sunnah;Naturopathie : en voyant la problématique d'un point de vue médical;Récupération : avec les dernières techniques et stratégies connues et reconnues;Mobilité : avec des exercices de mobilité et de stretching modernes et anciens
+٣. Sport|💪🏼 Partie sport|Planning : en fonction de ton niveau, de ton temps et de tes disponibilités;Programme : la méthode, les exercices et même les temps de repos sont choisis en fonction de ta morpho-anatomie, de ton bagage sportif et de ton objectif;Exercices (bêta) : explication de chaque mouvement avec application spécifique
+٤. Nutrition|🍎 Partie nutrition|Menu : défini en fonction de tes goûts, de ton métabolisme et de tes besoins;Recettes : 5 recettes par mois pour découvrir un univers que tu ne soupçonnais même pas;Compléments alimentaires : un pack avec la posologie de chaque complément en fonction du planning de chacun et chacune;Bonus : ton profil physique et psychologique
+@fin
+### Partie 2 : ton suivi avec ton coach Ibn Jawad
+@programme
+١. L'initiation|✨ L'initiation|Une vidéo de plus de 30 minutes dans laquelle je t'explique ce dont tu as besoin, pour que tu aies tous les outils en poche;Ton ebook exclusif « Initiation », avec un questionnaire à remplir et des astuces pour améliorer la lecture de tes progrès
+٢. Le suivi|🌟 Le suivi|Chaque semaine, j'examine tes progrès à l'aide des photos de ton physique et du poids sur la balance;Je regarde l'exécution de tes mouvements grâce aux vidéos de tes entraînements;J'ai accès à tout le déroulé de la semaine via un carnet de suivi entièrement éditable;Le week-end, on s'appelle pour faire le point et répondre à toutes tes questions
+٣. La mise à jour|☀️ La mise à jour|Ton coaching est mis à jour chaque mois, selon ton avancée, les changements dans ta vie ou tes erreurs éventuelles;Un système de vignettes pour un accès ultra intuitif aux nouveautés;Une partie « commentaire du coach » qui explique son ressenti et ses conseils en fonction du suivi
+@fin
+### En plus de tout ça… je t'offre mes formations
+Elles contiennent toutes les bases et les fondements pour comprendre comment fonctionnent réellement la santé, le sport et la nutrition.
+== GARANTIE | SÉRÉNITÉ ABSOLUE
+### Si le coaching ne te donne pas de résultats, je te rembourse tout !
+@garantie
+Je crois que mon coaching est le meilleur coaching du marché, mais si je me trompe, je tiens à ce que tu sois dédommagé.
+Si tu appliques les méthodes de ce coaching en entier et qu'à la fin des 6 mois tu n'atteins pas ton objectif…
+Envoie simplement un mail à contact@muslimlifefitness.com avec des captures d'écran et des liens qui prouvent que tu as tout appliqué.
+Si c'est le cas, mon équipe te remboursera l'intégralité de ton paiement.
+**C'est moi qui prends les risques à ta place.**
+@fin
+== QUESTIONS | TES QUESTIONS
+@faq
+? Quelle est la différence avec le Coaching Pro ?
+Le Coaching Premium reprend tout le contenu du Coaching Pro. En plus de ça, il contient un suivi hebdomadaire et une mise à jour mensuelle, avec des outils et des bonus supplémentaires.
+? Est-ce disponible pour les femmes ?
+Oui, sous certaines conditions et avec quelques changements mineurs. Il faudra l'intermédiaire d'un mahram ; aussi, l'échange de photos et de vidéos n'est pas possible.
+? À quoi ressemble le suivi ?
+C'est un ensemble d'outils : un rendez-vous téléphonique, des e-mails et un échange via le carnet de suivi.
+? Que vais-je recevoir ?
+En plus d'une vidéo d'introduction et des formations, tu auras accès à ton ebook « INITIATION », qui contient une partie questionnaire. Ensuite, tu recevras par mail ton coaching de plus de 80 pages.
+? En combien de temps vais-je recevoir mon coaching ?
+Tu recevras les vidéos et l'ebook « INITIATION » immédiatement après le paiement. Puis, après avoir reçu ton questionnaire, je me mets au travail, avec une date limite de 10 jours pour finaliser ton coaching.
+? Je peux m'inscrire maintenant ?
+C'est à ce jour la meilleure offre que j'aie jamais proposée, mais elle me demande beaucoup de temps et d'investissement. C'est pour ça que l'accès passe par un Appel Bilan gratuit. S'il reste de la place, c'est ton opportunité.
+@fin

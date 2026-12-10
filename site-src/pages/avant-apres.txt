@@ -1,0 +1,27 @@
+fichier: avant-apres.html
+titre: Avant / après : Muslim Life
+couleur: #C9A24A
+fonce: #8C6E22
+texte: #8C6E22
+halo2: #EBD49A
+sur_titre: Des transformations impressionnantes
+titre_1: 🏆 MAQAM&nbsp;
+titre_2: AL IHSAN
+promesse: Sont ici que les meilleures évolutions.
+faits: <strong>+100</strong> élèves|Hommes, femmes, <strong>tous niveaux</strong>
+cta: Réserver un appel
+lien: appel-bilan.html
+final: À TON TOUR|Voyons ensemble comment atteindre ton objectif, en accord avec ta foi.
+---
+== EN UN MOIS | EN UN MOIS SEULEMENT…
+### ABU FOULAN
+> Mon avis : « Allahumma barik, je te félicite pour ta prise de masse rapide. Venant du street workout, je t'ai donné la meilleure option pour que tu aies des résultats rapides, mais j'ai tout de même été surpris. »
+@html
+<div class="grille-aa" style="margin-top:30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">
+<button type="button" class="aa-photo" data-full="img/aa1.webp" style="width:100%;margin:0"><img src="img/aa1.webp" alt="Avant / après d'un élève" loading="lazy"></button>
+<button type="button" class="aa-photo" data-full="img/aa2.webp" style="width:100%;margin:0"><img src="img/aa2.webp" alt="Avant / après d'un élève" loading="lazy"></button>
+<button type="button" class="aa-photo" data-full="img/aa3.webp" style="width:100%;margin:0"><img src="img/aa3.webp" alt="Avant / après de Zakaria : −32 kg" loading="lazy"></button>
+<button type="button" class="aa-photo" data-full="img/aa4.webp" style="width:100%;margin:0"><img src="img/aa4.webp" alt="Avant / après de Mehdi : −22 kg" loading="lazy"></button>
+</div>
+@fin
+@@temoignages

@@ -1,0 +1,50 @@
+fichier: qui-suis-je.html
+titre: Qui suis-je ? : Muslim Life
+couleur: #C9A24A
+fonce: #8C6E22
+texte: #8C6E22
+halo2: #EBD49A
+sur_titre: Fitness, MMA et mental
+titre_1: TON COACH&nbsp;
+titre_2: IBN JAWAD
+promesse: La communauté musulmane rencontre souvent des difficultés à se reprendre en main, sans être éprouvée d'un point de vue religieux.
+promesse_2: C'est pourquoi j'ai mis en place des programmes de coaching et des formations pensés spécifiquement pour les musulmans, afin de les éduquer, les accompagner et les aider à atteindre leurs objectifs.
+faits: Vice-champion d'Europe <strong>2023</strong>|Formé dans <strong>3 pays</strong>|Coach de <strong>savants de la Sounnah</strong>
+cta: Réserver un appel
+lien: appel-bilan.html
+final: C'EST POSSIBLE|Progresser, s'entraîner, devenir plus fort… sans jamais transgresser nos limites religieuses.
+---
+== PARCOURS | MON PARCOURS
+Je m'appelle Ibn Jawad.
+Je suis coach et athlète depuis plus de 10 ans.
+Je suis double médaillé national et international, ceinture noire de karaté, et j'ai eu comme sparring-partner un champion de boxe thaï, qui a lui-même accompagné un combattant de l'UFC.
+### Récemment, j'ai traversé la France en mode survie :
+Sans argent.
+Sans nourriture.
+**Et sans demander d'aide à qui que ce soit.**
+== FORMATIONS | J'AI VOYAGÉ POUR APPRENDRE
+### Mes diplômes et formations…
+Pour accompagner la Oummah avec sérieux et compétence, je me suis formé dans plusieurs pays, en suivant des cursus reconnus dans le monde du sport, de la nutrition, du combat et de la santé.
+@cartes
+🛡️ Santé et nutrition|Nutritionniste (l'École Française).
+🥋 Combat|Certificat d'aptitude en 3 disciplines de Wushu (kung-fu). Ceinture noire de karaté.
+🇬🇧 En cours en Angleterre|LVL 2 Certificate in Fitness Instruction · LVL 3 Certificate in Personal Training · Strength & Conditioning CPD · Boxing & Pad Work CPD.
+⚙️ Spécialisations en cours|Suspension Training CPD · Kettlebells CPD · Group Training CPD · Circuits CPD.
+@fin
+== POURQUOI | POURQUOI JE PARTAGE ÇA
+Je n'aime pas parler de moi.
+### Si je partage ça, c'est uniquement pour te montrer que…
+✅ C'est possible.
+✅ On peut progresser, s'entraîner, devenir plus fort…
+✅ Sans jamais transgresser nos limites religieuses.
+> Ces limites ne sont pas un frein. Ce sont des protections.
+**Elles nous permettent d'avancer en restant dans le droit chemin.**
+== LES MEILLEURS | LES MEILLEURS
+C'est possible de travailler avec les meilleurs tout en préservant sa religion.
+### Ce sont les meilleurs, ils ont tous travaillé avec MUSLIM LIFE
+@cartes
+Nicolas Ott|Coach de combattant UFC.
+Michael D. Gundill|Référence francophone du fitness.
+Frédéric Delavier|Référence mondiale de l'anatomie sportive.
+@fin
+@@temoignages
