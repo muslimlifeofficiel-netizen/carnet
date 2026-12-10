@@ -330,7 +330,7 @@ CSS_BLOG = '''<style>
 .image-art{display:block;width:100%;max-width:380px;margin:28px auto 0;mix-blend-mode:multiply}
 .liste-articles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media (max-width:980px){.liste-articles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.liste-articles{grid-template-columns:minmax(0,1fr)}.article{padding:40px 20px 64px !important}}
+@media (max-width:640px){.liste-articles{grid-template-columns:minmax(0,1fr)}.article{padding-left:20px !important;padding-right:20px !important}}
 .carte-art{display:flex;flex-direction:column;gap:10px;padding:0 0 26px;border-radius:18px;background:#FFF;text-decoration:none;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.05);overflow:hidden;transition:transform .35s ease,box-shadow .35s ease}
 .carte-art:hover{transform:translateY(-6px);box-shadow:0 0 46px rgba(var(--cat),.22),0 24px 50px rgba(0,0,0,.06);opacity:1}
 .carte-art .vignette{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#FFF;mix-blend-mode:multiply;transition:transform .6s ease}
@@ -365,7 +365,7 @@ def blog():
         img = meta.get('img', '')
         visuel = ('<img class="image-art" src="%s" alt="%s">' % (img, html.escape(meta['title']))) if img else ''
         page = [tete_blog(meta['title'] + ' : Muslim Life', halo_blog([rgb])), CORPS_DEBUT,
-                '<section class="halo-ouss"><div class="article" style="padding-bottom:0"><a class="retour" href="blog.html">← Le blog</a><br>%s<h1 class="titre-art">%s</h1>%s</div></section>' % (cat, html.escape(meta['title']), visuel),
+                '<section class="halo-ouss"><div class="article" style="padding-bottom:0;padding-top:clamp(100px,13vw,160px)"><a class="retour" href="blog.html">← Le blog</a><br>%s<h1 class="titre-art">%s</h1>%s</div></section>' % (cat, html.escape(meta['title']), visuel),
                 '<article class="article">%s</article>' % md_article(corps),
                 '''<section class="final-ouss"><div style="max-width: 860px; margin: 0 auto; padding: 64px 32px; text-align: center"><h2 class="titre-final">PASSE DE LA LECTURE À L'ACTION</h2><p style="margin: 14px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.85)">Voyons ensemble comment atteindre ton objectif, en accord avec ta foi.</p><div class="achat achat-final"><a href="appel-bilan.html" class="btn-final">Réserver un Appel Bilan</a></div></div></section>''',
                 PIED]
@@ -381,7 +381,7 @@ def blog():
               "var f=b.getAttribute('data-f');document.querySelectorAll('.carte-art').forEach(function(c){"
               "c.style.display=(!f||c.getAttribute('data-cat')===f)?'':'none'})})})</script>")
     index = [tete_blog('Le blog : Muslim Life', halo_blog(list(CATS_BLOG.values()))), CORPS_DEBUT,
-             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:72px 32px 40px"><h1 class="titre-ouss titre-blog" style="font-size:clamp(64px,12vw,150px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
+             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:clamp(100px,13vw,160px) 32px 40px"><h1 class="titre-ouss titre-blog" style="font-size:clamp(64px,12vw,150px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
              '<section class="bloc-ouss" style="background:#F7F7F7"><div class="large"><div class="liste-articles">%s</div></div></section>' % ''.join(cartes),
              script, PIED]
     with open(os.path.join(SITE, 'blog.html'), 'w', encoding='utf-8') as f:
