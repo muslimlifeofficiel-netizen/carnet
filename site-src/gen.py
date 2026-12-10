@@ -420,12 +420,43 @@ CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', '
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 
 
+DESC_FIXES = {
+    'index.html': "Le fitness sans fitnah. La santé, le sport et la nutrition pour les musulmans pratiquants francophones.",
+    'catalogue.html': "Tout mon savoir-faire et mon expertise pour t'aider à prendre soin de ton corps, de ton mental et de ta santé.",
+}
+
+
+def meta_partage(nom, s):
+    """Description et aperçu de partage (Google, WhatsApp, réseaux), tirés du texte déjà sur la page."""
+    if 'name="description"' in s:
+        return s
+    d = DESC_FIXES.get(nom)
+    if not d:
+        m = re.search(r'<p class="promesse"[^>]*>(.*?)</p>', s, re.S) or re.search(r'<article class="article">.*?<p>(.*?)</p>', s, re.S)
+        d = re.sub(r'<[^>]+>', '', m.group(1)) if m else ''
+        d = html.unescape(re.sub(r'\s+', ' ', d)).strip()
+    if len(d) > 158:
+        d = d[:155].rsplit(' ', 1)[0] + '…'
+    t = re.search(r'<title>(.*?)</title>', s, re.S)
+    t = html.unescape(t.group(1)) if t else 'Muslim Life'
+    im = re.search(r'<img[^>]+class="(?:image-art|vignette)"[^>]+src="([^"]+)"', s) or re.search(r'class="visuel-ouss"[^>]*>\s*<img[^>]+src="([^"]+)"', s)
+    img = im.group(1) if im else 'img/logo-ml-noir.png?v=2'
+    if not img.startswith('http'):
+        img = 'https://test.muslimlifefitness.com/' + img
+    e = lambda x: html.escape(x, quote=True)
+    tags = ('<meta name="description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Muslim Life">\n'
+            '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:image" content="%s">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n') % (e(d), e(t), e(d), e(img))
+    return s.replace('</title>', '</title>\n' + tags.rstrip('\n'), 1)
+
+
 def relier():
     for nom in os.listdir(SITE):
         if not nom.endswith('.html'):
             continue
         p = os.path.join(SITE, nom)
         s = lire(p)
+        s = meta_partage(nom, s)
         s = s.replace('<a href="#" style="text-decoration: none">Blog</a>', '<a href="blog.html" style="text-decoration: none">Blog</a>')
         s = s.replace('<a href="#" class="vert-degrade"', '<a href="guide-de-la-sante.html" class="vert-degrade"')
         s = re.sub(r'<span style="display: flex; flex-wrap: wrap; gap: 18px">.*?</span>(?=\s*</div>\s*</footer>)', PIED_LIENS, s, flags=re.S)

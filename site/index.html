@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Muslim Life : le Fitness sans Fitnah</title>
+<meta name="description" content="Le fitness sans fitnah. La santé, le sport et la nutrition pour les musulmans pratiquants francophones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muslim Life">
+<meta property="og:title" content="Muslim Life : le Fitness sans Fitnah">
+<meta property="og:description" content="Le fitness sans fitnah. La santé, le sport et la nutrition pour les musulmans pratiquants francophones.">
+<meta property="og:image" content="https://test.muslimlifefitness.com/img/logo-ml-noir.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/m-blanc.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,6 +175,20 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 @keyframes lg-flotte{0%{transform:translateY(0)}100%{transform:translateY(-12px)}}
 @keyframes lg-vague{0%,100%{transform:none}40%{transform:translateY(-7px)}}
 </style>
+<style>
+.carrousel{position:relative;margin:0 auto;max-width:1060px;touch-action:pan-y;user-select:none}
+.car-piste{position:relative;height:var(--h,640px)}
+.car-piste>.carte{position:absolute !important;top:0;left:50%;width:min(380px,80vw);transform:translateX(-50%) translateX(calc(var(--o,0) * 84%)) scale(var(--s,1)) !important;opacity:var(--op,1);z-index:var(--z,1);transition:transform .8s cubic-bezier(.22,.8,.2,1),opacity .8s,filter .8s,box-shadow .8s;filter:saturate(var(--sat,1));cursor:pointer}
+.car-piste>.carte.actif{cursor:default;box-shadow:0 24px 60px rgba(0,0,0,.10)}
+.car-piste>.carte:not(.actif) a{pointer-events:none}
+.car-fl{position:absolute;top:calc(var(--h,640px) / 2 - 24px);width:48px;height:48px;border-radius:50%;border:1px solid #E2E2E2;background:#FFF;font:400 30px/1 Inter,sans-serif;color:#111;cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;transition:box-shadow .3s,border-color .3s}
+.car-fl:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.35)}
+.car-g{left:0}.car-d{right:0}
+.car-points{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.car-points button{width:9px;height:9px;padding:0;border-radius:99px;border:0;background:#D8D8D8;cursor:pointer;transition:width .4s,background .4s}
+.car-points button.actif{width:28px;background:#C9A24A}
+@media (max-width:640px){.car-fl{display:none}.car-piste>.carte{transform:translateX(-50%) translateX(calc(var(--o,0) * 92%)) scale(var(--s,1)) !important}}
+</style>
 </head>
 <body>
 
@@ -265,9 +286,8 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <div style="max-width: 1120px; margin: 0 auto; padding: 88px 32px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 36px">
 <h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 56px">LES BEST-SELLERS</h2>
-<a href="catalogue.html" style="font-weight: 700; font-size: 15px">Voir tout le catalogue</a>
 </div>
-<div class="trois-cartes grille-produits" style="gap: 20px">
+<div class="carrousel" aria-roledescription="carrousel"><div class="car-piste">
 <div class="carte produit p-mund" style="background: #FFFFFF; display: flex; flex-direction: column; border: 0; border-radius: 14px; overflow: hidden">
 <div style="aspect-ratio: 4 / 3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #777777; font-size: 14px; overflow: hidden"><img src="img/mundabit2.webp" alt="MUNDABIT" style="width: 100%; height: 100%; object-fit: contain; display: block"></div>
 <div style="padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1">
@@ -292,6 +312,9 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <span style="font-weight: 700; margin-top: auto">199&nbsp;€</span>
 <a href="oussoul.html" class="btn-produit" style="text-align: center; color: #FFFFFF; padding: 14px; font-weight: 700; text-decoration: none; border-radius: 10px">Voir la formation</a>
 </div></div>
+</div>
+<button class="car-fl car-g" aria-label="Précédent">‹</button><button class="car-fl car-d" aria-label="Suivant">›</button>
+<div class="car-points"></div>
 </div>
 </div>
 </section>
@@ -351,6 +374,22 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)
 function fit(){p.style.removeProperty('font-size');if(innerWidth>640)return;var fs=parseFloat(getComputedStyle(p).fontSize),n=0;
 while(p.scrollWidth>p.clientWidth+1&&fs>7&&n<40){fs-=.25;n++;p.style.setProperty('font-size',fs+'px','important')}}
 fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);setTimeout(fit,1500)})();
+</script>
+<script>
+(function(){var c=document.querySelector('.carrousel');if(!c)return;var piste=c.querySelector('.car-piste'),cartes=[].slice.call(piste.children),n=cartes.length,i=0,t,pts=c.querySelector('.car-points');
+cartes.forEach(function(_,k){var b=document.createElement('button');b.setAttribute('aria-label','Produit '+(k+1));b.onclick=function(){va(k)};pts.appendChild(b)});
+function haut(){var h=0;cartes.forEach(function(e){h=Math.max(h,e.offsetHeight)});piste.style.setProperty('--h',(h+10)+'px');c.style.setProperty('--h',(h+10)+'px')}
+function place(){cartes.forEach(function(e,k){var o=((k-i)%n+n)%n;if(o>n/2)o-=n;var a=Math.abs(o);
+e.style.setProperty('--o',o);e.style.setProperty('--s',a?.86:1);e.style.setProperty('--op',a>1?0:(a?.45:1));e.style.setProperty('--z',10-a);e.style.setProperty('--sat',a?.5:1);e.classList.toggle('actif',!a)});
+[].forEach.call(pts.children,function(b,k){b.classList.toggle('actif',k===i)})}
+function va(k){i=(k%n+n)%n;place();relance()}
+function relance(){clearInterval(t);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t=setInterval(function(){va(i+1)},5000)}
+c.querySelector('.car-g').onclick=function(){va(i-1)};c.querySelector('.car-d').onclick=function(){va(i+1)};
+cartes.forEach(function(e,k){e.addEventListener('click',function(ev){if(k!==i){ev.preventDefault();va(k)}})});
+c.addEventListener('mouseenter',function(){clearInterval(t)});c.addEventListener('mouseleave',relance);
+var x0=null;piste.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+piste.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)va(i+(dx<0?1:-1));x0=null},{passive:true});
+haut();place();relance();addEventListener('resize',haut);addEventListener('load',haut);setTimeout(haut,1200)})();
 </script>
 </body>
 </html>
