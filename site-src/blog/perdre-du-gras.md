@@ -1,5 +1,6 @@
 title: Perdre du gras : la partie dont personne ne te parle
-cat: 
+cat: Nutrition
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiaDIzenR5aGI1dm0wczJybzU5cjc3cDNxYndjeSIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.VN71Z668SlXZ_QJzJbmWo69wAlTcE03LNM6fCMg8eO4
 ---
 Sache, qu'Allah te facilite, que ce n'est pas la perte de poids qui est difficile.
 

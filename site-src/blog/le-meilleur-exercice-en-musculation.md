@@ -1,5 +1,6 @@
 title: Le meilleur exercice en musculation
 cat: Sport
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoibXF1aXF0amNjaWRhOHV0ZnlnbWQxeDBrYnVlZCIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.o6q5QVGIhRNgk5jp8s_SiJYJQfqqoGXFBdEo6a1Fe5A
 ---
 **Sache, qu'Allah augmente ton rizq, qu'il n'y a pas de meilleur exercice en musculation.**
 

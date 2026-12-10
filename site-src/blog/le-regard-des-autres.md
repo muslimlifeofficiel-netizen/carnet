@@ -1,5 +1,6 @@
 title: Le regard des autres : ce que la science dit du public que tu imagines
-cat: 
+cat: Santé
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiZ3B6eWtocXF3bHdueDhvOWVsOHFxaDJlYmlrbyIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.nyps7492UrYDTk7ogMDVBmSgV029pwCQ-q9DRf4bjnI
 ---
 Sache, qu'Allah t'accorde la patience, que le public devant lequel tu crois jouer n'existe pas.
 

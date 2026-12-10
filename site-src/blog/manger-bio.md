@@ -1,5 +1,6 @@
 title: Manger bio est-il obligatoire ?
 cat: Nutrition
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiMWJyMnd3cmNrbGlyNzl5OHJkbWJzb2xsZXl2MSIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.X0lNliyEP5OKJFObXIteSCEzvzVZzj49FUqO_ogmK64
 ---
 **Sache, qu'Allah te préserve, que manger bio ne veut pas dire manger sain.**
 

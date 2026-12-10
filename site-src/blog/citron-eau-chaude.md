@@ -1,5 +1,6 @@
 title: Les bienfaits du citron et de l'eau chaude le matin
-cat: 
+cat: Nutrition
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiYTJwMWl0OTc3dmF5ZDRmODdteGo2dnE1Mmd3bCIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.LW53hnGItgAhz1ya53oQj1NoWrAWVh6OLVn9nvSK1S8
 ---
 Sache, qu'Allah te préserve sur la vérité, que le citron et l'eau chaude ont été préconisés depuis très longtemps comme une boisson très utile pour la santé.
 

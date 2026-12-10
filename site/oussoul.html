@@ -22,8 +22,8 @@ a{color:inherit}a:hover{opacity:.85}
 .c-rouge:hover{background-color:#FFFBFB !important}
 .carte:hover{transform:translateY(-6px) scale(1.03)}
 .lien-carte{display:inline-block;color:#111111;transition:transform .35s ease,color .35s ease}
-.c-or:hover .lien-carte{color:#7C5CD6}
-.c-vert:hover .lien-carte{color:#7A4E2D}
+.c-or:hover .lien-carte{color:#C9A24A}
+.c-vert:hover .lien-carte{color:#111111}
 .c-rouge:hover .lien-carte{color:#E5484D}
 .carte:hover .lien-carte{transform:translateX(6px)}
 .carte .ico{transition:transform .35s ease}
@@ -79,7 +79,7 @@ h2{font-size:46px !important}
 .p-prem .btn-produit:hover{transform:scale(1.04)}
 .trois-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media (max-width:640px){.trois-cartes{grid-template-columns:minmax(0,1fr)}}
-.c-or{--trace:#7C5CD6}.c-vert{--trace:#7A4E2D}.c-rouge{--trace:#E5484D}
+.c-or{--trace:#C9A24A}.c-vert{--trace:#111111}.c-rouge{--trace:#E5484D}
 .c-or,.c-vert,.c-rouge{position:relative}
 .c-or:hover,.c-vert:hover,.c-rouge:hover{transform:none;box-shadow:0 8px 24px rgba(0,0,0,.05)}
 .trace{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -132,20 +132,20 @@ h2{font-size:46px !important}
 .p-pack:hover .btn-produit,.p-pack .btn-produit:hover{color:#111111 !important}
 .ancres{margin-top:28px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .ancres a{padding:10px 18px;border-radius:999px;border:1px solid #E3E3E3;background:#FFFFFF;color:#111111;font-weight:700;font-size:14px;text-decoration:none;transition:border-color .35s ease,box-shadow .35s ease}
-.ancres a:hover{border-color:#C9BBF0;color:#7C5CD6;box-shadow:0 0 18px rgba(124,92,214,.3)}
+.ancres a:hover{border-color:#EBD49A;color:#C9A24A;box-shadow:0 0 18px rgba(201,162,74,.3)}
 html{scroll-behavior:smooth}
 #coachings,#formations,#packs{overflow:hidden}
 .entete-rubrique{position:relative;isolation:isolate}
 .entete-rubrique>*:not(.filigrane){position:relative;z-index:1}
-.filigrane{position:absolute;z-index:0;left:120px;bottom:-6px;font-family:'Bebas Neue',sans-serif;font-size:clamp(70px,11vw,150px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(124,92,214,.25);pointer-events:none;user-select:none;white-space:nowrap}
-.numero{display:block;margin-bottom:6px;font-weight:700;font-size:14px;letter-spacing:2px;color:#7C5CD6}
+.filigrane{position:absolute;z-index:0;left:120px;bottom:-6px;font-family:'Bebas Neue',sans-serif;font-size:clamp(70px,11vw,150px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(201,162,74,.25);pointer-events:none;user-select:none;white-space:nowrap}
+.numero{display:block;margin-bottom:6px;font-weight:700;font-size:14px;letter-spacing:2px;color:#C9A24A}
 .sur-titre{margin:10px 0 0;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#888888}
 .teaser{overflow:hidden}
-.bientot{margin:26px 0 6px;font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,11vw,130px);line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(124,92,214,.4)}
+.bientot{margin:26px 0 6px;font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,11vw,130px);line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(201,162,74,.4)}
 @keyframes respire{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
 @media (max-width:640px){.filigrane{left:70px;font-size:64px}}
-.halo-violet{background:radial-gradient(620px 380px at 18% 0%,rgba(124,92,214,.20),rgba(255,255,255,0) 72%),radial-gradient(620px 380px at 82% 0%,rgba(124,92,214,.14),rgba(255,255,255,0) 72%),radial-gradient(500px 300px at 50% 0%,rgba(178,160,240,.16),rgba(255,255,255,0) 72%),#FFFFFF}
-.halo-violet .sur-titre{color:#7C5CD6}
+.halo-violet{background:radial-gradient(620px 380px at 18% 0%,rgba(201,162,74,.20),rgba(255,255,255,0) 72%),radial-gradient(620px 380px at 82% 0%,rgba(201,162,74,.14),rgba(255,255,255,0) 72%),radial-gradient(500px 300px at 50% 0%,rgba(235,212,154,.16),rgba(255,255,255,0) 72%),#FFFFFF}
+.halo-violet .sur-titre{color:#C9A24A}
 .prix-detail{display:block;margin-top:2px;font-weight:500;font-size:14px;color:#666666}
 .btn-oummah{background:#F7E9B8;cursor:pointer;transition:background .35s ease,box-shadow .35s ease,transform .1s}
 .boite-mail:hover .btn-oummah,.boite-mail:focus-within .btn-oummah,.btn-oummah:hover{background:#EBD49A;box-shadow:0 0 22px rgba(235,212,154,.9)}

@@ -14,8 +14,6 @@
     '.ml-a.ml-v{opacity:1;transform:none}',
     '@keyframes ml-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}',
     '.ml-flotte{animation:ml-flotte 6s ease-in-out infinite}',
-    '@keyframes ml-lueur{0%{background-position:-160% 0}60%,100%{background-position:260% 0}}',
-    '.btn-produit.ml-lueur::after,.btn-final.ml-lueur::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:200% 100%;animation:ml-lueur 3.8s ease-in-out 1.2s infinite}',
     '.btn-final{position:relative;overflow:hidden}'
   ].join('\n');
   document.head.appendChild(css);
@@ -78,6 +76,4 @@
   tous('.carte-garantie, .boite-mail, .vedette > *, .bande-guide h2, .bande-guide p, .bande-guide .btn-guide, .achat-final, .bientot', null, 0);
   // 5. Lueur douce sur le bouton principal de chaque page
   var principal = document.querySelector('.hero-ouss .btn-produit, .vedette .btn-produit');
-  if (principal) principal.classList.add('ml-lueur');
-  document.querySelectorAll('.btn-final').forEach(function (b) { b.classList.add('ml-lueur'); });
 })();

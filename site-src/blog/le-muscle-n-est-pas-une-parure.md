@@ -1,5 +1,6 @@
 title: Le muscle n'est pas une parure
 cat: Sport
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiMGhkOG53dnR2NmdwdjJ6dHJsbzFxNWczajhzdiIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.dfWHdflD_imqty2kZzWDJqvpIFgHqkN5Ce3lApVPb14
 ---
 Sache, qu'Allah te préserve, qu'on t'a vendu une idée fausse du muscle.
 

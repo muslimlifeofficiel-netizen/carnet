@@ -1,5 +1,6 @@
 title: Le café : entre bienfaits et méfaits
 cat: Nutrition
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoibDU4cWFlZHI4ajdlMnMwdXhsZWl1MzllbHExZiIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.r0kyR61cA0XdSE21mBodgbQw9uUu4nysAyfv9vEQ5MM
 ---
 **Sache, qu'Allah te garde dans Sa voie droite, que le café est la première boisson mondialement vendue après l'eau.**
 

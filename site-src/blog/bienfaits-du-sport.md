@@ -1,5 +1,6 @@
 title: Les bienfaits du sport sur la santé
 cat: Sport
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoidGZybXE1NWpqNHE2YzJvOWUyajdyOWxsM2txNSIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.TaEjILmWgVt7BRinVBHAUUDJUpxgG_iNhmQYtoYcuYg
 ---
 Sache, qu'Allah t'élève en degrés, que le sport est un outil pour la santé avant d'être un outil esthétique.
 

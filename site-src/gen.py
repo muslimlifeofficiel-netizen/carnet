@@ -240,7 +240,19 @@ if __name__ == '__main__':
 
 
 # ---------------------------------------------------------------- blog
-BLOG_META = {'couleur': '#7A4E2D', 'fonce': '#4E2F18', 'texte': '#7A4E2D', 'halo2': '#C9A27A'}
+BLOG_META = {'couleur': '#111111', 'fonce': '#000000', 'texte': '#111111', 'halo2': '#C9A24A'}
+CATS_BLOG = {'Santé': '16,140,90', 'Sport': '22,109,215', 'Nutrition': '217,34,38'}
+
+
+def halo_blog(rgbs):
+    """Nappe de couleur en haut de page : la seule couleur des pages du blog."""
+    pos = ['18% 20%', '50% 10%', '82% 20%'] if len(rgbs) == 3 else ['30% 22%', '70% 18%']
+    if len(rgbs) == 1:
+        rgbs = rgbs * 2
+    g = ','.join('radial-gradient(38%% 56%% at %s,rgba(%s,.24),rgba(%s,0) 70%%)' % (p, c, c) for p, c in zip(pos, rgbs))
+    return '<style>.halo-ouss::before{background:%s !important}</style>\n' % g
+
+
 ORDRE_BLOG = ['citron-eau-chaude', 'le-regard-des-autres', 'perdre-du-gras', 'le-muscle-n-est-pas-une-parure',
               'pourquoi-les-gens-abandonnent', 'bienfaits-du-sport', 'manger-bio', 'importance-de-la-sante-en-islam',
               'le-meilleur-exercice-en-musculation', 'le-cafe']
@@ -292,26 +304,39 @@ def lire_article(nom):
 CSS_BLOG = '''<style>
 .article{max-width:740px;margin:0 auto;padding:56px 32px 88px}
 .article p{margin:0 0 14px;font-size:18px;line-height:1.7;color:#2A2A2A}
-.article h3{margin:30px 0 12px;font-size:21px;line-height:1.3;color:#1E2E0A}
+.article h3{margin:30px 0 12px;font-size:21px;line-height:1.3;color:#111}
 .h2-art{margin:46px 0 16px;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:40px;line-height:1.05;color:#111}
 .article .source{font-size:14px;line-height:1.55;color:#666;margin:0 0 10px}
 .article .liste li{font-size:18px}
-.retour{display:inline-block;margin-bottom:18px;font-weight:700;font-size:14px;color:#7A4E2D;text-decoration:none}
-.categorie{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(122,78,45,.1);color:#7A4E2D;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.retour{display:inline-block;margin-bottom:18px;font-weight:700;font-size:14px;color:#111;text-decoration:none}
+.retour:hover{color:#C9A24A}
+.categorie{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#111}
+.categorie::before{content:"";width:9px;height:9px;border-radius:50%;background:rgb(var(--cat,201,162,74))}
 .titre-art{margin:16px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1}
-.liste-articles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-@media (max-width:760px){.liste-articles{grid-template-columns:minmax(0,1fr)}.article{padding:40px 20px 64px !important}}
-.carte-art{display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:16px;background:#FFF;text-decoration:none;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.05);border-top:4px solid #7A4E2D;transition:transform .35s ease,box-shadow .35s ease}
-.carte-art:hover{transform:translateY(-6px);box-shadow:0 0 50px rgba(122,78,45,.22),0 24px 50px rgba(0,0,0,.06);opacity:1}
-.carte-art h3{margin:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;line-height:1.05}
-.carte-art p{margin:0;color:#555;font-size:15px;line-height:1.55}
-.carte-art .lire{margin-top:auto;font-weight:700;color:#7A4E2D}
+.image-art{display:block;width:100%;max-width:380px;margin:28px auto 0;mix-blend-mode:multiply}
+.liste-articles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:980px){.liste-articles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.liste-articles{grid-template-columns:minmax(0,1fr)}.article{padding:40px 20px 64px !important}}
+.carte-art{display:flex;flex-direction:column;gap:10px;padding:0 0 26px;border-radius:18px;background:#FFF;text-decoration:none;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.05);overflow:hidden;transition:transform .35s ease,box-shadow .35s ease}
+.carte-art:hover{transform:translateY(-6px);box-shadow:0 0 46px rgba(var(--cat),.22),0 24px 50px rgba(0,0,0,.06);opacity:1}
+.carte-art .vignette{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#FFF;mix-blend-mode:multiply;transition:transform .6s ease}
+.carte-art:hover .vignette{transform:scale(1.04)}
+.carte-art .categorie,.carte-art h3,.carte-art p,.carte-art .lire{margin-left:24px;margin-right:24px}
+.carte-art h3{margin-top:0;margin-bottom:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:28px;line-height:1.05}
+.carte-art p{margin-top:0;margin-bottom:0;color:#555;font-size:15px;line-height:1.55}
+.carte-art .lire{margin-top:auto;font-weight:700;color:#111}
+.carte-art .lire span{color:#C9A24A}
+.filtres{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px 0 0}
+.filtres button{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#FFF;font:600 14px Inter,sans-serif;color:#111;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.filtres button[data-c]::before{content:"";width:8px;height:8px;border-radius:50%;background:rgb(var(--cat))}
+.filtres button:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.3)}
+.filtres button.actif{background:#111;color:#FFF;border-color:#111}
 </style>
 '''
 
 
-def tete_blog(titre):
-    return tete(dict(BLOG_META, titre=titre)).replace('</head>\n', CSS_BLOG + '</head>\n')
+def tete_blog(titre, halo):
+    return tete(dict(BLOG_META, titre=titre)).replace('</head>\n', CSS_BLOG + halo + '</head>\n')
 
 
 def blog():
@@ -319,21 +344,31 @@ def blog():
     for nom in ORDRE_BLOG:
         meta, corps, intro = lire_article(nom)
         fichier = 'blog-%s.html' % nom
-        cat = ('<span class="categorie">%s</span>' % meta['cat']) if meta.get('cat') else ''
-        page = [tete_blog(meta['title'] + ' : Muslim Life'), CORPS_DEBUT,
-                '<section class="halo-ouss"><div class="article" style="padding-bottom:0"><a class="retour" href="blog.html">← Le blog</a><br>%s<h1 class="titre-art">%s</h1></div></section>' % (cat, html.escape(meta['title'])),
+        c = meta.get('cat', '')
+        rgb = CATS_BLOG.get(c, '201,162,74')
+        cat = ('<span class="categorie" style="--cat:%s">%s</span>' % (rgb, c)) if c else ''
+        img = meta.get('img', '')
+        visuel = ('<img class="image-art" src="%s" alt="%s">' % (img, html.escape(meta['title']))) if img else ''
+        page = [tete_blog(meta['title'] + ' : Muslim Life', halo_blog([rgb])), CORPS_DEBUT,
+                '<section class="halo-ouss"><div class="article" style="padding-bottom:0"><a class="retour" href="blog.html">← Le blog</a><br>%s<h1 class="titre-art">%s</h1>%s</div></section>' % (cat, html.escape(meta['title']), visuel),
                 '<article class="article">%s</article>' % md_article(corps),
                 '''<section class="final-ouss"><div style="max-width: 860px; margin: 0 auto; padding: 64px 32px; text-align: center"><h2 class="titre-final">PASSE DE LA LECTURE À L'ACTION</h2><p style="margin: 14px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.85)">Voyons ensemble comment atteindre ton objectif, en accord avec ta foi.</p><div class="achat achat-final"><a href="appel-bilan.html" class="btn-final">Réserver un Appel Bilan</a></div></div></section>''',
                 PIED]
         with open(os.path.join(SITE, fichier), 'w', encoding='utf-8') as f:
             f.write('\n'.join(page))
-        court = intro if len(intro) < 190 else intro[:185].rsplit(' ', 1)[0] + '…'
-        cartes.append('<a class="carte-art" href="%s">%s<h3>%s</h3><p>%s</p><span class="lire">Lire →</span></a>' % (fichier, cat, html.escape(meta['title']), html.escape(court)))
+        court = intro if len(intro) < 150 else intro[:145].rsplit(' ', 1)[0] + '…'
+        vign = ('<img class="vignette" src="%s" alt="" loading="lazy">' % img) if img else ''
+        cartes.append('<a class="carte-art" data-cat="%s" style="--cat:%s" href="%s">%s%s<h3>%s</h3><p>%s</p><span class="lire">Lire <span>→</span></span></a>' % (c, rgb, fichier, vign, cat, html.escape(meta['title']), html.escape(court)))
         print('écrit', fichier)
-    index = [tete_blog('Le blog : Muslim Life'), CORPS_DEBUT,
-             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:72px 32px 40px"><p class="sur-titre">Santé · Sport · Nutrition</p><h1 class="titre-ouss" style="font-size:clamp(56px,9vw,110px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p></div></section>',
+    filtres = '<div class="filtres"><button class="actif" data-f="">Tout</button>' + ''.join('<button data-f="%s" data-c style="--cat:%s">%s</button>' % (k, v, k) for k, v in CATS_BLOG.items()) + '</div>'
+    script = ("<script>document.querySelectorAll('.filtres button').forEach(function(b){b.addEventListener('click',function(){"
+              "document.querySelectorAll('.filtres button').forEach(function(x){x.classList.toggle('actif',x===b)});"
+              "var f=b.getAttribute('data-f');document.querySelectorAll('.carte-art').forEach(function(c){"
+              "c.style.display=(!f||c.getAttribute('data-cat')===f)?'':'none'})})})</script>")
+    index = [tete_blog('Le blog : Muslim Life', halo_blog(list(CATS_BLOG.values()))), CORPS_DEBUT,
+             '<section class="halo-ouss" style="text-align:center"><div style="max-width:860px;margin:0 auto;padding:72px 32px 40px"><p class="sur-titre">Santé · Sport · Nutrition</p><h1 class="titre-ouss" style="font-size:clamp(56px,9vw,110px)"><span>LE BLOG</span></h1><p class="promesse" style="margin-left:auto;margin-right:auto">Des articles de fond, clairs et sourcés, pour comprendre ta santé, ton entraînement et ton alimentation.</p>%s</div></section>' % filtres,
              '<section class="bloc-ouss" style="background:#F7F7F7"><div class="large"><div class="liste-articles">%s</div></div></section>' % ''.join(cartes),
-             PIED]
+             script, PIED]
     with open(os.path.join(SITE, 'blog.html'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(index))
     print('écrit blog.html')

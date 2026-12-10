@@ -1,5 +1,6 @@
 title: Pourquoi les gens abandonnent ?
 cat: Santé
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoiaXA2eTY0YTR3NjExeHJ4ODFvMWtmNGU5N2VobyIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.3GWbLl5eyGVY4851RoUrYSg8PcQTcjdB4GBBhHyjrhE
 ---
 Sache, qu'Allah te préserve, que la motivation, la discipline et le mental sont trois choses différentes.
 

@@ -1,5 +1,6 @@
 title: L'importance de la santé en islam
 cat: Santé
+img: https://coaching.muslimlifefitness.com/content-assets/public/eyJhbGciOiJIUzI1NiJ9.eyJvYmplY3Rfa2V5IjoidXRzdG1zZmducGp4eGI2M2tzdWFxYjdlN21ibSIsImRvbWFpbiI6ImNvYWNoaW5nLm11c2xpbWxpZmVmaXRuZXNzLmNvbSJ9.nXytDvkb95k-BwtRyHjOr9fZta1eblAdVoBqT2Ieu_k
 ---
 Sache, qu'Allah t'accorde la santé, que tu seras questionné sur ton corps et ce que tu en as fait. Il nous incombe alors de prendre conscience de son importance :
 
