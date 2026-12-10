@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Récupère le dossier serveur/deploy du dépôt carnet et l'applique s'il a changé (toutes les 5 minutes).
+# Récupère le dossier serveur/deploy du dépôt carnet et l'applique s'il a changé (toutes les minutes depuis le 10/12/2026).
 # 08/12/2026 (chantier vitesse) : un changement de pb_public (pages, images) ne redémarre plus le serveur :
 # PocketBase sert ces fichiers directement. Avant, chaque mise à jour coupait les lectures d'IA en cours.
 # Ce script se met lui-même à jour depuis le dépôt.

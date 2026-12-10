@@ -197,7 +197,7 @@ $DOMAINE {
 CONF
 systemctl reload caddy || systemctl restart caddy
 
-echo "== Mise à jour automatique du Carnet depuis GitHub (toutes les 5 minutes)"
+echo "== Mise à jour automatique du Carnet depuis GitHub (toutes les minutes)"
 install -m 750 "$(dirname "$0")/carnet-deploie.sh" /usr/local/sbin/carnet-deploie # script dans le dépôt (08/12/2026)
 chmod 750 /usr/local/sbin/carnet-deploie
 cat > /etc/systemd/system/carnet-deploie.service <<CONF
@@ -209,10 +209,10 @@ ExecStart=/usr/local/sbin/carnet-deploie
 CONF
 cat > /etc/systemd/system/carnet-deploie.timer <<CONF
 [Unit]
-Description=Mise à jour du Carnet toutes les 5 minutes
+Description=Mise à jour du Carnet toutes les minutes
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=5min
+OnUnitActiveSec=1min
 [Install]
 WantedBy=timers.target
 CONF
