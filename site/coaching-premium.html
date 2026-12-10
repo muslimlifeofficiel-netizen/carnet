@@ -169,7 +169,6 @@ html{scroll-behavior:smooth}
 .boite-video .fermer{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333336;background:#0B0B0C;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
 </style>
 <style>
-.halo-ouss{background:radial-gradient(ellipse 420px 300px at 0% 0%,rgba(216,208,108,.26) 0%,rgba(216,208,108,.10) 40%,rgba(216,208,108,0) 70%),radial-gradient(ellipse 340px 240px at 26% 0%,rgba(232,223,160,.24) 0%,rgba(232,223,160,.09) 40%,rgba(232,223,160,0) 70%),#FFFFFF}
 .hero-ouss{max-width:1120px;margin:0 auto;padding:72px 32px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
 .halo-ouss .sur-titre{color:#8C7A22;margin:0}
 .titre-ouss{margin:10px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(64px,9vw,128px);line-height:.9;letter-spacing:2px}
@@ -184,7 +183,7 @@ html{scroll-behavior:smooth}
 .garantie-mini{margin:14px 0 0;font-size:14px;color:#666666}
 .garantie-mini::before{content:"✓ ";color:#8C7A22;font-weight:700}
 .visuel-ouss{aspect-ratio:1/1;transition:transform .5s ease}
-.visuel-ouss:hover{transform:translateY(-6px)}
+
 .visuel-ouss img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
 .bloc-ouss{overflow:hidden}
 .colonne{max-width:760px;margin:0 auto;padding:88px 32px}
@@ -256,13 +255,16 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .texte h3{font-size:19px}
 .texte p{font-size:17px}
 .visuel-ouss{max-width:230px}
-.halo-ouss{background:radial-gradient(ellipse 280px 220px at 0% 0%,rgba(216,208,108,.24) 0%,rgba(216,208,108,.09) 40%,rgba(216,208,108,0) 70%),radial-gradient(ellipse 230px 180px at 62% 0%,rgba(232,223,160,.22) 0%,rgba(232,223,160,.08) 40%,rgba(232,223,160,0) 70%),#FFFFFF}
 }
 .liste{margin:0 0 16px;padding-left:22px}.liste li{margin:0 0 8px;font-size:18px;line-height:1.55;color:#2A2A2A}
 .lien-texte{color:#8C7A22;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ico-garantie{color:#8C7A22;flex:0 0 46px}
 .achat .prix-detail{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#666666;margin-top:4px}
 .carte-garantie>div{min-width:0;overflow-wrap:anywhere}@media (max-width:640px){.carte-garantie{flex-direction:column;padding:22px}}
+.halo-ouss{position:relative;isolation:isolate;overflow:hidden;background:#FFFFFF}
+.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(216,208,108,0.3),rgba(216,208,108,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(232,223,160,0.24),rgba(232,223,160,0) 70%),radial-gradient(70% 50% at 50% 10%,rgba(216,208,108,.12),rgba(216,208,108,0) 78%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
+@keyframes halo-flotte{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-1%,0) scale(1.02)}}@media (prefers-reduced-motion:reduce){[class*=halo]::before{animation:none}}
+@media (max-width:640px){.halo-ouss::before{top:-12%;height:70%}}
 </style>
 <style>.titre-ouss{font-size:clamp(46px,6.2vw,92px)}@media (max-width:640px){.titre-ouss{font-size:clamp(40px,12.5vw,70px)}}</style>
 <style>.sans-visuel{grid-template-columns:minmax(0,1fr) !important;max-width:900px !important;text-align:center}.sans-visuel .faits,.sans-visuel .achat{justify-content:center}.sans-visuel .promesse,.sans-visuel .promesse-2{margin-left:auto;margin-right:auto}</style>
@@ -392,8 +394,8 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <div class="parties"><div class="partie"><p class="p-num">١. Introduction</p><h3>📊 L'introduction</h3><ul><li>Fondations : ce que j'ai déduit de ton profil et mes choix stratégiques. Tu verras comment t'organiser sur le court, moyen et long terme</li><li>Bilan : de combien de calories as-tu besoin au repos, quelle est ta morpho-anatomie… je t'explique tout</li></ul></div><div class="partie"><p class="p-num">٢. Santé</p><h3>🌱 Partie santé</h3><ul><li>Médecine prophétique : avec des traitements tirés du Qur'an et de la Sunnah</li><li>Naturopathie : en voyant la problématique d'un point de vue médical</li><li>Récupération : avec les dernières techniques et stratégies connues et reconnues</li><li>Mobilité : avec des exercices de mobilité et de stretching modernes et anciens</li></ul></div><div class="partie"><p class="p-num">٣. Sport</p><h3>💪🏼 Partie sport</h3><ul><li>Planning : en fonction de ton niveau, de ton temps et de tes disponibilités</li><li>Programme : la méthode, les exercices et même les temps de repos sont choisis en fonction de ta morpho-anatomie, de ton bagage sportif et de ton objectif</li><li>Exercices (bêta) : explication de chaque mouvement avec application spécifique</li></ul></div><div class="partie"><p class="p-num">٤. Nutrition</p><h3>🍎 Partie nutrition</h3><ul><li>Menu : défini en fonction de tes goûts, de ton métabolisme et de tes besoins</li><li>Recettes : 5 recettes par mois pour découvrir un univers que tu ne soupçonnais même pas</li><li>Compléments alimentaires : un pack avec la posologie de chaque complément en fonction du planning de chacun et chacune</li><li>Bonus : ton profil physique et psychologique</li></ul></div></div>
 <div class="texte"><h3>Partie 2 : ton suivi avec ton coach Ibn Jawad</h3></div>
 <div class="parties"><div class="partie"><p class="p-num">١. L'initiation</p><h3>✨ L'initiation</h3><ul><li>Une vidéo de plus de 30 minutes dans laquelle je t'explique ce dont tu as besoin, pour que tu aies tous les outils en poche</li><li>Ton ebook exclusif « Initiation », avec un questionnaire à remplir et des astuces pour améliorer la lecture de tes progrès</li></ul></div><div class="partie"><p class="p-num">٢. Le suivi</p><h3>🌟 Le suivi</h3><ul><li>Chaque semaine, j'examine tes progrès à l'aide des photos de ton physique et du poids sur la balance</li><li>Je regarde l'exécution de tes mouvements grâce aux vidéos de tes entraînements</li><li>J'ai accès à tout le déroulé de la semaine via un carnet de suivi entièrement éditable</li><li>Le week-end, on s'appelle pour faire le point et répondre à toutes tes questions</li></ul></div><div class="partie"><p class="p-num">٣. La mise à jour</p><h3>☀️ La mise à jour</h3><ul><li>Ton coaching est mis à jour chaque mois, selon ton avancée, les changements dans ta vie ou tes erreurs éventuelles</li><li>Un système de vignettes pour un accès ultra intuitif aux nouveautés</li><li>Une partie « commentaire du coach » qui explique son ressenti et ses conseils en fonction du suivi</li></ul></div></div>
-<div class="texte"><h3>En plus de tout ça… je t'offre mes formations</h3>
-<p>Elles contiennent toutes les bases et les fondements pour comprendre comment fonctionnent réellement la santé, le sport et la nutrition.</p></div>
+<div class="texte"><h3>En plus de tout ça… je t'offre une de mes formations, au choix</h3>
+<p>OUSSOUL, MUNDABIT ou OUKHTY, à vie. Elles contiennent toutes les bases et les fondements pour comprendre comment fonctionnent réellement la santé, le sport et la nutrition.</p></div>
 </div>
 </section>
 <section class="bloc-ouss" style="background: #F7F7F7">
@@ -407,7 +409,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <section class="bloc-ouss" style="background: #FFFFFF">
 <div class="colonne">
 <div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">QUESTIONS</span><span class="numero n-ouss">09 —</span><h2 class="h2-ouss">TES QUESTIONS</h2></div>
-<div class="faq"><details><summary>Quelle est la différence avec le Coaching Pro ?</summary><div><p>Le Coaching Premium reprend tout le contenu du Coaching Pro. En plus de ça, il contient un suivi hebdomadaire et une mise à jour mensuelle, avec des outils et des bonus supplémentaires.</p></div></details><details><summary>Est-ce disponible pour les femmes ?</summary><div><p>Oui, sous certaines conditions et avec quelques changements mineurs. Il faudra l'intermédiaire d'un mahram ; aussi, l'échange de photos et de vidéos n'est pas possible.</p></div></details><details><summary>À quoi ressemble le suivi ?</summary><div><p>C'est un ensemble d'outils : un rendez-vous téléphonique, des e-mails et un échange via le carnet de suivi.</p></div></details><details><summary>Que vais-je recevoir ?</summary><div><p>En plus d'une vidéo d'introduction et des formations, tu auras accès à ton ebook « INITIATION », qui contient une partie questionnaire. Ensuite, tu recevras par mail ton coaching de plus de 80 pages.</p></div></details><details><summary>En combien de temps vais-je recevoir mon coaching ?</summary><div><p>Tu recevras les vidéos et l'ebook « INITIATION » immédiatement après le paiement. Puis, après avoir reçu ton questionnaire, je me mets au travail, avec une date limite de 10 jours pour finaliser ton coaching.</p></div></details><details><summary>Je peux m'inscrire maintenant ?</summary><div><p>C'est à ce jour la meilleure offre que j'aie jamais proposée, mais elle me demande beaucoup de temps et d'investissement. C'est pour ça que l'accès passe par un Appel Bilan gratuit. S'il reste de la place, c'est ton opportunité.</p></div></details></div>
+<div class="faq"><details><summary>Quelle est la différence avec le Coaching Pro ?</summary><div><p>Le Coaching Premium reprend tout le contenu du Coaching Pro. En plus de ça, il contient un suivi hebdomadaire et une mise à jour mensuelle, avec des outils et des bonus supplémentaires.</p></div></details><details><summary>Est-ce disponible pour les femmes ?</summary><div><p>Oui, sous certaines conditions et avec quelques changements mineurs. Il faudra l'intermédiaire d'un mahram ; aussi, l'échange de photos et de vidéos n'est pas possible.</p></div></details><details><summary>À quoi ressemble le suivi ?</summary><div><p>C'est un ensemble d'outils : un rendez-vous téléphonique, des e-mails et un échange via le carnet de suivi.</p></div></details><details><summary>Que vais-je recevoir ?</summary><div><p>En plus d'une vidéo d'introduction et de ta formation offerte, tu auras accès à ton ebook « INITIATION », qui contient une partie questionnaire. Ensuite, tu recevras par mail ton coaching de plus de 80 pages.</p></div></details><details><summary>En combien de temps vais-je recevoir mon coaching ?</summary><div><p>Tu recevras les vidéos et l'ebook « INITIATION » immédiatement après le paiement. Puis, après avoir reçu ton questionnaire, je me mets au travail, avec une date limite de 10 jours pour finaliser ton coaching.</p></div></details><details><summary>Je peux m'inscrire maintenant ?</summary><div><p>C'est à ce jour la meilleure offre que j'aie jamais proposée, mais elle me demande beaucoup de temps et d'investissement. C'est pour ça que l'accès passe par un Appel Bilan gratuit. S'il reste de la place, c'est ton opportunité.</p></div></details></div>
 <div class="texte"></div>
 </div>
 </section>
@@ -440,5 +442,6 @@ var a=e.target.closest('.aa-photo');if(a){var im=a.querySelector('img');photo(a.
 if(!bx.hidden&&(e.target===bx||e.target.closest('.fermer')))fermer();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)fermer();});})();
 </script>
+<script src="anim.js" defer></script>
 </body>
 </html>

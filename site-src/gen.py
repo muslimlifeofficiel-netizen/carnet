@@ -353,7 +353,7 @@ PIED_LIENS = ('<span style="display: flex; flex-wrap: wrap; gap: 18px">'
               '<a href="remboursement.html" style="text-decoration: none">Remboursement</a>'
               '<a href="confidentialite.html" style="text-decoration: none">Confidentialité</a>'
               '<a href="mentions-legales.html" style="text-decoration: none">Mentions légales</a></span>')
-CARTES = {'premium.webp': 'coaching-premium.html', 'pro.webp': 'coaching-pro.html', 'oussoul.webp': 'oussoul.html',
+CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', 'oussoul.webp': 'oussoul.html',
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 
 
@@ -380,7 +380,9 @@ def relier():
                         bloc = bloc.replace('>Voir le coaching</a>', '>Voir la formation</a>')
             return bloc
         s = re.sub(r'<div class="carte produit.*?</a>', carte, s, flags=re.S)
-        s = re.sub(r'<section class="vedette p-prem".*?</section>', lambda m: m.group(0).replace('href="#" class="btn-produit"', 'href="coaching-premium.html" class="btn-produit"'), s, flags=re.S)
+        s = re.sub(r'<section class="vedette p-prem".*?</section>', lambda m: m.group(0).replace('href="#" class="btn-produit"', 'href="appel-bilan.html" class="btn-produit"').replace('href="coaching-premium.html" class="btn-produit"', 'href="appel-bilan.html" class="btn-produit"'), s, flags=re.S)
+        if 'src="anim.js"' not in s:
+            s = s.replace('</body>', '<script src="anim.js" defer></script>\n</body>', 1)
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
     print('liens reliés')

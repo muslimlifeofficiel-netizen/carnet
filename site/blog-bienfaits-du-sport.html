@@ -169,7 +169,6 @@ html{scroll-behavior:smooth}
 .boite-video .fermer{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333336;background:#0B0B0C;color:#FFFFFF;font-size:26px;line-height:1;cursor:pointer}
 </style>
 <style>
-.halo-ouss{background:radial-gradient(ellipse 420px 300px at 0% 0%,rgba(122,78,45,.26) 0%,rgba(122,78,45,.10) 40%,rgba(122,78,45,0) 70%),radial-gradient(ellipse 340px 240px at 26% 0%,rgba(201,162,122,.24) 0%,rgba(201,162,122,.09) 40%,rgba(201,162,122,0) 70%),#FFFFFF}
 .hero-ouss{max-width:1120px;margin:0 auto;padding:72px 32px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
 .halo-ouss .sur-titre{color:#7A4E2D;margin:0}
 .titre-ouss{margin:10px 0 0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(64px,9vw,128px);line-height:.9;letter-spacing:2px}
@@ -184,7 +183,7 @@ html{scroll-behavior:smooth}
 .garantie-mini{margin:14px 0 0;font-size:14px;color:#666666}
 .garantie-mini::before{content:"✓ ";color:#7A4E2D;font-weight:700}
 .visuel-ouss{aspect-ratio:1/1;transition:transform .5s ease}
-.visuel-ouss:hover{transform:translateY(-6px)}
+
 .visuel-ouss img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
 .bloc-ouss{overflow:hidden}
 .colonne{max-width:760px;margin:0 auto;padding:88px 32px}
@@ -256,13 +255,16 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 .texte h3{font-size:19px}
 .texte p{font-size:17px}
 .visuel-ouss{max-width:230px}
-.halo-ouss{background:radial-gradient(ellipse 280px 220px at 0% 0%,rgba(122,78,45,.24) 0%,rgba(122,78,45,.09) 40%,rgba(122,78,45,0) 70%),radial-gradient(ellipse 230px 180px at 62% 0%,rgba(201,162,122,.22) 0%,rgba(201,162,122,.08) 40%,rgba(201,162,122,0) 70%),#FFFFFF}
 }
 .liste{margin:0 0 16px;padding-left:22px}.liste li{margin:0 0 8px;font-size:18px;line-height:1.55;color:#2A2A2A}
 .lien-texte{color:#7A4E2D;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ico-garantie{color:#7A4E2D;flex:0 0 46px}
 .achat .prix-detail{font-family:Inter,sans-serif;font-size:14px;font-weight:500;color:#666666;margin-top:4px}
 .carte-garantie>div{min-width:0;overflow-wrap:anywhere}@media (max-width:640px){.carte-garantie{flex-direction:column;padding:22px}}
+.halo-ouss{position:relative;isolation:isolate;overflow:hidden;background:#FFFFFF}
+.halo-ouss::before{content:"";position:absolute;left:-12%;right:-12%;top:-30%;height:115%;max-height:900px;z-index:-1;pointer-events:none;background:radial-gradient(42% 58% at 30% 22%,rgba(122,78,45,0.3),rgba(122,78,45,0) 70%),radial-gradient(40% 55% at 70% 18%,rgba(201,162,122,0.24),rgba(201,162,122,0) 70%),radial-gradient(70% 50% at 50% 10%,rgba(122,78,45,.12),rgba(122,78,45,0) 78%);filter:blur(6px);animation:halo-flotte 16s ease-in-out infinite alternate}
+@keyframes halo-flotte{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-1%,0) scale(1.02)}}@media (prefers-reduced-motion:reduce){[class*=halo]::before{animation:none}}
+@media (max-width:640px){.halo-ouss::before{top:-12%;height:70%}}
 </style>
 <style>.sans-visuel{grid-template-columns:minmax(0,1fr) !important;max-width:900px !important;text-align:center}.sans-visuel .faits,.sans-visuel .achat{justify-content:center}.sans-visuel .promesse,.sans-visuel .promesse-2{margin-left:auto;margin-right:auto}</style>
 <style>.cartes2{grid-template-columns:repeat(2,minmax(0,1fr)) !important;margin-top:24px}@media (max-width:640px){.cartes2{grid-template-columns:minmax(0,1fr) !important}}</style>
@@ -391,5 +393,6 @@ var a=e.target.closest('.aa-photo');if(a){var im=a.querySelector('img');photo(a.
 if(!bx.hidden&&(e.target===bx||e.target.closest('.fermer')))fermer();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)fermer();});})();
 </script>
+<script src="anim.js" defer></script>
 </body>
 </html>

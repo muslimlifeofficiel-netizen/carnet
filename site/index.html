@@ -13,7 +13,10 @@
 html,body{overflow-x:clip}
 body{margin:0;background:#fff}
 a{color:inherit}a:hover{opacity:.85}
-.halo{background:radial-gradient(640px 420px at 6% 0%,rgba(16,140,90,.22),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 50% 0%,rgba(22,109,215,.16),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 94% 0%,rgba(217,34,38,.15),rgba(255,255,255,0) 72%),#FFFFFF}
+.halo{position:relative;isolation:isolate;overflow:hidden;background:#FFFFFF}
+.halo::before{content:"";position:absolute;left:-12%;right:-12%;top:-25%;height:110%;max-height:1000px;z-index:-1;pointer-events:none;background:radial-gradient(36% 55% at 18% 20%,rgba(16,140,90,.26),rgba(16,140,90,0) 70%),radial-gradient(36% 55% at 50% 10%,rgba(22,109,215,.20),rgba(22,109,215,0) 70%),radial-gradient(36% 55% at 82% 20%,rgba(217,34,38,.20),rgba(217,34,38,0) 70%);filter:blur(6px);animation:halo-flotte 18s ease-in-out infinite alternate}
+@keyframes halo-flotte{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(1%,2%,0) scale(1.06)}100%{transform:translate3d(3%,-1%,0) scale(1.02)}}@media (prefers-reduced-motion:reduce){[class*=halo]::before{animation:none}}
+
 .halo-sombre{background:radial-gradient(700px 420px at 10% 0%,rgba(109,124,255,.14),rgba(0,0,0,0) 72%),radial-gradient(600px 400px at 90% 100%,rgba(46,158,107,.18),rgba(0,0,0,0) 70%),#0B0B0C}
 .vert-degrade{background:linear-gradient(120deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}
 .carte{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease,background-color .35s ease}
@@ -235,7 +238,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <h2 style="margin: 10px 0 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 72px; line-height: 0.95">LE COACHING PREMIUM</h2>
 <p style="margin: 20px 0 0; font-size: 18px; line-height: 1.6; color: #333333">Beaucoup plus qu'un simple coaching, c'est mon programme d'accompagnement le plus complet.</p>
 <p style="margin: 14px 0 0; font-size: 16px; font-weight: 700">Sélection par appel uniquement.</p>
-<a href="coaching-premium.html" class="btn-produit" style="display: inline-block; margin-top: 24px; color: #FFFFFF; padding: 18px 30px; font-weight: 700; text-decoration: none; border-radius: 10px">Réserver un appel</a>
+<a href="appel-bilan.html" class="btn-produit" style="display: inline-block; margin-top: 24px; color: #FFFFFF; padding: 18px 30px; font-weight: 700; text-decoration: none; border-radius: 10px">Réserver un appel</a>
 </div>
 </section>
 
@@ -322,5 +325,6 @@ var a=e.target.closest('.aa-photo');if(a){var im=a.querySelector('img');photo(a.
 if(!bx.hidden&&(e.target===bx||e.target.closest('.fermer')))fermer();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)fermer();});})();
 </script>
+<script src="anim.js" defer></script>
 </body>
 </html>
