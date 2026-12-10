@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
+html,body{overflow-x:clip}
 body{margin:0;background:#fff}
 a{color:inherit}a:hover{opacity:.85}
 .halo{background:radial-gradient(640px 420px at 6% 0%,rgba(16,140,90,.22),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 50% 0%,rgba(22,109,215,.16),rgba(255,255,255,0) 72%),radial-gradient(640px 420px at 94% 0%,rgba(217,34,38,.15),rgba(255,255,255,0) 72%),#FFFFFF}
@@ -182,7 +183,7 @@ html{scroll-behavior:smooth}
 .achat .btn-produit{display:inline-block}
 .garantie-mini{margin:14px 0 0;font-size:14px;color:#666666}
 .garantie-mini::before{content:"✓ ";color:#487018;font-weight:700}
-.visuel-ouss{aspect-ratio:1/1;background:#FFFFFF;transition:transform .5s ease}
+.visuel-ouss{aspect-ratio:1/1;transition:transform .5s ease}
 .visuel-ouss:hover{transform:translateY(-6px)}
 .visuel-ouss img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
 .bloc-ouss{overflow:hidden}
@@ -226,6 +227,37 @@ html{scroll-behavior:smooth}
 .btn-final:hover{transform:scale(1.06);box-shadow:0 0 40px rgba(255,255,255,.6);opacity:1}
 @media (max-width:900px){.hero-ouss{grid-template-columns:minmax(0,1fr);gap:36px}.visuel-ouss{max-width:420px;margin:0 auto;width:100%}.parties{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hero-ouss{padding:48px 20px 56px !important}.colonne,.large{padding:56px 20px !important}.parties,.deux-col{grid-template-columns:minmax(0,1fr)}.h2-ouss{font-size:42px}.fil-ouss{left:50px}.titre-ouss{font-size:22vw}}
+
+.hero-texte{order:1}.visuel-ouss{order:2}
+.promesse-2{margin:10px 0 0;font-size:16px;line-height:1.55;color:#555555;max-width:520px}
+.texte h3{margin:34px 0 14px;font-size:22px;line-height:1.3;font-weight:700;color:#1E2E0A}
+.texte h3:first-child{margin-top:0}
+.etapes{margin-top:30px;display:grid;gap:12px}
+.etape{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;background:#FFFFFF;border:1px solid #ECECEC;border-radius:14px}
+.etape span{flex:0 0 36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#355412,#487018);color:#FFFFFF;font-weight:700}
+.etape p{margin:6px 0 0;font-size:17px;line-height:1.5}
+.faq{margin-top:30px;display:grid;gap:12px}
+.faq details{background:#F7F7F7;border-radius:14px;padding:0 22px;border:1px solid #ECECEC;transition:box-shadow .35s ease,border-color .35s ease}
+.faq details[open],.faq details:hover{border-color:#CFDDBC;box-shadow:0 0 30px rgba(72,112,24,.12)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 30px 20px 0;font-weight:700;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:0;top:16px;font-size:24px;color:#487018;transition:transform .3s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details>div{padding:0 0 18px}
+.faq details p{margin:0 0 10px;font-size:16px;line-height:1.6;color:#333333}
+.titre-final{margin:0;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(40px,7vw,72px);line-height:1}
+.achat-final{margin-top:28px}
+img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],img[src*="pro.webp"],img[src*="pack-couple"]{mix-blend-mode:multiply}
+@media (max-width:900px){.visuel-ouss{order:0;max-width:300px}.hero-texte{order:1}}
+@media (max-width:640px){
+.titre-ouss{font-size:clamp(52px,16vw,88px)}
+.entete-rubrique .h2-ouss{font-size:38px !important;line-height:1.05}
+.fil-ouss{font-size:52px !important;left:24px !important;bottom:-2px}
+.texte h3{font-size:19px}
+.texte p{font-size:17px}
+.visuel-ouss{max-width:230px}
+.halo-ouss{background:radial-gradient(ellipse 380px 300px at 0% 62%,rgba(72,112,24,.20) 0%,rgba(72,112,24,.08) 40%,rgba(72,112,24,0) 70%),radial-gradient(ellipse 320px 260px at 100% 78%,rgba(110,72,50,.18) 0%,rgba(110,72,50,.07) 40%,rgba(110,72,50,0) 70%),#FFFFFF}
+}
 </style>
 </head>
 <body>
@@ -250,10 +282,12 @@ html{scroll-behavior:smooth}
 <span style="color: #CFE3DA">Offert</span> · <strong>Le Guide de la Santé</strong> : construis des bases qui tiennent, quel que soit ton objectif. <span style="text-decoration: underline; font-weight: 700">Recevoir gratuitement →</span></a>
 <section class="halo-ouss">
 <div class="hero-ouss">
-<div>
+<div class="visuel-ouss"><img src="img/oussoul.webp" alt="OUSSOUL"></div>
+<div class="hero-texte">
 <p class="sur-titre">Formation vidéo · Accès à vie</p>
 <h1 class="titre-ouss">OUSS<span>OUL</span>™</h1>
 <p class="promesse">Le guide pratique et précis pour apprendre les fondements du fitness, ne plus être perdu et débuter sa transformation.</p>
+<p class="promesse-2">Tout ce que le croyant doit connaître dans le domaine du fitness, étape par étape, même quand on est débutant.</p>
 <ul class="faits">
 <li><strong>18</strong> leçons</li>
 <li><strong>4</strong> parties</li>
@@ -266,118 +300,217 @@ html{scroll-behavior:smooth}
 </div>
 <p class="garantie-mini">Garantie Satisfaction Assurée</p>
 </div>
-<div class="visuel-ouss"><img src="img/oussoul.webp" alt="OUSSOUL"></div>
 </div>
 </section>
 
 <section class="bloc-ouss" style="background: #FFFFFF">
 <div class="colonne">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">L'HISTOIRE</span><span class="numero n-ouss">01 —</span><h2 class="h2-ouss">TE REPRENDRE EN MAIN SEUL ?</h2></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">HISTOIRE</span><span class="numero n-ouss">01 —</span><h2 class="h2-ouss">MON HISTOIRE</h2></div>
 <div class="texte">
+<h3>Tu t'es déjà demandé si tu avais la capacité de te reprendre en main seul ?</h3>
 <p>Tu te dis peut-être que ce n'est pas pour toi.</p>
-<p>Que c'est trop compliqué, trop risqué.</p>
-<p>Que tu ferais mieux de copier le programme de ton athlète ou de ton coach préféré.</p>
-<p><strong>J'ai pensé la même chose pendant des années.</strong></p>
-<p>Je croyais le fitness réservé aux coachs et aux médecins.</p>
-<p>L'anatomie, un labyrinthe. Apprendre, une perte de temps.</p>
-<p>Puis une question m'a travaillé.</p>
-<p>Si étudier le fitness ne sert à rien…</p>
-<p>Pourquoi les champions, les combattants, les marathoniens et les bodybuilders y passent-ils leur temps ?</p>
+<p>Que c'est trop compliqué, trop risqué, et que tu ferais mieux d'imiter le programme de ton athlète ou coach préféré.</p>
+<p><strong>C'est aussi ce que j'ai pensé pendant des années.</strong></p>
+<h3>Je pensais que le fitness était réservé aux coachs et médecins confirmés</h3>
+<p>Que l'anatomie, c'était comme un labyrinthe.</p>
+<p>Que ce n'était rien d'autre qu'une perte de temps, qui menait tout droit à la perte de motivation.</p>
+<p>Mais alors que je me disais qu'apprendre, ce n'était pas pour moi…</p>
+<p>Une question me travaillait l'esprit.</p>
+<p>Si étudier le fitness était si inutile…</p>
+<p>Pourquoi est-ce que les athlètes du monde entier…</p>
+<p>Les champions les plus réputés…</p>
+<p>Les combattants, les marathoniens ou les bodybuilders y consacraient leur temps ?</p>
+<h3>Je voulais savoir qui avait tort…</h3>
+<p>Alors j'ai commencé à lire sur le sujet et à poser des questions aux experts reconnus comme Michael Gundill.</p>
+<p>Et j'ai commencé à comprendre.</p>
+<p>En fait, il existe plusieurs façons de se former.</p>
+<p>Certaines, comme l'anatomie, requièrent des compétences techniques avancées et sont complexes.</p>
+<p>Mais d'autres, qui consistent à connaître des grands principes de base…</p>
+<p><strong>Sont simples et accessibles.</strong></p>
 </div>
 </div>
 </section>
 
 <section class="bloc-ouss" style="background: #F7F7F7">
 <div class="colonne">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">LA DÉCOUVERTE</span><span class="numero n-ouss">02 —</span><h2 class="h2-ouss">LES BASES SONT SIMPLES</h2></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">CONSTAT</span><span class="numero n-ouss">02 —</span><h2 class="h2-ouss">LE CONSTAT</h2></div>
 <div class="texte">
-<p>Alors j'ai lu. J'ai posé mes questions à des experts reconnus, comme Michael Gundill.</p>
-<p>Et j'ai compris.</p>
-<p>Certaines connaissances, comme l'anatomie, sont techniques et complexes.</p>
-<p><strong>Les grands principes de base, eux, sont simples et accessibles.</strong></p>
-<p>La désinformation ne les détruit pas. Les faux coachs non plus.</p>
-<p>Une fois acquis, ils restent. Et il devient impossible de s'égarer.</p>
+<h3>Même avec l'abondance de la désinformation actuelle, les bases des connaissances restent</h3>
+<p>Les différents débats ne détruisent pas les fondements solides que l'on a acquis.</p>
+<p>Les faux coachs ne tuent pas la bonne compréhension.</p>
+<p>Peu à peu, les bagages deviennent plus lourds. Et il devient impossible de s'égarer.</p>
 </div>
-<blockquote class="citation-ouss">Le problème : le jargon est si compliqué que le grand public reste au bord de la route.</blockquote>
+<blockquote class="citation-ouss">Théoriquement, le fitness permet à tout le monde de comprendre ses fondements, le débutant comme l'expert.</blockquote>
 <div class="texte">
-<p>Pendant ce temps, d'autres profitent de cette ignorance.</p>
-<p>« Ne cherche pas à comprendre, confie-moi ton argent et je te donnerai mon secret. »</p>
-<p>Brûleurs de graisse, compléments miracles, méthodes à la mode.</p>
-<p>Ceux qui s'étaient formés auraient fait des choix intelligents.</p>
+<h3>Et son fonctionnement de base est simple</h3>
+<p>Mais dans les faits, les outils et le jargon utilisés sont tellement compliqués que la plupart des gens ne se sentent pas concernés.</p>
+<p>Pendant que les experts, les coachs et les athlètes du monde entier s'améliorent davantage…</p>
+<p>Le grand public est laissé sur le bord de la route.</p>
+<p>Pire : certains médecins ont l'audace de nous proposer des « médicaments », puisqu'ils sont eux-mêmes très peu formés en diététique.</p>
+<p>Le taux de succès des meilleurs compléments « minceur » ou pour aider à la prise de poids est proche de 0.</p>
+<p>Quand tu perds du poids, tu gagnes le double…</p>
+<p>Pendant ce temps, ces mêmes médecins demandent conseil aux coachs compétents… bien évidemment.</p>
+<h3>D'autres profitent de cette ignorance collective pour escroquer les gens</h3>
+<p>Ils nous disent : « N'apprenez pas par vous-même, c'est trop compliqué. Confiez-moi votre argent et je vous dévoilerai mon secret. »</p>
+<p>Certains leur confient toutes leurs économies et sont victimes des erreurs qu'ils font et des risques qu'ils prennent.</p>
+<p>S'ils s'étaient formés au lieu de faire confiance au premier venu…</p>
+<p><strong>Ils auraient pu faire des choix intelligents.</strong></p>
 </div>
 </div>
 </section>
 
 <section class="bloc-ouss" style="background: #FFFFFF">
 <div class="colonne">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">L'ESSENTIEL</span><span class="numero n-ouss">03 —</span><h2 class="h2-ouss">CE DONT TU AS VRAIMENT BESOIN</h2></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">ESSENTIEL</span><span class="numero n-ouss">03 —</span><h2 class="h2-ouss">L'ESSENTIEL</h2></div>
 <div class="texte">
-<p>Pas d'une énième méthode miracle.</p>
-<p>Tu ne deviendras pas athlète en 30 jours avec de la whey et des nouvelles baskets.</p>
-<p><strong>Tu as besoin des fondamentaux.</strong></p>
+<h3>Ce dont tu as vraiment besoin, ce n'est pas d'une énième méthode miracle</h3>
+<p>Non, tu ne vas pas devenir un athlète en 30 jours avec de la whey ou des nouvelles baskets.</p>
+<p><strong>Ce dont tu as vraiment besoin, c'est d'apprendre les fondamentaux du fitness.</strong></p>
 </div>
 <div class="besoins">
-<div class="besoin"><span>1</span>Comprendre les termes de base et les vrais risques.</div>
-<div class="besoin"><span>2</span>Remplacer les idées reçues par une vision claire de la santé, du sport et de la nutrition.</div>
-<div class="besoin"><span>3</span>Choisir une stratégie logique, saine et cohérente.</div>
+<div class="besoin"><span>1</span>Comprendre les termes de base et les risques réels.</div>
+<div class="besoin"><span>2</span>Remplacer les craintes et les idées reçues par une vision pragmatique de la santé, du sport et de la nutrition.</div>
+<div class="besoin"><span>3</span>Pouvoir choisir une stratégie logique, saine et cohérente.</div>
 <div class="besoin"><span>4</span>Apprendre à t'analyser concrètement.</div>
-<div class="besoin"><span>5</span>Construire ton physique avec des outils que tu maîtrises.</div>
+<div class="besoin"><span>5</span>Investir dans les outils que tu connais bien.</div>
+<div class="besoin"><span>6</span>Et te construire un physique.</div>
 </div>
 <div class="texte">
-<p>En parlant avec des frères, j'ai vu que la plupart n'y connaissaient rien.</p>
-<p>Avec des mots simples, je leur ai montré leurs premiers pas.</p>
-<p>Alors j'en ai fait une formation.</p>
+<h3>En discutant avec des frères, j'ai découvert que la plupart d'entre eux n'y connaissaient strictement rien en matière de fitness</h3>
+<p>Sans les perdre, j'ai su leur expliquer avec des mots simples comment faire leurs premiers pas.</p>
+<p>Je sais que ces conseils peuvent aider beaucoup de monde…</p>
+<p><strong>Alors j'ai décidé d'en faire une formation.</strong></p>
 </div>
 </div>
 </section>
 
-<section id="programme" class="bloc-ouss" style="background: #F7F7F7">
+<section class="bloc-ouss" style="background: #F7F7F7">
+<div class="colonne">
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">POUR TOI ?</span><span class="numero n-ouss">04 —</span><h2 class="h2-ouss">EST-CE POUR TOI ?</h2></div>
+<div class="texte">
+<h3>Avant de commander, je te conseille de lire la suite pour voir si c'est pour toi</h3>
+<p>C'est la première formation que je fais sur le sujet…</p>
+<p>Et je te dis TOUT ce que tu as besoin de savoir, simplement et efficacement.</p>
+<p>Si tu n'as pas envie d'être perdu à voir que chacun dit tout et son contraire…</p>
+<p>Que tu cherches un enseignement sain, facile à comprendre et qui ne te demande pas d'y passer du temps…</p>
+<p>Lis bien ce qui va suivre.</p>
+<p>Dans les heures qui suivent, tu vas comprendre les grands principes du fitness.</p>
+<p>Les différents types de filières énergétiques, leurs rendements et leurs risques.</p>
+<p>Tu auras un plan précis à suivre dès aujourd'hui.</p>
+<p><strong>Et tu sauras exactement comment créer un programme sur le court, le moyen et le long terme.</strong></p>
+</div>
+<blockquote class="citation-ouss">Mais je dois te mettre en garde…</blockquote>
+<div class="texte">
+<p>Tes objectifs sont tout à fait atteignables, mais te demanderont de te bouger.</p>
+<p>Pendant les périodes de baisse de motivation ou de fatigue…</p>
+<p>Il faudra résister à la pression psychologique et continuer ton sport comme d'habitude.</p>
+<p>Et lorsqu'il y aura des imprévus…</p>
+<p>Il faudra résister à l'envie de tout lâcher et de tout laisser couler.</p>
+<p>Personne ne recommande d'être obsédé par la connaissance, et de pratiquer l'inactivité en se cachant derrière le fait d'étudier.</p>
+<p><strong>Si tu y parviens, les résultats à long terme peuvent être exceptionnels.</strong></p>
+</div>
+</div>
+</section>
+
+<section id="programme" class="bloc-ouss" style="background: #FFFFFF">
 <div class="large">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">LE PROGRAMME</span><span class="numero n-ouss">04 —</span><h2 class="h2-ouss">AU PROGRAMME</h2></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">PROGRAMME</span><span class="numero n-ouss">05 —</span><h2 class="h2-ouss">AU PROGRAMME</h2></div>
 <p class="intro-rub">Une leçon de bienvenue, quatre parties, et la mindmap pour tout retenir d'un coup d'œil.</p>
 <div class="parties">
 <div class="partie"><p class="p-num">Partie 1</p><h3>La santé</h3><ul><li>L'intention : la comprendre et la choisir</li><li>Le repos : savoir récupérer</li><li>La blessure : ne te blesse plus</li><li>Les erreurs de débutant</li></ul></div>
-<div class="partie"><p class="p-num">Partie 2</p><h3>Le sport</h3><ul><li>Les types de sports et les intensités</li><li>Les filières énergétiques</li><li>Le crossover point : application pratique</li><li>L'hypertrophie : les notions de base</li><li>Le matériel et le choix de ta salle</li><li>Le programme : création pratique</li></ul></div>
-<div class="partie"><p class="p-num">Partie 3</p><h3>La nutrition</h3><ul><li>Les calories : la règle clé</li><li>Les macronutriments</li><li>Les micronutriments</li><li>L'assiette « parfaite » : exercice pratique</li><li>Manger dehors intelligemment</li></ul></div>
+<div class="partie"><p class="p-num">Partie 2</p><h3>Le sport</h3><ul><li>Les types de sports : les intensités</li><li>Les filières énergétiques : la bouteille</li><li>Le crossover point : application pratique</li><li>L'hypertrophie : les notions de base</li><li>Le matériel : choisir le bon et choisir sa salle</li><li>Le programme : création pratique</li></ul></div>
+<div class="partie"><p class="p-num">Partie 3</p><h3>La nutrition</h3><ul><li>Les calories : la règle clé</li><li>Les macronutriments</li><li>Les micronutriments</li><li>L'assiette « parfaite » : exercice pratique</li><li>Comment manger dehors intelligemment</li></ul></div>
 <div class="partie"><p class="p-num">Bonus</p><h3>Le mental</h3><ul><li>Comprendre les grands principes</li></ul><p class="p-num" style="margin-top: 22px">Offerte</p><h3>La mindmap</h3><ul><li>Toute la formation sur une page, en PDF</li></ul></div>
 </div>
 </div>
 </section>
 
+<section class="bloc-ouss" style="background: #F7F7F7">
+<div class="colonne">
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">LE CHOIX</span><span class="numero n-ouss">06 —</span><h2 class="h2-ouss">LE CHOIX</h2></div>
+<div class="texte">
+<h3>Pendant que tes amis dépensent leur argent ou leur temps…</h3>
+<p>Tu vas pouvoir investir chaque jour dans des connaissances concrètes et palpables.</p>
+<p>Tu vas expérimenter et comprendre comment le corps humain fonctionne vraiment.</p>
+<p>D'ici quelques mois, si tu décides de t'investir, tu auras de quoi générer un véritable programme, et avoir le choix d'arrêter de compter sur les autres.</p>
+<p>Pendant que d'autres misent tout (et perdent tout) sur le dernier produit ou la dernière méthode à la mode…</p>
+<p>Tu avanceras sereinement, sans te laisser perturber par l'actualité.</p>
+<p>J'ai commencé à m'investir de cette façon depuis adolescent…</p>
+<p>Et mon savoir m'a permis de coacher dès mes 16 ans…</p>
+<p>Imagine ce que ça peut représenter pour toi.</p>
+<p>J'aurais pu, comme le font d'autres, vendre cette formation très cher, étant donné les gains possibles.</p>
+<p><strong>Mais je l'ai appelée OUSSOUL, et je veux qu'elle soit accessible au plus grand nombre.</strong></p>
+<p>Je te conseille d'appliquer les leçons de la formation le plus vite possible.</p>
+<h3>Tellement de gens regrettent de ne pas avoir commencé plus tôt</h3>
+<p>Chaque minute que tu places aujourd'hui en vaudra des mois dans quelques années.</p>
+<p><strong>Alors c'est maintenant que ça se joue.</strong></p>
+</div>
+</div>
+</section>
+
 <section class="bloc-ouss" style="background: #FFFFFF">
 <div class="colonne">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">POUR QUI</span><span class="numero n-ouss">05 —</span><h2 class="h2-ouss">EST-CE POUR TOI ?</h2></div>
-<div class="deux-col">
-<div class="pour"><h3>Oui, si</h3><ul><li>tu es perdu entre des conseils qui se contredisent</li><li>tu veux un enseignement sain et facile à comprendre</li><li>tu veux savoir créer ton programme sur le court, le moyen et le long terme</li><li>tu veux arrêter de dépendre des autres</li></ul></div>
-<div class="contre"><h3>Non, si</h3><ul><li>tu cherches une méthode miracle</li><li>tu veux étudier sans jamais pratiquer</li><li>tu lâches au premier imprévu</li></ul></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">COMMENT</span><span class="numero n-ouss">07 —</span><h2 class="h2-ouss">COMMENT LA SUIVRE ?</h2></div>
+<div class="etapes">
+<div class="etape"><span>1</span><p>Une fois ta commande passée, la formation va être ajoutée à ton espace élève, et <strong>tu en conserveras l'accès à vie.</strong></p></div>
+<div class="etape"><span>2</span><p>C'est une formation vidéo et audio dans laquelle je t'explique les concepts, je te montre des schémas et je filme mon écran avec un support visuel.</p></div>
+<div class="etape"><span>3</span><p>Tu pourras la suivre à ton rythme et commencer dès que tu le souhaites.</p></div>
 </div>
-<div class="texte" style="margin-top: 34px">
-<p>Tes objectifs sont atteignables. Mais ils te demanderont de te bouger.</p>
-<p>Quand la motivation baisse, tu continues. Quand l'imprévu arrive, tu ne lâches pas.</p>
-<p><strong>Si tu tiens, les résultats à long terme peuvent être exceptionnels.</strong></p>
-</div>
+<div class="texte" style="margin-top: 26px"><p><strong>C'est le début d'une nouvelle aventure.</strong></p></div>
 </div>
 </section>
 
 <section class="bloc-ouss" style="background: #F7F7F7">
 <div class="colonne">
-<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">GARANTIE</span><span class="numero n-ouss">06 —</span><h2 class="h2-ouss">SATISFACTION ASSURÉE</h2></div>
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">GARANTIE</span><span class="numero n-ouss">08 —</span><h2 class="h2-ouss">SATISFACTION ASSURÉE</h2></div>
 <div class="carte-garantie">
 <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#487018" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
 <div>
-<p>Regarde une leçon.</p>
-<p>Si la formation ne te convient pas, tu es remboursé en entier. Sans questions.</p>
-<p class="condition">Condition : n'avoir ouvert aucun autre module, bonus ou mindmap.</p>
+<p>Choisis une leçon de la formation et suis-la jusqu'au bout.</p>
+<p>Si tu réalises qu'elle ne répond pas à tes attentes, tu demandes un remboursement intégral par simple e-mail.</p>
+<p>Aucune question ne te sera posée. Tu es remboursé dans les jours qui suivent.</p>
+<p class="condition">Seule condition : n'avoir suivi qu'une seule leçon, sans ouvrir les autres modules, les bonus ou la mindmap.</p>
 </div>
+</div>
+</div>
+</section>
+
+<section class="bloc-ouss" style="background: #FFFFFF">
+<div class="colonne">
+<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">QUESTIONS</span><span class="numero n-ouss">09 —</span><h2 class="h2-ouss">TES QUESTIONS</h2></div>
+<div class="faq">
+<details><summary>Apprendre tout le fitness, c'est hyper long, non ?</summary><div>
+<p>Bien sûr, si ce n'est pas vulgarisé et s'il y a trop de bla-bla inutile pour le pratiquant lambda.</p>
+<p>Mais on ne parle pas de fitness du spectacle.</p>
+<p>On parle d'investir sur le long terme en se concentrant sur ce qui marche.</p>
+<p>Si quelqu'un te le simplifie, tu gagnes un temps fou.</p>
+<p>Ce qu'il faut comprendre, c'est que ce n'est pas un cours de classe.</p>
+<p>C'est une véritable initiation.</p>
+<p>Il y a de plus en plus de coachs, de plus en plus de YouTubeurs, et même si c'est injuste, globalement, le monde se perd.</p>
+<p>Tu peux choisir de te préserver des nouvelles modes en étant un élève sérieux…</p>
+<p>Ou de le regarder se perdre avec toi.</p>
+</div></details>
+<details><summary>J'ai déjà des connaissances, est-ce que la formation peut m'aider ?</summary><div>
+<p>J'ai créé cette formation spécialement pour ceux qui n'y connaissent rien.</p>
+<p>C'est pour ça qu'en plus de t'expliquer chaque concept avec des mots simples…</p>
+<p>J'ai ajouté des moments dans lesquels je te montre exactement quels livres acheter.</p>
+<p>Tu pourras continuer ton apprentissage même si tu as un gros bagage.</p>
+<p>Mais en tant que coach, je peux garantir que la majorité du contenu de cette formation fait défaut à beaucoup, et même à mes collègues…</p>
+</div></details>
+<details><summary>Je ne veux pas investir sur le long terme. Je veux des résultats rapides.</summary><div>
+<p>Si c'est le cas, cette formation n'est pas pour toi. Je ne suis pas vendeur de rêves.</p>
+<p>Si tu veux des résultats rapides, mets tes baskets et va à la salle. C'est le meilleur moyen que je connaisse.</p>
+<p>La formation sert à multiplier tes résultats. Pas à « faire sans réfléchir ».</p>
+</div></details>
 </div>
 </div>
 </section>
 
 <section class="final-ouss">
 <div style="max-width: 860px; margin: 0 auto; padding: 80px 32px; text-align: center">
-<h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(44px, 7vw, 72px); line-height: 1">COMMENCE PAR LES FONDEMENTS</h2>
-<p style="margin: 16px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: #E6F0DA">Applique les leçons le plus vite possible. C'est là que tout commence.</p>
-<div class="achat achat-final p-ouss"><span class="prix" style="color: #FFFFFF">199&nbsp;€</span><a href="#" class="btn-final">Acheter maintenant</a></div>
+<h2 class="titre-final">C'EST MAINTENANT QUE ÇA SE JOUE</h2>
+<p style="margin: 16px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: #E6F0DA">Les fondements du fitness, à vie, pour 199&nbsp;€.</p>
+<div class="achat achat-final p-ouss"><a href="#" class="btn-final">Acheter maintenant</a></div>
 </div>
 </section>
 
