@@ -43,7 +43,7 @@
       ecran = document.createElement("div");
       ecran.setAttribute("style", "display:flex;flex-direction:column;align-items:center;font-family:Archivo,system-ui,sans-serif;color:#EDEBE5;text-align:center;opacity:0;transition:opacity .3s");
       ecran.innerHTML = '<div id="pcTitre" style="font-size:14px;font-weight:600;margin-bottom:4px"></div>' +
-        '<div id="pcSous" style="font-size:12px;opacity:.6;margin-bottom:14px;max-width:80vw">Une seule fois. Ensuite le Carnet s’ouvre depuis ton téléphone.</div>' +
+        '<div id="pcSous" style="font-size:12px;opacity:.6;margin-bottom:14px;max-width:80vw"></div>' +
         '<div style="width:min(260px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pcBarre" style="height:100%;width:0;background:linear-gradient(135deg,#F6F4EF 0%,#E3B544 50%,#A27BFF 82%,#966EFA 100%);border-radius:6px"></div></div>' +
         '<div id="pcChiffre" style="font-size:12px;opacity:.7;margin-top:8px">0 %</div>';
       dem.appendChild(ecran);
@@ -56,7 +56,7 @@
     ecran.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:#0B0B0A;color:#EDEBE5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Archivo,system-ui,sans-serif;padding:24px;text-align:center");
     ecran.innerHTML = '<img src="/icone-192.png" alt="" style="width:96px;height:96px;border-radius:22%;margin-bottom:22px">' +
       '<div id="pcTitre" style="font-size:18px;font-weight:600;margin-bottom:6px"></div>' +
-      '<div id="pcSous" style="font-size:13px;opacity:.65;margin-bottom:18px">Une seule fois. Ensuite le Carnet s’ouvre depuis ton téléphone.</div>' +
+      '<div id="pcSous" style="font-size:13px;opacity:.65;margin-bottom:18px"></div>' +
       '<div style="width:min(320px,80vw);height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden"><div id="pcBarre" style="height:100%;width:0;background:#fff;border-radius:8px"></div></div>' +
       '<div id="pcChiffre" style="font-size:13px;opacity:.75;margin-top:10px">0 %</div>';
     (document.body || document.documentElement).appendChild(ecran);
@@ -77,7 +77,7 @@
     if (!ecran) { if (premier) ferme(); else location.reload(); return; }
     progres(1, 1);
     ecran.querySelector("#pcTitre").textContent = premier ? "Ton Carnet est prêt" : "Mise à jour terminée";
-    ecran.querySelector("#pcSous").textContent = premier ? "Tout est dans ton téléphone." : "La nouvelle version est dans ton téléphone.";
+    ecran.querySelector("#pcSous").textContent = "";
     ecran.querySelector("#pcChiffre").textContent = "100 %";
     var b = document.createElement("button");
     b.type = "button";
@@ -147,7 +147,7 @@
         var ancien = lit(CLE_PRET);
         var premier = !ancien || miens.indexOf(ancien) < 0;
         montre(premier ? "Téléchargement des données" : "Mise à jour du Carnet");
-        if (!premier) ecran.querySelector("#pcSous").textContent = "Seuls les fichiers modifiés se téléchargent.";
+        // (Sami, 10/12 : aucune phrase d'explication sur cet écran)
         return caches.delete(nom).then(function () {
           return telecharge(m.fichiers, nom, premier ? null : ancien);
         }).then(function () {

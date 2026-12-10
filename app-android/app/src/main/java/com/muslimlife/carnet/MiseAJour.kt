@@ -73,7 +73,7 @@ object MiseAJour {
     private fun installer(a: Activity, nom: String, code: Int) {
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
             enAttente = nom to code
-            AlertDialog.Builder(a).setTitle("Une autorisation, une seule fois")
+            AlertDialog.Builder(a).setTitle("Autorisation")
                 .setMessage("Android demande d'autoriser le Carnet à installer ses mises à jour. Active-la, puis reviens dans l'app.")
                 .setPositiveButton("Ouvrir les réglages") { _, _ ->
                     try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {} }
