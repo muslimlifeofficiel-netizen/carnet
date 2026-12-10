@@ -166,7 +166,7 @@
         '<button type="button" class="kcMenu" data-m="' + r.k + '" aria-label="Options">' + svg('<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>', 2.4) + '</button>' +
         '<button type="button" class="kcPlus" data-r="' + r.k + '" aria-label="Ajouter">' + svg('<path d="M12 5v14M5 12h14"/>', 2.2) + '</button></div>' +
         (cm ? '<p class="kcCoach"><span>Ton coaching</span>' + esc(cm.contenu) + '</p>' : "") +
-        its.map(function (i) { return '<button type="button" class="kcIt" data-id="' + esc(i.id) + '">' + vignette(i) + '<span class="tx"><b>' + esc(i.nom) + '</b><small>' + esc(qteTexte(i)) + '</small></span><span class="k">' + nb(i.kcal) + '<small> kcal</small></span></button>'; }).join("") + '</section>';
+        its.map(function (i) { return '<div class="kcLigne"><button type="button" class="kcIt" data-id="' + esc(i.id) + '">' + vignette(i) + '<span class="tx"><b>' + esc(i.nom) + '</b><small>' + esc(qteTexte(i)) + '</small></span><span class="k">' + nb(i.kcal) + '<small> kcal</small></span></button><button type="button" class="kcDel" data-del="' + esc(i.id) + '" aria-label="Retirer ' + esc(i.nom) + '">×</button></div>'; }).join("") + '</section>';
     });
     h += '<p class="kcLeg">Aliments : table Ciqual de l\'Anses (2020) et Open Food Facts. Valeurs indicatives.</p>';
     c.innerHTML = h;
@@ -567,6 +567,20 @@
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Jour de jeûne : Sahour, Ftor et Collation." : "Repas habituels."); return; }
       var m = e.target.closest("[data-m]"); if (m) { if (doc) menuRepas(m.dataset.m); return; }
       var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); else { dire("Chargement de ta journée…"); chargeJour(jour).then(function () { rend(); if (doc) ouvrirAjout(a.dataset.r); }); } return; }
+      // croix : un appui arme (« Retirer ? »), le second retire l'aliment
+      var del = e.target.closest("[data-del]"); if (del) {
+        if (!doc) return;
+        if (!del.classList.contains("sur")) {
+          vue.querySelectorAll(".kcDel.sur").forEach(function (d) { d.classList.remove("sur"); d.textContent = "×"; });
+          del.classList.add("sur"); del.textContent = "Retirer ?";
+          clearTimeout(del._t); del._t = setTimeout(function () { if (del.isConnected) { del.classList.remove("sur"); del.textContent = "×"; } }, 3000);
+          return;
+        }
+        var nomX = (doc.items.filter(function (i) { return i.id === del.dataset.del; })[0] || {}).nom;
+        doc.items = doc.items.filter(function (i) { return i.id !== del.dataset.del; }); garde(); rend();
+        if (nomX) dire(nomX + " retiré.");
+        return;
+      }
       var it = e.target.closest(".kcIt"); if (it && doc) { var x = doc.items.filter(function (i) { return i.id === it.dataset.id; })[0]; if (x) ouvrirFiche(Object.assign({ nom: x.nom, src: x.src, ref: x.ref, image: x.image }, x.base || { k: x.kcal, p: x.p, g: x.g, l: x.l }), x.repas, x); }
     });
     var eauLong = null, eauZero = false;
