@@ -305,6 +305,13 @@
     var a0 = document.querySelector(".action");
     if (a0 && !document.querySelector("#vueJour:not([hidden])")) a0.click();
   }
+  // Dès qu'une journée est pointée, le mode « premier pointage » s'arrête (14/12/2026, Sami : « le pointer aujourd'hui il n'y a toujours
+  // pas le retour en arrière ») : il ne s'arrêtait qu'à l'animation du rang Wood, qui ne se joue pas pour un compte déjà plus haut.
+  window.__premierPointageFaitML = function () {
+    var M = lire("carnet_mot_fin");
+    if (M && M.attente) ecrire("carnet_mot_fin", { attente: false, fait: !!M.fait });
+    document.documentElement.classList.remove("mlPremier");
+  };
   // À la fermeture de l'animation du rang Wood : retour au tableau de bord et dernier mot, une seule fois.
   window.addEventListener("ml:rangFerme", function (ev) {
     document.documentElement.classList.remove("mlPremier");

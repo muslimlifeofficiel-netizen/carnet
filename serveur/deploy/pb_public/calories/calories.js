@@ -270,11 +270,37 @@
         (a.src === "off" ? " · produit du commerce" : "") + '</small></span>' +
         '<button type="button" class="pl" data-vite="' + i + '" aria-label="Ajouter tout de suite">' + svg('<path d="M12 5v14M5 12h14"/>', 2.2) + '</button></div>';
     }
+    // Récents du repas d'abord, comme MyFitnessPal (Sami, 14/12 : « si au petit-déj je mange de l'avoine, je devrais le voir le lendemain ») :
+    // ce repas les 7 jours d'avant, puis les récents notés à ce repas, puis les autres récents.
+    var dejaRepas = [];
+    function cleAl(a) { return a.src + "|" + a.ref; }
+    function depuisItem(it) {
+      var b = it.base || {};
+      return Object.assign({}, b, { src: it.src, ref: it.ref, nom: it.nom, image: it.image || b.image || null, qte: it.unite === "g" ? it.qte : null,
+        pq: it.unite === "pu" ? it.qte : null, pi: it.unite === "pu" && b.po && it.pu ? Math.max(0, b.po.map(String).indexOf(String(it.pu))) : null });
+    }
+    function recentsRepas() {
+      var vus = {}, L = [];
+      function met(a) { var k = cleAl(a); if (!vus[k]) { vus[k] = 1; L.push(a); } }
+      dejaRepas.forEach(met);
+      prefs.recents.filter(function (x) { return x.rp === repas; }).forEach(met);
+      prefs.recents.forEach(met);
+      return L.slice(0, 40);
+    }
+    (function () {
+      var d0 = new Date(jour + "T12:00:00"), cles = [];
+      for (var i = 1; i <= 7; i++) { var d = new Date(d0); d.setDate(d.getDate() - i); cles.push("repas-" + cle(d)); }
+      Promise.all(cles.map(lireDoc)).then(function (docs) {
+        docs.forEach(function (dd) { (dd && dd.items || []).forEach(function (it) {
+          if (it.repas === repas && it.src && it.src !== "rapide" && it.unite !== "kcal") dejaRepas.push(depuisItem(it)); }); });
+        if (!q.value.trim() && og === "recents" && f.isConnected) affiche();
+      });
+    })();
     function montre(L, vide) { liste = L; res.innerHTML = L.length ? L.map(ligne).join("") : '<p class="kcVide">' + vide + '</p>'; }
     function recettes() { return co.recettes.map(function (r) { var pp = r.portions || 1; return { src: "recette", ref: r.nom, nom: r.nom, kp: Math.round((r.calories || 0) / pp), unite: "portion", portions: pp, total: r.calories }; }); }
     function affiche() {
       var v = q.value.trim(); ong.hidden = !!v;
-      if (!v) return og === "recettes" ? montre(recettes(), "Pas de recette dans ton coaching.") : montre(prefs.recents.slice(0, 30), "Tes aliments ajoutés s'afficheront ici.");
+      if (!v) return og === "recettes" ? montre(recettes(), "Pas de recette dans ton coaching.") : montre(recentsRepas(), "Tes aliments ajoutés s'afficheront ici.");
       var m = mots(v);
       chargeBase().then(function (B) {
         if (q.value.trim() !== v) return;
@@ -320,8 +346,8 @@
       base: { us: a.us || false, k: a.k, p: a.p, g: a.g, l: a.l, f: a.f, su: a.su, se: a.se, ags: a.ags, kp: a.kp, portion: a.portion, portions: a.portions, total: a.total, unite: a.unite, image: a.image, po: a.po || null } });
     if (!item) doc.items.push(it);
     if (a.src !== "rapide") {
-      var rec = Object.assign({}, it.base, { src: a.src, ref: a.ref, nom: a.nom, qte: unite === "g" ? q : null, pq: unite === "pu" ? q : null, pi: unite === "pu" && a.po ? Math.max(0, a.po.map(String).indexOf(String(pu))) : null });
-      prefs.recents = [rec].concat(prefs.recents.filter(function (x) { return !(x.src === rec.src && String(x.ref) === String(rec.ref)); })).slice(0, 30);
+      var rec = Object.assign({}, it.base, { src: a.src, ref: a.ref, nom: a.nom, qte: unite === "g" ? q : null, pq: unite === "pu" ? q : null, pi: unite === "pu" && a.po ? Math.max(0, a.po.map(String).indexOf(String(pu))) : null, rp: rp });
+      prefs.recents = [rec].concat(prefs.recents.filter(function (x) { return !(x.src === rec.src && String(x.ref) === String(rec.ref)); })).slice(0, 60);
     }
     if (groupe) return;
     garde(); rend();

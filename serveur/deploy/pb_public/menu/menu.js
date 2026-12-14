@@ -195,13 +195,28 @@
     });
   }
 
+  // Barre ☰ + logo sur toutes les pages (14/12/2026, Sami : « le logo Muslim Life avec le menu, il faut qu'il apparaisse partout ; pareil pour le footer ») :
+  // en haut de l'app (au-dessus de chaque écran), et dans les pages plein écran (calories, classement) avec le pied de page.
+  function barre(id) {
+    var bar = document.createElement("div"); bar.className = "mlBarre";
+    bar.innerHTML = '<button type="button"' + (id ? ' id="' + id + '"' : "") + ' class="mlMenuBtn" aria-label="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
+      '<img class="mlLogo" src="menu/logo-ecriture.png" alt="Muslim Life">';
+    bar.querySelector("button").onclick = ouvrir;
+    return bar;
+  }
+  function habiller(page) {
+    var c = page.firstElementChild; if (!c || c.querySelector(":scope > .mlBarre")) return;
+    c.insertBefore(barre(), c.firstChild);
+    var pd = document.querySelector("footer.pied");
+    if (pd && !c.querySelector("footer.pied")) { var f = document.createElement("footer"); f.className = "pied mlPiedCopie"; var lg = pd.querySelector(":scope > img"), cp = pd.querySelector(":scope > span");
+      if (lg) f.appendChild(lg.cloneNode(true)); if (cp) f.appendChild(cp.cloneNode(true)); c.appendChild(f); }
+  }
   function poser() {
     var v = document.getElementById("vueAccueil"); if (!v || document.getElementById("menuBtn")) return;
-    var bar = document.createElement("div"); bar.className = "mlBarre";
-    bar.innerHTML = '<button type="button" id="menuBtn" aria-label="Mon compte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
-      '<img class="mlLogo" src="menu/logo-ecriture.png" alt="Muslim Life">';
-    bar.querySelector("#menuBtn").onclick = ouvrir;
-    v.insertBefore(bar, v.firstChild);
+    v.parentNode.insertBefore(barre("menuBtn"), v);
+    [].forEach.call(document.querySelectorAll(".kcVue, .clVue"), habiller);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.matches && n.matches(".kcVue, .clVue")) habiller(n); }); }); })
+      .observe(document.body, { childList: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poser); else poser();
   window.__menuCompteML = { ouvrir: ouvrir };
