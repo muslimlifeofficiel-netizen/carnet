@@ -172,6 +172,10 @@
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
     ["stats", "Statistiques", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
     ["reglages", "Réglages", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-2 1-2-4-2-1 2H9L8 2 4 4l1 2-2 2-2-1-2 4 2 1v0"],
+    ["pilotage", "Pilotage", "M3 12h4l3-8 4 16 3-8h4"],
+    ["prospects", "Prospects", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l2 2 4-4"],
+    ["registre", "Registre", "M5 3h11l3 3v15H5zM9 8h6M9 12h6M9 16h4"],
+    ["compta", "Compta", "M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2"],
   ];
   var principal, cote;
   function icone(d) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p); return s; }
@@ -180,6 +184,7 @@
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     MENU.forEach(function (m, i) {
       if (i === 4) cote.appendChild(h("div", { classe: "sep" }));
+      if (i === 8) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -201,7 +206,8 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages };
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages,
+      pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
   }
@@ -635,6 +641,12 @@
   }
 
   // ---------------- réglages ----------------
+  function nombreReglage(rg, cle, titre, texte, euros) {
+    if (!rg[cle]) return null;
+    var i = h("input", { classe: "champ", type: "number", min: "0", value: euros ? Math.round((rg[cle].valeur || 0) / 100) : rg[cle].valeur, style: "width:120px" });
+    i.addEventListener("change", function () { var v = Math.max(0, parseInt(i.value, 10) || 0); api("PATCH", "/api/collections/reglages/records/" + rg[cle].id, { valeur: euros ? v * 100 : v }).then(function () { toast("Réglage enregistré"); }).catch(erreur); });
+    return h("div", { classe: "interrupteur" }, [h("div", {}, [h("strong", { texte: titre }), h("p", { texte: texte })]), i]);
+  }
   function vueReglages() {
     var corps = page("Réglages", "Ce qui change le fonctionnement du site.");
     lireReglages().then(function (rg) {
@@ -648,12 +660,215 @@
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Ventes" }),
         interr("alerte_ventes", "Mail à chaque vente", "Un mail part vers les admins à chaque paiement reçu."),
         interr("codes_actifs", "Codes promo actifs sur le site", "À allumer seulement à la bascule (codes sur Podia d'ici là)."),
+        nombreReglage(rg, "objectif_mois", "Objectif de chiffre d'affaires par mois (€)", "Jauge du Pilotage.", true),
+        nombreReglage(rg, "places_premium", "Places Premium", "Élèves Premium au maximum (jauge du Pilotage).", false),
         h("div", { classe: "interrupteur" }, [h("div", {}, [h("strong", { texte: "Durée d'un lien d'affilié" }), h("p", { texte: "Jours pendant lesquels un visiteur venu par un lien reste attribué à l'affilié." })]), jours]),
       ]));
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Outils" }),
         h("p", {}, ["Paiements, remboursements, factures : ", h("a", { href: "https://dashboard.stripe.com/", target: "_blank", rel: "noopener", texte: "tableau de bord Stripe" }), "."]),
         h("p", {}, ["Base de données complète (réglages des mails, sauvegardes) : par le tunnel SSH, ", h("code", { texte: "ssh -L 8095:127.0.0.1:8095 ubuntu@51.79.223.238" }), " puis http://localhost:8095/_/"]),
       ]));
+    }).catch(erreur);
+  }
+
+
+  // ================= MLCORP (tableau de bord business, repris de l'app MLCORP) =================
+  var APP_MLCORP = "https://claude.ai/artifact/WEHduUu7dviVuKa4AhdAvQ";
+  var cacheMl = null;
+  function mlcorp(force) { if (cacheMl && !force) return Promise.resolve(cacheMl); return api("GET", "/api/ml/admin/mlcorp").then(function (r) { cacheMl = r; return r; }); }
+  function majDe(d) { return d && d.maj ? "Données du " + dateHeure(d.maj) : "Aucune donnée importée"; }
+  function boutonsMl() {
+    var imp = h("input", { type: "file", accept: "application/json", style: "display:none" });
+    imp.addEventListener("change", function () {
+      var f = imp.files[0]; if (!f) return;
+      f.text().then(function (t) { return api("POST", "/api/ml/admin/mlcorp/import", JSON.parse(t)); })
+        .then(function (r) { toast(r.docs + " documents et " + r.prospects + " prospects importés"); cacheMl = null; route(); }).catch(erreur);
+    });
+    return [imp, h("button", { classe: "btn clair", type: "button", texte: "Importer (JSON)", onclick: function () { imp.click(); } }),
+      h("a", { classe: "btn clair", href: APP_MLCORP, target: "_blank", rel: "noopener", texte: "Ouvrir l'app MLCORP" })];
+  }
+  function parMois(paires) { var o = {}; paires.forEach(function (p) { var k = String(p[0]).slice(0, 7); o[k] = (o[k] || 0) + (p[1] || 0); }); return Object.keys(o).sort().map(function (k) { return { mois: k, v: o[k] }; }); }
+  function barresSimples(serie, fmt, etiquette) {
+    var max = Math.max.apply(null, serie.map(function (x) { return x.v; }).concat([1]));
+    return h("div", { classe: "barres" }, serie.map(function (x, k) {
+      return h("div", { classe: "b", title: x.lib + " : " + fmt(x.v) }, [h("span", { texte: x.v ? fmt(x.v) : "" }), h("i", { style: "height:" + Math.max(2, Math.round(120 * x.v / max)) + "px" }), h("span", { texte: etiquette(x, k) })]);
+    }));
+  }
+  function moisCourt(m) { return new Date(m + "-01T00:00:00Z").toLocaleDateString("fr-FR", { month: "short" }); }
+  function jauge(lib, val, cible, fmt) {
+    var pct = cible ? Math.min(100, Math.round(100 * val / cible)) : 0;
+    return h("div", { classe: "carte" }, [h("div", { classe: "lib", texte: lib }), h("div", { classe: "val", texte: fmt(val) }),
+      h("div", { style: "height:8px;border-radius:99px;background:#EFEBE3;margin:10px 0 6px;overflow:hidden" }, [h("div", { style: "height:100%;width:" + pct + "%;background:linear-gradient(90deg,#E3C77E,#BFA35A)" })]),
+      h("div", { classe: "pt", texte: pct + " % de l'objectif (" + fmt(cible) + ")" })]);
+  }
+
+  function vuePilotage() {
+    var corps = page("Pilotage", "Le tableau de bord de MLCORP : argent, objectif, canaux, prospects.", boutonsMl());
+    mlcorp(true).then(function (r) {
+      var d = r.docs, st = d.stats && d.stats.donnees, ct = d.compta && d.compta.donnees;
+      var yt = st && st.youtube || {}, ig = st && st.instagram || {};
+      var prospects = r.prospects;
+      var chauds = prospects.filter(function (p) { return p.statut === "chaud"; }).length;
+      var eleves = prospects.filter(function (p) { return p.statut === "eleve"; }).length;
+      corps.appendChild(h("div", { classe: "cartes" }, [
+        jauge("Objectif du mois (site)", r.site.ca_mois, r.site.objectif_mois, eur),
+        jauge("Élèves Premium actifs", r.site.premium_actifs, r.site.places_premium, function (v) { return String(v); }),
+        carte("Prospects chauds", chauds, eleves + " élèves suivis · " + prospects.length + " fiches"),
+        carte("YouTube", yt.subscriberCount !== undefined ? yt.subscriberCount : "—", "abonnés · " + (yt.videoCount || 0) + " vidéos"),
+        carte("Instagram", ig.profil ? ig.profil.followers_count : "—", "abonnés · " + (ig.profil ? ig.profil.media_count : 0) + " publications"),
+      ]));
+      corps.appendChild(h("p", { classe: "sous", texte: "L'objectif du mois et les élèves Premium viennent des ventes du site (Podia et les échéances en cours n'y sont pas encore). Relevé YouTube et Instagram : " + majDe(d.stats) + "." }));
+      var blocs = [];
+      if (yt.daily && yt.daily.length) {
+        var vm = parMois(yt.daily.map(function (x) { return [x.day, x.views]; })).slice(-6);
+        var am = parMois(yt.daily.map(function (x) { return [x.day, x.subscribersGained]; })).slice(-6);
+        blocs.push(h("div", { classe: "bloc" }, [h("h2", { texte: "YouTube : vues par mois" }), barresSimples(vm.map(function (x) { return { lib: x.mois, v: x.v }; }), function (v) { return String(v); }, function (x) { return moisCourt(x.lib); }),
+          h("p", { classe: "sous", style: "margin:12px 0 0", texte: "Abonnés gagnés : " + am.map(function (x) { return moisCourt(x.mois) + " +" + x.v; }).join(" · ") })]));
+      }
+      var reach = ig.insights && ig.insights.reach && ig.insights.reach.data && ig.insights.reach.data[0] ? ig.insights.reach.data[0].values : [];
+      if (reach.length) {
+        blocs.push(h("div", { classe: "bloc" }, [h("h2", { texte: "Instagram : comptes touchés par jour" }), barresSimples(reach.slice(-30).map(function (x) { return { lib: x.end_time.slice(0, 10), v: x.value }; }), function (v) { return String(v); }, function (x, k) { return k % 7 === 0 ? x.lib.slice(8, 10) + "/" + x.lib.slice(5, 7) : ""; })]));
+      }
+      if (blocs.length) corps.appendChild(h("div", { classe: "grille2" }, blocs));
+      var cont = d.contenu && d.contenu.donnees;
+      if (cont && cont.youtube && cont.youtube.top_videos_28d) {
+        corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Vidéos YouTube les plus vues (28 jours)" }), tableau(["Vidéo", "Vues", "Minutes", "Abonnés"], (cont.youtube.top_videos_28d.videos || []).map(function (v) {
+          return { donnee: v, cellules: [h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.video), target: "_blank", rel: "noopener", texte: v.title || v.video }), String(v.views), String(v.estimatedMinutesWatched), "+" + (v.subscribersGained || 0)] };
+        }))]));
+      }
+      if (ct && ct.profit_first) {
+        var pf = ct.profit_first;
+        corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Profit First (" + (pf.periode || "") + ")" }), h("div", { classe: "cartes", style: "margin:0" }, (pf.comptes || []).map(function (c) {
+          return carte(c.nom, c.actuel + " %", "cible " + c.cible + " % · " + (c.montant || 0).toLocaleString("fr-FR") + " €");
+        }))]));
+      }
+      if (!st && !ct && !prospects.length) corps.appendChild(h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Rien d'importé pour le moment." })]));
+    }).catch(erreur);
+  }
+
+  var STATUTS = [["chaud", "Chauds", "rouge"], ["froid", "Froids", "bleu"], ["eleve", "Élèves", "vert"], ["out", "Out", ""]];
+  function vueProspects() {
+    var corps = page("Prospects", "Tes fiches, comme dans MLCORP. Ton statut et ta note font foi : une importation ne les écrase jamais.", boutonsMl().concat([h("button", { classe: "btn", type: "button", texte: "Nouveau prospect", onclick: function () { editerProspect(null); } })]));
+    var rech = h("input", { classe: "champ", type: "search", placeholder: "Rechercher un nom", style: "min-width:240px" });
+    var zone = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:start" });
+    corps.appendChild(h("div", { classe: "outils" }, [rech])); corps.appendChild(zone);
+    var tous = [];
+    function dessiner() {
+      var q = rech.value.trim().toLowerCase(); vider(zone);
+      STATUTS.forEach(function (s) {
+        var ls = tous.filter(function (p) { return (p.statut || "froid") === s[0] && (!q || p.nom.toLowerCase().indexOf(q) >= 0); });
+        zone.appendChild(h("div", { classe: "bloc", style: "padding:16px;margin:0" }, [h("h2", {}, [s[1] + " ", h("span", { classe: "pastille " + s[2], texte: String(ls.length) })])].concat(ls.map(function (p) {
+          var c = h("div", { style: "border:1px solid #E9E4DA;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:#FDFCFA" }, [
+            h("strong", { texte: p.nom }), p.statut_fixe ? h("span", { classe: "pastille or", texte: "ton statut", style: "margin-left:6px;font-size:11px" }) : null,
+            h("div", { texte: (p.resume || p.origine || "").slice(0, 140), style: "font-size:13px;color:#6B665E;margin-top:4px" }),
+            p.note ? h("div", { texte: "Ta note : " + p.note.slice(0, 120), style: "font-size:13px;margin-top:6px" }) : null,
+          ]);
+          c.addEventListener("click", function () { ficheProspect(p); });
+          return c;
+        }))));
+      });
+    }
+    rech.addEventListener("input", dessiner);
+    mlcorp(true).then(function (r) { tous = r.prospects; dessiner(); }).catch(erreur);
+  }
+  function ficheProspect(p) {
+    var statut = h("select", { classe: "champ" }, STATUTS.map(function (s) { var o = h("option", { value: s[0], texte: s[1].replace(/s$/, "") }); if (s[0] === p.statut) o.selected = true; return o; }));
+    var note = h("textarea", { classe: "champ", rows: 5, style: "font-family:Archivo,sans-serif;font-size:14px" }); note.value = p.note || "";
+    var tel = h("input", { classe: "champ", value: p.tel || "" });
+    var fermer;
+    var wa = (p.tel || "").replace(/[^0-9]/g, "");
+    var c = h("div", {}, [
+      h("div", { classe: "formulaire" }, [
+        h("label", {}, [h("span", { texte: "Statut" }), statut]),
+        h("label", {}, [h("span", { texte: "Téléphone" }), tel]),
+        h("label", { classe: "plein" }, [h("span", { texte: "Ta note" }), note]),
+      ]),
+      h("div", { style: "margin-top:16px;font-size:14px;line-height:1.6" }, [
+        p.mail ? h("p", {}, ["E-mail : ", h("a", { href: "mailto:" + p.mail, texte: p.mail })]) : null,
+        wa ? h("p", {}, [h("a", { href: "https://wa.me/" + wa, target: "_blank", rel: "noopener", texte: "Écrire sur WhatsApp" })]) : null,
+        p.origine ? h("p", {}, [h("strong", { texte: "Origine : " }), p.origine]) : null,
+        p.appel ? h("p", {}, [h("strong", { texte: "Appel Bilan : " }), p.appel]) : null,
+        p.paiement ? h("p", {}, [h("strong", { texte: "Paiement : " }), p.paiement]) : null,
+        p.resume ? h("p", {}, [h("strong", { texte: "Résumé : " }), p.resume]) : null,
+        p.notes ? h("details", {}, [h("summary", { texte: "Historique (prospects_ml.md)" }), h("p", { texte: p.notes, style: "white-space:pre-wrap;color:#3A3733" })]) : null,
+      ]),
+      h("div", { classe: "pied" }, [
+        h("button", { classe: "btn danger", type: "button", texte: "Supprimer", onclick: function () { confirmer("Supprimer la fiche de " + p.nom + " ?").then(function (ok) { if (ok) api("DELETE", "/api/collections/prospects/records/" + p.id).then(function () { fermer(); vueProspects(); }).catch(erreur); }); } }),
+        h("button", { classe: "btn clair", type: "button", texte: "Fermer", onclick: function () { fermer(); } }),
+        h("button", { classe: "btn", type: "button", texte: "Enregistrer", onclick: function () {
+          var corpsMaj = { note: note.value, tel: tel.value.trim() };
+          if (statut.value !== p.statut) { corpsMaj.statut = statut.value; corpsMaj.statut_fixe = true; }
+          api("PATCH", "/api/collections/prospects/records/" + p.id, corpsMaj).then(function () { fermer(); toast("Fiche enregistrée"); vueProspects(); }).catch(erreur);
+        } }),
+      ]),
+    ]);
+    fermer = fenetre(p.nom, c, true);
+  }
+  function editerProspect() {
+    formulaire("Nouveau prospect", [
+      { cle: "nom", lib: "Nom", plein: true }, { cle: "statut", lib: "Statut", type: "select", options: STATUTS.map(function (s) { return [s[0], s[1]]; }) },
+      { cle: "tel", lib: "Téléphone" }, { cle: "mail", lib: "E-mail", type: "email" }, { cle: "origine", lib: "D'où il vient", plein: true }, { cle: "note", lib: "Ta note", type: "texte", plein: true },
+    ], { statut: "chaud" }, function (v) {
+      if (!v.nom) throw new Error("Le nom est obligatoire.");
+      v.ident = v.nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36);
+      v.statut_fixe = true;
+      return api("POST", "/api/collections/prospects/records", v).then(vueProspects);
+    });
+  }
+
+  function vueRegistre(onglet) {
+    onglet = onglet || "semaines";
+    var corps = page("Registre", "Les semaines (météo du lundi) et les bilans du mois, comme dans MLCORP.", boutonsMl());
+    var b1 = h("a", { classe: "btn petit" + (onglet === "semaines" ? "" : " clair"), href: "#registre/semaines", texte: "Semaines" });
+    var b2 = h("a", { classe: "btn petit" + (onglet === "bilans" ? "" : " clair"), href: "#registre/bilans", texte: "Bilans du mois" });
+    corps.appendChild(h("div", { classe: "outils" }, [b1, b2]));
+    mlcorp(true).then(function (r) {
+      var pref = onglet === "bilans" ? "bilan:" : "semaine:";
+      var cles = Object.keys(r.docs).filter(function (k) { return k.indexOf(pref) === 0; }).sort().reverse();
+      if (!cles.length) return corps.appendChild(h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Rien d'importé pour le moment." })]));
+      cles.forEach(function (k) {
+        var x = r.docs[k].donnees || {};
+        if (onglet === "bilans") {
+          var parties = [["resume", "En bref"], ["ventes", "Ventes"], ["prospects", "Prospects"], ["appels", "Appels Bilan"], ["audience", "Audience"], ["business", "Business"], ["sami", "Toi"]];
+          corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: x.titre || k }), h("p", { classe: "sous", texte: "Écrit le " + (x.maj || "—") })].concat(parties.filter(function (p) { return x[p[0]]; }).map(function (p) {
+            return h("div", { style: "margin-bottom:12px" }, [h("strong", { texte: p[1] }), h("p", { texte: x[p[0]], style: "margin:4px 0 0;line-height:1.6" })]);
+          })).concat(x.decisions && x.decisions.length ? [h("strong", { texte: "Décisions" }), h("ol", {}, x.decisions.map(function (d) { return h("li", { texte: d, style: "margin:4px 0" }); }))] : [])));
+        } else {
+          corps.appendChild(h("details", { classe: "bloc", style: "padding:0" }, [
+            h("summary", { style: "padding:18px 22px;cursor:pointer;list-style:none" }, [h("div", { texte: x.semaine || k, style: "font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6B665E;font-weight:600" }), h("div", { texte: x.titre || "", style: "font:24px/1.15 'Bebas Neue',sans-serif;letter-spacing:.03em;margin-top:4px" })]),
+            h("div", { style: "padding:0 22px 20px" }, [
+              h("p", { texte: x.texte || "", style: "white-space:pre-wrap;line-height:1.65" }),
+              x.faits && x.faits.length ? tableau(["Fait", "Chiffre"], x.faits.map(function (f) { return { donnee: f, cellules: [f.k, f.v] }; })) : null,
+              x.priorite ? h("p", {}, [h("strong", { texte: "Priorité : " }), x.priorite]) : null,
+              h("p", { classe: "sous", texte: "Écrit le " + (x.ecrit_le || "—"), style: "margin:12px 0 0" }),
+            ]),
+          ]));
+        }
+      });
+    }).catch(erreur);
+  }
+
+  function vueCompta() {
+    var corps = page("Compta", "Charges fixes, postes et Profit First (fichier compta.json de MLCORP).", boutonsMl());
+    mlcorp(true).then(function (r) {
+      var c = r.docs.compta && r.docs.compta.donnees;
+      if (!c) return corps.appendChild(h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Rien d'importé pour le moment." })]));
+      var postes = {}; (c.postes || []).forEach(function (p) { postes[p.id] = p.nom; });
+      var actifs = (c.fixes || []).filter(function (f) { return !f.fin || f.fin >= new Date().toISOString().slice(0, 7); });
+      var total = actifs.reduce(function (s, f) { return s + (f.montant || 0); }, 0);
+      corps.appendChild(h("p", { classe: "sous", texte: "Mis à jour le " + (c.maj || "—") + " · " + majDe(r.docs.compta) }));
+      corps.appendChild(h("div", { classe: "cartes" }, [carte("Charges fixes / mois", total.toLocaleString("fr-FR") + " €", actifs.length + " lignes"),
+        c.profit_first ? carte("Chiffre d'affaires", (c.profit_first.ca || 0).toLocaleString("fr-FR") + " €", c.profit_first.periode || "") : null,
+        c.profit_first ? carte("Revenu réel / mois", (c.profit_first.revenu_reel_mois || 0).toLocaleString("fr-FR") + " €", "après coûts directs") : null]));
+      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Charges fixes" }), tableau(["Libellé", "Montant", "Poste", "Depuis", "Jusqu'à"], (c.fixes || []).map(function (f) {
+        return { donnee: f, cellules: [f.libelle, (f.montant || 0).toLocaleString("fr-FR") + " €", postes[f.poste] || f.poste || "—", f.debut || "—", f.fin || "—"] };
+      }))]));
+      if (c.operations && c.operations.length) corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Opérations" }), tableau(["Date", "Libellé", "Montant", "Poste"], c.operations.map(function (o) { return { donnee: o, cellules: [o.date || "—", o.libelle || "—", (o.montant || 0).toLocaleString("fr-FR") + " €", postes[o.poste] || o.poste || "—"] }; }))]));
+      if (c.profit_first) {
+        var pf = c.profit_first;
+        corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Profit First" }), tableau(["Compte", "Actuel", "Cible", "Montant"], (pf.comptes || []).map(function (x) { return { donnee: x, cellules: [x.nom, x.actuel + " %", x.cible + " %", (x.montant || 0).toLocaleString("fr-FR") + " €"] }; })),
+          pf.regles && pf.regles.length ? h("ul", { style: "margin:16px 0 0;line-height:1.7" }, pf.regles.map(function (r2) { return h("li", { texte: r2 }); })) : null]));
+      }
     }).catch(erreur);
   }
 
