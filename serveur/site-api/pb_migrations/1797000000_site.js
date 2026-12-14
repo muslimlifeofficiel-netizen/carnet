@@ -15,6 +15,15 @@ migrate((app) => {
   m.otp.enabled = true;
   m.otp.duration = 600;
   m.otp.length = 6;
+  // Mail de connexion : un lien en un clic (décision 14 du 09/12) et le code à taper si le lien ne s'ouvre pas.
+  m.otp.emailTemplate.subject = "Ton code de connexion Muslim Life";
+  m.otp.emailTemplate.body =
+    '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111">' +
+    "<p>Salam alaykoum,</p>" +
+    '<p><a href="{APP_URL}/connexion.html#otp={OTP_ID}.{OTP}" style="display:inline-block;padding:14px 26px;background:#111;color:#fff;border-radius:10px;text-decoration:none;font-weight:700">Entrer dans mon espace</a></p>' +
+    "<p>Ou tape ce code : <strong style=\"font-size:20px;letter-spacing:3px\">{OTP}</strong></p>" +
+    "<p>Il marche 10 minutes. Si tu n'as rien demandé, ignore ce mail.</p>" +
+    "<p>Muslim Life</p></div>";
   m.passwordAuth.enabled = false;
   m.authToken.duration = 1209600; // 14 jours
   m.listRule = null;
@@ -189,6 +198,7 @@ migrate((app) => {
   const st = app.settings();
   st.meta.appName = "Muslim Life";
   st.meta.senderName = "Muslim Life";
+  st.meta.appURL = "https://test.muslimlifefitness.com"; // à changer dans l'admin à la bascule du domaine
   st.meta.hideControls = true;          // pas de modification du schéma depuis l'admin en production
   st.batch.enabled = false;
   st.trustedProxy.headers = ["X-Forwarded-For"];

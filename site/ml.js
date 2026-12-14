@@ -159,6 +159,14 @@
         .catch(function (err) { message(zone, err.statut === 429 ? "Trop d'essais. Réessaie dans 5 minutes." : "Code incorrect ou expiré.", true); });
     });
     vider(zone).appendChild(etape1);
+    // lien du mail : connexion.html#otp=<otpId>.<code> (le code ne part jamais dans l'adresse envoyée au serveur)
+    var h = location.hash.match(/^#otp=([a-z0-9]{15})\.(\d{6})$/);
+    if (h) {
+      history.replaceState(null, "", location.pathname + location.search);
+      otpId = h[1]; code.value = h[2];
+      vider(zone).appendChild(etape2);
+      etape2.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
   }
 
   function exigerSession() {
