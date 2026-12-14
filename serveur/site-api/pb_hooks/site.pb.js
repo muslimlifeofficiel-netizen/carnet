@@ -222,14 +222,16 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
     }
 
     // Paiement en 3 fois : chaque échéance payée est comptée ; à la 3e, l'abonnement s'arrête de lui-même.
-    if (evt.type === "invoice.paid" && o.subscription && o.billing_reason === "subscription_cycle") {
-      const cmd = cmdPar("stripe_abonnement = {:v}", o.subscription);
+    // Abonnement de la facture : champ « subscription » (anciennes versions de l'API) ou parent.subscription_details (depuis 2025-03).
+    const abo = o.subscription || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription) || "";
+    if (evt.type === "invoice.paid" && abo && o.billing_reason === "subscription_cycle") {
+      const cmd = cmdPar("stripe_abonnement = {:v}", abo);
       if (!cmd) return;
       const n = cmd.getInt("echeances_payees") + 1;
       cmd.set("echeances_payees", n); tx.save(cmd);
       if (n >= 3) {
-        try { L.stripe("POST", "subscriptions/" + encodeURIComponent(o.subscription), { cancel_at_period_end: "true" }); }
-        catch (err) { $app.logger().error("stripe : arrêt après 3 échéances impossible, à faire à la main", "abonnement", o.subscription, "erreur", String(err)); }
+        try { L.stripe("POST", "subscriptions/" + encodeURIComponent(abo), { cancel_at_period_end: "true" }); }
+        catch (err) { $app.logger().error("stripe : arrêt après 3 échéances impossible, à faire à la main", "abonnement", abo, "erreur", String(err)); }
       }
       return;
     }
