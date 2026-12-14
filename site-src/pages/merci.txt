@@ -1,0 +1,16 @@
+fichier: merci.html
+titre: Merci : Muslim Life
+couleur: #111111
+halos: 201,162,74,.22|17,17,17,.10|235,212,154,.35
+fonce: #000000
+texte: #111111
+halo2: #E3C77E
+sur_titre: Paiement reçu
+titre_1: BARAKALLAHOU&nbsp;
+titre_2: FIK
+promesse: Ton accès s'ouvre dans quelques secondes.
+---
+== ACCÈS | LA SUITE
+@html
+<div id="ml-app" data-page="merci"><p>Vérification de ton paiement…</p></div>
+@fin

@@ -34,6 +34,8 @@ def lire(chemin):
 
 OUSS = lire(os.path.join(SITE, 'oussoul.html'))
 TETE = OUSS[:OUSS.index('</head>')]
+# la description et l'aperçu de partage d'OUSSOUL ne doivent pas passer aux autres pages (meta_partage les refait)
+TETE = re.sub(r'<meta (?:name="description"|property="og:[^"]+"|name="twitter:card")[^>]*>\n?', '', TETE)
 CORPS_DEBUT = OUSS[OUSS.index('<body>'):OUSS.index('<section class="halo-ouss">')]
 PIED = OUSS[OUSS.index('<section class="halo-sombre"'):]
 
@@ -450,6 +452,11 @@ def meta_partage(nom, s):
     return s.replace('</title>', '</title>\n' + tags.rstrip('\n'), 1)
 
 
+ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 'oukhty',
+         'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching'}
+PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html'}
+
+
 def relier():
     for nom in os.listdir(SITE):
         if not nom.endswith('.html'):
@@ -475,6 +482,15 @@ def relier():
             return bloc
         s = re.sub(r'<div class="carte produit.*?</a>', carte, s, flags=re.S)
         s = re.sub(r'<section class="vedette p-prem".*?</section>', lambda m: m.group(0).replace('href="#" class="btn-produit"', 'href="appel-bilan.html" class="btn-produit"').replace('href="coaching-premium.html" class="btn-produit"', 'href="appel-bilan.html" class="btn-produit"'), s, flags=re.S)
+        s = s.replace('<a href="#" style="text-decoration: none">Espace membre</a>', '<a href="espace.html" style="text-decoration: none">Espace membre</a>')
+        s = s.replace('<a href="#" aria-label="Panier"', '<a href="catalogue.html" aria-label="Panier"')
+        # boutons d'achat : le prix vient du serveur (/api/ml/paiement), jamais de la page
+        if nom in ACHAT:
+            s = re.sub(r'<a href="[^"]*" class="(btn-produit|btn-final)"', lambda m: '<a href="#acheter" data-achat="%s" class="%s"' % (ACHAT[nom], m.group(1)), s)
+        if nom in PAGES_MEMBRE and 'name="robots"' not in s:
+            s = s.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+        if 'src="ml.js"' not in s:
+            s = s.replace('</body>', '<script src="ml.js" defer></script>\n</body>', 1)
         if 'src="anim.js"' not in s:
             s = s.replace('</body>', '<script src="anim.js" defer></script>\n</body>', 1)
         with open(p, 'w', encoding='utf-8') as f:

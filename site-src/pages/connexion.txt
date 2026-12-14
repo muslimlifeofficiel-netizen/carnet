@@ -1,0 +1,17 @@
+fichier: connexion.html
+titre: Connexion : Muslim Life
+couleur: #111111
+halos: 201,162,74,.22|17,17,17,.10|235,212,154,.35
+fonce: #000000
+texte: #111111
+halo2: #E3C77E
+sur_titre: Espace membre
+titre_1: CONNEXION
+titre_2:
+promesse: Pas de mot de passe. Tu tapes ton adresse, tu reçois un code, tu entres.
+---
+== ACCÈS | TON ESPACE
+@html
+<div id="ml-app" data-page="connexion" style="max-width: 440px"><p>Chargement…</p></div>
+<noscript><p>Active JavaScript pour te connecter.</p></noscript>
+@fin

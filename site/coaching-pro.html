@@ -291,8 +291,8 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <nav class="nav-haut" style="display: flex; flex-wrap: wrap; align-items: center; gap: 34px; font-size: 17px; font-weight: 700; color: #FFFFFF">
 <a href="blog.html" style="text-decoration: none">Le blog</a>
 <a href="catalogue.html" style="text-decoration: none">Le catalogue</a>
-<a href="#" style="text-decoration: none">Espace membre</a>
-<a href="#" aria-label="Panier" style="text-decoration: none; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"></path><path d="M9 7V6a3 3 0 0 1 6 0v1"></path></svg></a>
+<a href="espace.html" style="text-decoration: none">Espace membre</a>
+<a href="catalogue.html" aria-label="Panier" style="text-decoration: none; display: flex; align-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"></path><path d="M9 7V6a3 3 0 0 1 6 0v1"></path></svg></a>
 </nav>
 <input type="checkbox" id="menu-tel" class="menu-case" aria-hidden="true">
 <label for="menu-tel" class="burger" aria-label="Ouvrir le menu"><span></span><span></span><span></span></label>
@@ -309,7 +309,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <p class="promesse">Prends soin de ton corps sans corrompre ton cœur.</p>
 <p class="promesse-2">Le coaching qui a aidé des centaines de personnes du monde entier et de tous niveaux à perdre du poids, prendre du muscle et atteindre leurs objectifs.</p>
 <ul class="faits"><li><strong>90</strong> jours</li><li>Plus de <strong>80</strong> pages</li><li><strong>100 %</strong> personnalisé</li><li>Sans <strong>contact</strong></li></ul>
-<div class="achat p-ouss"><span class="prix">357&nbsp;€<span class="prix-detail">ou 3 paiements mensuels de 119&nbsp;€, sans frais</span></span><a href="#" class="btn-produit" style="color: #FFFFFF; padding: 17px 34px; font-weight: 700; text-decoration: none; border-radius: 10px">Acheter maintenant</a></div>
+<div class="achat p-ouss"><span class="prix">357&nbsp;€<span class="prix-detail">ou 3 paiements mensuels de 119&nbsp;€, sans frais</span></span><a href="#acheter" data-achat="coaching-pro" class="btn-produit" style="color: #FFFFFF; padding: 17px 34px; font-weight: 700; text-decoration: none; border-radius: 10px">Acheter maintenant</a></div>
 <p class="garantie-mini">Garantie Sérénité Absolue</p>
 </div>
 </div>
@@ -406,7 +406,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <div style="max-width: 860px; margin: 0 auto; padding: 80px 32px; text-align: center">
 <h2 class="titre-final">C'EST MOI QUI PRENDS LES RISQUES À TA PLACE</h2>
 <p style="margin: 16px auto 0; max-width: 600px; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.82)">Ton coaching personnalisé de A à Z, pour 357&amp;nbsp;€ ou 3 × 119&amp;nbsp;€ sans frais.</p>
-<div class="achat achat-final p-ouss"><a href="#" class="btn-final">Acheter maintenant</a></div>
+<div class="achat achat-final p-ouss"><a href="#acheter" data-achat="coaching-pro" class="btn-final">Acheter maintenant</a></div>
 </div>
 </section>
 <section class="halo-sombre" style="color: #FFFFFF">
@@ -432,5 +432,6 @@ if(!bx.hidden&&(e.target===bx||e.target.closest('.fermer')))fermer();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bx.hidden)fermer();});})();
 </script>
 <script src="anim.js" defer></script>
+<script src="ml.js" defer></script>
 </body>
 </html>

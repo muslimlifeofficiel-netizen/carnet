@@ -16,6 +16,15 @@ for x in pb_hooks pb_migrations pb_public; do
   if [ "$x" = pb_public ]; then PUBLIC=1; else REDEMARRE=1; fi
 done
 H=$(git -C "$D" rev-parse --short HEAD)
+# Back-end du site Muslim Life (14/12/2026) : seulement une fois installé par Sami (serveur/installer-site.sh).
+if [ -d /opt/ml-site ] && [ -d "$D/serveur/site-api" ]; then
+  SITE=0
+  for x in pb_hooks pb_migrations; do
+    OUT=$(rsync -a --delete --itemize-changes --chown=ml-site:ml-site "$D/serveur/site-api/$x/" "/opt/ml-site/$x/")
+    [ -n "$OUT" ] && SITE=1
+  done
+  [ "$SITE" = 1 ] && systemctl restart ml-site && logger -t carnet-deploie "Site : back-end mis à jour et redémarré ($H)"
+fi
 if [ "$REDEMARRE" = 1 ]; then systemctl restart carnet && logger -t carnet-deploie "Carnet mis à jour et redémarré ($H)"
 elif [ "$PUBLIC" = 1 ]; then logger -t carnet-deploie "Pages du Carnet mises à jour sans redémarrage ($H)"; fi
 # Copie chiffrée de la sauvegarde de la nuit, pour le PC de Sami (09/12/2026, règle 3-2-1).

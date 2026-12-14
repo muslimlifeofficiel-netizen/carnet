@@ -1,16 +1,43 @@
 # Site Muslim Life, page d'essai (09/12/2026). Fichiers : dossier site/ du dépôt, copié par carnet-deploie.
 # Pas référencé par Google (noindex). Rien à voir avec le Carnet : ce bloc ne touche pas carnet.muslimlifefitness.com.
+# 14/12/2026 : back-end du site (service ml-site, PocketBase sur 127.0.0.1:8095, installé par serveur/installer-site.sh).
+# Seules les adresses d'API utiles au site passent ; tout le reste de l'API (admin, réglages, sauvegardes) répond 404.
+# L'admin s'ouvre seulement par un tunnel SSH : ssh -L 8095:127.0.0.1:8095 ubuntu@IP, puis http://localhost:8095/_/
 test.muslimlifefitness.com {
-	root * /opt/carnet-depot/site
 	encode zstd gzip
-	file_server
+
+	@api_ok {
+		path /api/ml/* /api/files/* /api/health /api/collections/membres/request-otp /api/collections/membres/auth-with-otp /api/collections/membres/auth-refresh
+	}
+	handle @api_ok {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy 127.0.0.1:8095
+	}
+	handle /api/* {
+		respond "Not found" 404
+	}
+	handle /_/* {
+		respond "Not found" 404
+	}
+
+	handle {
+		root * /opt/carnet-depot/site
+		file_server
+		@cache path /img/*
+		header @cache Cache-Control "public, max-age=3600"
+	}
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
 		X-Robots-Tag "noindex, nofollow"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://coaching.muslimlifefitness.com https://cdn.podia.com https://s3.us-west-2.amazonaws.com https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://iframe.mediadelivery.net https://player.mediadelivery.net; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 		-Server
 	}
-	@cache path /img/*
-	header @cache Cache-Control "public, max-age=3600"
 }
