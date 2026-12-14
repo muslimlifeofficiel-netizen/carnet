@@ -56,6 +56,27 @@
     m.textContent = texte;
   }
 
+  // ---------- affiliation (?ref=code, gardé 30 jours) et visites ----------
+  function refAffilie() {
+    try {
+      var q = new URLSearchParams(location.search).get("ref");
+      if (q && /^[a-z0-9-]{1,40}$/i.test(q)) localStorage.setItem("ml_ref", JSON.stringify({ c: q.toLowerCase(), exp: Date.now() + 30 * 86400000 }));
+      var r = JSON.parse(localStorage.getItem("ml_ref") || "null");
+      return r && r.exp > Date.now() ? r.c : "";
+    } catch (_) { return ""; }
+  }
+  function visite() {
+    try {
+      var page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+      var src = new URLSearchParams(location.search).get("utm_source") || "";
+      if (!src && document.referrer) { var h = new URL(document.referrer).hostname; if (h !== location.hostname) src = h; }
+      if (new URLSearchParams(location.search).get("ref")) src = "affilie";
+      var corps = JSON.stringify({ page: page, source: (src || "direct").slice(0, 80) });
+      if (navigator.sendBeacon) navigator.sendBeacon("/api/ml/visite", new Blob([corps], { type: "application/json" }));
+      else fetch("/api/ml/visite", { method: "POST", headers: { "content-type": "application/json" }, body: corps, keepalive: true });
+    } catch (_) {}
+  }
+
   // ---------- en-tête : espace membre ----------
   function entete() {
     var lien = document.querySelector('a[href="espace.html"]');
@@ -63,10 +84,10 @@
   }
 
   // ---------- achat ----------
-  function payer(slug, mode, bouton) {
+  function payer(slug, mode, bouton, code) {
     var texte = bouton ? bouton.textContent : "";
     if (bouton) { bouton.setAttribute("aria-busy", "true"); bouton.textContent = "Un instant…"; }
-    return api("POST", "/api/ml/paiement", { produit: slug, mode: mode })
+    return api("POST", "/api/ml/paiement", { produit: slug, mode: mode, ref: refAffilie() || undefined, code: code || undefined })
       .then(function (r) {
         if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url;
         else throw new Error("Lien de paiement inattendu.");
@@ -87,14 +108,27 @@
   }
   function choixPaiement(slug, bouton) {
     api("GET", "/api/ml/produit/" + encodeURIComponent(slug)).then(function (p) {
-      if (!p.prix_3x) return payer(slug, "une_fois", bouton);
+      if (!p.prix_3x && !p.codes) return payer(slug, "une_fois", bouton);
       var f = el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Choisir le paiement", style: "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px" });
       var fermer = function () { f.remove(); };
+      var codeOk = "";
+      var b1 = el("button", { type: "button", style: NOIR + "width:100%;margin-bottom:10px", texte: "En une fois : " + euros(p.prix), onclick: function () { fermer(); payer(slug, "une_fois", bouton, codeOk); } });
+      var b3 = p.prix_3x ? el("button", { type: "button", style: CLAIR + "width:100%", texte: "En 3 fois : 3 × " + euros(p.prix_3x) + ", sans frais", onclick: function () { fermer(); payer(slug, "trois_fois", bouton, codeOk); } }) : null;
+      var zoneCode = null;
+      if (p.codes) {
+        var champ = el("input", { placeholder: "Code promo", autocomplete: "off", style: CHAMP + "padding:12px;text-transform:uppercase", "aria-label": "Code promo" });
+        var msg = el("p", { style: "margin:6px 0 0;font-size:13px;color:#777;min-height:18px" });
+        var appliquer = el("button", { type: "button", texte: "Appliquer", style: CLAIR + "padding:12px 16px", onclick: function () {
+          api("GET", "/api/ml/code?produit=" + encodeURIComponent(slug) + "&code=" + encodeURIComponent(champ.value.trim()))
+            .then(function (r) { codeOk = r.code; b1.textContent = "En une fois : " + euros(r.une_fois); if (b3 && r.trois_fois) b3.textContent = "En 3 fois : 3 × " + euros(r.trois_fois) + ", sans frais"; msg.style.color = "#2E6B3F"; msg.textContent = "Code " + r.code + " appliqué."; })
+            .catch(function (e) { codeOk = ""; msg.style.color = "#B3261E"; msg.textContent = e.message; });
+        } });
+        zoneCode = el("div", { style: "margin:0 0 18px;text-align:left" }, [el("div", { style: "display:flex;gap:8px" }, [champ, appliquer]), msg]);
+      }
       var b = el("div", { style: "background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;font:16px/1.6 Inter,sans-serif;color:#111;text-align:center" }, [
         el("p", { texte: p.nom, style: "margin:0 0 4px;font-weight:800;letter-spacing:.04em" }),
-        el("p", { texte: "Comment veux-tu payer ?", style: "margin:0 0 22px;color:#555" }),
-        el("button", { type: "button", style: NOIR + "width:100%;margin-bottom:10px", texte: "En une fois : " + euros(p.prix), onclick: function () { fermer(); payer(slug, "une_fois", bouton); } }),
-        el("button", { type: "button", style: CLAIR + "width:100%", texte: "En 3 fois : 3 × " + euros(p.prix_3x) + ", sans frais", onclick: function () { fermer(); payer(slug, "trois_fois", bouton); } }),
+        el("p", { texte: p.prix_3x ? "Comment veux-tu payer ?" : "Ton paiement", style: "margin:0 0 22px;color:#555" }),
+        zoneCode, b1, b3,
         el("button", { type: "button", texte: "Annuler", style: "margin-top:14px;background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
       ]);
       f.appendChild(b); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
@@ -182,6 +216,7 @@
     api("GET", "/api/ml/moi").then(function (m) {
       vider(zone);
       zone.appendChild(el("p", { texte: "Connecté avec " + m.email, style: "margin:22px 0 24px;color:#555" }));
+      if (m.admin) zone.appendChild(el("p", { style: "margin:0 0 24px" }, [el("a", { href: "admin.html", texte: "Ouvrir le back-office", style: NOIR })]));
       if (!m.produits.length) {
         zone.appendChild(el("p", { texte: "Aucun produit sur ce compte pour le moment. Si tu as acheté avec une autre adresse, déconnecte-toi et entre avec celle-là." }));
         zone.appendChild(el("a", { href: "catalogue.html", texte: "Voir le catalogue", style: NOIR }));
@@ -299,7 +334,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    entete(); boutonsAchat(); newsletter();
+    refAffilie(); visite(); entete(); boutonsAchat(); newsletter();
     var z = document.getElementById("ml-app");
     if (!z) return;
     var page = z.getAttribute("data-page");

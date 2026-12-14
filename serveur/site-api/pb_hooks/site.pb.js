@@ -21,7 +21,7 @@ routerAdd("GET", "/api/ml/moi", (e) => {
     if (p.getString("type") === "rendez-vous" && p.getString("lien_reservation")) item.reservation = p.getString("lien_reservation");
     produits.push(item);
   }
-  return e.json(200, { email: m.email(), nom: m.getString("nom"), produits });
+  return e.json(200, { email: m.email(), nom: m.getString("nom"), admin: m.getBool("admin"), produits });
 });
 
 // Changer son nom affiché.
@@ -108,8 +108,19 @@ routerAdd("POST", "/api/ml/progression", (e) => {
 routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const p = L.produitParSlug(e.request.pathValue("slug"));
-  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0) return L.erreur(e, 404, "Produit introuvable.");
-  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), prix: p.getInt("prix"), prix_3x: p.getInt("prix_3x") });
+  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Produit introuvable.");
+  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), prix: p.getInt("prix"), prix_3x: p.getInt("prix_3x"), codes: L.reglage("codes_actifs", false) === true });
+});
+
+// Vérifie un code promo pour un produit (seulement si les codes sont allumés dans les réglages).
+routerAdd("GET", "/api/ml/code", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const q = e.requestInfo().query || {};
+  const p = L.produitParSlug(q.produit);
+  if (!p || !p.getBool("vente_en_ligne")) return L.erreur(e, 404, "Produit introuvable.");
+  const c = L.codeValable(q.code, p.id);
+  if (!c) return L.erreur(e, 404, "Ce code n'est pas valable.");
+  return e.json(200, { code: c.getString("code"), une_fois: p.getInt("prix") - L.remise(c, p.getInt("prix"), 1), trois_fois: p.getInt("prix_3x") ? p.getInt("prix_3x") - L.remise(c, p.getInt("prix_3x"), 3) : 0 });
 });
 
 // Ouvre une page de paiement Stripe. Le prix vient toujours de la base, jamais du navigateur.
@@ -117,7 +128,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const b = e.requestInfo().body || {};
   const p = L.produitParSlug(b.produit);
-  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0) return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
+  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
   const mode = b.mode === "trois_fois" ? "trois_fois" : "une_fois";
   if (mode === "trois_fois" && p.getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en 3 fois.");
   let email = "";
@@ -126,12 +137,19 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
   else if (b.email) { email = L.emailPropre(b.email); if (!email) return L.erreur(e, 400, "Adresse e-mail invalide."); }
   if (!$os.getenv("STRIPE_SECRET")) return L.erreur(e, 503, "Le paiement en ligne ouvre très bientôt. Écris-nous sur la page Appel Bilan en attendant.");
 
+  const base_montant = mode === "trois_fois" ? p.getInt("prix_3x") : p.getInt("prix");
+  const codeRec = b.code ? L.codeValable(b.code, p.id) : null;
+  if (b.code && !codeRec) return L.erreur(e, 400, "Ce code n'est pas valable.");
+  const rem = L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
+  const aff = L.affilieParCode(b.ref);
   const cmd = new Record($app.findCollectionByNameOrId("commandes"));
   cmd.set("email", email || "inconnu@commande.invalid");
   cmd.set("produit", p.id);
   cmd.set("mode", mode);
   cmd.set("statut", "en_attente");
-  cmd.set("montant", mode === "trois_fois" ? p.getInt("prix_3x") : p.getInt("prix"));
+  cmd.set("montant", base_montant - rem);
+  if (codeRec) { cmd.set("code_promo", codeRec.getString("code")); cmd.set("remise", rem); }
+  if (aff) cmd.set("affilie", aff.id);
   $app.save(cmd);
 
   const base = L.siteUrl();
@@ -143,8 +161,8 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     "cancel_url": base + "/" + (p.getString("page") || "catalogue.html"),
     "line_items[0][quantity]": 1,
     "line_items[0][price_data][currency]": "eur",
-    "line_items[0][price_data][product_data][name]": p.getString("nom") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : ""),
-    "line_items[0][price_data][unit_amount]": mode === "trois_fois" ? p.getInt("prix_3x") : p.getInt("prix"),
+    "line_items[0][price_data][product_data][name]": p.getString("nom") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec ? " · code " + codeRec.getString("code") : ""),
+    "line_items[0][price_data][unit_amount]": base_montant - rem,
     "metadata[commande]": cmd.id,
     "metadata[produit]": p.getString("slug"),
     "consent_collection[terms_of_service]": "required",
@@ -198,11 +216,19 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       const p = tx.findRecordById("produits", cmd.getString("produit"));
       const mb = (() => { try { return tx.findAuthRecordByEmail("membres", em); } catch (_) {
         const r = new Record(tx.findCollectionByNameOrId("membres"));
-        r.setEmail(em); r.setPassword($security.randomString(48)); r.setVerified(true); r.set("source", "achat"); tx.save(r); return r; } })();
+        r.setEmail(em); r.setPassword($security.randomString(48)); r.setVerified(true); r.setEmailVisibility(true); r.set("source", "achat"); tx.save(r); return r; } })();
       cmd.set("email", em); cmd.set("membre", mb.id); cmd.set("statut", "payee");
       if (o.payment_intent) cmd.set("stripe_paiement", String(o.payment_intent));
       if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); }
+      const paye = typeof o.amount_total === "number" ? o.amount_total : cmd.getInt("montant");
+      cmd.set("total_paye", paye);
+      if (cmd.getString("affilie")) {
+        try { const af = tx.findRecordById("affilies", cmd.getString("affilie")); cmd.set("commission", Math.round(paye * af.getFloat("commission") / 100)); } catch (_) {}
+      }
       tx.save(cmd);
+      if (cmd.getString("code_promo")) {
+        try { const cr = tx.findFirstRecordByFilter("codes", "code = {:c}", { c: cmd.getString("code_promo") }); cr.set("utilisations", cr.getInt("utilisations") + 1); tx.save(cr); } catch (_) {}
+      }
       // accès (même logique que site_lib.ouvrirAcces, dans la transaction)
       const poser = (prod, src) => {
         let a;
@@ -218,6 +244,12 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       L.envoyerMail(em, "Ton accès à " + p.getString("nom") + " est ouvert",
         "Salam alaykoum,\n\nTon paiement est bien reçu. Ton accès à " + p.getString("nom") + " est ouvert.\n\n" +
         "Pour entrer dans ton espace :\n" + url + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\nIbn Jawad\nMuslim Life");
+      if (L.reglage("alerte_ventes", true) === true) {
+        const txt = "Nouvelle vente : " + p.getString("nom") + "\nMontant : " + (paye / 100).toFixed(2).replace(".", ",") + " €" +
+          (cmd.getString("mode") === "trois_fois" ? " (1re échéance sur 3)" : "") + "\nClient : " + em +
+          (cmd.getString("code_promo") ? "\nCode : " + cmd.getString("code_promo") : "") + "\n\nBack-office : " + url + "/admin.html";
+        for (const a of L.adressesAdmins()) L.envoyerMail(a, "Nouvelle vente : " + p.getString("nom"), txt);
+      }
       return;
     }
 
@@ -228,7 +260,13 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       const cmd = cmdPar("stripe_abonnement = {:v}", abo);
       if (!cmd) return;
       const n = cmd.getInt("echeances_payees") + 1;
-      cmd.set("echeances_payees", n); tx.save(cmd);
+      const paye = typeof o.amount_paid === "number" ? o.amount_paid : cmd.getInt("montant");
+      cmd.set("echeances_payees", n);
+      cmd.set("total_paye", cmd.getInt("total_paye") + paye);
+      if (cmd.getString("affilie")) {
+        try { const af = tx.findRecordById("affilies", cmd.getString("affilie")); cmd.set("commission", cmd.getInt("commission") + Math.round(paye * af.getFloat("commission") / 100)); } catch (_) {}
+      }
+      tx.save(cmd);
       if (n >= 3) {
         try { L.stripe("POST", "subscriptions/" + encodeURIComponent(abo), { cancel_at_period_end: "true" }); }
         catch (err) { $app.logger().error("stripe : arrêt après 3 échéances impossible, à faire à la main", "abonnement", abo, "erreur", String(err)); }
@@ -248,7 +286,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
     if (evt.type === "charge.refunded" && o.refunded === true && o.payment_intent) {
       const cmd = cmdPar("stripe_paiement = {:v}", o.payment_intent);
       if (!cmd) return;
-      cmd.set("statut", "remboursee"); tx.save(cmd);
+      cmd.set("statut", "remboursee"); cmd.set("commission", 0); tx.save(cmd);
       for (const a of tx.findRecordsByFilter("acces", "commande = {:c}", "", 50, 0, { c: cmd.id })) { a.set("actif", false); tx.save(a); }
       return;
     }

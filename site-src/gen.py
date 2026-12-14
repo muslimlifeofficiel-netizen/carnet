@@ -455,11 +455,12 @@ def meta_partage(nom, s):
 ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 'oukhty',
          'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching'}
 PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html'}
+PAGES_A_PART = {'admin.html'}  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
 
 
 def relier():
     for nom in os.listdir(SITE):
-        if not nom.endswith('.html'):
+        if not nom.endswith('.html') or nom in PAGES_A_PART:
             continue
         p = os.path.join(SITE, nom)
         s = lire(p)

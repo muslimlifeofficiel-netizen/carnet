@@ -36,3 +36,20 @@ Ensuite, chaque changement de `pb_hooks/` ou `pb_migrations/` est appliqué par 
 URL : `https://test.muslimlifefitness.com/api/ml/stripe`
 `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `customer.subscription.updated`, `charge.refunded`.
 Clés : `sudo bash /opt/carnet-depot/serveur/regler-site.sh` (saisie masquée, mode test d'abord).
+
+## Back-office (`admin.html`, 14/12/2026)
+
+Entrée : https://test.muslimlifefitness.com/admin.html, avec l'adresse du compte superuser (admin@muslimlifefitness.com) : un code part par mail, le compte admin se crée tout seul. Un autre membre devient admin par sa fiche (case « Admin du back-office »).
+
+| Podia | Back-office | Ce qu'on y fait |
+|---|---|---|
+| Overview | Vue d'ensemble | contacts, ventes, chiffre d'affaires (mois, 30 jours, total), échéances à venir, visites, CA sur 12 mois, activité récente |
+| Products | Produits, Contenu | créer et modifier un produit (prix, 3 fois, durée d'accès, statut, caché, packs) ; sections et leçons (vidéo, texte, fichiers, aperçu gratuit, ordre) |
+| Audience | Audience, fiche élève | élèves et abonnés, recherche, export CSV ; fiche : accès (ouvrir, fermer, date de fin), commandes, progression, note, étiquettes |
+| Sales | Ventes | toutes les commandes, filtres, encaissé, panier moyen, export CSV |
+| Coupons | Codes promo | pourcentage ou montant, produits, dates, limite d'usage ; **interrupteur éteint par défaut** (codes sur Podia jusqu'à la bascule) |
+| Affiliates | Affiliés | lien `?ref=code`, commission %, ventes, dû, versé, reste ; versements notés |
+| Analytics | Statistiques | visites par jour, pages, sources, téléphone, taux d'achat par page de vente (sans cookie ni IP) |
+| Settings | Réglages | mail à chaque vente, codes promo, durée des liens d'affiliés |
+
+Droits : chaque collection du site n'est lisible et modifiable que par un membre `admin` (règles de la base). Caddy laisse passer `/api/collections/<collection>/records` (jamais les collections internes `_…`) ; les fichiers de leçon jusqu'à 200 Mo.

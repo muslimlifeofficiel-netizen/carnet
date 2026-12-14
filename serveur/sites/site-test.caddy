@@ -2,16 +2,33 @@
 # Pas référencé par Google (noindex). Rien à voir avec le Carnet : ce bloc ne touche pas carnet.muslimlifefitness.com.
 # 14/12/2026 : back-end du site (service ml-site, PocketBase sur 127.0.0.1:8095, installé par serveur/installer-site.sh).
 # Seules les adresses d'API utiles au site passent ; tout le reste de l'API (admin, réglages, sauvegardes) répond 404.
+# 14/12 (back-office) : les enregistrements des collections du site passent aussi ; seuls les admins y ont droit (règles de la base).
 # L'admin s'ouvre seulement par un tunnel SSH : ssh -L 8095:127.0.0.1:8095 ubuntu@IP, puis http://localhost:8095/_/
 test.muslimlifefitness.com {
 	encode zstd gzip
 
+	# Fichiers des leçons envoyés depuis le back-office : jusqu'à 200 Mo (règles d'admin vérifiées par PocketBase).
+	@api_fichiers path_regexp ^/api/collections/lecons/records(/[a-z0-9]{15})?$
+	handle @api_fichiers {
+		request_body {
+			max_size 210MB
+		}
+		reverse_proxy 127.0.0.1:8095
+	}
 	@api_ok {
 		path /api/ml/* /api/files/* /api/health /api/collections/membres/request-otp /api/collections/membres/auth-with-otp /api/collections/membres/auth-refresh
 	}
+	# Back-office : enregistrements des collections du site (jamais celles qui commencent par « _ »).
+	@api_collections path_regexp ^/api/collections/[a-z][a-z_]*/records(/[a-z0-9]{15})?$
 	handle @api_ok {
 		request_body {
 			max_size 1MB
+		}
+		reverse_proxy 127.0.0.1:8095
+	}
+	handle @api_collections {
+		request_body {
+			max_size 2MB
 		}
 		reverse_proxy 127.0.0.1:8095
 	}

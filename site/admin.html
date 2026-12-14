@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Back-office : Muslim Life</title>
+<link rel="icon" href="img/logo-ml-noir.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--papier:#FAF8F4;--carte:#FFFFFF;--encre:#141414;--doux:#6B665E;--trait:#E9E4DA;--or:#BFA35A;--or2:#E3C77E;--or3:#F7E9B8;--vert:#2E6B3F;--rouge:#B3261E;--bleu:#1A5FA8;--ombre:0 1px 2px rgba(20,20,20,.04),0 8px 24px rgba(20,20,20,.06);--rayon:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--papier);color:var(--encre);font:15px/1.5 Archivo,system-ui,sans-serif}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.cote{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--trait);background:#F4F1EA;display:flex;flex-direction:column;gap:4px}
+.cote .marque{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.cote .marque img{height:22px;max-width:150px}
+.cote .marque span{font:18px/1 "Bebas Neue",sans-serif;letter-spacing:.08em;color:#BFA35A}
+.cote a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;text-decoration:none;color:#3A3733;font-weight:500}
+.cote a:hover{background:#ECE7DD}
+.cote a.actif{background:var(--encre);color:#fff}
+.cote .sep{height:1px;background:var(--trait);margin:10px 8px}
+.cote .bas{margin-top:auto;font-size:13px;color:var(--doux);padding:0 10px}
+.cote svg{width:18px;height:18px;flex:none}
+main{padding:28px 34px 60px;min-width:0}
+h1{font:44px/1 "Bebas Neue",sans-serif;letter-spacing:.03em;margin:0 0 4px}
+h2{font:26px/1.1 "Bebas Neue",sans-serif;letter-spacing:.04em;margin:0 0 14px}
+.sous{color:var(--doux);margin:0 0 22px}
+.entete{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
+.carte .lib{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--doux);font-weight:600}
+.carte .val{font:38px/1.05 "Bebas Neue",sans-serif;letter-spacing:.02em;margin-top:6px}
+.carte .pt{font-size:13px;color:var(--doux)}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:20px 22px;margin-bottom:20px}
+.grille2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--encre);background:var(--encre);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#000}
+.btn.clair{background:#fff;color:var(--encre);border-color:var(--trait)}
+.btn.clair:hover{border-color:var(--encre)}
+.btn.or{background:linear-gradient(135deg,var(--or2),var(--or3));border-color:var(--or2);color:var(--encre)}
+.btn.danger{background:#fff;color:var(--rouge);border-color:#EFC9C5}
+.btn.petit{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--doux);text-align:left;font-weight:600;padding:10px 10px;border-bottom:1px solid var(--trait);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #F0EBE2;vertical-align:middle}
+tr.cliquable{cursor:pointer}
+tr.cliquable:hover td{background:#FBF9F5}
+.tableau{overflow-x:auto}
+.pastille{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#EFEBE3;color:#4B4741;white-space:nowrap}
+.pastille.vert{background:#E3F1E6;color:var(--vert)}
+.pastille.rouge{background:#F8E3E1;color:var(--rouge)}
+.pastille.or{background:var(--or3);color:#6E5A21}
+.pastille.bleu{background:#E2ECF7;color:var(--bleu)}
+.outils{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.champ{padding:10px 12px;border:1px solid var(--trait);border-radius:10px;background:#fff;min-width:0}
+.champ:focus{outline:2px solid var(--or2);border-color:var(--or)}
+textarea.champ{width:100%;min-height:140px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.vide{color:var(--doux);padding:24px 6px;text-align:center}
+.fil{list-style:none;margin:0;padding:0}
+.fil li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F0EBE2;align-items:flex-start}
+.fil .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.fil .q{color:var(--doux);font-size:13px;white-space:nowrap;margin-left:auto}
+.barres{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px}
+.barres .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.barres .b i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--or2),var(--or))}
+.barres .b span{font-size:11px;color:var(--doux);white-space:nowrap}
+.voile{position:fixed;inset:0;background:rgba(20,20,20,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.fenetre{background:#fff;border-radius:18px;width:100%;max-width:640px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.fenetre.large{max-width:880px}
+.formulaire{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.formulaire label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#3A3733}
+.formulaire label.plein{grid-column:1/-1}
+.formulaire label.case{flex-direction:row;align-items:center;gap:10px;font-weight:500}
+.formulaire .aide{font-weight:400;color:var(--doux);font-size:12px}
+.pied{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;box-shadow:var(--ombre)}
+.toast.err{background:var(--rouge)}
+.section-contenu{border:1px solid var(--trait);border-radius:12px;margin-bottom:14px;background:#FDFCFA}
+.section-contenu .tete{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--trait)}
+.section-contenu .tete input{flex:1;font-weight:700}
+.lecon{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #F0EBE2}
+.lecon:last-child{border-bottom:0}
+.lecon .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{display:flex;gap:6px}
+.connexion{max-width:420px;margin:12vh auto;padding:0 20px}
+.interrupteur{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid #F0EBE2}
+.interrupteur:last-child{border-bottom:0}
+.interrupteur p{margin:2px 0 0;color:var(--doux);font-size:13px}
+.burger{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .cote{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .cote.ouvert{transform:none;box-shadow:var(--ombre)}
+  .burger{display:inline-flex;margin-bottom:14px}
+  main{padding:18px 16px 50px}
+  .grille2,.formulaire{grid-template-columns:1fr}
+  h1{font-size:36px}
+}
+</style>
+</head>
+<body>
+<div id="racine"><p style="padding:40px;color:#6B665E">Chargement…</p></div>
+<script src="admin.js?v=1" defer></script>
+</body>
+</html>

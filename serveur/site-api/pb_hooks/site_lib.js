@@ -26,7 +26,7 @@ function membre(e) {
 
 function produitParSlug(slug) {
   try {
-    const r = $app.findFirstRecordByFilter("produits", "slug = {:s} && actif = true", { s: String(slug || "") });
+    const r = $app.findFirstRecordByFilter("produits", "slug = {:s} && actif = true && statut != 'brouillon'", { s: String(slug || "") });
     return r;
   } catch (_) { return null; }
 }
@@ -51,6 +51,7 @@ function membreParEmail(email, source) {
   r.setEmail(email);
   r.setPassword($security.randomString(48)); // jamais utilisé : connexion par code seulement
   r.setVerified(true);
+  r.setEmailVisibility(true);
   r.set("source", source || "achat");
   $app.save(r);
   return r;
@@ -155,7 +156,67 @@ function envoyerMail(a, sujet, texte) {
   }
 }
 
+// Valeur d'un réglage du back-office (collection « reglages »), ou la valeur par défaut.
+function reglage(cle, defaut) {
+  try {
+    const t = $app.findFirstRecordByFilter("reglages", "cle = {:c}", { c: cle }).getString("valeur");
+    if (!t) return defaut;
+    const v = JSON.parse(t);
+    return v === null || v === undefined ? defaut : v;
+  } catch (_) { return defaut; }
+}
+
+// Le membre connecté s'il est admin (ou un superuser), sinon null.
+function admin(e) {
+  try { if (e.hasSuperuserAuth && e.hasSuperuserAuth()) return e.auth; } catch (_) {}
+  const m = membre(e);
+  return m && m.getBool("admin") ? m : null;
+}
+
+// Code promo valable pour un produit à cet instant (et si les codes sont allumés), sinon null.
+function codeValable(code, produitId) {
+  const c = String(code || "").trim().toUpperCase();
+  if (!c || !/^[A-Z0-9_-]{1,40}$/.test(c)) return null;
+  if (reglage("codes_actifs", false) !== true) return null;
+  let r;
+  try { r = $app.findFirstRecordByFilter("codes", "code = {:c} && actif = true", { c }); } catch (_) { return null; }
+  const now = new Date();
+  const d = r.getString("debut"), f = r.getString("fin");
+  if (d && new Date(d.replace(" ", "T")) > now) return null;
+  if (f && new Date(f.replace(" ", "T")) < now) return null;
+  const max = r.getInt("max_utilisations");
+  if (max > 0 && r.getInt("utilisations") >= max) return null;
+  const prods = r.getStringSlice("produits");
+  if (prods.length && prods.indexOf(produitId) < 0) return null;
+  return r;
+}
+
+// Remise en centimes sur un paiement (une échéance si 3 fois).
+function remise(codeRec, montant, nbPaiements) {
+  if (!codeRec) return 0;
+  const v = codeRec.getFloat("valeur");
+  const x = codeRec.getString("type") === "pourcentage" ? Math.round(montant * Math.min(v, 100) / 100) : Math.round(v / (nbPaiements || 1));
+  return Math.max(0, Math.min(x, montant - 100)); // Stripe : 1 € minimum par paiement
+}
+
+function affilieParCode(code) {
+  const c = String(code || "").trim().toLowerCase();
+  if (!/^[a-z0-9-]{1,40}$/.test(c)) return null;
+  try { return $app.findFirstRecordByFilter("affilies", "code = {:c} && actif = true", { c }); } catch (_) { return null; }
+}
+
+// Adresses des admins (pour l'alerte de vente).
+function adressesAdmins() {
+  return $app.findRecordsByFilter("membres", "admin = true", "", 20, 0).map((r) => r.email()).filter(Boolean);
+}
+
+function csv(lignes) {
+  const q = (v) => { const t = String(v === null || v === undefined ? "" : v); return /[",;\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  return "\ufeff" + lignes.map((l) => l.map(q).join(";")).join("\r\n");
+}
+
 module.exports = {
   siteUrl, emailPropre, erreur, membre, produitParSlug, aAcces, membreParEmail,
   ouvrirAcces, fermerAcces, stripe, signatureStripeOk, envoyerMail,
+  reglage, admin, codeValable, remise, affilieParCode, adressesAdmins, csv,
 };
