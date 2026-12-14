@@ -881,7 +881,7 @@
       window.onhashchange = route;
       route();
     }).catch(function (e) {
-      if (e.statut === 403) { try { localStorage.removeItem(CLE); } catch (_) {} return ecranConnexion("Ce compte n'est pas admin. Entre l'adresse de l'admin."); }
+      if (e.statut === 403) return ecranConnexion("Tu es connecté avec un compte élève. Entre l'adresse de l'admin pour ouvrir le back-office.");
       if (e.statut === 401) { try { localStorage.removeItem(CLE); } catch (_) {} return ecranConnexion(); }
       vider(racine).appendChild(h("p", { texte: e.message, style: "padding:40px" }));
     });
