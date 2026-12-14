@@ -25,12 +25,22 @@ if [ ! -f /etc/ml-site/env ]; then
   cat > /etc/ml-site/env <<CONF
 SITE_URL=https://test.muslimlifefitness.com
 # Clé qui chiffre les réglages enregistrés dans la base (mot de passe du serveur d'e-mails). Ne pas la perdre.
-PB_ENC=$(head -c 64 /dev/urandom | tr -dc 'A-Za-z0-9' | head -c 32)
+PB_ENC=$(openssl rand -hex 16)
 # Stripe : rempli par « sudo bash /opt/carnet-depot/serveur/regler-site.sh »
 STRIPE_SECRET=
 STRIPE_WEBHOOK_SECRET=
 CONF
   chmod 600 /etc/ml-site/env
+fi
+# Réparation du 14/12 : la 1re version de ce script pouvait écrire une clé PB_ENC trop courte (moins de 32 signes).
+# Si la clé n'a pas 32 signes et que l'installation n'est jamais allée au bout, on repart d'une base vide (rien à perdre).
+CLE_ACT=$(grep '^PB_ENC=' /etc/ml-site/env | cut -d= -f2- || true)
+if [ "${#CLE_ACT}" -ne 32 ]; then
+  if [ -f "$S/.admin-cree" ]; then echo "Clé PB_ENC invalide alors que le site est installé : arrêt, rien n'a changé. Préviens Claude."; exit 1; fi
+  systemctl stop ml-site 2>/dev/null || true
+  find /opt/ml-site/pb_data -mindepth 1 -delete
+  T=$(mktemp); grep -v '^PB_ENC=' /etc/ml-site/env > "$T" || true; echo "PB_ENC=$(openssl rand -hex 16)" >> "$T"; install -m 600 "$T" /etc/ml-site/env; rm -f "$T"
+  echo "Clé de chiffrement refaite (base encore vide, repartie de zéro)."
 fi
 
 echo "== 3/5 Code du site (règles et routes)"
@@ -84,8 +94,13 @@ systemctl restart ml-site   # au démarrage, PocketBase applique lui-même le sc
 for i in $(seq 1 20); do curl -fs http://127.0.0.1:8095/api/health >/dev/null && break; sleep 1; done
 if [ ! -f "$S/.admin-cree" ]; then
   ADMIN_EMAIL="${ADMIN_EMAIL:-}"
-  [ -n "$ADMIN_EMAIL" ] || read -rp "Adresse e-mail de l'admin du site : " ADMIN_EMAIL
-  MDP=$(head -c 96 /dev/urandom | tr -dc 'A-Za-z0-9' | head -c 28)
+  while :; do
+    [ -n "$ADMIN_EMAIL" ] || read -rp "Adresse e-mail de l'admin du site : " ADMIN_EMAIL
+    ADMIN_EMAIL=$(printf '%s' "$ADMIN_EMAIL" | tr -d '[:space:]'); ADMIN_EMAIL="${ADMIN_EMAIL%.}"
+    [[ "$ADMIN_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] && break
+    echo "Adresse non valide, recommence."; ADMIN_EMAIL=""
+  done
+  MDP=$(openssl rand -hex 16)
   ( set -a; . /etc/ml-site/env; set +a
     sudo -u ml-site --preserve-env=PB_ENC "$S/pocketbase" superuser upsert "$ADMIN_EMAIL" "$MDP" --dir="$S/pb_data" --encryptionEnv=PB_ENC >/dev/null )
   touch "$S/.admin-cree"; chown ml-site:ml-site "$S/.admin-cree"
