@@ -59,12 +59,11 @@
   function chiffres(e, s, sport, cal){
     var js=joursSemaine(s), J=e.jours||{}, rows=js.map(function(d){ var k=dateCle(d); return {d:d, k:k, j:J[k]||null}; });
     var pointes=rows.filter(function(r){ return r.j && (r.j.sante||r.j.sport||r.j.nutrition); }).length;
-    var pr=rows.filter(function(r){ return r.j && Array.isArray(r.j.prieres); }), prT=pr.reduce(function(a,r){ return a+r.j.prieres.filter(Boolean).length; },0);
     var cl=Object.keys(e.bilans||{}).filter(function(k){ return k<=s.cle && typeof e.bilans[k].poids==="number"; }).sort();
     var pts=cl.map(function(k){ return e.bilans[k].poids; });
     var der=pts.length ? pts[pts.length-1] : null, sem=pts.length>1 ? der-pts[pts.length-2] : null, dep=pts.length>1 ? der-pts[0] : null;
     var kc=cal && cal.jours ? cal.jours.map(function(x){ return x.kcal; }) : [], kcM=moyenne(kc), kcN=kc.filter(function(v){ return typeof v==="number"; }).length;
-    return { rows:rows, pointes:pointes, prJours:pr.length, prieres:prT, pts:pts, poids:der, ecartSem:sem, ecartDep:dep,
+    return { rows:rows, pointes:pointes, pts:pts, poids:der, ecartSem:sem, ecartDep:dep,
       reste:(der!=null && typeof e.objectif==="number") ? der-e.objectif : null,
       seances: sport && sport.total ? (sport.total.nb||0) : null,
       energie: moyenne(rows.map(function(r){ return r.j && r.j.energie; })), mental: moyenne(rows.map(function(r){ return r.j && r.j.moral; })),
@@ -77,7 +76,6 @@
     if (c.ecartSem!=null && c.ecartSem>0) a.push("Poids en hausse : "+ecart(c.ecartSem)+" kg sur la semaine.");
     if (c.pointes<4) a.push("Seulement "+c.pointes+" jour"+(c.pointes>1?"s":"")+" pointé"+(c.pointes>1?"s":"")+" sur 7.");
     if (sport && c.seances===0) a.push("Aucune séance notée dans le carnet de sport.");
-    if (c.prJours && c.prieres<c.prJours*5) a.push("Prières à l'heure : "+c.prieres+" sur "+(c.prJours*5)+" les jours notés.");
     ["energie","moral"].forEach(function(k){
       for (var i=1;i<c.rows.length;i++){ var x=c.rows[i-1].j, y=c.rows[i].j;
         if (x && y && x[k] && y[k] && x[k]<=2 && y[k]<=2){ a.push((k==="energie"?"Énergie":"Mental")+" bas deux jours de suite ("+JOURS[c.rows[i-1].d.getDay()].toLowerCase()+" et "+JOURS[c.rows[i].d.getDay()].toLowerCase()+")."); break; } }
@@ -112,7 +110,7 @@
       [ch.poids==null?"—":f1(ch.poids), "kg", dP==null ? (ch.poids==null?"pas de relevé":"premier relevé") : ecart(dP)+" kg / semaine", dP==null?null:(dP<=0?VERT:ROUGE)],
       [ch.ecartDep==null?"—":ecart(ch.ecartDep), "kg depuis le départ", ch.reste==null ? "" : (ch.reste>0 ? "reste "+f1(ch.reste)+" kg" : "objectif atteint"), ch.ecartDep==null?null:(ch.ecartDep<=0?VERT:ROUGE)],
       [ch.pointes+"/7", "jours pointés", ch.perfects ? ch.perfects+" perfect"+(ch.perfects>1?"s":"") : "", ch.pointes>=6?VERT:ch.pointes<4?ROUGE:null],
-      [ch.prJours ? ch.prieres+"/"+(ch.prJours*5) : "—", "prières à l'heure", ch.prJours ? ch.prJours+" jour"+(ch.prJours>1?"s":"")+" noté"+(ch.prJours>1?"s":"") : "non notées", ch.prJours ? (ch.prieres===ch.prJours*5?VERT:ROUGE) : null],
+      [String(e.serie||0), "jours de série", "record "+(e.record||0), null],
       [ch.seances==null?"—":String(ch.seances), "séance"+(ch.seances>1?"s":""), sport && sport.total && sport.total.duree ? sport.total.duree : "", ch.seances===0?ROUGE:null],
       [ch.kcMoy==null?"—":nbE(ch.kcMoy), "kcal / jour", ch.kcObj ? "objectif "+nbE(ch.kcObj) : (ch.kcJours ? ch.kcJours+" jours notés" : "non notées"), (ch.kcObj && ch.kcMoy!=null) ? (ch.kcMoy>ch.kcObj*1.1?ROUGE:VERT) : null],
       [ch.energie==null?"—":f1(ch.energie), "énergie /5", "moyenne", ch.energie==null?null:(ch.energie>=3.5?VERT:ch.energie<2.5?ROUGE:null)],
@@ -171,7 +169,7 @@
 
     // 5. la semaine jour par jour : une ligne par jour, les mêmes colonnes partout
     y+=40; ligne(c,x0,y,W-x0); y+=62; titre(c,"LA SEMAINE, JOUR PAR JOUR",x0,y,A);
-    var COL=[{t:"SANTÉ",x:250},{t:"SPORT",x:322},{t:"NUTRI.",x:394},{t:"PRIÈRES",x:480},{t:"ÉNERGIE",x:610},{t:"MENTAL",x:730},{t:"KCAL",x:850}];
+    var COL=[{t:"SANTÉ",x:250},{t:"SPORT",x:322},{t:"NUTRI.",x:394},{t:"ÉNERGIE",x:500},{t:"MENTAL",x:650},{t:"KCAL",x:810}];
     y+=40; c.font="600 17px "+A; c.fillStyle=GRIS; COL.forEach(function(k){ c.fillText(k.t, x0+k.x-(k.x<450?2:0), y); });
     var calJ={}; (cal && cal.jours || []).forEach(function(x){ calJ[x.cle]=x; });
     ch.rows.forEach(function(r){
@@ -181,10 +179,8 @@
         if (v){ c.globalAlpha = v==="bien" ? 1 : v==="moyen" ? .55 : .22; c.fillStyle=a.c; rr(c,bx,y+8,56,30,8); c.fill(); c.globalAlpha=1; }
         else { c.strokeStyle="rgba(255,255,255,.2)"; c.lineWidth=2; rr(c,bx+1,y+9,54,28,8); c.stroke(); } });
       c.font="600 25px "+A;
-      var pj = jd && Array.isArray(jd.prieres) ? jd.prieres.filter(Boolean).length : null;
-      c.fillStyle = pj==null ? "rgba(255,255,255,.3)" : pj===5 ? VERT : ROUGE; c.fillText(pj==null ? "—" : pj+"/5", x0+COL[3].x, y+32);
-      [["energie",4],["moral",5]].forEach(function(m){ var v=jd&&jd[m[0]]; c.fillStyle = !v ? "rgba(255,255,255,.3)" : v<=2 ? ROUGE : "#FFFFFF"; c.fillText(v ? v+"/5" : "—", x0+COL[m[1]].x, y+32); });
-      var kj=calJ[r.k]; c.fillStyle = kj && kj.kcal!=null ? "#FFFFFF" : "rgba(255,255,255,.3)"; c.fillText(kj && kj.kcal!=null ? nbE(kj.kcal) : "—", x0+COL[6].x, y+32);
+      [["energie",3],["moral",4]].forEach(function(m){ var v=jd&&jd[m[0]]; c.fillStyle = !v ? "rgba(255,255,255,.3)" : v<=2 ? ROUGE : "#FFFFFF"; c.fillText(v ? v+"/5" : "—", x0+COL[m[1]].x, y+32); });
+      var kj=calJ[r.k]; c.fillStyle = kj && kj.kcal!=null ? "#FFFFFF" : "rgba(255,255,255,.3)"; c.fillText(kj && kj.kcal!=null ? nbE(kj.kcal) : "—", x0+COL[5].x, y+32);
       if (!(jd && (jd.sante||jd.sport||jd.nutrition))){ c.fillStyle="rgba(255,255,255,.4)"; c.font="italic 500 20px "+A; c.fillText("non pointé", x0, y+58); y+=22; }
       y+=50;
       if (jd && jd.note){ c.fillStyle="rgba(255,255,255,.82)"; c.font="italic 500 25px "+A; y = texte(c, "« "+jd.note+" »", x0, y+20, L, 34) - 10; }
@@ -287,7 +283,6 @@
       "serie: "+(e.serie||0),
       "record: "+(e.record||0),
       // ajoutés le 15/12/2026 (fiche v2)
-      "prieres: "+(ch && ch.prJours ? ch.prieres+"/"+(ch.prJours*5) : ""),
       "seances: "+(ch && ch.seances!=null ? ch.seances : ""),
       "kcal_moy: "+(ch && ch.kcMoy!=null ? ch.kcMoy : ""),
       "kcal_obj: "+(ch && ch.kcObj ? ch.kcObj : ""),

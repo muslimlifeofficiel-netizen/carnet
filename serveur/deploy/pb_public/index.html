@@ -2668,7 +2668,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   var bil = videBilan();
   var enCours = false, enCoursB = false;
 
-  function videJour(){ return {sante:null, sport:null, nutrition:null, note:"", prieres:null}; }
+  function videJour(){ return {sante:null, sport:null, nutrition:null, note:""}; }
   function videBilan(){
     return {poids:null, taille:null, photos:[],
       sante:{}, sport:{}, nutrition:{}, muscu:[], autres:[]};
@@ -2814,7 +2814,6 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       brouillon.sante=doc.sante||null; brouillon.sport=doc.sport||null;
       brouillon.nutrition=doc.nutrition||null; brouillon.note=doc.note||"";
       brouillon.moral=doc.moral||null; brouillon.energie=doc.energie||null;
-      brouillon.prieres=Array.isArray(doc.prieres) ? doc.prieres.slice(0,5) : null;
     }
     $("etat").textContent = "";
     rendSemaine(); rendPointage();
@@ -2862,12 +2861,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   // dégradé de la flamme allumée : couleur du rang en bas, plus claire en haut (une seule définition pour toutes)
   if (!document.getElementById("flG")) document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="flG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--rang,#E6D3FF)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rang,#E6D3FF) 55%,#fff)"/></linearGradient></defs></svg>');
   $("etatsJour").innerHTML = ETATS.map(function(e){ return '<div class="etjL" data-e="'+e.cle+'"><div class="etjN">'+e.nom+'</div><div class="etjC'+(e.flammes ? ' etjF' : '')+'" role="group" aria-label="'+e.nom+'">'+NIV.map(function(n,i){ return '<button type="button" data-n="'+(i+1)+'"'+(e.flammes ? ' aria-label="'+n+'" title="'+n+'">'+FLAMME : '>'+n)+'</button>'; }).join("")+'</div></div>'; }).join("");
-  // Prières à l'heure, facultatif (Sami, 15/12/2026 : « ma religion puis ma santé ») : 5 cases, gardées en [0|1 ×5]
-  var PRIERES = ["Fajr","Dhohr","Asr","Maghrib","Icha"];
-  $("etatsJour").insertAdjacentHTML("afterbegin", '<div class="etjL" data-e="prieres"><div class="etjN">Prières à l\'heure</div><div class="etjC" role="group" aria-label="Prières à l\'heure">'+PRIERES.map(function(n,i){ return '<button type="button" data-p="'+i+'">'+n+'</button>'; }).join("")+'</div></div>');
-  function rendEtats(){ document.querySelectorAll('.etjL[data-e="prieres"] button').forEach(function(b){ b.setAttribute("aria-pressed", String(!!(brouillon.prieres && brouillon.prieres[+b.dataset.p]))); });
-    if (!ETATS) return; ETATS.forEach(function(e){ document.querySelectorAll('.etjL[data-e="'+e.cle+'"] button').forEach(function(b){ b.setAttribute("aria-pressed", String(brouillon[e.cle] === +b.dataset.n)); if (e.flammes) b.classList.toggle("on", !!brouillon[e.cle] && +b.dataset.n <= brouillon[e.cle]); }); }); }
-  $("etatsJour").addEventListener("click", function(ev){ var b = ev.target.closest("button[data-p]"); if (!b) return; var p = (brouillon.prieres || [0,0,0,0,0]).slice(0,5), i = +b.dataset.p; p[i] = p[i] ? 0 : 1; brouillon.prieres = p; rendEtats(); });
+  function rendEtats(){ if (!ETATS) return; ETATS.forEach(function(e){ document.querySelectorAll('.etjL[data-e="'+e.cle+'"] button').forEach(function(b){ b.setAttribute("aria-pressed", String(brouillon[e.cle] === +b.dataset.n)); if (e.flammes) b.classList.toggle("on", !!brouillon[e.cle] && +b.dataset.n <= brouillon[e.cle]); }); }); }
   $("etatsJour").addEventListener("click", function(ev){ var b = ev.target.closest("button[data-n]"); if (!b) return; var k = b.closest(".etjL").dataset.e, n = +b.dataset.n; brouillon[k] = brouillon[k] === n ? null : n; rendEtats(); });
   rendEtats();
 
@@ -2876,7 +2870,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     enCours = true; rendPointage(); $("etat").textContent = "Enregistrement…";
     var cible = cleJour;
     var doc = {date:cible, sante:brouillon.sante, sport:brouillon.sport,
-      nutrition:brouillon.nutrition, moral:brouillon.moral||null, energie:brouillon.energie||null, prieres:brouillon.prieres||null, note:brouillon.note||"", maj:new Date().toISOString()};
+      nutrition:brouillon.nutrition, moral:brouillon.moral||null, energie:brouillon.energie||null, note:brouillon.note||"", maj:new Date().toISOString()};
     var gAvant = gradeDe(bareme().total).grade;
     db.collection("data/users/"+userId).doc(cible).set(doc).then(function(){
       jours[cible] = doc; enCours = false;
@@ -3414,7 +3408,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var v=j[a.cle], mot = v==="bien"?"Bien" : v==="moyen"?"Moyen" : "Mauvais";
       return '<b style="color:var('+a.v+');opacity:'+(v==="bien"?1:v==="moyen"?.78:.6)+'">'+a.nom+" · "+mot+'</b>';
     }).join("");
-    var plus = [Array.isArray(j.prieres) ? "Prières "+j.prieres.filter(Boolean).length+"/5" : "", j.moral ? "Mental "+j.moral+"/5" : "", j.energie ? "Énergie "+j.energie+"/5" : ""].filter(Boolean).join(" · ");
+    var plus = [j.moral ? "Mental "+j.moral+"/5" : "", j.energie ? "Énergie "+j.energie+"/5" : ""].filter(Boolean).join(" · ");
     el.innerHTML = '<div class="entree"><div class="j">J'+n+'<span>'+courtDate(c)+'</span></div>'+
       '<div><div class="etiq">'+(estParfait(j) ? '<span class="pftag petit">'+PF_ICO+'Perfect</span>' : '')+tags+'</div>'+
       (plus ? '<div class="kg">'+plus+'</div>' : '')+'<div class="n">'+ech(j.note||"")+'</div></div></div>';
@@ -3672,7 +3666,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     L.push(""); L.push("JOURNAL DES 60 DERNIERS JOURS (du plus ancien au plus récent ; jours absents = non pointés)"+(anciens ? " · "+anciens+" jours pointés plus anciens, résumés plus bas" : ""));
     cles.filter(function(c){ return c>=lim; }).forEach(function(c){
       var j=jours[c];
-      L.push("- "+c+" : "+AXES.map(function(a){ return a.nom+" "+(j[a.cle]||"-"); }).join(", ")+(Array.isArray(j.prieres) ? " · prières à l'heure "+j.prieres.filter(Boolean).length+"/5" : "")+(j.moral ? " · mental "+j.moral+"/5" : "")+(j.energie ? " · énergie "+j.energie+"/5" : "")+(j.note ? " · note : "+j.note : ""));
+      L.push("- "+c+" : "+AXES.map(function(a){ return a.nom+" "+(j[a.cle]||"-"); }).join(", ")+(j.moral ? " · mental "+j.moral+"/5" : "")+(j.energie ? " · énergie "+j.energie+"/5" : "")+(j.note ? " · note : "+j.note : ""));
     });
     // ce qui change à chaque pointage, en dernier
     V.push(""); V.push("AUJOURD'HUI ET TOTAUX");
@@ -4022,7 +4016,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 <link rel="stylesheet" href="envoi/envoi.css?v=19">
 <link rel="stylesheet" href="effets/clair.css?v=4">
 <script src="effets/logos.js?v=3"></script>
-<script src="envoi/envoi.js?v=25"></script>
+<script src="envoi/envoi.js?v=26"></script>
 <script src="aides/aides.js?v=5"></script>
 <script src="compte/compte.js?v=2"></script><script src="menu/menu.js?v=8"></script><link rel="stylesheet" href="calories/calories.css?v=8"><script src="ia/monia.js?v=2"></script><script src="calories/calories.js?v=19"></script>
 <link rel="stylesheet" href="etendard/etendard.css?v=18">
