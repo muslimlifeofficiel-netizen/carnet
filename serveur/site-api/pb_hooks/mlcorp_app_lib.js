@@ -30,13 +30,19 @@ function poserReponse(cle, payload, source) {
   $app.save(r);
 }
 
-function poserDoc(chemin, data) {
+// maj (facultatif) : date de la version envoyée. Si le site a une version plus récente
+// (écrite par Sami dans MLCORP sur le site), elle est gardée.
+function poserDoc(chemin, data, maj) {
   chemin = String(chemin || "").replace(/^\/+|\/+$/g, "");
   const parts = chemin.split("/");
   if (parts.length < 2 || parts.some((p) => !p)) return false;
   const col = $app.findCollectionByNameOrId("mlcorp_db");
   let r;
   try { r = $app.findFirstRecordByFilter("mlcorp_db", "chemin = {:c}", { c: chemin }); } catch (_) { r = new Record(col); r.set("chemin", chemin); }
+  if (maj && r.id) {
+    const ici = Date.parse(String(r.getString("updated")).replace(" ", "T")), la = Date.parse(String(maj));
+    if (!isNaN(ici) && !isNaN(la) && ici > la) return false;
+  }
   r.set("coll", parts.slice(0, -1).join("/"));
   r.set("data", data === undefined ? null : data);
   $app.save(r);
@@ -46,7 +52,7 @@ function poserDoc(chemin, data) {
 // Dépôt : { db: [{chemin, data}], mcp: [{serveur, outil, args, payload} | {cle, payload}], page: "<html>" }
 function deposer(b, source) {
   const res = { db: 0, mcp: 0, page: false };
-  for (const d of (Array.isArray(b.db) ? b.db : [])) if (poserDoc(d.chemin, d.data)) res.db++;
+  for (const d of (Array.isArray(b.db) ? b.db : [])) if (poserDoc(d.chemin, d.data, d.maj)) res.db++;
   for (const m of (Array.isArray(b.mcp) ? b.mcp : [])) {
     const cle = m.cle ? String(m.cle) : cleAppel(m.serveur, m.outil, m.args);
     if (!cle || cle.length > 2000) continue;

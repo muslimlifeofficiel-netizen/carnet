@@ -84,8 +84,13 @@ routerAdd("POST", "/api/ml/admin/mlcorp/app-import", (e) => {
 // Dépôt automatique (Apps Script) : même clé que le dépôt MLCORP.
 routerAdd("POST", "/api/ml/mlcorp/app-depot", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
+  // Deux clés possibles : MLCORP_CLE (Apps Script, posée sur le serveur) ou la clé de la tâche Claude,
+  // dont seule l'empreinte SHA-256 est ici (la clé elle-même n'est ni dans le dépôt ni sur le serveur).
+  const recue = String(e.request.header.get("X-MLCORP-Cle") || "");
   const cle = $os.getenv("MLCORP_CLE") || "";
-  if (cle.length < 32 || !$security.equal(cle, String(e.request.header.get("X-MLCORP-Cle") || ""))) return L.erreur(e, 401, "Clé refusée.");
+  const okEnv = cle.length >= 32 && $security.equal(cle, recue);
+  const okTache = recue.length >= 32 && $security.equal($security.sha256(recue), "e9e10a29a3e0fc6a6a7a66974f96ea4350a5aa73f506df6fcbd8cb35d420a2bb");
+  if (!okEnv && !okTache) return L.erreur(e, 401, "Clé refusée.");
   const b = e.requestInfo().body || {};
   delete b.page; // la page ne se remplace que par un admin
   return e.json(200, require(`${__hooks}/mlcorp_app_lib.js`).deposer(b, "apps-script"));
