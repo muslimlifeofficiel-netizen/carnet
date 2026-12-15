@@ -153,8 +153,8 @@ routerAdd("POST", "/api/carnet/pdf-texte", (e) => {
 // Le serveur envoie maintenant le mail complet : texte (bloc ML-FICHE lu par le brief), page HTML,
 // image récap affichée dans le mail (cid:recap.jpg) et photos jointes. Rien n'est gardé sur le serveur.
 routerAdd("POST", "/api/carnet/fiche", (e) => {
-  const coach = $os.getenv("COACH_EMAIL");
-  if (!coach) throw new BadRequestError("adresse du coach non réglée");
+  // Adresse lue par le Brief du samedi ; COACH_EMAIL (/etc/carnet/env) la remplace si elle est réglée.
+  const coach = $os.getenv("COACH_EMAIL") || "muslimlifeofficiel@gmail.com";
   const b = e.requestInfo().body || {};
   const s = e.app.settings();
   const pieces = Array.isArray(b.pieces) ? b.pieces.slice(0, 6) : [];
