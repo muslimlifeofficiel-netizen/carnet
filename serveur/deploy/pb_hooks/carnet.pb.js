@@ -149,18 +149,43 @@ routerAdd("POST", "/api/carnet/pdf-texte", (e) => {
 }, $apis.requireAuth("users"));
 
 // ---- Fiche du bilan envoyée au coach (adresse fixée sur le serveur, jamais choisie par l'app) ----
+// 15/12/2026 : l'envoi ne marchait plus depuis la migration (l'app appelait encore le Gmail de claude.ai).
+// Le serveur envoie maintenant le mail complet : texte (bloc ML-FICHE lu par le brief), page HTML,
+// image récap affichée dans le mail (cid:recap.jpg) et photos jointes. Rien n'est gardé sur le serveur.
 routerAdd("POST", "/api/carnet/fiche", (e) => {
-  const L = require(`${__hooks}/carnet_lib.js`);
   const coach = $os.getenv("COACH_EMAIL");
   if (!coach) throw new BadRequestError("adresse du coach non réglée");
   const b = e.requestInfo().body || {};
   const s = e.app.settings();
-  e.app.newMailClient().send(new MailerMessage({
-    from: { address: s.meta.senderAddress, name: s.meta.senderName || "Carnet de Suivi" },
-    to: [{ address: coach }],
-    subject: String(b.sujet || "Bilan du vendredi").slice(0, 200),
-    text: String(b.texte || "").slice(0, 50000) + "\n\nid: " + e.auth.id,
-  }));
+  const pieces = Array.isArray(b.pieces) ? b.pieces.slice(0, 6) : [];
+  const dir = $os.tempDir() + "/carnet-fiche-" + $security.randomString(12);
+  $os.mkdirAll(dir, 0o700);
+  try {
+    const jointes = {}, dansMail = {};
+    pieces.forEach((p, i) => {
+      const contenu = String((p && p.content) || "");
+      if (!contenu || contenu.length > 16000000 || !/^[A-Za-z0-9+\/=\s]+$/.test(contenu)) return;
+      let nom = String((p && p.filename) || ("piece-" + i + ".jpg")).replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 60);
+      if (!/\.(jpe?g|png)$/i.test(nom)) nom += ".jpg";
+      if (jointes[nom] || dansMail[nom]) nom = i + "-" + nom;
+      $os.writeFile(dir + "/" + nom + ".b64", contenu, 0o600);
+      $os.writeFile(dir + "/" + nom, $os.cmd("base64", "-d", "-i", dir + "/" + nom + ".b64").output(), 0o600);
+      const lecteur = $os.openInRoot(dir, nom);
+      if (p.inline) dansMail[nom] = lecteur; else jointes[nom] = lecteur;
+    });
+    const msg = {
+      from: { address: s.meta.senderAddress, name: s.meta.senderName || "Carnet de Suivi" },
+      to: [{ address: coach }],
+      subject: String(b.sujet || "Bilan du vendredi").slice(0, 200),
+      text: String(b.texte || "").slice(0, 50000) + "\n\nid: " + e.auth.id,
+      attachments: jointes,
+      inlineAttachments: dansMail,
+    };
+    if (b.html) msg.html = String(b.html).slice(0, 100000);
+    e.app.newMailClient().send(new MailerMessage(msg));
+  } finally {
+    try { $os.removeAll(dir); } catch (_) {}
+  }
   return e.json(200, { ok: true });
 }, $apis.requireAuth("users"));
 

@@ -302,9 +302,19 @@
   sample.limits = function () { return Promise.resolve({ images: false }); };
 
   /* ---------- mcp : seule action gardée, envoyer la fiche au coach (adresse fixée par le serveur) ---------- */
+  // 15/12/2026 : le Carnet appelle mcp.server("Gmail").send_message(...) ; cette forme manquait depuis la migration,
+  // la fiche ne partait plus. Tout passe par le serveur : image récap, photos jointes et page HTML compris.
+  function envoiFiche(args) {
+    args = args || {};
+    return api("POST", "/api/carnet/fiche", { sujet: args.subject, texte: args.body || args.text || "", html: args.htmlBody || "", pieces: args.attachments || [] });
+  }
   var mcp = {
+    server: function (nom) {
+      if (/gmail/i.test(nom || "")) return Promise.resolve({ send_message: envoiFiche });
+      return Promise.resolve(null);
+    },
     call: function (serveur, outil, args) {
-      if (/gmail/i.test(serveur) && /send/.test(outil)) return api("POST", "/api/carnet/fiche", { sujet: (args || {}).subject, texte: (args || {}).body || (args || {}).text || "" });
+      if (/gmail/i.test(serveur) && /send/.test(outil)) return envoiFiche(args);
       return Promise.reject(err("not_granted", "Indisponible dans l'app."));
     }
   };

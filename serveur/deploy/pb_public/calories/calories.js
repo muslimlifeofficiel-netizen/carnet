@@ -631,6 +631,15 @@
     setTimeout(function () { if (appui === a && !a.clic && a.b.isConnected && !a.b.disabled) { a.clic = true; a.b.click(); } }, 450);
   }, true);
   window.__caloriesML = { ouvrir: ouvrir, totalJour: function () { return doc ? totaux(doc.items) : null; } };
+  // Semaine des calories pour la fiche du vendredi (15/12/2026) : 7 jours finissant le jour « fin » (AAAA-MM-JJ), et l'objectif du coaching.
+  window.__caloriesSemaineML = function (fin) {
+    var p = String(fin || "").split("-"), d = p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : new Date(), cles = [];
+    for (var i = 6; i >= 0; i--) { var x = new Date(d); x.setDate(d.getDate() - i); cles.push(cle(x)); }
+    return connecte().then(function () { return Promise.all(cles.map(function (k) { return lireDoc("repas-" + k); })); }).then(function (docs) {
+      var obj = null; try { obj = coaching().objectif || null; } catch (e) {}
+      return { obj: obj, jours: cles.map(function (k, i) { var r = docs[i], n = r && r.items && r.items.length; return { cle: k, kcal: n ? Math.round(totaux(r.items).k) : null, jeune: !!(r && r.jeune) }; }) };
+    });
+  };
 
   function brancher() {
     var b = document.getElementById("btnCalories"); if (!b || b.dataset.kc) return; b.dataset.kc = 1;
