@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MLCORP</title>
+<style>body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#FAF8F4;color:#141414}.m{max-width:460px;margin:18vh auto;padding:0 20px;text-align:center}a{color:#141414}</style>
+</head>
+<body>
+<div class="m" id="m"><p>Ouverture de MLCORP…</p></div>
+<script>
+/* L'app MLCORP (14/12/2026), telle qu'elle tourne dans claude.ai, servie par le back-office.
+   La page et ses données ne sont jamais dans le dépôt : elles arrivent de l'API, pour un admin connecté.
+   « window.claude » est remplacé par une couche qui parle au site :
+   - db  : base mlcorp_db du site (mêmes chemins « collection/document ») ;
+   - mcp : /api/ml/admin/mcp (Stripe en direct si la clé de lecture est posée, sinon dernières données déposées) ;
+   - downloads : téléchargement par le navigateur ; sample (IA) : absent, comme sur une vue sans IA. */
+(function () {
+  "use strict";
+  function couche() {
+    var CLE = "ml_session";
+    function jeton() { try { var s = JSON.parse(localStorage.getItem(CLE) || "null"); return s && s.jeton; } catch (e) { return null; } }
+    function api(m, chemin, corps) {
+      var h = { authorization: jeton() || "" };
+      if (corps !== undefined) h["content-type"] = "application/json";
+      return fetch(chemin, { method: m, headers: h, body: corps === undefined ? undefined : JSON.stringify(corps), cache: "no-store" })
+        .then(function (r) { return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) { var err = new Error((j && (j.erreur || j.message)) || ("Erreur " + r.status)); err.code = (j && j.code) || ("http_" + r.status); throw err; } return j; }); });
+    }
+    function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+    function enr(chemin) { return api("GET", "/api/collections/mlcorp_db/records?perPage=1&filter=" + encodeURIComponent("chemin = " + q(chemin))).then(function (r) { return r.items[0] || null; }); }
+    function instantane(id, data, existe) { return { id: id, exists: existe, data: function () { return existe ? JSON.parse(JSON.stringify(data)) : undefined; } }; }
+    function doc(chemin) {
+      chemin = String(chemin).replace(/^\/+|\/+$/g, "");
+      var id = chemin.split("/").pop(), coll = chemin.split("/").slice(0, -1).join("/");
+      function ecrire(data, fusion) {
+        return enr(chemin).then(function (r) {
+          var d = data;
+          if (fusion && r && r.data && typeof r.data === "object") { d = Object.assign({}, r.data, data); }
+          if (r) return api("PATCH", "/api/collections/mlcorp_db/records/" + r.id, { data: d });
+          return api("POST", "/api/collections/mlcorp_db/records", { chemin: chemin, coll: coll, data: d });
+        }).then(function () { return undefined; });
+      }
+      return {
+        id: id, path: chemin,
+        get: function () { return enr(chemin).then(function (r) { return instantane(id, r ? r.data : undefined, !!r); }); },
+        set: function (data, opts) { return ecrire(data, !!(opts && opts.merge)); },
+        update: function (data) { return ecrire(data, true); },
+        delete: function () { return enr(chemin).then(function (r) { if (r) return api("DELETE", "/api/collections/mlcorp_db/records/" + r.id); }); },
+      };
+    }
+    function collection(c) {
+      c = String(c).replace(/^\/+|\/+$/g, "");
+      return {
+        path: c,
+        doc: function (id) { return doc(c + "/" + (id || Math.random().toString(36).slice(2, 12))); },
+        add: function (data) { var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); return doc(c + "/" + id).set(data).then(function () { return doc(c + "/" + id); }); },
+        get: function () {
+          var tous = [];
+          function page(n) {
+            return api("GET", "/api/collections/mlcorp_db/records?perPage=500&page=" + n + "&sort=chemin&filter=" + encodeURIComponent("coll = " + q(c))).then(function (r) {
+              tous = tous.concat(r.items); if (r.page < r.totalPages) return page(n + 1);
+            });
+          }
+          return page(1).then(function () {
+            var docs = tous.map(function (r) { return instantane(r.chemin.split("/").pop(), r.data, true); });
+            return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (f) { docs.forEach(f); } };
+          });
+        },
+      };
+    }
+    var DB = { collection: collection, doc: doc };
+    var MCP = { callTool: function (serveur, outil, args) { return api("POST", "/api/ml/admin/mcp", { serveur: serveur, outil: outil, args: args || {} }); } };
+    var DL = { save: function (o) { var a = document.createElement("a"); a.href = URL.createObjectURL(o.data instanceof Blob ? o.data : new Blob([o.data])); a.download = o.filename || "fichier"; document.body.appendChild(a); a.click(); a.remove(); return Promise.resolve(); } };
+    window.claude = { use: function (cap) { return Promise.resolve({ db: DB, mcp: MCP, downloads: DL }[cap] || null); } };
+  }
+  var m = document.getElementById("m");
+  function msg(t, lien) { m.textContent = ""; var p = document.createElement("p"); p.textContent = t; m.appendChild(p); if (lien) { var a = document.createElement("a"); a.href = lien[0]; a.textContent = lien[1]; m.appendChild(a); } }
+  var s = null; try { s = JSON.parse(localStorage.getItem("ml_session") || "null"); } catch (e) {}
+  if (!s || !s.jeton || s.exp < Date.now()) return msg("Connecte-toi d'abord au back-office.", ["admin.html", "Ouvrir le back-office"]);
+  fetch("/api/ml/admin/mlcorp/page", { headers: { authorization: s.jeton }, cache: "no-store" }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }); }).then(function (x) {
+    if (x.statut === 403 || x.statut === 401) return msg("Ce compte n'est pas admin.", ["admin.html", "Ouvrir le back-office"]);
+    if (!x.ok || !x.j.html) return msg((x.j && x.j.erreur) || "MLCORP n'est pas encore importé.", ["admin.html#mlcorp-import", "Importer MLCORP"]);
+    var html = x.j.html;
+    var tete = "<script>(" + couche.toString() + ")();<\/script>";
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (t) { return t + tete; }) : tete + html;
+    document.open(); document.write(html); document.close();
+  }).catch(function (e) { msg("MLCORP n'a pas pu s'ouvrir : " + e.message); });
+})();
+</script>
+</body>
+</html>

@@ -172,10 +172,8 @@
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
     ["stats", "Statistiques", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
     ["reglages", "Réglages", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-2 1-2-4-2-1 2H9L8 2 4 4l1 2-2 2-2-1-2 4 2 1v0"],
-    ["pilotage", "Pilotage", "M3 12h4l3-8 4 16 3-8h4"],
-    ["prospects", "Prospects", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 8l2 2 4-4"],
-    ["registre", "Registre", "M5 3h11l3 3v15H5zM9 8h6M9 12h6M9 16h4"],
-    ["compta", "Compta", "M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2"],
+    ["mlcorp", "Ouvrir MLCORP", "M3 12h4l3-8 4 16 3-8h4", "mlcorp.html"],
+    ["mlcorp-import", "Mettre à jour", "M12 3v12M7 10l5 5 5-5M4 21h16"],
   ];
   var principal, cote;
   function icone(d) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p); return s; }
@@ -185,7 +183,7 @@
     MENU.forEach(function (m, i) {
       if (i === 4) cote.appendChild(h("div", { classe: "sep" }));
       if (i === 8) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
-      var a = h("a", { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
+      var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
     });
@@ -207,7 +205,7 @@
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
     var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages,
-      pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta };
+      pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
   }
@@ -686,6 +684,46 @@
     });
     return [imp, h("button", { classe: "btn clair", type: "button", texte: "Importer (JSON)", onclick: function () { imp.click(); } }),
       h("a", { classe: "btn clair", href: APP_MLCORP, target: "_blank", rel: "noopener", texte: "Ouvrir l'app MLCORP" })];
+  }
+  // L'app MLCORP elle-même (mlcorp.html) : importation du fichier préparé par Claude, par morceaux
+  // (chaque envoi reste sous 1 Mo, la limite posée par Caddy).
+  function vueImportMlcorp() {
+    var corps = page("MLCORP", "L'app MLCORP complète, telle qu'elle tourne dans claude.ai : même page, mêmes données, mêmes écrans.",
+      [h("a", { classe: "btn", href: "mlcorp.html", texte: "Ouvrir MLCORP" })]);
+    var etat = h("p", { classe: "sous", texte: "" });
+    var imp = h("input", { type: "file", accept: "application/json", style: "display:none" });
+    function lots(items, max) {
+      var out = [], cur = [], taille = 0;
+      items.forEach(function (x) { var t = JSON.stringify(x).length; if (cur.length && taille + t > max) { out.push(cur); cur = []; taille = 0; } cur.push(x); taille += t; });
+      if (cur.length) out.push(cur); return out;
+    }
+    imp.addEventListener("change", function () {
+      var f = imp.files[0]; if (!f) return;
+      etat.textContent = "Lecture du fichier…";
+      f.text().then(function (t) {
+        var b = JSON.parse(t);
+        if (b.format !== "mlcorp-app-1" || typeof b.page !== "string") throw new Error("Ce fichier n'est pas une importation MLCORP.");
+        var envois = [{ page: b.page }];
+        lots(b.db || [], 600000).forEach(function (l) { envois.push({ db: l }); });
+        lots(b.mcp || [], 600000).forEach(function (l) { envois.push({ mcp: l }); });
+        var n = 0, tot = { db: 0, mcp: 0 };
+        function suivant() {
+          if (n >= envois.length) return tot;
+          etat.textContent = "Envoi " + (n + 1) + " sur " + envois.length + "…";
+          return api("POST", "/api/ml/admin/mlcorp/app-import", envois[n++]).then(function (r) { tot.db += r.db; tot.mcp += r.mcp; return suivant(); });
+        }
+        return suivant();
+      }).then(function (tot) { etat.textContent = "Importé : la page, " + tot.db + " documents, " + tot.mcp + " réponses de connecteurs."; toast("MLCORP à jour"); })
+        .catch(function (e) { etat.textContent = ""; erreur(e); });
+      imp.value = "";
+    });
+    corps.appendChild(h("div", { classe: "carte" }, [
+      h("p", { texte: "1. Claude te prépare le fichier « MLCORP import » (la page et ses données du jour)." }),
+      h("p", { texte: "2. Tu l'importes ici. Rien n'est effacé : chaque document et chaque réponse est remplacé par sa version la plus récente." }),
+      h("p", { texte: "3. Tu ouvres MLCORP. Ce que tu y écris (notes, météo, ordre des blocs) est enregistré sur le site." }),
+      h("div", { classe: "outils" }, [imp, h("button", { classe: "btn", type: "button", texte: "Importer le fichier", onclick: function () { imp.click(); } })]),
+      etat,
+    ]));
   }
   function parMois(paires) { var o = {}; paires.forEach(function (p) { var k = String(p[0]).slice(0, 7); o[k] = (o[k] || 0) + (p[1] || 0); }); return Object.keys(o).sort().map(function (k) { return { mois: k, v: o[k] }; }); }
   function barresSimples(serie, fmt, etiquette) {
