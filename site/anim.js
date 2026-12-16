@@ -128,12 +128,12 @@
   function sprite(c) {
     var cv = document.createElement('canvas'); cv.width = cv.height = 64;
     var g = cv.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.7); }).join(','), s = c.join(',');
+    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.45); }).join(','), s = c.join(',');
     d.addColorStop(0, 'rgba(' + clair + ',1)');
-    d.addColorStop(0.09, 'rgba(' + clair + ',1)');
-    d.addColorStop(0.17, 'rgba(' + s + ',.9)');
-    d.addColorStop(0.34, 'rgba(' + s + ',.38)');
-    d.addColorStop(0.62, 'rgba(' + s + ',.12)');
+    d.addColorStop(0.12, 'rgba(' + clair + ',1)');
+    d.addColorStop(0.22, 'rgba(' + s + ',1)');
+    d.addColorStop(0.4, 'rgba(' + s + ',.42)');
+    d.addColorStop(0.7, 'rgba(' + s + ',.1)');
     d.addColorStop(1, 'rgba(' + s + ',0)');
     g.fillStyle = d; g.fillRect(0, 0, 64, 64);
     return cv;
@@ -203,14 +203,15 @@
     var R = Math.random;
     return {
       b: i,
-      ox: (R() - 0.5) * 1.1, oy: (R() - 0.5) * 0.9,
-      ax: 0.10 + R() * 0.14, ay: 0.08 + R() * 0.12,
+      ox: (R() - 0.5) * 0.9, oy: -0.75 + R() * 0.75,
+      ax: 0.03 + R() * 0.05, ay: 0.03 + R() * 0.05,
+      chute: 5 + R() * 9,
       f1: 0.08 + R() * 0.12, f2: 0.13 + R() * 0.17, p1: R() * 7, p2: R() * 7,
       g1: 0.07 + R() * 0.11, g2: 0.12 + R() * 0.15, q1: R() * 7, q2: R() * 7,
-      taille: 16 + R() * R() * 22,
+      taille: 3.5 + R() * R() * 6.5,
       vie: 6 + R() * 6, age: -R() * 8,
       pul: 0.6 + R() * 0.9, pp: R() * 7,
-      eclat: 0.55 + R() * 0.45
+      eclat: 0.75 + R() * 0.25
     };
   }
   function mesure(H) {
@@ -219,7 +220,7 @@
     H.w = r.width; H.h = r.height;
     H.cv.width = Math.round(r.width * dpr); H.cv.height = Math.round(r.height * dpr);
     H.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var parTache = r.width < 700 ? 5 : r.width < 1200 ? 7 : 9;
+    var parTache = r.width < 700 ? 12 : r.width < 1200 ? 18 : 24;
     H.pts = [];
     for (var i = 0; i < 3; i++) for (var k = 0; k < parTache; k++) H.pts.push(luciole(i));
     zones(H);
@@ -286,10 +287,17 @@
         if (p.age < 0) return;
         var C = centres[p.b];
         var x = C[0] + (p.ox + bruit(p, t) * p.ax * 2) * C[2];
-        var y = C[1] + (p.oy + (Math.sin(t * p.g1 + p.q1) * 0.6 + Math.sin(t * p.g2 + p.q2) * 0.4) * p.ay * 2) * C[3] - p.age * 3;
+        var y = C[1] + (p.oy + (Math.sin(t * p.g1 + p.q1) * 0.6 + Math.sin(t * p.g2 + p.q2) * 0.4) * p.ay * 2) * C[3] + p.age * p.chute;
         var cycle = Math.sin(Math.PI * Math.min(1, p.age / p.vie));
         var souffle = 0.7 + 0.3 * Math.sin(t * p.pul + p.pp);
-        var al = p.eclat * cycle * cycle * souffle * entree * loinDuTexte(H, x, y);
+        var chez = 1, dx0 = (x - C[0]) / C[2], dy0 = (y - C[1]) / C[3], d0 = dx0 * dx0 + dy0 * dy0;
+        if (d0 > 0.64) chez = Math.max(0, 1 - (d0 - 0.64) / 0.25);
+        for (var j = 0; j < centres.length && chez > 0; j++) {
+          if (j === p.b) continue;
+          var o = centres[j], dx1 = (x - o[0]) / o[2], dy1 = (y - o[1]) / o[3], d1 = dx1 * dx1 + dy1 * dy1;
+          if (d1 < d0 * 1.15) chez = 0; else if (d1 < d0 * 1.6) chez = Math.min(chez, (d1 / d0 - 1.15) / 0.45);
+        }
+        var al = p.eclat * cycle * cycle * souffle * entree * chez * loinDuTexte(H, x, y);
         if (al < 0.02) return;
         var d = p.taille * (0.85 + 0.15 * souffle);
         g.globalAlpha = al;
