@@ -87,7 +87,7 @@
   css.textContent = [
     '.ml-halo-on{position:relative;isolation:isolate}',
     '.ml-halo-on::before{background:none !important;animation:none !important}',
-    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
+    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 52%,rgba(0,0,0,.65) 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 52%,rgba(0,0,0,.65) 74%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
     '@media (max-width:760px){.ml-halo{top:-70px;height:400px}}',
     '.ml-blob{position:absolute;width:62%;height:92%;margin-left:-31%;translate:var(--mx,0px) var(--my,0px);transition:translate 1.1s cubic-bezier(.2,.7,.2,1);border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
     'animation:ml-nait 2.4s cubic-bezier(.16,1,.3,1) var(--in) forwards,var(--k) var(--t) ease-in-out var(--dl) infinite alternate}',
@@ -98,6 +98,100 @@
     '@keyframes ml-b3{0%{transform:translate3d(10%,-8%,0) scale(.95)}35%{transform:translate3d(-16%,-2%,0) scale(1.2)}70%{transform:translate3d(18%,18%,0) scale(.9)}100%{transform:translate3d(-6%,10%,0) scale(1.12)}}'
   ].join('\n');
   document.head.appendChild(css);
+
+
+  /* Particules : fines poussières lumineuses aux trois couleurs du halo, qui montent
+     doucement en ondulant et scintillent. Une seule boucle pour tous les halos,
+     arrêtée quand le halo sort de l'écran ou que l'onglet est caché. */
+  var champs = [];
+  function sprite(rgb) {
+    var c = document.createElement('canvas'); c.width = c.height = 32;
+    var g = c.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    d.addColorStop(0, 'rgba(' + rgb + ',1)');
+    d.addColorStop(0.28, 'rgba(' + rgb + ',.85)');
+    d.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = d; g.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  function vive(c) {
+    /* teinte du halo, rendue plus franche pour rester lisible sur le blanc */
+    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var h = 0, l = (mx + mn) / 2, d = mx - mn, sa = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+    if (sa > 0.08) sa = Math.max(sa, 0.62);
+    l = Math.min(0.6, Math.max(0.42, l));
+    var C = (1 - Math.abs(2 * l - 1)) * sa, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = l - C / 2;
+    var t = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+    return t.map(function (v) { return Math.round((v + m) * 255); }).join(',');
+  }
+  function particules(cadre, couleurs) {
+    var cv = document.createElement('canvas');
+    cv.className = 'ml-poussiere';
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    cadre.appendChild(cv);
+    var sprites = couleurs.map(function (c) {
+      return sprite(vive(c[0].split(',').map(Number)));
+    });
+    champs.push({ cv: cv, ctx: cv.getContext('2d'), sprites: sprites, pts: [], w: 0, h: 0, vu: true });
+  }
+  function mesure(f) {
+    var r = f.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width) return;
+    f.w = r.width; f.h = r.height;
+    f.cv.width = Math.round(r.width * dpr); f.cv.height = Math.round(r.height * dpr);
+    f.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(70, Math.max(26, r.width / 22)));
+    while (f.pts.length < n) f.pts.push(nouveau(f, true));
+    f.pts.length = n;
+  }
+  function nouveau(f, partout) {
+    return {
+      x: Math.random() * f.w,
+      y: partout ? Math.random() * f.h * 0.85 : f.h * (0.55 + Math.random() * 0.3),
+      r: 1.8 + Math.random() * Math.random() * 5,
+      v: 6 + Math.random() * 14,
+      o: Math.random() * 6.28, os: 0.4 + Math.random() * 0.8, oa: 6 + Math.random() * 16,
+      s: Math.random() * 6.28, ss: 0.8 + Math.random() * 1.8,
+      c: (Math.random() * f.sprites.length) | 0,
+      a: 0.35 + Math.random() * 0.5
+    };
+  }
+  function lance() {
+    if (!champs.length) return;
+    champs.forEach(mesure);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { champs.forEach(mesure); }, 200); });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { champs.forEach(function (f) { if (f.cv === e.target) f.vu = e.isIntersecting; }); });
+      });
+      champs.forEach(function (f) { io.observe(f.cv); });
+    }
+    var avant = 0, debut = performance.now();
+    function tour(t) {
+      requestAnimationFrame(tour);
+      if (document.hidden) { avant = t; return; }
+      var dt = Math.min(0.05, avant ? (t - avant) / 1000 : 0.016); avant = t;
+      var entree = Math.min(1, Math.max(0, (t - debut - 600) / 1800));
+      champs.forEach(function (f) {
+        if (!f.vu || !f.w) return;
+        var g = f.ctx; g.clearRect(0, 0, f.w, f.h);
+        f.pts.forEach(function (p, i) {
+          p.y -= p.v * dt; p.o += p.os * dt; p.s += p.ss * dt;
+          if (p.y < -10) f.pts[i] = p = nouveau(f, false);
+          var x = p.x + Math.sin(p.o) * p.oa;
+          var bas = Math.min(1, (f.h * 0.92 - p.y) / (f.h * 0.25));
+          var sc = 0.55 + 0.45 * Math.sin(p.s);
+          var al = p.a * sc * Math.max(0, bas) * entree;
+          if (al <= 0.01) return;
+          var d = p.r * 2.4;
+          g.globalAlpha = al;
+          g.drawImage(f.sprites[p.c], x - d / 2, p.y - d / 2, d, d);
+        });
+      });
+    }
+    requestAnimationFrame(tour);
+  }
 
   var places = [[16, 2], [50, -8], [84, 2]];
   var cadres = [];
@@ -114,11 +208,11 @@
 
     var cadre = document.createElement('div');
     cadre.className = 'ml-halo';
-    var lav = couleurs.map(function (c) { return 'rgba(' + c[0] + ',' + Math.min(c[1] * 0.45, 0.16).toFixed(3) + ')'; });
+    var lav = couleurs.map(function (c) { return 'rgba(' + c[0] + ',' + Math.min(c[1] * 0.7, 0.24).toFixed(3) + ')'; });
     cadre.style.background = 'linear-gradient(90deg,' + lav[0] + ',' + lav[1] + ' 50%,' + lav[2] + ')';
     couleurs.forEach(function (c, i) {
       var b = document.createElement('div');
-      var a = Math.min(c[1] * 1.3, 0.5);
+      var a = Math.min(c[1] * 1.9, 0.62);
       b.className = 'ml-blob';
       b.style.left = places[i][0] + '%';
       b.style.top = places[i][1] + '%';
@@ -129,10 +223,13 @@
       b.style.setProperty('--in', (0.1 + i * 0.28) + 's');
       cadre.appendChild(b);
     });
+    particules(cadre, couleurs);
     sec.classList.add('ml-halo-on');
     sec.insertBefore(cadre, sec.firstChild);
     cadres.push(cadre);
   });
+
+  lance();
 
   if (cadres.length && window.matchMedia && matchMedia('(pointer:fine)').matches) {
     var att = false;
@@ -143,7 +240,7 @@
         cadres.forEach(function (c) {
           c.style.transform = 'translate3d(' + (nx * 30).toFixed(1) + 'px,' + (ny * 16).toFixed(1) + 'px,0)';
           var r = c.getBoundingClientRect();
-          [].forEach.call(c.children, function (b, i) {
+          [].forEach.call(c.querySelectorAll('.ml-blob'), function (b, i) {
             var k = [90, 140, 110][i] || 100;
             b.style.setProperty('--mx', (nx * k * 2).toFixed(1) + 'px');
             b.style.setProperty('--my', (Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.35)) * k).toFixed(1) + 'px');
