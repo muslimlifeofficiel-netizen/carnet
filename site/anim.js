@@ -139,6 +139,18 @@
     return cv;
   }
 
+  function bokeh(c) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    var g = cv.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32), s = c.join(',');
+    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.35); }).join(',');
+    d.addColorStop(0, 'rgba(' + clair + ',.5)');
+    d.addColorStop(0.45, 'rgba(' + s + ',.36)');
+    d.addColorStop(0.75, 'rgba(' + s + ',.14)');
+    d.addColorStop(1, 'rgba(' + s + ',0)');
+    g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    return cv;
+  }
+  var souris = 0, sourisLisse = 0;
   var places = [[16, 2], [50, -8], [84, 2]];
   var halos = [];
   document.querySelectorAll('.halo, .halo-violet, .halo-ouss').forEach(function (sec) {
@@ -168,7 +180,7 @@
       b.style.setProperty('--in', (0.1 + i * 0.28) + 's');
       cadre.appendChild(b);
       var v = vive(c[0].split(',').map(Number));
-      H.blobs.push({ el: b, de: v, vers: v, t0: 0, coul: v, img: sprite(v) });
+      H.blobs.push({ el: b, de: v, vers: v, t0: 0, coul: v, img: sprite(v), flou: bokeh(v), nait: 0.1 + i * 0.28 });
     });
     var cv = document.createElement('canvas');
     cv.className = 'ml-lucioles';
@@ -199,16 +211,23 @@
   function bruit(p, t) {
     return Math.sin(t * p.f1 + p.p1) * 0.6 + Math.sin(t * p.f2 + p.p2) * 0.4;
   }
+  /* trois plans, comme une caméra : loin (minuscules, lentes), milieu, près (grosses, floues, rapides) */
   function luciole(i, H, partout) {
-    var R = Math.random;
+    var R = Math.random, z = R(), plan = z < 0.5 ? 0 : z < 0.94 ? 1 : 2;
+    var P = [
+      { t: [1.6, 2.6], v: [5, 9], a: [0.45, 0.7], par: 6 },
+      { t: [3, 6.5], v: [10, 17], a: [0.75, 1], par: 14 },
+      { t: [9, 16], v: [20, 30], a: [0.35, 0.55], par: 34 }
+    ][plan];
+    function e(m) { return m[0] + R() * (m[1] - m[0]); }
     return {
-      b: i, x: null, xo: (R() - 0.5) * 0.9,
-      y: partout ? R() * H.h * 0.75 : -4 - R() * 20,
-      chute: 10 + R() * 10,
-      f1: 0.3 + R() * 0.3, p1: R() * 7, sway: 0.8 + R() * 1.2,
-      taille: 3.5 + R() * R() * 6.5,
-      pul: 0.6 + R() * 0.9, pp: R() * 7,
-      eclat: 0.75 + R() * 0.25
+      b: i, plan: plan, x: null, xr: R(),
+      y: H.h * (partout ? H.haut + R() * 0.45 : H.haut - 0.02 + R() * 0.25),
+      ne: partout ? -R() * 1.2 : 0, chute: e(P.v), par: P.par,
+      f1: 0.3 + R() * 0.3, p1: R() * 7, sway: 0.5 + R() * 1.5,
+      taille: e(P.t), eclat: e(P.a),
+      pul: 0.5 + R() * 1.2, pp: R() * 7,
+      scint: R() < 0.25 ? 3 + R() * 6 : 0
     };
   }
   function mesure(H) {
@@ -217,9 +236,11 @@
     H.w = r.width; H.h = r.height;
     H.cv.width = Math.round(r.width * dpr); H.cv.height = Math.round(r.height * dpr);
     H.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var parTache = r.width < 700 ? 12 : r.width < 1200 ? 18 : 24;
+    var bandeau = document.querySelector('header, nav, .bandeau, .entete');
+    H.haut = bandeau ? Math.min(0.4, Math.max(0, (bandeau.getBoundingClientRect().bottom - r.top) / r.height)) : 0;
+    var parTache = r.width < 700 ? 22 : r.width < 1200 ? 34 : 46;
     H.pts = [];
-    for (var i = 0; i < 3; i++) for (var k = 0; k < parTache; k++) H.pts.push(luciole(i, H, true));
+    for (var k = 0; k < parTache * 3; k++) H.pts.push(luciole(0, H, true));
     zones(H);
   }
   /* zones du texte du haut, que les lucioles évitent */
@@ -263,7 +284,7 @@
     if (document.hidden) { avant = now; return; }
     var dt = Math.min(0.05, avant ? (now - avant) / 1000 : 0.016); avant = now;
     var t = (now - debut) / 1000;
-    var entree = Math.min(1, Math.max(0, (t - 1.2) / 2.5));
+    sourisLisse += (souris - sourisLisse) * Math.min(1, dt * 2.5);
     halos.forEach(function (H) {
       if (!H.vu || !H.w) return;
       var g = H.ctx, c = H.cv.getBoundingClientRect();
@@ -272,33 +293,40 @@
         if (B.t0) {
           var k = Math.min(1, (now - B.t0) / 1400), e = k * k * (3 - 2 * k);
           B.coul = B.de.map(function (v, j) { return Math.round(v + (B.vers[j] - v) * e); });
-          B.img = sprite(B.coul);
+          B.img = sprite(B.coul); B.flou = bokeh(B.coul);
           if (k >= 1) B.t0 = 0;
         }
         var r = B.el.getBoundingClientRect();
         return [r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, r.width / 2, r.height / 2];
       });
       H.pts.forEach(function (p, i) {
-        var C = centres[p.b];
-        if (p.x === null) p.x = C[0] + p.xo * C[2];
-        p.y += p.chute * dt;
-        if (p.y > H.h * 0.8) { H.pts[i] = p = luciole(p.b, H, false); p.x = C[0] + p.xo * C[2]; }
-        var x = p.x + Math.sin(t * p.f1 + p.p1) * p.sway, y = p.y;
-        var haut = Math.min(1, Math.max(0, y / (H.h * 0.14)));
-        var bas = Math.min(1, Math.max(0, (H.h * 0.78 - y) / (H.h * 0.38)));
-        var cycle = haut * bas;
+        if (p.x === null) {
+          p.x = p.xr * H.w;
+          var meil = 0, md = 1e9;
+          centres.forEach(function (o, j) { var dd = Math.abs(p.x - o[0]) / o[2]; if (dd < md) { md = dd; meil = j; } });
+          p.b = meil;
+        }
+        var C = centres[p.b], B = H.blobs[p.b];
+        p.y += p.chute * dt; p.ne += dt;
+        if (p.y > H.h * 0.8) { H.pts[i] = p = luciole(0, H, false); return; }
+        var x = p.x + Math.sin(t * p.f1 + p.p1) * p.sway + sourisLisse * p.par, y = p.y;
+        var arrivee = Math.min(1, Math.max(0, p.ne / 1.4));
+        var bas = Math.min(1, Math.max(0, (H.h * 0.78 - y) / (H.h * 0.3)));
+        var cycle = arrivee * bas;
         var souffle = 0.8 + 0.2 * Math.sin(t * p.pul + p.pp);
+        if (p.scint) { var k = Math.sin(t * 6.283 / p.scint + p.pp); if (k > 0.97) souffle += (k - 0.97) * 30; }
+        var avecHalo = Math.min(1, Math.max(0, (t - B.nait) / 1.6));
         var chez = 1, dx0 = (x - C[0]) / C[2], d0 = dx0 * dx0 + 0.0001;
         for (var j = 0; j < centres.length && chez > 0; j++) {
           if (j === p.b) continue;
           var o = centres[j], dx1 = (x - o[0]) / o[2], d1 = dx1 * dx1;
           if (d1 < d0 * 1.15) chez = 0; else if (d1 < d0 * 1.6) chez = Math.min(chez, (d1 / d0 - 1.15) / 0.45);
         }
-        var al = p.eclat * cycle * souffle * entree * chez * loinDuTexte(H, x, y);
+        var al = Math.min(1, p.eclat * souffle) * cycle * avecHalo * chez * loinDuTexte(H, x, y);
         if (al < 0.02) return;
-        var d = p.taille * (0.85 + 0.15 * souffle);
+        var d = p.taille * (p.plan === 2 ? 1 : 0.85 + 0.15 * Math.min(1.6, souffle));
         g.globalAlpha = al;
-        g.drawImage(H.blobs[p.b].img, x - d, y - d, d * 2, d * 2);
+        g.drawImage(p.plan === 2 ? B.flou : B.img, x - d, y - d, d * 2, d * 2);
       });
     });
   }
@@ -309,7 +337,7 @@
     window.addEventListener('pointermove', function (e) {
       if (att) return; att = true;
       requestAnimationFrame(function () {
-        var nx = e.clientX / innerWidth - 0.5;
+        var nx = e.clientX / innerWidth - 0.5; souris = nx;
         halos.forEach(function (H) {
           var c = H.cadre;
           c.style.transform = 'translate3d(' + (nx * 30).toFixed(1) + 'px,' + ((e.clientY / innerHeight - 0.5) * 16).toFixed(1) + 'px,0)';
