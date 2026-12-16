@@ -199,17 +199,14 @@
   function bruit(p, t) {
     return Math.sin(t * p.f1 + p.p1) * 0.6 + Math.sin(t * p.f2 + p.p2) * 0.4;
   }
-  function luciole(i) {
+  function luciole(i, H, partout) {
     var R = Math.random;
     return {
-      b: i,
-      ox: (R() - 0.5) * 0.9, oy: -0.75 + R() * 0.75,
-      sway: 1.5 + R() * 3,
-      chute: 9 + R() * 9,
-      f1: 0.08 + R() * 0.12, f2: 0.13 + R() * 0.17, p1: R() * 7, p2: R() * 7,
-      g1: 0.07 + R() * 0.11, g2: 0.12 + R() * 0.15, q1: R() * 7, q2: R() * 7,
+      b: i, x: null, xo: (R() - 0.5) * 0.9,
+      y: partout ? R() * H.h * 0.75 : -4 - R() * 20,
+      chute: 10 + R() * 10,
+      f1: 0.3 + R() * 0.3, p1: R() * 7, sway: 0.8 + R() * 1.2,
       taille: 3.5 + R() * R() * 6.5,
-      vie: 6 + R() * 6, age: -R() * 8,
       pul: 0.6 + R() * 0.9, pp: R() * 7,
       eclat: 0.75 + R() * 0.25
     };
@@ -222,7 +219,7 @@
     H.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var parTache = r.width < 700 ? 12 : r.width < 1200 ? 18 : 24;
     H.pts = [];
-    for (var i = 0; i < 3; i++) for (var k = 0; k < parTache; k++) H.pts.push(luciole(i));
+    for (var i = 0; i < 3; i++) for (var k = 0; k < parTache; k++) H.pts.push(luciole(i, H, true));
     zones(H);
   }
   /* zones du texte du haut, que les lucioles évitent */
@@ -282,22 +279,22 @@
         return [r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, r.width / 2, r.height / 2];
       });
       H.pts.forEach(function (p, i) {
-        p.age += dt;
-        if (p.age > p.vie) { H.pts[i] = p = luciole(p.b); p.age = 0; }
-        if (p.age < 0) return;
         var C = centres[p.b];
-        var x = C[0] + p.ox * C[2] + bruit(p, t) * p.sway;
-        var y = C[1] + p.oy * C[3] + p.age * p.chute;
-        var cycle = Math.sin(Math.PI * Math.min(1, p.age / p.vie));
-        var souffle = 0.7 + 0.3 * Math.sin(t * p.pul + p.pp);
-        var chez = 1, dx0 = (x - C[0]) / C[2], dy0 = (y - C[1]) / C[3], d0 = dx0 * dx0 + dy0 * dy0;
-        if (d0 > 0.64) chez = Math.max(0, 1 - (d0 - 0.64) / 0.25);
+        if (p.x === null) p.x = C[0] + p.xo * C[2];
+        p.y += p.chute * dt;
+        if (p.y > H.h * 0.8) { H.pts[i] = p = luciole(p.b, H, false); p.x = C[0] + p.xo * C[2]; }
+        var x = p.x + Math.sin(t * p.f1 + p.p1) * p.sway, y = p.y;
+        var haut = Math.min(1, Math.max(0, y / (H.h * 0.14)));
+        var bas = Math.min(1, Math.max(0, (H.h * 0.78 - y) / (H.h * 0.38)));
+        var cycle = haut * bas;
+        var souffle = 0.8 + 0.2 * Math.sin(t * p.pul + p.pp);
+        var chez = 1, dx0 = (x - C[0]) / C[2], d0 = dx0 * dx0 + 0.0001;
         for (var j = 0; j < centres.length && chez > 0; j++) {
           if (j === p.b) continue;
-          var o = centres[j], dx1 = (x - o[0]) / o[2], dy1 = (y - o[1]) / o[3], d1 = dx1 * dx1 + dy1 * dy1;
+          var o = centres[j], dx1 = (x - o[0]) / o[2], d1 = dx1 * dx1;
           if (d1 < d0 * 1.15) chez = 0; else if (d1 < d0 * 1.6) chez = Math.min(chez, (d1 / d0 - 1.15) / 0.45);
         }
-        var al = p.eclat * cycle * cycle * souffle * entree * chez * loinDuTexte(H, x, y);
+        var al = p.eclat * cycle * souffle * entree * chez * loinDuTexte(H, x, y);
         if (al < 0.02) return;
         var d = p.taille * (0.85 + 0.15 * souffle);
         g.globalAlpha = al;
