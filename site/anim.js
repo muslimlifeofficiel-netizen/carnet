@@ -128,10 +128,10 @@
   function sprite(c) {
     var cv = document.createElement('canvas'); cv.width = cv.height = 64;
     var g = cv.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.45); }).join(','), s = c.join(',');
+    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.75); }).join(','), s = c.join(',');
     d.addColorStop(0, 'rgba(' + clair + ',1)');
-    d.addColorStop(0.12, 'rgba(' + clair + ',1)');
-    d.addColorStop(0.22, 'rgba(' + s + ',1)');
+    d.addColorStop(0.1, 'rgba(' + clair + ',1)');
+    d.addColorStop(0.2, 'rgba(' + s + ',.9)');
     d.addColorStop(0.4, 'rgba(' + s + ',.42)');
     d.addColorStop(0.7, 'rgba(' + s + ',.1)');
     d.addColorStop(1, 'rgba(' + s + ',0)');
@@ -204,8 +204,8 @@
     return {
       b: i,
       ox: (R() - 0.5) * 0.9, oy: -0.75 + R() * 0.75,
-      ax: 0.03 + R() * 0.05, ay: 0.03 + R() * 0.05,
-      chute: 5 + R() * 9,
+      sway: 1.5 + R() * 3,
+      chute: 9 + R() * 9,
       f1: 0.08 + R() * 0.12, f2: 0.13 + R() * 0.17, p1: R() * 7, p2: R() * 7,
       g1: 0.07 + R() * 0.11, g2: 0.12 + R() * 0.15, q1: R() * 7, q2: R() * 7,
       taille: 3.5 + R() * R() * 6.5,
@@ -286,8 +286,8 @@
         if (p.age > p.vie) { H.pts[i] = p = luciole(p.b); p.age = 0; }
         if (p.age < 0) return;
         var C = centres[p.b];
-        var x = C[0] + (p.ox + bruit(p, t) * p.ax * 2) * C[2];
-        var y = C[1] + (p.oy + (Math.sin(t * p.g1 + p.q1) * 0.6 + Math.sin(t * p.g2 + p.q2) * 0.4) * p.ay * 2) * C[3] + p.age * p.chute;
+        var x = C[0] + p.ox * C[2] + bruit(p, t) * p.sway;
+        var y = C[1] + p.oy * C[3] + p.age * p.chute;
         var cycle = Math.sin(Math.PI * Math.min(1, p.age / p.vie));
         var souffle = 0.7 + 0.3 * Math.sin(t * p.pul + p.pp);
         var chez = 1, dx0 = (x - C[0]) / C[2], dy0 = (y - C[1]) / C[3], d0 = dx0 * dx0 + dy0 * dy0;
