@@ -80,18 +80,27 @@
 
 /* Halos vivants : toujours trois taches de couleur en haut de page, même taille partout
    (celle du blog), qui naissent l'une après l'autre puis dérivent chacune à leur rythme
-   et suivent un peu la souris. */
+   et suivent un peu la souris. Chaque tache porte ses lucioles, de sa couleur, qui la
+   suivent quand elle bouge et s'effacent avant de toucher le texte.
+   window.mlHaloTeinte(['r,g,b','r,g,b','r,g,b']) change les couleurs en fondu (blog). */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var css = document.createElement('style');
   css.textContent = [
+    '@property --hc{syntax:"<color>";inherits:false;initial-value:transparent}',
+    '@property --v1{syntax:"<color>";inherits:false;initial-value:transparent}',
+    '@property --v2{syntax:"<color>";inherits:false;initial-value:transparent}',
+    '@property --v3{syntax:"<color>";inherits:false;initial-value:transparent}',
     '.ml-halo-on{position:relative;isolation:isolate}',
     '.ml-halo-on::before{background:none !important;animation:none !important}',
-    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 52%,rgba(0,0,0,.65) 74%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 52%,rgba(0,0,0,.65) 74%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}',
+    '.ml-halo{position:absolute;left:-10%;right:-10%;top:-130px;height:480px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 45%,rgba(0,0,0,.6) 70%,transparent 100%);transition:transform 1.4s cubic-bezier(.2,.7,.2,1),--v1 1.4s ease,--v2 1.4s ease,--v3 1.4s ease;background:linear-gradient(90deg,var(--v1),var(--v2) 50%,var(--v3))}',
     '@media (max-width:760px){.ml-halo{top:-70px;height:400px}}',
-    '.ml-blob{position:absolute;width:62%;height:92%;margin-left:-31%;translate:var(--mx,0px) var(--my,0px);transition:translate 1.1s cubic-bezier(.2,.7,.2,1);border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
+    '.ml-blob{position:absolute;width:62%;height:92%;margin-left:-31%;translate:var(--mx,0px) var(--my,0px);transition:translate 1.1s cubic-bezier(.2,.7,.2,1),--hc 1.4s ease;border-radius:50%;opacity:0;scale:.35;filter:blur(30px);',
+    'background:radial-gradient(closest-side,var(--hc),transparent);',
     'animation:ml-nait 2.4s cubic-bezier(.16,1,.3,1) var(--in) forwards,var(--k) var(--t) ease-in-out var(--dl) infinite alternate}',
+    '@supports (background:color-mix(in srgb,red 50%,transparent)){.ml-blob{background:radial-gradient(closest-side,var(--hc),color-mix(in srgb,var(--hc) 45%,transparent) 55%,transparent)}}',
     '@media (max-width:760px){.ml-blob{width:90%;margin-left:-45%}}',
+    '.ml-lucioles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
     '@keyframes ml-nait{0%{opacity:0;scale:.35;filter:blur(30px)}60%{opacity:1}100%{opacity:1;scale:1;filter:blur(0)}}',
     '@keyframes ml-b1{0%{transform:translate3d(-14%,-6%,0) scale(.9)}25%{transform:translate3d(16%,10%,0) scale(1.22)}50%{transform:translate3d(4%,22%,0) scale(.95)}75%{transform:translate3d(-18%,8%,0) scale(1.15)}100%{transform:translate3d(10%,-10%,0) scale(1.05)}}',
     '@keyframes ml-b2{0%{transform:translate3d(12%,4%,0) scale(1.1)}30%{transform:translate3d(-20%,16%,0) scale(.88)}60%{transform:translate3d(14%,20%,0) scale(1.25)}100%{transform:translate3d(-10%,-8%,0) scale(1)}}',
@@ -99,102 +108,39 @@
   ].join('\n');
   document.head.appendChild(css);
 
+  function rgba(c, a) { return 'rgba(' + c + ',' + a.toFixed(3) + ')'; }
+  function aBlob(a) { return Math.min(a * 1.9, 0.62); }
+  function aVoile(a) { return Math.min(a * 0.7, 0.24); }
 
-  /* Particules : fines poussières lumineuses aux trois couleurs du halo, qui montent
-     doucement en ondulant et scintillent. Une seule boucle pour tous les halos,
-     arrêtée quand le halo sort de l'écran ou que l'onglet est caché. */
-  var champs = [];
-  function sprite(rgb) {
-    var c = document.createElement('canvas'); c.width = c.height = 32;
-    var g = c.getContext('2d'), d = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    d.addColorStop(0, 'rgba(' + rgb + ',1)');
-    d.addColorStop(0.28, 'rgba(' + rgb + ',.85)');
-    d.addColorStop(1, 'rgba(' + rgb + ',0)');
-    g.fillStyle = d; g.fillRect(0, 0, 32, 32);
-    return c;
-  }
+  /* teinte d'une luciole : la couleur de sa tache, rendue franche pour briller sur le blanc */
   function vive(c) {
-    /* teinte du halo, rendue plus franche pour rester lisible sur le blanc */
     var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     var h = 0, l = (mx + mn) / 2, d = mx - mn, sa = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
     if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
     h *= 60; if (h < 0) h += 360;
-    if (sa > 0.08) sa = Math.max(sa, 0.62);
-    l = Math.min(0.6, Math.max(0.42, l));
+    if (sa > 0.08) sa = Math.max(sa, 0.7);
+    l = Math.min(0.56, Math.max(0.44, l));
     var C = (1 - Math.abs(2 * l - 1)) * sa, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = l - C / 2;
     var t = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
-    return t.map(function (v) { return Math.round((v + m) * 255); }).join(',');
+    return t.map(function (v) { return Math.round((v + m) * 255); });
   }
-  function particules(cadre, couleurs) {
-    var cv = document.createElement('canvas');
-    cv.className = 'ml-poussiere';
-    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    cadre.appendChild(cv);
-    var sprites = couleurs.map(function (c) {
-      return sprite(vive(c[0].split(',').map(Number)));
-    });
-    champs.push({ cv: cv, ctx: cv.getContext('2d'), sprites: sprites, pts: [], w: 0, h: 0, vu: true });
-  }
-  function mesure(f) {
-    var r = f.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (!r.width) return;
-    f.w = r.width; f.h = r.height;
-    f.cv.width = Math.round(r.width * dpr); f.cv.height = Math.round(r.height * dpr);
-    f.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(Math.min(70, Math.max(26, r.width / 22)));
-    while (f.pts.length < n) f.pts.push(nouveau(f, true));
-    f.pts.length = n;
-  }
-  function nouveau(f, partout) {
-    return {
-      x: Math.random() * f.w,
-      y: partout ? Math.random() * f.h * 0.85 : f.h * (0.55 + Math.random() * 0.3),
-      r: 1.8 + Math.random() * Math.random() * 5,
-      v: 6 + Math.random() * 14,
-      o: Math.random() * 6.28, os: 0.4 + Math.random() * 0.8, oa: 6 + Math.random() * 16,
-      s: Math.random() * 6.28, ss: 0.8 + Math.random() * 1.8,
-      c: (Math.random() * f.sprites.length) | 0,
-      a: 0.35 + Math.random() * 0.5
-    };
-  }
-  function lance() {
-    if (!champs.length) return;
-    champs.forEach(mesure);
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { champs.forEach(mesure); }, 200); });
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { champs.forEach(function (f) { if (f.cv === e.target) f.vu = e.isIntersecting; }); });
-      });
-      champs.forEach(function (f) { io.observe(f.cv); });
-    }
-    var avant = 0, debut = performance.now();
-    function tour(t) {
-      requestAnimationFrame(tour);
-      if (document.hidden) { avant = t; return; }
-      var dt = Math.min(0.05, avant ? (t - avant) / 1000 : 0.016); avant = t;
-      var entree = Math.min(1, Math.max(0, (t - debut - 600) / 1800));
-      champs.forEach(function (f) {
-        if (!f.vu || !f.w) return;
-        var g = f.ctx; g.clearRect(0, 0, f.w, f.h);
-        f.pts.forEach(function (p, i) {
-          p.y -= p.v * dt; p.o += p.os * dt; p.s += p.ss * dt;
-          if (p.y < -10) f.pts[i] = p = nouveau(f, false);
-          var x = p.x + Math.sin(p.o) * p.oa;
-          var bas = Math.min(1, (f.h * 0.92 - p.y) / (f.h * 0.25));
-          var sc = 0.55 + 0.45 * Math.sin(p.s);
-          var al = p.a * sc * Math.max(0, bas) * entree;
-          if (al <= 0.01) return;
-          var d = p.r * 2.4;
-          g.globalAlpha = al;
-          g.drawImage(f.sprites[p.c], x - d / 2, p.y - d / 2, d, d);
-        });
-      });
-    }
-    requestAnimationFrame(tour);
+  /* image d'une luciole : coeur clair, anneau de sa couleur, grande lueur douce */
+  function sprite(c) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    var g = cv.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    var clair = c.map(function (v) { return Math.round(v + (255 - v) * 0.7); }).join(','), s = c.join(',');
+    d.addColorStop(0, 'rgba(' + clair + ',1)');
+    d.addColorStop(0.09, 'rgba(' + clair + ',1)');
+    d.addColorStop(0.17, 'rgba(' + s + ',.9)');
+    d.addColorStop(0.34, 'rgba(' + s + ',.38)');
+    d.addColorStop(0.62, 'rgba(' + s + ',.12)');
+    d.addColorStop(1, 'rgba(' + s + ',0)');
+    g.fillStyle = d; g.fillRect(0, 0, 64, 64);
+    return cv;
   }
 
   var places = [[16, 2], [50, -8], [84, 2]];
-  var cadres = [];
+  var halos = [];
   document.querySelectorAll('.halo, .halo-violet, .halo-ouss').forEach(function (sec) {
     var fond = getComputedStyle(sec, '::before').backgroundImage || '';
     if (fond.indexOf('gradient') < 0) return;
@@ -208,42 +154,165 @@
 
     var cadre = document.createElement('div');
     cadre.className = 'ml-halo';
-    var lav = couleurs.map(function (c) { return 'rgba(' + c[0] + ',' + Math.min(c[1] * 0.7, 0.24).toFixed(3) + ')'; });
-    cadre.style.background = 'linear-gradient(90deg,' + lav[0] + ',' + lav[1] + ' 50%,' + lav[2] + ')';
+    var H = { sec: sec, cadre: cadre, blobs: [], alphas: couleurs.map(function (c) { return c[1]; }) };
     couleurs.forEach(function (c, i) {
+      cadre.style.setProperty('--v' + (i + 1), rgba(c[0], aVoile(c[1])));
       var b = document.createElement('div');
-      var a = Math.min(c[1] * 1.9, 0.62);
       b.className = 'ml-blob';
       b.style.left = places[i][0] + '%';
       b.style.top = places[i][1] + '%';
-      b.style.background = 'radial-gradient(closest-side,rgba(' + c[0] + ',' + a.toFixed(3) + '),rgba(' + c[0] + ',' + (a * 0.45).toFixed(3) + ') 55%,rgba(' + c[0] + ',0))';
+      b.style.setProperty('--hc', rgba(c[0], aBlob(c[1])));
       b.style.setProperty('--k', 'ml-b' + (i + 1));
       b.style.setProperty('--t', [11, 13, 15][i] + 's');
       b.style.setProperty('--dl', (-i * 3) + 's');
       b.style.setProperty('--in', (0.1 + i * 0.28) + 's');
       cadre.appendChild(b);
+      var v = vive(c[0].split(',').map(Number));
+      H.blobs.push({ el: b, de: v, vers: v, t0: 0, coul: v, img: sprite(v) });
     });
-    particules(cadre, couleurs);
+    var cv = document.createElement('canvas');
+    cv.className = 'ml-lucioles';
+    cadre.appendChild(cv);
+    H.cv = cv; H.ctx = cv.getContext('2d'); H.pts = []; H.vu = true; H.texte = [];
     sec.classList.add('ml-halo-on');
     sec.insertBefore(cadre, sec.firstChild);
-    cadres.push(cadre);
+    halos.push(H);
   });
 
-  lance();
+  /* Changement de couleurs en fondu (filtres du blog) : taches, voile et lucioles ensemble */
+  window.mlHaloTeinte = function (cs) {
+    var H = halos[0]; if (!H) return;
+    var t = performance.now();
+    cs.forEach(function (c, i) {
+      if (!H.blobs[i]) return;
+      var a = H.alphas[i] || 0.2;
+      H.cadre.style.setProperty('--v' + (i + 1), rgba(c, aVoile(a)));
+      H.blobs[i].el.style.setProperty('--hc', rgba(c, aBlob(a)));
+      var B = H.blobs[i];
+      B.de = B.coul; B.vers = vive(c.split(',').map(Number)); B.t0 = t;
+    });
+  };
 
-  if (cadres.length && window.matchMedia && matchMedia('(pointer:fine)').matches) {
+  if (!halos.length) return;
+
+  /* Lucioles */
+  function bruit(p, t) {
+    return Math.sin(t * p.f1 + p.p1) * 0.6 + Math.sin(t * p.f2 + p.p2) * 0.4;
+  }
+  function luciole(i) {
+    var R = Math.random;
+    return {
+      b: i,
+      ox: (R() - 0.5) * 1.1, oy: (R() - 0.5) * 0.9,
+      ax: 0.10 + R() * 0.14, ay: 0.08 + R() * 0.12,
+      f1: 0.08 + R() * 0.12, f2: 0.13 + R() * 0.17, p1: R() * 7, p2: R() * 7,
+      g1: 0.07 + R() * 0.11, g2: 0.12 + R() * 0.15, q1: R() * 7, q2: R() * 7,
+      taille: 16 + R() * R() * 22,
+      vie: 6 + R() * 6, age: -R() * 8,
+      pul: 0.6 + R() * 0.9, pp: R() * 7,
+      eclat: 0.55 + R() * 0.45
+    };
+  }
+  function mesure(H) {
+    var r = H.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width) return;
+    H.w = r.width; H.h = r.height;
+    H.cv.width = Math.round(r.width * dpr); H.cv.height = Math.round(r.height * dpr);
+    H.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var parTache = r.width < 700 ? 5 : r.width < 1200 ? 7 : 9;
+    H.pts = [];
+    for (var i = 0; i < 3; i++) for (var k = 0; k < parTache; k++) H.pts.push(luciole(i));
+    zones(H);
+  }
+  /* zones du texte du haut, que les lucioles évitent */
+  function zones(H) {
+    var c = H.cv.getBoundingClientRect(), z = [];
+    H.sec.querySelectorAll('h1,h2,h3,p,img,button,a,li,svg,label,input,.btn-produit').forEach(function (el) {
+      if (H.cadre.contains(el)) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.top > c.bottom || r.bottom < c.top) return;
+      z.push([r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top]);
+    });
+    H.texte = z;
+  }
+  function loinDuTexte(H, x, y) {
+    var m = 1, marge = 28, fondu = 46;
+    for (var i = 0; i < H.texte.length; i++) {
+      var r = H.texte[i];
+      var dx = Math.max(r[0] - x, 0, x - r[2]), dy = Math.max(r[1] - y, 0, y - r[3]);
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < marge) return 0;
+      if (d < marge + fondu) m = Math.min(m, (d - marge) / fondu);
+    }
+    return m;
+  }
+
+  halos.forEach(mesure);
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { halos.forEach(mesure); }, 200); });
+  setInterval(function () { halos.forEach(function (H) { if (H.vu) zones(H); }); }, 700);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { halos.forEach(zones); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { halos.forEach(function (H) { if (H.cv === e.target) H.vu = e.isIntersecting; }); });
+    });
+    halos.forEach(function (H) { io.observe(H.cv); });
+  }
+
+  var avant = 0, debut = performance.now();
+  function tour(now) {
+    requestAnimationFrame(tour);
+    if (document.hidden) { avant = now; return; }
+    var dt = Math.min(0.05, avant ? (now - avant) / 1000 : 0.016); avant = now;
+    var t = (now - debut) / 1000;
+    var entree = Math.min(1, Math.max(0, (t - 1.2) / 2.5));
+    halos.forEach(function (H) {
+      if (!H.vu || !H.w) return;
+      var g = H.ctx, c = H.cv.getBoundingClientRect();
+      g.clearRect(0, 0, H.w, H.h);
+      var centres = H.blobs.map(function (B) {
+        if (B.t0) {
+          var k = Math.min(1, (now - B.t0) / 1400), e = k * k * (3 - 2 * k);
+          B.coul = B.de.map(function (v, j) { return Math.round(v + (B.vers[j] - v) * e); });
+          B.img = sprite(B.coul);
+          if (k >= 1) B.t0 = 0;
+        }
+        var r = B.el.getBoundingClientRect();
+        return [r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, r.width / 2, r.height / 2];
+      });
+      H.pts.forEach(function (p, i) {
+        p.age += dt;
+        if (p.age > p.vie) { H.pts[i] = p = luciole(p.b); p.age = 0; }
+        if (p.age < 0) return;
+        var C = centres[p.b];
+        var x = C[0] + (p.ox + bruit(p, t) * p.ax * 2) * C[2];
+        var y = C[1] + (p.oy + (Math.sin(t * p.g1 + p.q1) * 0.6 + Math.sin(t * p.g2 + p.q2) * 0.4) * p.ay * 2) * C[3] - p.age * 3;
+        var cycle = Math.sin(Math.PI * Math.min(1, p.age / p.vie));
+        var souffle = 0.7 + 0.3 * Math.sin(t * p.pul + p.pp);
+        var al = p.eclat * cycle * cycle * souffle * entree * loinDuTexte(H, x, y);
+        if (al < 0.02) return;
+        var d = p.taille * (0.85 + 0.15 * souffle);
+        g.globalAlpha = al;
+        g.drawImage(H.blobs[p.b].img, x - d, y - d, d * 2, d * 2);
+      });
+    });
+  }
+  requestAnimationFrame(tour);
+
+  if (window.matchMedia && matchMedia('(pointer:fine)').matches) {
     var att = false;
     window.addEventListener('pointermove', function (e) {
       if (att) return; att = true;
       requestAnimationFrame(function () {
-        var nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-        cadres.forEach(function (c) {
-          c.style.transform = 'translate3d(' + (nx * 30).toFixed(1) + 'px,' + (ny * 16).toFixed(1) + 'px,0)';
+        var nx = e.clientX / innerWidth - 0.5;
+        halos.forEach(function (H) {
+          var c = H.cadre;
+          c.style.transform = 'translate3d(' + (nx * 30).toFixed(1) + 'px,' + ((e.clientY / innerHeight - 0.5) * 16).toFixed(1) + 'px,0)';
           var r = c.getBoundingClientRect();
-          [].forEach.call(c.querySelectorAll('.ml-blob'), function (b, i) {
+          H.blobs.forEach(function (B, i) {
             var k = [90, 140, 110][i] || 100;
-            b.style.setProperty('--mx', (nx * k * 2).toFixed(1) + 'px');
-            b.style.setProperty('--my', (Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.35)) * k).toFixed(1) + 'px');
+            B.el.style.setProperty('--mx', (nx * k * 2).toFixed(1) + 'px');
+            B.el.style.setProperty('--my', (Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.35)) * k).toFixed(1) + 'px');
           });
         });
         att = false;

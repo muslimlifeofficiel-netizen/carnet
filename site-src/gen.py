@@ -55,9 +55,9 @@ def halo_blog(rgbs):
 
 
 CAT_VARIANTES = {
-    '16,140,90': ['16,140,90', '10,92,62', '96,190,140'],     # Santé : vert, vert foncé, vert clair
-    '22,109,215': ['22,109,215', '14,62,150', '110,170,240'],  # Sport : bleu, bleu nuit, bleu ciel
-    '217,34,38': ['217,34,38', '150,20,30', '240,110,100'],    # Nutrition : rouge, bordeaux, rouge corail
+    '16,140,90': ['16,140,90', '40,165,110', '96,190,140'],     # Santé : vert, vert foncé, vert clair
+    '22,109,215': ['22,109,215', '55,135,230', '110,170,240'],  # Sport : bleu, bleu nuit, bleu ciel
+    '217,34,38': ['217,34,38', '232,70,66', '240,110,100'],    # Nutrition : rouge, bordeaux, rouge corail
 }
 
 
@@ -270,7 +270,7 @@ BLOG_META = {'couleur': '#111111', 'fonce': '#000000', 'texte': '#111111', 'halo
 CATS_BLOG = {'Santé': '16,140,90', 'Sport': '22,109,215', 'Nutrition': '217,34,38'}
 
 
-V_JS = "{'Santé':['16,140,90','10,92,62','96,190,140'],'Sport':['22,109,215','14,62,150','110,170,240'],'Nutrition':['217,34,38','150,20,30','240,110,100']}"
+V_JS = "{'Santé':['16,140,90','40,165,110','96,190,140'],'Sport':['22,109,215','55,135,230','110,170,240'],'Nutrition':['217,34,38','232,70,66','240,110,100']}"
 ORDRE_BLOG = ['citron-eau-chaude', 'le-regard-des-autres', 'perdre-du-gras', 'le-muscle-n-est-pas-une-parure',
               'pourquoi-les-gens-abandonnent', 'bienfaits-du-sport', 'manger-bio', 'importance-de-la-sante-en-islam',
               'le-meilleur-exercice-en-musculation', 'le-cafe']
@@ -387,7 +387,7 @@ def blog():
     script = """<script>(function(){
 var V=%s,T=['16,140,90','22,109,215','217,34,38'];
 function grad(c,a){return 'radial-gradient(closest-side,rgba('+c+','+a+'),rgba('+c+','+(a*.45).toFixed(3)+') 55%%,rgba('+c+',0))'}
-function teinte(cs){var h=document.querySelector('.ml-halo');if(!h)return;
+function teinte(cs){if(window.mlHaloTeinte)return window.mlHaloTeinte(cs);var h=document.querySelector('.ml-halo');if(!h)return;
 h.style.background='linear-gradient(90deg,rgba('+cs[0]+',.11),rgba('+cs[1]+',.11) 50%%,rgba('+cs[2]+',.11))';
 [].slice.call(h.querySelectorAll('.ml-blob:not(.part)')).forEach(function(b,i){var n=b.cloneNode(false);n.style.background=grad(cs[i%%3],.31);
 h.appendChild(n);b.classList.add('part');var a=b.animate([{opacity:getComputedStyle(b).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});a.onfinish=function(){b.remove()}})}
