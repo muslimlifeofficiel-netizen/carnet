@@ -151,7 +151,7 @@ routerAdd("GET", "/api/ml/admin/eleve/{id}", (e) => {
     let total = 0, faites = 0;
     if (p) {
       total = $app.findRecordsByFilter("lecons", "produit = {:p}", "", 2000, 0, { p: p.id }).length;
-      faites = $app.findRecordsByFilter("progression", "membre = {:m} && lecon.produit = {:p}", "", 2000, 0, { m: m.id, p: p.id }).length;
+      faites = $app.findRecordsByFilter("progression", "membre = {:m} && lecon.produit = {:p} && faite = true", "", 2000, 0, { m: m.id, p: p.id }).length;
     }
     return { id: a.id, produit: p ? p.getString("nom") : "?", produit_id: a.getString("produit"), source: a.getString("source"),
       fin: a.getString("fin") || null, actif: a.getBool("actif"), debut: a.getString("created"), lecons: total, faites };

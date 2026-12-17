@@ -1,0 +1,17 @@
+fichier: retractation.html
+titre: Se rétracter du contrat : Muslim Life
+couleur: #111111
+halos: 160,160,160,.20|110,110,110,.12|200,200,200,.30
+fonce: #000000
+texte: #111111
+halo2: #CFCFCF
+sur_titre: Rétractation en ligne
+titre_1: SE RÉTRACTER&nbsp;
+titre_2: DU CONTRAT
+promesse: Rétractation, garantie ou arrêt d'un coaching : ta demande en deux étapes, avec un accusé de réception par mail.
+---
+== DEMANDE | TA DEMANDE
+@html
+<div id="ml-app" data-page="retractation"><p>Chargement…</p></div>
+<noscript><p>Active JavaScript, ou écris à contact@muslimlifefitness.com avec ton nom, ton adresse de commande et le produit concerné.</p></noscript>
+@fin

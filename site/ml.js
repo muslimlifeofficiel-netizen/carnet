@@ -1,4 +1,4 @@
-/* Muslim Life : achat, newsletter et espace membre (14/12/2026).
+/* Muslim Life : achat, panier, newsletter, espace membre et rétractation en ligne (14/12/2026, v2 le 17/12/2026).
    Parle seulement à /api/ml/* et à l'authentification de PocketBase, sur le même domaine.
    Aucune donnée venue du serveur n'est insérée comme HTML, sauf le contenu des leçons (écrit par Sami),
    qui passe d'abord par un nettoyage (balises et attributs dangereux retirés). */
@@ -83,11 +83,153 @@
     if (lien && session()) lien.textContent = "Mon espace";
   }
 
+  // ---------- source de la visite (gardée le temps de la session, envoyée avec un paiement) ----------
+  function sourceVisite() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var s = q.get("utm_source") || (q.get("ref") ? "affilie" : "");
+      if (!s && document.referrer) { var h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (h !== location.hostname) s = h; }
+      if (s) sessionStorage.setItem("ml_source", s.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 80));
+      return sessionStorage.getItem("ml_source") || "direct";
+    } catch (_) { return "direct"; }
+  }
+
+  // ---------- styles des éléments ajoutés par ce script ----------
+  function styles() {
+    if (document.getElementById("ml-styles")) return;
+    var css = [
+      ".ml-bandeau{position:relative;z-index:60;background:#111;color:#fff;text-align:center;padding:10px 16px;font:600 14px/1.4 Inter,sans-serif}",
+      ".ml-bandeau b{color:#EBD49A;font-weight:800;letter-spacing:.04em;margin-right:8px}",
+      ".ml-prix-barre{text-decoration:line-through;color:#8A8A8A;font-weight:500;margin-right:6px}",
+      ".ml-ref{display:block;font-size:12px;color:#777;margin-top:6px}",
+      ".ml-onglets{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 22px}",
+      ".ml-onglets button{padding:10px 18px;border-radius:999px;border:1px solid #E2E2E2;background:#fff;font:600 14px Inter,sans-serif;color:#111;cursor:pointer}",
+      ".ml-onglets button[aria-selected=true]{background:#111;color:#fff;border-color:#111}",
+      ".ml-carte{padding:22px;border:1px solid #E6E6E6;border-radius:16px;background:#fff}",
+      ".ml-barre{height:6px;border-radius:99px;background:#EFEFEF;overflow:hidden}",
+      ".ml-barre>i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#EBD49A);border-radius:99px;transition:width .6s ease}",
+      ".ml-form{width:100%;max-width:620px;margin:28px auto 0;display:grid;gap:16px;text-align:left}",
+      ".ml-form label{display:grid;gap:8px;font:600 14px Inter,sans-serif;color:#111}",
+      ".ml-form input,.ml-form select,.ml-form textarea{width:100%;box-sizing:border-box;padding:14px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif;background:#fff;color:#111}",
+      ".ml-form textarea{min-height:120px;resize:vertical}",
+      ".ml-recap{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;padding:20px;border:1px solid #E6E6E6;border-radius:14px;background:#FAFAFA;font:15px/1.5 Inter,sans-serif;text-align:left}",
+      ".ml-recap dt{color:#777}.ml-recap dd{margin:0;color:#111;font-weight:600;word-break:break-word}",
+      ".ml-cours{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start;text-align:left;margin-top:8px}",
+      "@media (max-width:900px){.ml-cours{grid-template-columns:minmax(0,1fr)}.ml-cours .ml-plan{order:2}}",
+      ".ml-plan{border:1px solid #E6E6E6;border-radius:16px;padding:12px;background:#fff;max-height:none}",
+      "@media (min-width:901px){.ml-plan{position:sticky;top:90px;max-height:calc(100vh - 120px);overflow:auto}}",
+      ".ml-module{font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8A8A;padding:14px 10px 8px}",
+      ".ml-lecon{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer;font:15px/1.35 Inter,sans-serif;color:#111}",
+      ".ml-lecon:hover{background:#F6F4EE}.ml-lecon[aria-current=true]{background:#111;color:#fff}",
+      ".ml-lecon[aria-current=true] .ml-duree{color:#CFCFCF}",
+      ".ml-lecon .ml-rond{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #CFCFCF;display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;color:#8A8A8A}",
+      ".ml-lecon.faite .ml-rond{background:#C9A24A;border-color:#C9A24A;color:#fff}",
+      ".ml-lecon[aria-current=true] .ml-rond{border-color:#fff;color:#fff}",
+      ".ml-lecon .ml-t{flex:1;min-width:0}.ml-duree{display:block;font-size:12px;color:#8A8A8A;margin-top:2px}",
+      ".ml-lecon.fermee{cursor:default;color:#AAA}",
+      ".ml-lecteur{border:1px solid #E6E6E6;border-radius:16px;padding:18px;background:#fff}",
+      ".ml-video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}",
+      ".ml-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
+      ".ml-ressources{display:grid;gap:8px;margin-top:10px}",
+      ".ml-ressources a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E6E6E6;border-radius:12px;color:#111;text-decoration:none;font:600 14px Inter,sans-serif;background:#fff}",
+      ".ml-ressources a:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.18)}",
+      ".ml-ressources small{margin-left:auto;color:#8A8A8A;font-weight:500;text-transform:uppercase;font-size:11px;letter-spacing:.08em}",
+      ".ml-etoiles{display:flex;gap:6px}.ml-etoiles button{font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:#DDD;padding:0}",
+      ".ml-etoiles button.on{color:#C9A24A}",
+      ".ml-avis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));text-align:left}",
+      ".ml-panier-n{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#EBD49A;color:#111;font:800 11px/18px Inter,sans-serif;text-align:center;padding:0 4px}",
+      ".ml-case{display:flex;gap:10px;align-items:flex-start;text-align:left;font:13px/1.5 Inter,sans-serif;color:#444;margin:0 0 16px}",
+      ".ml-case input{margin-top:3px;flex:0 0 auto;width:18px;height:18px;accent-color:#111}",
+    ].join("\n");
+    document.head.appendChild(el("style", { id: "ml-styles" }, [css]));
+  }
+
+  // ---------- catalogue en cours (campagne, prix) ----------
+  var catalogue = null;
+  function lireCatalogue() {
+    if (!catalogue) catalogue = api("GET", "/api/ml/catalogue").catch(function () { return { campagne: null, produits: [] }; });
+    return catalogue;
+  }
+  function produitDuCatalogue(slug) {
+    return lireCatalogue().then(function (c) { return (c.produits || []).filter(function (p) { return p.slug === slug; })[0] || null; });
+  }
+  function bandeauCampagne() {
+    var z = document.getElementById("ml-app");
+    if (z && /^(espace|formation|connexion|merci|retractation)$/.test(z.getAttribute("data-page"))) return;
+    lireCatalogue().then(function (c) {
+      var k = c.campagne; if (!k) return;
+      var fin = new Date(String(k.fin).replace(" ", "T"));
+      var txt = (k.message || k.titre) + " · jusqu'au " + fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+      var b = el("a", { "class": "ml-bandeau", href: "catalogue.html", style: "display:block;text-decoration:none" }, [el("b", { texte: k.badge || ("-" + k.pourcentage + " %") }), txt]);
+      document.body.insertBefore(b, document.body.firstChild);
+    });
+  }
+
+  // ---------- panier (formations et guides, payés ensemble en une fois) ----------
+  var PANIER = "ml_panier";
+  function panier() { try { var p = JSON.parse(localStorage.getItem(PANIER) || "[]"); return Array.isArray(p) ? p.filter(function (x) { return /^[a-z0-9-]{1,60}$/.test(x); }).slice(0, 10) : []; } catch (_) { return []; } }
+  function poserPanier(p) { try { localStorage.setItem(PANIER, JSON.stringify(p)); } catch (_) {} compteurPanier(); }
+  function compteurPanier() {
+    var lien = document.querySelector('a[aria-label="Panier"]'); if (!lien) return;
+    var n = panier().length;
+    lien.style.position = "relative";
+    var b = lien.querySelector(".ml-panier-n");
+    if (!n) { if (b) b.remove(); lien.setAttribute("href", "catalogue.html"); return; }
+    if (!b) { b = el("span", { "class": "ml-panier-n", "aria-hidden": "true" }); lien.appendChild(b); }
+    b.textContent = String(n);
+    lien.setAttribute("href", "#panier");
+  }
+  function ouvrirPanier() {
+    var slugs = panier();
+    lireCatalogue().then(function (c) {
+      var items = slugs.map(function (s) { return (c.produits || []).filter(function (p) { return p.slug === s && p.panier; })[0]; }).filter(Boolean);
+      if (items.length !== slugs.length) poserPanier(items.map(function (p) { return p.slug; }));
+      var f = fond(), fermer = function () { f.remove(); };
+      var liste = el("div", { style: "display:grid;gap:10px;margin:0 0 18px;text-align:left" });
+      var total = 0;
+      items.forEach(function (p) {
+        total += p.prix;
+        liste.appendChild(el("div", { style: "display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E6E6E6;border-radius:12px" }, [
+          el("strong", { texte: p.nom, style: "flex:1" }),
+          p.prix < p.catalogue ? el("span", { "class": "ml-prix-barre", texte: euros(p.catalogue) }) : null,
+          el("span", { texte: euros(p.prix), style: "font-weight:700" }),
+          el("button", { type: "button", texte: "×", "aria-label": "Retirer " + p.nom, style: "border:0;background:none;font-size:22px;cursor:pointer;color:#777", onclick: function () { poserPanier(panier().filter(function (x) { return x !== p.slug; })); fermer(); if (panier().length) ouvrirPanier(); } }),
+        ]));
+      });
+      var renon = caseRenonciation();
+      var payerBtn = el("button", { type: "button", style: NOIR + "width:100%", texte: "Payer " + euros(total), onclick: function () {
+        if (!renon.input.checked) { renon.zone.style.color = "#B3261E"; renon.input.focus(); return; }
+        payerBtn.disabled = true; payerBtn.textContent = "Un instant…";
+        api("POST", "/api/ml/paiement", { produits: items.map(function (p) { return p.slug; }), ref: refAffilie() || undefined, source: sourceVisite(), renonciation: true })
+          .then(function (r) { if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("Lien de paiement inattendu."); })
+          .catch(function (e) { payerBtn.disabled = false; payerBtn.textContent = "Payer " + euros(total); fermer(); alerte(e.message); });
+      } });
+      var boite = el("div", { style: BOITE }, items.length ? [
+        el("p", { texte: "Ton panier", style: "margin:0 0 18px;font-weight:800;letter-spacing:.04em" }), liste, renon.zone, payerBtn,
+        el("button", { type: "button", texte: "Continuer mes achats", style: "margin-top:14px;background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
+      ] : [el("p", { texte: "Ton panier est vide.", style: "margin:0 0 18px" }), el("a", { href: "catalogue.html", texte: "Voir le catalogue", style: NOIR })]);
+      f.appendChild(boite); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
+      document.body.appendChild(f); (boite.querySelector("button,a") || boite).focus();
+    });
+  }
+  function ajouterAuPanier(slug) {
+    var p = panier(); if (p.indexOf(slug) < 0) p.push(slug); poserPanier(p); ouvrirPanier();
+  }
+
   // ---------- achat ----------
+  var BOITE = "background:#fff;border-radius:16px;max-width:460px;width:100%;padding:30px;font:16px/1.6 Inter,sans-serif;color:#111;text-align:center;max-height:90vh;overflow:auto";
+  function fond() { return el("div", { role: "dialog", "aria-modal": "true", style: "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px" }); }
+  // Contenu numérique : le client demande l'accès immédiat et renonce à son droit de rétractation (CGV, article 7).
+  function caseRenonciation() {
+    var input = el("input", { type: "checkbox", id: "ml-renon" });
+    var zone = el("label", { "class": "ml-case", "for": "ml-renon" }, [input, el("span", { texte: "Je demande l'accès immédiat à la formation et je reconnais perdre mon droit de rétractation dès mon premier accès au contenu (CGV, article 7). La garantie Satisfaction Assurée reste valable." })]);
+    input.addEventListener("change", function () { zone.style.color = ""; });
+    return { input: input, zone: zone };
+  }
   function payer(slug, mode, bouton, code) {
     var texte = bouton ? bouton.textContent : "";
     if (bouton) { bouton.setAttribute("aria-busy", "true"); bouton.textContent = "Un instant…"; }
-    return api("POST", "/api/ml/paiement", { produit: slug, mode: mode, ref: refAffilie() || undefined, code: code || undefined })
+    return api("POST", "/api/ml/paiement", { produit: slug, mode: mode, ref: refAffilie() || undefined, code: code || undefined, source: sourceVisite(), renonciation: true })
       .then(function (r) {
         if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url;
         else throw new Error("Lien de paiement inattendu.");
@@ -98,7 +240,8 @@
       });
   }
   function alerte(t) {
-    var f = el("div", { role: "alertdialog", "aria-modal": "true", style: "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px" });
+    var f = fond();
+    f.setAttribute("role", "alertdialog");
     var b = el("div", { style: "background:#fff;border-radius:16px;max-width:420px;width:100%;padding:28px;font:16px/1.6 Inter,sans-serif;color:#111;text-align:center" }, [
       el("p", { texte: t, style: "margin:0 0 20px" }),
       el("button", { type: "button", texte: "OK", style: NOIR, onclick: function () { f.remove(); } }),
@@ -106,29 +249,42 @@
     f.appendChild(b); f.addEventListener("click", function (e) { if (e.target === f) f.remove(); });
     document.body.appendChild(f); b.querySelector("button").focus();
   }
+  function libellePrix(prix, catalogueCt) {
+    var s = el("span", {});
+    if (catalogueCt && catalogueCt > prix) s.appendChild(el("span", { "class": "ml-prix-barre", texte: euros(catalogueCt) }));
+    s.appendChild(document.createTextNode(euros(prix)));
+    return s;
+  }
   function choixPaiement(slug, bouton) {
     api("GET", "/api/ml/produit/" + encodeURIComponent(slug)).then(function (p) {
-      if (!p.prix_3x && !p.codes) return payer(slug, "une_fois", bouton);
-      var f = el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Choisir le paiement", style: "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px" });
-      var fermer = function () { f.remove(); };
+      var numerique = p.type === "formation" || p.type === "guide";
+      if (!p.prix_3x && !p.codes && !numerique && !p.campagne) return payer(slug, "une_fois", bouton);
+      var f = fond(), fermer = function () { f.remove(); };
       var codeOk = "";
-      var b1 = el("button", { type: "button", style: NOIR + "width:100%;margin-bottom:10px", texte: "En une fois : " + euros(p.prix), onclick: function () { fermer(); payer(slug, "une_fois", bouton, codeOk); } });
-      var b3 = p.prix_3x ? el("button", { type: "button", style: CLAIR + "width:100%", texte: "En 3 fois : 3 × " + euros(p.prix_3x) + ", sans frais", onclick: function () { fermer(); payer(slug, "trois_fois", bouton, codeOk); } }) : null;
+      var renon = numerique ? caseRenonciation() : null;
+      var garde = function (go) { return function () { if (renon && !renon.input.checked) { renon.zone.style.color = "#B3261E"; renon.input.focus(); return; } fermer(); go(); }; };
+      var b1 = el("button", { type: "button", style: NOIR + "width:100%;margin-bottom:10px", onclick: garde(function () { payer(slug, "une_fois", bouton, codeOk); }) }, ["En une fois : ", libellePrix(p.prix, p.catalogue)]);
+      var b3 = p.prix_3x ? el("button", { type: "button", style: CLAIR + "width:100%", texte: "En 3 fois : 3 × " + euros(p.prix_3x) + ", sans frais", onclick: garde(function () { payer(slug, "trois_fois", bouton, codeOk); }) }) : null;
+      var bp = p.panier ? el("button", { type: "button", style: CLAIR + "width:100%;margin-top:10px", texte: "Ajouter au panier", onclick: function () { fermer(); ajouterAuPanier(slug); } }) : null;
       var zoneCode = null;
       if (p.codes) {
         var champ = el("input", { placeholder: "Code promo", autocomplete: "off", style: CHAMP + "padding:12px;text-transform:uppercase", "aria-label": "Code promo" });
         var msg = el("p", { style: "margin:6px 0 0;font-size:13px;color:#777;min-height:18px" });
         var appliquer = el("button", { type: "button", texte: "Appliquer", style: CLAIR + "padding:12px 16px", onclick: function () {
           api("GET", "/api/ml/code?produit=" + encodeURIComponent(slug) + "&code=" + encodeURIComponent(champ.value.trim()))
-            .then(function (r) { codeOk = r.code; b1.textContent = "En une fois : " + euros(r.une_fois); if (b3 && r.trois_fois) b3.textContent = "En 3 fois : 3 × " + euros(r.trois_fois) + ", sans frais"; msg.style.color = "#2E6B3F"; msg.textContent = "Code " + r.code + " appliqué."; })
+            .then(function (r) { codeOk = r.code; vider(b1).appendChild(document.createTextNode("En une fois : " + euros(r.une_fois))); if (b3 && r.trois_fois) b3.textContent = "En 3 fois : 3 × " + euros(r.trois_fois) + ", sans frais"; msg.style.color = "#2E6B3F"; msg.textContent = "Code " + r.code + " appliqué."; })
             .catch(function (e) { codeOk = ""; msg.style.color = "#B3261E"; msg.textContent = e.message; });
         } });
         zoneCode = el("div", { style: "margin:0 0 18px;text-align:left" }, [el("div", { style: "display:flex;gap:8px" }, [champ, appliquer]), msg]);
       }
-      var b = el("div", { style: "background:#fff;border-radius:16px;max-width:440px;width:100%;padding:30px;font:16px/1.6 Inter,sans-serif;color:#111;text-align:center" }, [
+      var offre = p.campagne ? el("p", { style: "margin:-10px 0 20px;font-size:14px;color:#111" }, [
+        el("strong", { texte: (p.campagne.badge || "-" + p.campagne.pourcentage + " %") + " · " + p.campagne.titre }),
+        p.reference ? el("span", { "class": "ml-ref", texte: "Prix le plus bas des 30 jours avant l'offre : " + euros(p.reference) }) : null,
+      ]) : null;
+      var b = el("div", { style: BOITE }, [
         el("p", { texte: p.nom, style: "margin:0 0 4px;font-weight:800;letter-spacing:.04em" }),
         el("p", { texte: p.prix_3x ? "Comment veux-tu payer ?" : "Ton paiement", style: "margin:0 0 22px;color:#555" }),
-        zoneCode, b1, b3,
+        offre, zoneCode, renon ? renon.zone : null, b1, b3, bp,
         el("button", { type: "button", texte: "Annuler", style: "margin-top:14px;background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
       ]);
       f.appendChild(b); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
@@ -139,7 +295,44 @@
   function boutonsAchat() {
     document.querySelectorAll("[data-achat]").forEach(function (a) {
       a.addEventListener("click", function (e) { e.preventDefault(); choixPaiement(a.getAttribute("data-achat"), a); });
+      // prix de campagne sous le bouton d'achat
+      produitDuCatalogue(a.getAttribute("data-achat")).then(function (p) {
+        if (!p || !p.campagne || a.nextElementSibling && a.nextElementSibling.classList.contains("ml-offre")) return;
+        var info = el("p", { "class": "ml-offre", style: "margin:10px 0 0;font:14px/1.5 Inter,sans-serif;color:inherit;text-align:inherit" }, [
+          el("strong", {}, [libellePrix(p.prix, p.catalogue)]), " · " + p.campagne,
+          p.reference ? el("span", { "class": "ml-ref", texte: "Prix le plus bas des 30 jours avant l'offre : " + euros(p.reference) }) : null,
+        ]);
+        a.insertAdjacentElement("afterend", info);
+      });
     });
+    var lien = document.querySelector('a[aria-label="Panier"]');
+    if (lien) lien.addEventListener("click", function (e) { if (panier().length) { e.preventDefault(); ouvrirPanier(); } });
+    if (location.hash === "#panier" && panier().length) ouvrirPanier();
+    compteurPanier();
+  }
+
+  // ---------- avis publiés, sur la page de vente ----------
+  function avisPublics() {
+    var b = document.querySelector("[data-achat]"); if (!b) return;
+    var slug = b.getAttribute("data-achat");
+    api("GET", "/api/ml/avis/" + encodeURIComponent(slug)).then(function (r) {
+      if (!r.nombre) return;
+      var pied = document.querySelector("footer"); if (!pied) return;
+      var grille = el("div", { "class": "ml-avis" });
+      r.avis.slice(0, 12).forEach(function (a) {
+        grille.appendChild(el("div", { "class": "ml-carte" }, [
+          el("div", { texte: "★★★★★".slice(0, a.note) + "☆☆☆☆☆".slice(0, 5 - a.note), style: "color:#C9A24A;font-size:18px;letter-spacing:2px" }),
+          el("p", { texte: a.texte, style: "margin:10px 0 12px;line-height:1.6;color:#222" }),
+          el("p", { texte: a.prenom, style: "margin:0;font-weight:700;font-size:14px" }),
+        ]));
+      });
+      var sec = el("section", { style: "max-width:1100px;margin:0 auto;padding:60px 20px;text-align:center" }, [
+        el("p", { texte: "AVIS DES ÉLÈVES", style: "margin:0 0 6px;font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#BFA35A" }),
+        el("h2", { texte: r.moyenne + " / 5 · " + r.nombre + " avis", style: "margin:0 0 28px;font:400 42px/1 'Bebas Neue',sans-serif;letter-spacing:.02em" }),
+        grille,
+      ]);
+      pied.parentNode.insertBefore(sec, pied);
+    }).catch(function () {});
   }
 
   // ---------- newsletter ----------
@@ -211,41 +404,191 @@
   }
 
   // ---------- espace membre ----------
+  function duree(s) {
+    s = Math.round(s || 0); if (!s) return "";
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x;
+  }
+  function barre(pc) { return el("div", { "class": "ml-barre", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pc)) }, [el("i", { style: "width:" + Math.max(0, Math.min(100, pc)) + "%" })]); }
+  function onglets(zone, liste, actif) {
+    var nav = el("div", { "class": "ml-onglets", role: "tablist" });
+    var corps = el("div", {});
+    function aller(k) {
+      Array.prototype.forEach.call(nav.children, function (b) { b.setAttribute("aria-selected", b.getAttribute("data-k") === k ? "true" : "false"); });
+      vider(corps); liste.filter(function (o) { return o[0] === k; })[0][2](corps);
+      try { history.replaceState(null, "", "#" + k); } catch (_) {}
+    }
+    liste.forEach(function (o) { nav.appendChild(el("button", { type: "button", role: "tab", "data-k": o[0], texte: o[1], onclick: function () { aller(o[0]); } })); });
+    zone.appendChild(nav); zone.appendChild(corps);
+    aller(liste.some(function (o) { return o[0] === actif; }) ? actif : liste[0][0]);
+  }
+  function confirmerAdresse(zone) {
+    var h = location.hash.match(/^#adresse=([A-Za-z0-9]{40})$/);
+    if (!h) return false;
+    history.replaceState(null, "", location.pathname);
+    vider(zone).appendChild(el("p", { texte: "Confirmation de ta nouvelle adresse…" }));
+    api("POST", "/api/ml/adresse/confirmer", { jeton: h[1] }).then(function (r) {
+      try { localStorage.removeItem(CLE); } catch (_) {}
+      vider(zone);
+      zone.appendChild(el("p", { texte: "C'est fait. Ton espace utilise maintenant " + r.email + ". Reconnecte-toi avec cette adresse.", style: "margin:24px 0" }));
+      zone.appendChild(el("a", { href: "connexion.html", texte: "Me connecter", style: NOIR }));
+    }).catch(function (e) { vider(zone); message(zone, e.message, true); });
+    return true;
+  }
   function pageEspace(zone) {
+    if (confirmerAdresse(zone)) return;
     if (!exigerSession()) return;
     api("GET", "/api/ml/moi").then(function (m) {
       vider(zone);
-      zone.appendChild(el("p", { texte: "Connecté avec " + m.email, style: "margin:22px 0 24px;color:#555" }));
-      if (m.admin) zone.appendChild(el("p", { style: "margin:0 0 24px" }, [el("a", { href: "admin.html", texte: "Ouvrir le back-office", style: NOIR })]));
-      if (!m.produits.length) {
-        zone.appendChild(el("p", { texte: "Aucun produit sur ce compte pour le moment. Si tu as acheté avec une autre adresse, déconnecte-toi et entre avec celle-là." }));
-        zone.appendChild(el("a", { href: "catalogue.html", texte: "Voir le catalogue", style: NOIR }));
-      }
-      var grille = el("div", { style: "display:grid;gap:14px" });
-      m.produits.forEach(function (p) {
-        var lien = p.type === "rendez-vous"
-          ? (p.reservation && /^https:\/\//.test(p.reservation) ? el("a", { href: p.reservation, target: "_blank", rel: "noopener noreferrer", texte: "Réserver mon appel", style: NOIR }) : el("span", { texte: "Ibn Jawad te contacte pour fixer l'appel.", style: "color:#555" }))
-          : el("a", { href: "formation.html?p=" + encodeURIComponent(p.slug), texte: "Ouvrir", style: NOIR });
-        grille.appendChild(el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px;border:1px solid #E6E6E6;border-radius:14px;background:#fff" }, [
+      zone.appendChild(el("p", { texte: "Connecté avec " + m.email, style: "margin:22px 0 0;color:#555" }));
+      if (m.admin) zone.appendChild(el("p", { style: "margin:16px 0 0" }, [el("a", { href: "admin.html", texte: "Ouvrir le back-office", style: NOIR })]));
+      onglets(zone, [
+        ["produits", "Mes produits", function (c) { ongletProduits(c, m); }],
+        ["paiements", "Mes paiements", ongletPaiements],
+        ["compte", "Mon compte", function (c) { ongletCompte(c, m); }],
+        ["aide", "Aide", ongletAide],
+      ], location.hash.slice(1));
+      zone.appendChild(el("button", { type: "button", texte: "Me déconnecter", style: "margin-top:34px;background:none;border:0;color:#777;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer", onclick: quitter }));
+    }).catch(function (e) { if (e.statut === 401) quitter(); else message(zone, e.message, true); });
+  }
+  function ongletProduits(c, m) {
+    if (!m.produits.length) {
+      c.appendChild(el("p", { texte: "Aucun produit sur ce compte pour le moment. Si tu as acheté avec une autre adresse, déconnecte-toi et entre avec celle-là." }));
+      c.appendChild(el("a", { href: "catalogue.html", texte: "Voir le catalogue", style: NOIR }));
+      return;
+    }
+    var grille = el("div", { style: "display:grid;gap:14px;text-align:left" });
+    m.produits.forEach(function (p) {
+      var pc = p.lecons ? p.faites / p.lecons * 100 : 0;
+      var action = p.type === "rendez-vous"
+        ? (p.reservation && /^https:\/\//.test(p.reservation) ? el("a", { href: p.reservation, target: "_blank", rel: "noopener noreferrer", texte: "Réserver mon appel", style: NOIR }) : el("span", { texte: "Ibn Jawad te contacte pour fixer l'appel.", style: "color:#555" }))
+        : el("a", { href: "formation.html?p=" + encodeURIComponent(p.slug), texte: p.faites ? "Continuer" : "Commencer", style: NOIR });
+      var avisBtn = p.type !== "rendez-vous" ? el("button", { type: "button", style: "background:none;border:0;color:#111;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;padding:0",
+        texte: p.avis ? "Modifier mon avis (" + p.avis.note + "/5)" : "Donner mon avis", onclick: function () { formulaireAvis(p); } }) : null;
+      grille.appendChild(el("div", { "class": "ml-carte" }, [
+        el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px" }, [
           el("div", {}, [
             el("p", { texte: p.nom, style: "margin:0;font-weight:800;letter-spacing:.04em" }),
             el("p", { texte: p.fin ? "Accès jusqu'au " + new Date(p.fin.replace(" ", "T")).toLocaleDateString("fr-FR") : "Accès à vie", style: "margin:4px 0 0;color:#666;font-size:14px" }),
           ]),
+          action,
+        ]),
+        p.lecons ? el("div", { style: "margin-top:16px;display:grid;gap:6px" }, [barre(pc), el("span", { texte: p.faites + " / " + p.lecons + " leçons", style: "font-size:13px;color:#777" })]) : null,
+        avisBtn ? el("div", { style: "margin-top:12px" }, [avisBtn]) : null,
+      ]));
+    });
+    c.appendChild(grille);
+  }
+  function formulaireAvis(p) {
+    var f = fond(), fermer = function () { f.remove(); };
+    var note = p.avis ? p.avis.note : 0;
+    var etoiles = el("div", { "class": "ml-etoiles", role: "radiogroup", "aria-label": "Note sur 5" });
+    function peindre() { Array.prototype.forEach.call(etoiles.children, function (b, i) { b.classList.toggle("on", i < note); b.setAttribute("aria-checked", i + 1 === note ? "true" : "false"); }); }
+    for (var i = 1; i <= 5; i++) (function (n) { etoiles.appendChild(el("button", { type: "button", role: "radio", "aria-label": n + " sur 5", texte: "★", onclick: function () { note = n; peindre(); } })); })(i);
+    peindre();
+    var texte = el("textarea", { placeholder: "Ce que la formation t'a apporté", maxlength: "2000" });
+    var prenom = el("input", { placeholder: "Ton prénom (affiché avec l'avis)", maxlength: "40" });
+    var form = el("form", { "class": "ml-form", style: "max-width:none" }, [
+      el("p", { texte: "Ton avis sur " + p.nom, style: "margin:0;font-weight:800;letter-spacing:.04em;text-align:center" }),
+      etoiles, el("label", {}, ["Ton avis", texte]), el("label", {}, ["Prénom", prenom]),
+      el("p", { texte: "Il sera lu par Ibn Jawad avant d'être publié sur la page de la formation.", style: "margin:0;font-size:13px;color:#777" }),
+      el("button", { type: "submit", texte: "Envoyer mon avis", style: NOIR + "width:100%" }),
+      el("button", { type: "button", texte: "Annuler", style: "background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
+    ]);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      api("POST", "/api/ml/avis", { produit: p.slug, note: note, texte: texte.value, prenom: prenom.value })
+        .then(function () { fermer(); alerte("Merci. Ton avis est bien reçu."); })
+        .catch(function (err) { message(form, err.message, true); });
+    });
+    f.appendChild(el("div", { style: BOITE }, [form])); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
+    document.body.appendChild(f); etoiles.firstChild.focus();
+  }
+  function ongletPaiements(c) {
+    c.appendChild(el("p", { texte: "Chargement…", style: "color:#777" }));
+    api("GET", "/api/ml/paiements").then(function (r) {
+      vider(c);
+      if (!r.paiements.length) { c.appendChild(el("p", { texte: "Aucun paiement fait sur le site avec cette adresse. Les achats faits sur l'ancien site arrivent par mail." })); return; }
+      var liste = el("div", { style: "display:grid;gap:10px;text-align:left" });
+      r.paiements.forEach(function (p) {
+        var lien = p.recu ? el("button", { type: "button", texte: "Voir le reçu", style: CLAIR + "padding:10px 16px", onclick: function () {
+          var w = window.open("", "_blank");
+          api("GET", "/api/ml/recu/" + p.id).then(function (x) { if (w && /^https:\/\/(pay|invoice)\.stripe\.com\//.test(x.url)) w.location.href = x.url; else { if (w) w.close(); alerte("Reçu indisponible pour le moment."); } })
+            .catch(function (e) { if (w) w.close(); alerte(e.message); });
+        } }) : null;
+        liste.appendChild(el("div", { "class": "ml-carte", style: "display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 18px" }, [
+          el("div", { style: "flex:1;min-width:180px" }, [
+            el("strong", { texte: p.produit }),
+            el("div", { texte: new Date(p.date.replace(" ", "T")).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) +
+              (p.mode === "trois_fois" ? " · 3 fois, " + p.echeances + " sur 3 payées" : "") + (p.statut === "remboursee" ? " · remboursé" : ""), style: "font-size:13px;color:#777" }),
+          ]),
+          el("strong", { texte: euros(p.montant) }),
           lien,
         ]));
       });
-      zone.appendChild(grille);
-      zone.appendChild(el("button", { type: "button", texte: "Me déconnecter", style: "margin-top:28px;background:none;border:0;color:#777;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer", onclick: quitter }));
-    }).catch(function (e) { if (e.statut === 401) quitter(); else message(zone, e.message, true); });
+      c.appendChild(liste);
+    }).catch(function (e) { vider(c); message(c, e.message, true); });
+  }
+  function ongletCompte(c, m) {
+    var champ = el("input", { type: "email", autocomplete: "email", placeholder: "Nouvelle adresse e-mail", required: "" });
+    var form = el("form", { "class": "ml-form", style: "margin:0" }, [
+      el("p", { texte: "Ton adresse actuelle : " + m.email, style: "margin:0;color:#555" }),
+      m.email_en_attente ? el("p", { texte: "Confirmation en attente pour " + m.email_en_attente + " : ouvre le lien reçu sur cette adresse.", style: "margin:0;color:#8A6D1F" }) : null,
+      el("label", {}, ["Changer d'adresse", champ]),
+      el("button", { type: "submit", texte: "Recevoir le lien de confirmation", style: NOIR }),
+    ]);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      api("POST", "/api/ml/adresse", { email: champ.value.trim() })
+        .then(function () { message(form, "Un lien vient de partir sur " + champ.value.trim() + ". Il marche 1 heure."); })
+        .catch(function (err) { message(form, err.statut === 429 ? "Trop de demandes. Réessaie dans 5 minutes." : err.message, true); });
+    });
+    c.appendChild(form);
+  }
+  function ongletAide(c) {
+    c.appendChild(el("div", { "class": "ml-carte", style: "text-align:left;max-width:620px;margin:0 auto" }, [
+      el("p", { texte: "Une question sur ton accès, une formation ou un paiement ?", style: "margin:0 0 12px;font-weight:700" }),
+      el("p", { texte: "Écris depuis l'adresse de ton compte, en disant de quel produit il s'agit.", style: "margin:0 0 18px;color:#555" }),
+      el("a", { href: "mailto:contact@muslimlifefitness.com", texte: "Écrire à contact@muslimlifefitness.com", style: NOIR }),
+      el("p", { style: "margin:22px 0 0;font-size:14px;color:#555" }, ["Pour te rétracter d'un achat : ", el("a", { href: "retractation.html", texte: "se rétracter du contrat ici", style: "color:#111" }), "."]),
+    ]));
   }
 
-  // ---------- lecteur de formation ----------
+  // ---------- lecteur de formation : suivi automatique de la vidéo ----------
   var VIDEO_OK = /^https:\/\/(iframe\.mediadelivery\.net\/embed\/|player\.mediadelivery\.net\/embed\/|www\.youtube-nocookie\.com\/embed\/)/;
-  function urlVideo(u) {
+  function urlVideo(u, depuis) {
     if (!u) return "";
-    var y = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-    if (y) return "https://www.youtube-nocookie.com/embed/" + y[1] + "?rel=0";
-    return VIDEO_OK.test(u) ? u : "";
+    var t = Math.max(0, Math.floor(depuis || 0));
+    var y = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+    if (y) return "https://www.youtube-nocookie.com/embed/" + y[1] + "?rel=0&enablejsapi=1&origin=" + encodeURIComponent(location.origin) + (t ? "&start=" + t : "");
+    if (!VIDEO_OK.test(u)) return "";
+    return u + (u.indexOf("?") < 0 ? "?" : "&") + "autoplay=false" + (t ? "&t=" + t : "");
+  }
+  // Écoute la position de lecture (YouTube et Bunny, par messages du lecteur) ; rappelle suivi(secondes, duree, fin).
+  function suivreVideo(iframe, suivi) {
+    var yt = /youtube-nocookie\.com/.test(iframe.src);
+    var origine = new URL(iframe.src).origin;
+    function envoyer(o) { try { iframe.contentWindow.postMessage(yt ? JSON.stringify(o) : JSON.stringify(Object.assign({ context: "player.js", version: "0.0.11" }, o)), origine); } catch (_) {} }
+    function ecouter(e) {
+      if (e.origin !== origine || e.source !== iframe.contentWindow) return;
+      var d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (_) { return; } }
+      if (!d) return;
+      if (yt) {
+        var i = d.info || {};
+        if (typeof i.currentTime === "number") suivi(i.currentTime, i.duration || 0, i.playerState === 0);
+        else if (i.playerState === 0) suivi(null, null, true);
+      } else if (d.context === "player.js") {
+        if (d.event === "ready") ["timeupdate", "ended"].forEach(function (ev) { envoyer({ method: "addEventListener", value: ev, listener: "ml-" + ev }); });
+        else if (d.event === "timeupdate" && d.value) suivi(d.value.seconds, d.value.duration, false);
+        else if (d.event === "ended") suivi(null, null, true);
+      }
+    }
+    window.addEventListener("message", ecouter);
+    iframe.addEventListener("load", function () {
+      if (yt) { envoyer({ event: "listening", id: 1, channel: "widget" }); setTimeout(function () { envoyer({ event: "listening", id: 1, channel: "widget" }); }, 1500); }
+      else ["timeupdate", "ended"].forEach(function (ev) { envoyer({ method: "addEventListener", value: ev, listener: "ml-" + ev }); });
+    });
+    return function () { window.removeEventListener("message", ecouter); };
   }
   function nettoyer(htmlTexte) {
     var doc = new DOMParser().parseFromString("<div>" + htmlTexte + "</div>", "text/html");
@@ -264,9 +607,20 @@
     })(doc.body.firstChild);
     return doc.body.firstChild;
   }
+  function listeRessources(titre, liste) {
+    if (!liste || !liste.length) return null;
+    return el("div", { style: "margin-top:24px;text-align:left" }, [
+      el("p", { texte: titre, style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8A8A" }),
+      el("div", { "class": "ml-ressources" }, liste.map(function (r) {
+        var ok = r.type === "lien" ? /^https:\/\//.test(r.url) : /^\/api\/files\//.test(r.url);
+        return ok ? el("a", r.type === "lien" ? { href: r.url, target: "_blank", rel: "noopener noreferrer" } : { href: r.url }, [el("span", { texte: r.titre }), el("small", { texte: r.type === "lien" ? "Lien" : (r.extension || "Fichier") })]) : null;
+      })),
+    ]);
+  }
   function pageFormation(zone) {
     if (!exigerSession()) return;
     var slug = new URLSearchParams(location.search).get("p") || "";
+    var arreter = null;
     api("GET", "/api/ml/formation/" + encodeURIComponent(slug)).then(function (f) {
       vider(zone);
       var titre = document.querySelector("h1"); if (titre) titre.textContent = f.nom;
@@ -274,52 +628,156 @@
         zone.appendChild(el("p", { texte: "Tu n'as pas encore accès à cette formation sur ce compte." }));
         zone.appendChild(el("a", { href: f.page || "catalogue.html", texte: "Voir la formation", style: NOIR }));
       }
-      var plan = el("nav", { "aria-label": "Plan de la formation", style: "display:grid;gap:18px" });
-      var lecteur = el("article", { style: "margin-top:36px" });
-      var total = 0, faites = 0;
-      f.sections.forEach(function (s) {
-        var liste = el("ol", { style: "list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px" });
-        s.lecons.forEach(function (l) {
-          total++; if (l.faite) faites++;
-          liste.appendChild(el("li", {}, [l.ouverte
-            ? el("a", { href: "#" + l.id, texte: l.titre + (l.faite ? "  · terminée" : ""), style: "display:block;padding:12px 14px;border:1px solid #E6E6E6;border-radius:10px;color:#111;text-decoration:none;background:#fff", onclick: function (e) { e.preventDefault(); history.replaceState(null, "", "#" + l.id); ouvrir(l.id); } })
-            : el("span", { texte: l.titre + "  · réservée aux inscrits", style: "display:block;padding:12px 14px;border:1px dashed #DDD;border-radius:10px;color:#999" })]));
-        });
-        plan.appendChild(el("section", {}, [el("h2", { texte: s.titre, style: "margin:0;font-size:18px" }), liste]));
+      var lecons = [];
+      f.sections.forEach(function (s) { s.lecons.forEach(function (l) { l.module = s.titre; lecons.push(l); }); });
+      if (!lecons.length) { zone.appendChild(el("p", { texte: "Les leçons arrivent ici très bientôt.", style: "color:#555" })); return; }
+      var compte = el("span", { style: "font-size:14px;color:#555;white-space:nowrap" });
+      var jauge = el("div", { style: "flex:1" });
+      function majCompte() { var n = lecons.filter(function (l) { return l.faite; }).length; compte.textContent = n + " / " + lecons.length; vider(jauge).appendChild(barre(n / lecons.length * 100)); }
+      zone.appendChild(el("div", { style: "display:flex;align-items:center;gap:14px;margin:22px 0 22px" }, [jauge, compte]));
+      majCompte();
+      var plan = el("nav", { "class": "ml-plan", "aria-label": "Plan de la formation" });
+      var lecteur = el("article", { "class": "ml-lecteur" });
+      var boutons = {};
+      var module = null;
+      lecons.forEach(function (l, i) {
+        if (l.module !== module) { module = l.module; plan.appendChild(el("div", { "class": "ml-module", texte: module })); }
+        var b = el("button", { type: "button", "class": "ml-lecon" + (l.faite ? " faite" : "") + (l.ouverte ? "" : " fermee"), disabled: l.ouverte ? null : "" }, [
+          el("span", { "class": "ml-rond", texte: l.faite ? "✓" : String(i + 1) }),
+          el("span", { "class": "ml-t" }, [l.titre, el("span", { "class": "ml-duree", texte: l.ouverte ? duree(l.duree) : "Réservée aux inscrits" })]),
+        ]);
+        if (l.ouverte) b.addEventListener("click", function () { ouvrir(l.id, true); });
+        boutons[l.id] = b; plan.appendChild(b);
       });
-      if (!total) plan.appendChild(el("p", { texte: "Les leçons arrivent ici très bientôt.", style: "color:#555" }));
-      else zone.appendChild(el("p", { texte: faites + " leçon" + (faites > 1 ? "s" : "") + " terminée" + (faites > 1 ? "s" : "") + " sur " + total, style: "margin:22px 0 18px;color:#555" }));
-      zone.appendChild(plan); zone.appendChild(lecteur);
-      function ouvrir(id) {
+      zone.style.cssText = "width:min(1120px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)";
+      zone.appendChild(el("div", { "class": "ml-cours" }, [plan, lecteur]));
+      var res = listeRessources("Ressources de la formation", f.ressources); if (res) zone.appendChild(res);
+      function marquer(id, faite) {
+        lecons.forEach(function (l) { if (l.id === id) l.faite = faite; });
+        var b = boutons[id]; if (b) { b.classList.toggle("faite", faite); var r = b.querySelector(".ml-rond"); r.textContent = faite ? "✓" : String(lecons.map(function (l) { return l.id; }).indexOf(id) + 1); }
+        majCompte();
+      }
+      function ouvrir(id, defiler) {
+        if (arreter) { arreter(); arreter = null; }
+        Object.keys(boutons).forEach(function (k) { boutons[k].setAttribute("aria-current", k === id ? "true" : "false"); });
+        history.replaceState(null, "", "#" + id);
         vider(lecteur).appendChild(el("p", { texte: "Chargement…", style: "color:#777" }));
         api("GET", "/api/ml/lecon/" + encodeURIComponent(id)).then(function (l) {
           vider(lecteur);
-          lecteur.appendChild(el("h2", { texte: l.titre, style: "margin:0 0 16px" }));
-          var v = urlVideo(l.video);
-          if (v) lecteur.appendChild(el("div", { style: "position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000" }, [
-            el("iframe", { src: v, title: l.titre, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin", style: "position:absolute;inset:0;width:100%;height:100%;border:0" })]));
-          if (l.contenu) { var c = nettoyer(l.contenu); c.style.cssText = "margin-top:20px;line-height:1.7"; lecteur.appendChild(c); }
-          if (l.fichiers.length) {
-            var fl = el("ul", { style: "margin:20px 0 0;padding-left:18px" });
-            l.fichiers.forEach(function (x) { if (/^\/api\/files\//.test(x.url)) fl.appendChild(el("li", {}, [el("a", { href: x.url, texte: x.nom, download: "" })])); });
-            lecteur.appendChild(fl);
-          }
+          var rang = lecons.map(function (x) { return x.id; }).indexOf(l.id);
           var fait = !!l.faite;
-          var b = el("button", { type: "button", style: (fait ? CLAIR : NOIR) + "margin-top:24px", texte: fait ? "Marquer comme non terminée" : "J'ai terminé cette leçon", onclick: function () {
-            api("POST", "/api/ml/progression", { lecon: l.id, faite: !fait }).then(function () { pageFormation(zone); setTimeout(function () { ouvrir(l.id); }, 300); });
-          } });
-          lecteur.appendChild(b);
-          lecteur.scrollIntoView({ behavior: "smooth", block: "start" });
+          var terminer = el("button", { type: "button" });
+          function peindreBouton() { terminer.style.cssText = (fait ? CLAIR : NOIR) + "padding:11px 18px"; terminer.textContent = fait ? "✓ Terminée" : "Terminer"; }
+          peindreBouton();
+          terminer.addEventListener("click", function () {
+            api("POST", "/api/ml/progression", { lecon: l.id, faite: !fait }).then(function () { fait = !fait; peindreBouton(); marquer(l.id, fait); }).catch(function (e) { alerte(e.message); });
+          });
+          lecteur.appendChild(el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;text-align:left" }, [
+            el("div", {}, [el("p", { texte: "Leçon " + (rang + 1), style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#BFA35A" }), el("h2", { texte: l.titre, style: "margin:2px 0 0;font:700 22px/1.25 Inter,sans-serif;letter-spacing:0" })]),
+            terminer,
+          ]));
+          var reprise = l.secondes && (!l.duree || l.secondes < l.duree * 0.95) ? Math.max(0, l.secondes - 3) : 0;
+          var v = urlVideo(l.video, reprise);
+          if (v) {
+            var iframe = el("iframe", { src: v, title: l.titre, allow: "encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin" });
+            lecteur.appendChild(el("div", { "class": "ml-video" }, [iframe]));
+            if (reprise > 5) lecteur.appendChild(el("p", { texte: "Reprise à " + duree(reprise) + ", là où tu t'étais arrêté.", style: "margin:10px 0 0;font-size:13px;color:#777;text-align:left" }));
+            var vu = l.secondes || 0, envoye = vu, ouverte = false, finie = fait;
+            var envoyerSuivi = function (dureeVideo) {
+              if (vu <= envoye && ouverte) return;
+              var corps = { lecon: l.id, secondes: Math.floor(vu), duree: Math.floor(dureeVideo || 0) || undefined, ouverte: true };
+              ouverte = true; envoye = vu;
+              var s = session(); if (!s) return;
+              fetch("/api/ml/progression", { method: "POST", keepalive: true, headers: { "content-type": "application/json", authorization: s.jeton }, body: JSON.stringify(corps) })
+                .then(function (r) { return r.json(); }).then(function (r) { if (r && r.faite && !finie) { finie = true; fait = true; peindreBouton(); marquer(l.id, true); } }).catch(function () {});
+            };
+            var dureeConnue = l.duree || 0;
+            var stop = suivreVideo(iframe, function (sec, d, fin) {
+              if (d) dureeConnue = d;
+              if (typeof sec === "number" && sec > vu) vu = sec;
+              if (fin && dureeConnue) vu = dureeConnue;
+              if (!ouverte || vu - envoye >= 30 || fin || (dureeConnue && vu / dureeConnue >= 0.9 && !finie) || (dureeConnue && envoye / dureeConnue < 0.25 && vu / dureeConnue >= 0.25)) envoyerSuivi(dureeConnue);
+            });
+            var cache = function () { if (document.visibilityState === "hidden") envoyerSuivi(dureeConnue); };
+            document.addEventListener("visibilitychange", cache);
+            window.addEventListener("pagehide", cache);
+            arreter = function () { envoyerSuivi(dureeConnue); stop(); document.removeEventListener("visibilitychange", cache); window.removeEventListener("pagehide", cache); };
+          }
+          if (l.contenu) { var c = nettoyer(l.contenu); c.style.cssText = "margin-top:20px;line-height:1.7;text-align:left"; lecteur.appendChild(c); }
+          var fichiers = (l.fichiers || []).filter(function (x) { return /^\/api\/files\//.test(x.url); }).map(function (x) { return { titre: x.nom, type: "fichier", url: x.url, extension: (x.nom.match(/\.([a-z0-9]{1,6})$/i) || ["", ""])[1] }; });
+          var rl = listeRessources("Ressources de la leçon", fichiers.concat(l.ressources || [])); if (rl) lecteur.appendChild(rl);
+          var suivante = lecons.slice(rang + 1).filter(function (x) { return x.ouverte; })[0];
+          if (suivante) lecteur.appendChild(el("div", { style: "margin-top:22px;text-align:right" }, [el("button", { type: "button", texte: "Leçon suivante →", style: CLAIR + "padding:11px 18px", onclick: function () { ouvrir(suivante.id, true); } })]));
+          if (defiler && window.matchMedia("(max-width:900px)").matches) lecteur.scrollIntoView({ behavior: "smooth", block: "start" });
         }).catch(function (e) { vider(lecteur); message(lecteur, e.message, true); });
       }
-      var h = location.hash.slice(1); if (h && /^[a-z0-9]{15}$/.test(h)) ouvrir(h);
+      var h = location.hash.slice(1);
+      var depart = (/^[a-z0-9]{15}$/.test(h) && boutons[h] && !boutons[h].disabled) ? h
+        : ((lecons.filter(function (l) { return l.ouverte && !l.faite; })[0] || lecons.filter(function (l) { return l.ouverte; })[0] || {}).id);
+      if (depart) ouvrir(depart, false);
     }).catch(function (e) { if (e.statut === 401) quitter(); else { vider(zone); message(zone, e.message, true); } });
+  }
+
+  // ---------- rétractation en ligne, en deux étapes ----------
+  function pageRetractation(zone) {
+    var s = session();
+    var champs = {
+      nom: el("input", { autocomplete: "name", required: "", maxlength: "120" }),
+      email: el("input", { type: "email", autocomplete: "email", required: "", maxlength: "254" }),
+      reference: el("input", { maxlength: "120", placeholder: "Si tu l'as : dans le mail de confirmation ou le reçu" }),
+      produit: el("input", { required: "", maxlength: "160", placeholder: "Par exemple : OUSSOUL" }),
+      nature: el("select", { required: "" }, [["", "Choisir"], ["retractation", "Rétractation légale (14 jours)"], ["garantie", "Garantie Satisfaction Assurée"], ["resiliation", "Résiliation ou arrêt"], ["autre", "Autre demande"]].map(function (o) { return el("option", { value: o[0], texte: o[1] }); })),
+      precisions: el("textarea", { maxlength: "4000", placeholder: "Facultatif" }),
+    };
+    var piege = el("input", { type: "text", name: "site", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", style: "position:absolute;left:-9999px;width:1px;height:1px" });
+    if (s) api("GET", "/api/ml/moi").then(function (m) { if (!champs.email.value) champs.email.value = m.email; if (!champs.nom.value && m.nom) champs.nom.value = m.nom; }).catch(function () {});
+    function donnees(etape) { var d = { etape: etape, site: piege.value }; Object.keys(champs).forEach(function (k) { d[k] = champs[k].value; }); return d; }
+    var etape1 = el("form", { "class": "ml-form", novalidate: "" }, [
+      el("p", { texte: "Étape 1 sur 2", style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#BFA35A;text-align:center" }),
+      el("label", {}, ["Nom complet", champs.nom]),
+      el("label", {}, ["Adresse e-mail utilisée pour la commande", champs.email]),
+      el("label", {}, ["Référence de commande", champs.reference]),
+      el("label", {}, ["Produit concerné", champs.produit]),
+      el("label", {}, ["Nature de la demande", champs.nature]),
+      el("label", {}, ["Précisions", champs.precisions]),
+      piege,
+      el("p", { texte: "Ces informations servent seulement à retrouver ta commande, traiter ta demande, t'envoyer l'accusé de réception et en garder la preuve.", style: "margin:0;font-size:13px;color:#777" }),
+      el("button", { type: "submit", texte: "Vérifier ma demande", style: NOIR + "width:100%" }),
+    ]);
+    etape1.addEventListener("submit", function (e) {
+      e.preventDefault();
+      api("POST", "/api/ml/retractation", donnees("verifier")).then(function (r) {
+        var dl = el("dl", { "class": "ml-recap" });
+        [["Nom", r.recap.nom], ["E-mail", r.recap.email], ["Référence", r.recap.reference], ["Produit", r.recap.produit], ["Demande", r.recap.nature], ["Précisions", r.recap.precisions]]
+          .forEach(function (x) { dl.appendChild(el("dt", { texte: x[0] })); dl.appendChild(el("dd", { texte: x[1] })); });
+        var confirmer = el("button", { type: "button", texte: "Confirmer ma rétractation", style: NOIR + "width:100%" });
+        var etape2 = el("div", { "class": "ml-form" }, [
+          el("p", { texte: "Étape 2 sur 2 · vérifie avant d'envoyer", style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#BFA35A;text-align:center" }),
+          dl, confirmer,
+          el("button", { type: "button", texte: "Modifier", style: CLAIR + "width:100%", onclick: function () { vider(zone).appendChild(etape1); } }),
+        ]);
+        confirmer.addEventListener("click", function () {
+          confirmer.disabled = true; confirmer.textContent = "Envoi…";
+          api("POST", "/api/ml/retractation", donnees("envoyer")).then(function (x) {
+            vider(zone).appendChild(el("div", { "class": "ml-form" }, [
+              el("p", { texte: "Ta demande est bien enregistrée.", style: "margin:0;font-weight:800;font-size:18px;text-align:center" }),
+              el("p", { texte: "Numéro : " + x.numero, style: "margin:0;text-align:center" }),
+              el("p", { texte: x.accuse ? "L'accusé de réception vient de partir sur " + champs.email.value + "." : "L'accusé de réception part sur " + champs.email.value + " dès que possible. Garde ce numéro.", style: "margin:0;color:#555;text-align:center" }),
+            ]));
+          }).catch(function (err) { confirmer.disabled = false; confirmer.textContent = "Confirmer ma rétractation"; message(etape2, err.statut === 429 ? "Trop de demandes. Réessaie dans quelques minutes." : err.message, true); });
+        });
+        vider(zone).appendChild(etape2);
+        zone.scrollIntoView({ behavior: "smooth", block: "start" });
+      }).catch(function (err) { message(etape1, err.message, true); });
+    });
+    vider(zone).appendChild(etape1);
   }
 
   // ---------- merci ----------
   function pageMerci(zone) {
     var c = new URLSearchParams(location.search).get("c") || "";
-    if (!/^[a-z0-9]{15}$/.test(c)) return;
+    if (!/^([a-z0-9]{15}|pan[a-z0-9]{17})$/.test(c)) return;
+    if (/^pan/.test(c)) poserPanier([]);
     var essais = 0;
     (function verifier() {
       api("GET", "/api/ml/commande/" + c).then(function (r) {
@@ -334,7 +792,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    refAffilie(); visite(); entete(); boutonsAchat(); newsletter();
+    styles(); refAffilie(); sourceVisite(); visite(); entete(); boutonsAchat(); newsletter(); bandeauCampagne(); avisPublics();
     var z = document.getElementById("ml-app");
     if (!z) return;
     var page = z.getAttribute("data-page");
@@ -342,5 +800,6 @@
     else if (page === "espace") pageEspace(z);
     else if (page === "formation") pageFormation(z);
     else if (page === "merci") pageMerci(z);
+    else if (page === "retractation") pageRetractation(z);
   });
 })();

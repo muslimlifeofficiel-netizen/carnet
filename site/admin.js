@@ -170,6 +170,9 @@
     ["ventes", "Ventes", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01"],
     ["codes", "Codes promo", "M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4h16v-4a2 2 0 0 1 0-4zM10 9v6"],
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
+    ["campagnes", "Campagnes", "M3 11l18-8v18L3 13zM7 12v6a2 2 0 0 0 4 0v-4"],
+    ["avis", "Avis", "M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z"],
+    ["retractations", "Rétractations", "M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3"],
     ["stats", "Statistiques", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
     ["reglages", "Réglages", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-2-4-2 1-2-2 1-2-4-2-1 2H9L8 2 4 4l1 2-2 2-2-1-2 4 2 1v0"],
     ["mlcorp", "Ouvrir MLCORP", "M3 12h4l3-8 4 16 3-8h4", "mlcorp.html"],
@@ -182,7 +185,7 @@
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     MENU.forEach(function (m, i) {
       if (i === 4) cote.appendChild(h("div", { classe: "sep" }));
-      if (i === 8) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
+      if (i === 11) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -194,6 +197,7 @@
     ]));
     principal = h("main", {});
     racine.appendChild(h("div", { classe: "app" }, [cote, principal]));
+    majCompteurs();
   }
   function page(titre, sousTitre, actions) {
     vider(principal);
@@ -204,7 +208,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, avis: vueAvis, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -334,7 +338,7 @@
           bloc.appendChild(h("div", { classe: "lecon" }, [
             h("span", { texte: (j + 1) + ".", style: "color:#6B665E;width:22px" }),
             h("span", { classe: "t", texte: l.titre }),
-            l.video ? h("span", { classe: "pastille bleu", texte: "Vidéo" }) : null,
+            l.video ? h("span", { classe: "pastille bleu", texte: "Vidéo" + (l.duree ? " · " + Math.floor(l.duree / 60) + ":" + ("0" + l.duree % 60).slice(-2) : "") }) : null,
             (l.fichiers || []).length ? h("span", { classe: "pastille", texte: l.fichiers.length + " fichier" + (l.fichiers.length > 1 ? "s" : "") }) : null,
             l.apercu ? h("span", { classe: "pastille or", texte: "Aperçu gratuit" }) : null,
             h("div", { classe: "mini" }, [
@@ -347,7 +351,63 @@
         });
         corps.appendChild(bloc);
       });
+      blocRessources(corps, p, lecons);
     }).catch(erreur);
+  }
+  function blocRessources(corps, p, lecons) {
+    var bloc = h("div", { classe: "section-contenu" }, [h("div", { classe: "tete" }, [
+      h("span", { texte: "RESSOURCES", style: "font:20px 'Bebas Neue';letter-spacing:.06em;color:#BFA35A" }),
+      h("span", { texte: "PDF, templates, liens Canva : protégés, seuls les inscrits les ouvrent.", style: "flex:1;color:#6B665E;font-size:13px" }),
+      h("div", { classe: "mini" }, [h("button", { classe: "btn petit", type: "button", texte: "Ressource +", onclick: function () { editerRessource(null, p, lecons); } })]),
+    ])]);
+    corps.appendChild(bloc);
+    liste("ressources", { filtre: "produit = '" + p.id + "'", tri: "ordre,created" }).then(function (r) {
+      if (!r.items.length) bloc.appendChild(h("div", { classe: "lecon" }, [h("span", { classe: "t", texte: "Aucune ressource", style: "color:#6B665E" })]));
+      r.items.forEach(function (x) {
+        var lec = lecons.filter(function (l) { return l.id === x.lecon; })[0];
+        bloc.appendChild(h("div", { classe: "lecon" }, [
+          h("span", { classe: "t", texte: x.titre }),
+          h("span", { classe: "pastille" + (x.type === "lien" ? " bleu" : ""), texte: x.type === "lien" ? "Lien" : "Fichier" }),
+          h("span", { classe: "pastille", texte: lec ? "Leçon : " + lec.titre : "Toute la formation" }),
+          h("div", { classe: "mini" }, [
+            h("button", { classe: "btn clair petit", type: "button", texte: "Modifier", onclick: function () { editerRessource(x, p, lecons); } }),
+            h("button", { classe: "btn danger petit", type: "button", texte: "×", onclick: function () { confirmer("Supprimer la ressource « " + x.titre + " » ?").then(function (ok) { if (ok) api("DELETE", "/api/collections/ressources/records/" + x.id).then(function () { vueContenu(p.id); }).catch(erreur); }); } }),
+          ]),
+        ]));
+      });
+    }).catch(erreur);
+  }
+  function editerRessource(x, p, lecons) {
+    var titre = h("input", { classe: "champ", value: x ? x.titre : "", placeholder: "Ex. Template Canva" });
+    var type = h("select", { classe: "champ" }, [["fichier", "Fichier (PDF, image…)"], ["lien", "Lien (Canva, Drive…)"]].map(function (o) { var op = h("option", { value: o[0], texte: o[1] }); if (x && x.type === o[0]) op.selected = true; return op; }));
+    var lien = h("input", { classe: "champ", value: x ? x.lien || "" : "", placeholder: "https://…" });
+    var fichier = h("input", { type: "file" });
+    var lecon = h("select", { classe: "champ" }, [h("option", { value: "", texte: "Toute la formation" })].concat(lecons.map(function (l) { var op = h("option", { value: l.id, texte: l.titre }); if (x && x.lecon === l.id) op.selected = true; return op; })));
+    var fermer;
+    var btn = h("button", { classe: "btn", type: "submit", texte: "Enregistrer" });
+    var form = h("form", {}, [h("div", { classe: "formulaire" }, [
+      h("label", { classe: "plein" }, [h("span", { texte: "Titre" }), titre]),
+      h("label", {}, [h("span", { texte: "Type" }), type]),
+      h("label", {}, [h("span", { texte: "Rattachée à" }), lecon]),
+      h("label", { classe: "plein" }, [h("span", { texte: "Lien" }), lien, h("span", { classe: "aide", texte: "Pour le type Lien seulement." })]),
+      h("label", { classe: "plein" }, [h("span", { texte: "Fichier" }), x && x.fichier ? h("span", { classe: "aide", texte: "Actuel : " + x.fichier.replace(/_[a-z0-9]{10}(\.[^.]+)$/i, "$1") }) : null, fichier,
+        h("span", { classe: "aide", texte: "2 Mo max ici pour l'instant. Plus lourd : ajoute-le dans les fichiers de la leçon (200 Mo)." })]),
+    ]), h("div", { classe: "pied" }, [h("button", { classe: "btn clair", type: "button", texte: "Annuler", onclick: function () { fermer(); } }), btn])]);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!titre.value.trim()) return toast("Le titre est obligatoire.", true);
+      if (type.value === "lien" && !/^https:\/\//.test(lien.value.trim())) return toast("Le lien doit commencer par https://", true);
+      if (type.value === "fichier" && !fichier.files.length && !(x && x.fichier)) return toast("Choisis un fichier.", true);
+      var fd = new FormData();
+      fd.append("titre", titre.value.trim()); fd.append("type", type.value); fd.append("lecon", lecon.value); fd.append("lien", type.value === "lien" ? lien.value.trim() : "");
+      if (!x) { fd.append("produit", p.id); fd.append("ordre", String(Date.now() % 100000)); }
+      if (fichier.files.length) fd.append("fichier", fichier.files[0]);
+      btn.disabled = true; btn.textContent = "Envoi…";
+      (x ? api("PATCH", "/api/collections/ressources/records/" + x.id, fd) : api("POST", "/api/collections/ressources/records", fd))
+        .then(function () { fermer(); toast("Ressource enregistrée"); vueContenu(p.id); })
+        .catch(function (err) { btn.disabled = false; btn.textContent = "Enregistrer"; erreur(err.statut === 413 ? new Error("Fichier trop lourd pour ici : mets-le dans la leçon.") : err); });
+    });
+    fermer = fenetre(x ? "Modifier la ressource" : "Nouvelle ressource", form, true);
   }
   function echanger(col, a, b) {
     var oa = a.ordre || 0, ob = b.ordre || 0; if (oa === ob) { ob = oa + 1; }
@@ -357,6 +417,7 @@
     var titre = h("input", { classe: "champ", value: l ? l.titre : "", placeholder: "Titre de la leçon" });
     var video = h("input", { classe: "champ", value: l ? l.video : "", placeholder: "Lien de la vidéo (Bunny Stream ou YouTube non répertorié)" });
     var apercu = h("input", { type: "checkbox" }); apercu.checked = !!(l && l.apercu);
+    var duree = h("input", { classe: "champ", value: l && l.duree ? Math.floor(l.duree / 60) + ":" + ("0" + l.duree % 60).slice(-2) : "", placeholder: "16:57", style: "max-width:140px" });
     var contenu = h("textarea", { classe: "champ", rows: 12, placeholder: "Texte de la leçon. Balises permises : <p> <strong> <em> <h2> <h3> <ul> <li> <a href> <img src> <blockquote>" }); contenu.value = l ? l.contenu || "" : "";
     function ins(avant, apres) { var a = contenu.selectionStart, b = contenu.selectionEnd, t = contenu.value; contenu.value = t.slice(0, a) + avant + t.slice(a, b) + apres + t.slice(b); contenu.focus(); contenu.selectionStart = a + avant.length; contenu.selectionEnd = b + avant.length; }
     var barre = h("div", { classe: "mini", style: "flex-wrap:wrap;margin-bottom:6px" }, [
@@ -378,6 +439,7 @@
       h("div", { classe: "formulaire" }, [
         h("label", { classe: "plein" }, [h("span", { texte: "Titre" }), titre]),
         h("label", { classe: "plein" }, [h("span", { texte: "Vidéo" }), video, h("span", { classe: "aide", texte: "Collé tel quel : lien YouTube, ou lien « embed » de Bunny Stream." })]),
+        h("label", {}, [h("span", { texte: "Durée de la vidéo" }), duree, h("span", { classe: "aide", texte: "minutes:secondes. Vide : apprise à la première lecture." })]),
         h("label", { classe: "plein" }, [h("span", { texte: "Texte" }), barre, contenu]),
         h("label", { classe: "plein" }, [h("span", { texte: "Fichiers à télécharger" }), existants, fichiers, h("span", { classe: "aide", texte: "PDF, images… 100 Mo max par fichier. Protégés : seuls les inscrits les ouvrent." })]),
         h("label", { classe: "case plein" }, [apercu, h("span", { texte: "Aperçu gratuit (visible sans achat, connexion requise)" })]),
@@ -388,6 +450,11 @@
       e.preventDefault();
       if (!titre.value.trim()) return toast("Le titre est obligatoire.", true);
       var fd = new FormData();
+      var dm = String(duree.value || "").trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$|^(\d+)$/);
+      var sec = 0;
+      if (dm) sec = dm[4] ? parseInt(dm[4], 10) * 60 : (parseInt(dm[1] || "0", 10) * 3600 + parseInt(dm[2], 10) * 60 + parseInt(dm[3], 10));
+      else if (String(duree.value || "").trim()) return toast("Durée : écris 16:57 ou 1:03:54.", true);
+      fd.append("duree", String(sec));
       fd.append("titre", titre.value.trim()); fd.append("video", video.value.trim()); fd.append("contenu", contenu.value); fd.append("apercu", apercu.checked ? "true" : "false");
       if (!l) { fd.append("section", s.id); fd.append("produit", produitId); fd.append("ordre", String(((rang || 0) + 1) * 10)); }
       Array.prototype.forEach.call(fichiers.files, function (f) { fd.append("fichiers+", f); });
@@ -529,9 +596,9 @@
       resume.appendChild(carte("Commandes", ls.length)); resume.appendChild(carte("Encaissé", eur(total)));
       resume.appendChild(carte("Panier moyen", eur(ls.filter(function (c) { return c.statut === "payee"; }).length ? Math.round(total / ls.filter(function (c) { return c.statut === "payee"; }).length) : 0)));
       vider(zone);
-      zone.appendChild(tableau(["Date", "Client", "Produit", "Mode", "Payé", "Statut", "Code", "Affilié"], ls.map(function (c) {
+      zone.appendChild(tableau(["Date", "Client", "Produit", "Mode", "Payé", "Statut", "Source", "Code", "Affilié"], ls.map(function (c) {
         return { donnee: c, cellules: [dateHeure(c.created), c.email, nomProduit(c.produit), c.mode === "trois_fois" ? "3 fois (" + c.echeances_payees + "/3)" : c.mode === "manuel" ? "manuel" : "1 fois",
-          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), c.code_promo || "—", affs[c.affilie] || "—"] };
+          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), c.source || "—", c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—"] };
       }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
     }
     [statut, prod].forEach(function (s) { s.addEventListener("change", dessiner); }); rech.addEventListener("input", dessiner);
@@ -911,6 +978,89 @@
   }
 
   // ---------------- démarrage ----------------
+  // ---------------- compteurs du menu ----------------
+  function majCompteurs() {
+    api("GET", "/api/ml/admin/a-traiter").then(function (n) {
+      [["avis", n.avis], ["retractations", n.retractations]].forEach(function (x) {
+        var a = cote && cote.querySelector('a[data-r="' + x[0] + '"]'); if (!a) return;
+        var b = a.querySelector(".ml-n"); if (b) b.remove();
+        if (x[1]) a.appendChild(h("span", { classe: "ml-n", texte: String(x[1]), style: "margin-left:auto;background:#B3261E;color:#fff;border-radius:99px;font:700 11px/18px Archivo,sans-serif;min-width:18px;text-align:center;padding:0 5px" }));
+      });
+    }).catch(function () {});
+  }
+
+  // ---------------- campagnes ----------------
+  function vueCampagnes() {
+    var corps = page("Campagnes", "Une remise sur une période : bandeau sur tout le site, prix barrés, prix de référence des 30 jours calculé seul.", [h("button", { classe: "btn", type: "button", texte: "Nouvelle campagne", onclick: function () { editerCampagne(null); } })]);
+    Promise.all([produits(), liste("campagnes", { tri: "-debut" })]).then(function (r) {
+      corps.appendChild(h("div", { classe: "bloc", style: "border-color:#E3C77E;background:#FFFBEF" }, [h("p", { style: "margin:0", texte: "Règle des annonces de réduction : le prix barré affiché à côté de la remise est le prix le plus bas pratiqué pendant les 30 jours avant la campagne. Le site le calcule depuis l'historique des prix, rien à faire. Sans produit choisi, la campagne vaut pour toutes les formations." })]));
+      var now = new Date();
+      corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Campagne", "Remise", "Produits", "Période", "Statut"], r[1].items.map(function (c) {
+        var d = new Date(String(c.debut).replace(" ", "T")), f = new Date(String(c.fin).replace(" ", "T"));
+        var enCours = c.actif && d <= now && f >= now;
+        return { donnee: c, cellules: [h("strong", { texte: c.titre }), "-" + c.pourcentage + " %", (c.produits || []).length ? c.produits.map(nomProduit).join(", ") : "Toutes les formations",
+          dateCourte(c.debut) + " → " + dateCourte(c.fin), enCours ? h("span", { classe: "pastille vert", texte: "En cours" }) : (c.actif && d > now ? h("span", { classe: "pastille or", texte: "Programmée" }) : h("span", { classe: "pastille", texte: c.actif ? "Terminée" : "Éteinte" }))] };
+      }), editerCampagne)]));
+    }).catch(erreur);
+  }
+  function editerCampagne(c) {
+    produits().then(function (ps) {
+      formulaire(c ? c.titre : "Nouvelle campagne", [
+        { cle: "titre", lib: "Nom (affiché aux clients)", ph: "Offre de lancement" },
+        { cle: "badge", lib: "Badge", ph: "-30 %" },
+        { cle: "pourcentage", lib: "Remise (%)", type: "nombre" },
+        { cle: "message", lib: "Message du bandeau", plein: true, ph: "MUNDABIT à prix de lancement" },
+        { cle: "debut", lib: "Début", type: "date" },
+        { cle: "fin", lib: "Fin (incluse)", type: "date" },
+        { cle: "produits", lib: "Produits concernés", type: "multi", options: ps.filter(function (p) { return p.vente_en_ligne && p.prix > 0; }).map(function (p) { return [p.id, p.nom]; }), plein: true, aide: "aucun choisi = toutes les formations" },
+        { cle: "actif", lib: "Allumée", type: "case" },
+      ], c || { actif: true }, function (v) {
+        if (!(v.pourcentage >= 1 && v.pourcentage <= 90)) throw new Error("Remise entre 1 et 90 %.");
+        if (!v.debut || !v.fin) throw new Error("Début et fin obligatoires.");
+        v.fin = v.fin.replace("00:00:00", "23:59:59");
+        return (c ? api("PATCH", "/api/collections/campagnes/records/" + c.id, v) : api("POST", "/api/collections/campagnes/records", v)).then(vueCampagnes);
+      });
+    });
+  }
+
+  // ---------------- avis ----------------
+  function vueAvis() {
+    var corps = page("Avis", "Les avis des élèves, publiés sur la page de vente seulement si tu les valides.");
+    Promise.all([produits(), liste("avis", { tri: "-created", expand: "membre" })]).then(function (r) {
+      var maj = function (a, statut) { api("PATCH", "/api/collections/avis/records/" + a.id, { statut: statut }).then(function () { toast(statut === "publie" ? "Avis publié" : "Avis retiré"); majCompteurs(); vueAvis(); }).catch(erreur); };
+      corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Date", "Produit", "Note", "Avis", "De", "Statut", ""], r[1].items.map(function (a) {
+        return { donnee: a, cellules: [dateCourte(a.created), nomProduit(a.produit), "★".repeat(a.note || 0), h("span", { texte: a.texte, style: "white-space:normal;display:block;max-width:420px" }),
+          (a.prenom || "") + (a.expand && a.expand.membre ? " · " + a.expand.membre.email : ""),
+          a.statut === "publie" ? h("span", { classe: "pastille vert", texte: "Publié" }) : a.statut === "refuse" ? h("span", { classe: "pastille", texte: "Refusé" }) : h("span", { classe: "pastille or", texte: "À valider" }),
+          h("div", { classe: "mini" }, [
+            a.statut !== "publie" ? h("button", { classe: "btn petit", type: "button", texte: "Publier", onclick: function () { maj(a, "publie"); } }) : null,
+            a.statut !== "refuse" ? h("button", { classe: "btn clair petit", type: "button", texte: a.statut === "publie" ? "Retirer" : "Refuser", onclick: function () { maj(a, "refuse"); } }) : null,
+          ])] };
+      }))]));
+    }).catch(erreur);
+  }
+
+  // ---------------- rétractations ----------------
+  function vueRetractations() {
+    var corps = page("Rétractations", "Les demandes faites par la fonction de rétractation en ligne du site. Le client a reçu un accusé de réception.", [h("a", { classe: "btn clair", href: "retractation.html", target: "_blank", rel: "noopener", texte: "Voir la page" })]);
+    var noms = { retractation: "Rétractation légale", garantie: "Garantie", resiliation: "Résiliation", autre: "Autre" };
+    var st = { recue: ["Reçue", "or"], en_cours: ["En cours", "bleu"], traitee: ["Traitée", "vert"], refusee: ["Refusée", ""] };
+    liste("retractations", { tri: "-created", expand: "commande" }).then(function (r) {
+      corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Reçue le", "Numéro", "Client", "Produit", "Demande", "Commande", "Statut"], r.items.map(function (x) {
+        var c = x.expand && x.expand.commande;
+        return { donnee: x, cellules: [dateHeure(x.created), h("strong", { texte: x.numero }), h("div", {}, [h("div", { texte: x.nom }), h("div", { texte: x.email, style: "font-size:12px;color:#6B665E" })]),
+          x.produit, noms[x.nature] || x.nature, c ? dateCourte(c.created) + " · " + eur(c.total_paye || c.montant) : "non trouvée",
+          h("span", { classe: "pastille " + (st[x.statut] || ["", ""])[1], texte: (st[x.statut] || [x.statut])[0] })] };
+      }), function (x) {
+        formulaire("Demande " + x.numero, [
+          { cle: "statut", lib: "Statut", type: "select", options: [["recue", "Reçue"], ["en_cours", "En cours"], ["traitee", "Traitée"], ["refusee", "Refusée"]] },
+          { cle: "note", lib: "Note interne", type: "texte", plein: true, aide: "Précisions du client : " + (x.precisions || "aucune") + (x.reference ? " · Référence donnée : " + x.reference : "") },
+        ], x, function (v) { return api("PATCH", "/api/collections/retractations/records/" + x.id, v).then(function () { majCompteurs(); vueRetractations(); }); });
+      })]));
+      corps.appendChild(h("p", { classe: "sous", texte: "Un remboursement se fait dans Stripe ; l'accès se ferme tout seul quand Stripe confirme le remboursement total." }));
+    }).catch(erreur);
+  }
+
   function demarrer() {
     if (!session()) return ecranConnexion();
     api("GET", "/api/ml/admin/moi").then(function (moi) {

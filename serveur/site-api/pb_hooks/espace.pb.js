@@ -1,0 +1,209 @@
+/// <reference path="../pb_data/types.d.ts" />
+// Site Muslim Life : espace membre v2 (17/12/2026).
+// Rétractation en ligne, paiements et reçus, changement d'adresse, catalogue avec campagnes,
+// avis, historique des prix. Chaque route recharge ses bibliothèques (contextes séparés).
+
+// ---------- Rétractation en ligne (article L. 221-21 du Code de la consommation, depuis le 19/06/2026) ----------
+// Étape 1 : { etape: "verifier", ... } renvoie le récapitulatif, rien n'est enregistré.
+// Étape 2 : { etape: "envoyer", ... } enregistre, envoie l'accusé de réception au client et prévient l'admin.
+routerAdd("POST", "/api/ml/retractation", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
+  const b = e.requestInfo().body || {};
+  if (b.site) return e.json(200, { ok: true }); // champ piège
+  const NATURES = { retractation: "Rétractation légale", garantie: "Garantie Satisfaction Assurée", resiliation: "Résiliation ou arrêt", autre: "Autre demande" };
+  const d = {
+    nom: E.propre(b.nom, 120),
+    email: L.emailPropre(b.email),
+    reference: E.propre(b.reference, 120),
+    produit: E.propre(b.produit, 160),
+    nature: NATURES[b.nature] ? b.nature : "",
+    precisions: E.propre(b.precisions, 4000),
+  };
+  if (!d.nom) return L.erreur(e, 400, "Indique ton nom complet.");
+  if (!d.email) return L.erreur(e, 400, "Indique l'adresse e-mail utilisée pour la commande.");
+  if (!d.nature) return L.erreur(e, 400, "Choisis la nature de ta demande.");
+  if (!d.produit) return L.erreur(e, 400, "Indique le produit concerné.");
+  const recap = { nom: d.nom, email: d.email, reference: d.reference || "non indiquée", produit: d.produit, nature: NATURES[d.nature], precisions: d.precisions || "aucune" };
+  if (b.etape !== "envoyer") return e.json(200, { recap });
+
+  const r = new Record($app.findCollectionByNameOrId("retractations"));
+  for (const k in d) r.set(k, d[k]);
+  r.set("numero", E.numero());
+  r.set("statut", "recue");
+  // rattache la commande si la référence ou l'adresse la désignent
+  let cmd = null;
+  if (/^[a-z0-9]{15}$/.test(d.reference)) { try { cmd = $app.findRecordById("commandes", d.reference); } catch (_) {} }
+  if (cmd && cmd.getString("email") !== d.email) cmd = null;
+  if (!cmd) { try { cmd = $app.findFirstRecordByFilter("commandes", "email = {:e} && statut = 'payee'", { e: d.email }); } catch (_) {} }
+  if (cmd) r.set("commande", cmd.id);
+  $app.save(r);
+
+  const quand = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" });
+  const corps = "Salam alaykoum " + d.nom + ",\n\nNous avons bien reçu ta demande le " + quand + " (heure de Paris).\n\n" +
+    "Numéro de la demande : " + r.getString("numero") + "\nNature : " + recap.nature + "\nProduit : " + d.produit +
+    "\nRéférence de commande : " + recap.reference + "\nPrécisions : " + recap.precisions +
+    "\n\nCe mail vaut accusé de réception. Nous revenons vers toi rapidement.\n\nMuslim Life\n" + L.siteUrl();
+  r.set("accuse", L.envoyerMail(d.email, "Accusé de réception de ta demande " + r.getString("numero"), corps));
+  $app.save(r);
+  for (const a of L.adressesAdmins()) L.envoyerMail(a, "Demande de rétractation " + r.getString("numero"),
+    "Nouvelle demande : " + recap.nature + "\nDe : " + d.nom + " <" + d.email + ">\nProduit : " + d.produit + "\nRéférence : " + recap.reference +
+    "\nPrécisions : " + recap.precisions + "\n\nBack-office : " + L.siteUrl() + "/admin.html#retractations");
+  return e.json(200, { ok: true, numero: r.getString("numero"), accuse: r.getBool("accuse") });
+});
+
+// ---------- Paiements de l'élève ----------
+routerAdd("GET", "/api/ml/paiements", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  const liste = $app.findRecordsByFilter("commandes", "(membre = {:m} || email = {:e}) && (statut = 'payee' || statut = 'remboursee')", "-created", 200, 0, { m: m.id, e: m.email() });
+  return e.json(200, { paiements: liste.map((c) => {
+    let nom = "?"; try { nom = $app.findRecordById("produits", c.getString("produit")).getString("nom"); } catch (_) {}
+    return { id: c.id, date: c.getString("created"), produit: nom, montant: c.getInt("total_paye") || c.getInt("montant"), statut: c.getString("statut"),
+      mode: c.getString("mode"), echeances: c.getInt("echeances_payees"), recu: !!(c.getString("stripe_paiement") || c.getString("stripe_abonnement")) };
+  }) });
+});
+
+// Reçu Stripe d'un paiement (lien de la page de reçu de Stripe), seulement pour le propriétaire.
+routerAdd("GET", "/api/ml/recu/{id}", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  let c;
+  try { c = $app.findRecordById("commandes", e.request.pathValue("id")); } catch (_) { return L.erreur(e, 404, "Paiement introuvable."); }
+  if (c.getString("membre") !== m.id && c.getString("email") !== m.email()) return L.erreur(e, 404, "Paiement introuvable.");
+  try {
+    if (c.getString("stripe_paiement")) {
+      const pi = L.stripe("GET", "payment_intents/" + encodeURIComponent(c.getString("stripe_paiement")) + "?expand[]=latest_charge", {});
+      const u = pi.latest_charge && pi.latest_charge.receipt_url;
+      if (u) return e.json(200, { url: u });
+    }
+    if (c.getString("stripe_abonnement")) {
+      const f = L.stripe("GET", "invoices?limit=12&subscription=" + encodeURIComponent(c.getString("stripe_abonnement")), {});
+      const liste = (f.data || []).filter((x) => x.hosted_invoice_url).map((x) => ({ date: x.created, montant: x.amount_paid, url: x.hosted_invoice_url }));
+      if (liste.length) return e.json(200, { url: liste[0].url, echeances: liste });
+    }
+  } catch (err) { $app.logger().warn("reçu : Stripe ne répond pas", "commande", c.id, "erreur", String(err)); }
+  return L.erreur(e, 404, "Reçu pas encore disponible. Écris à contact@muslimlifefitness.com si besoin.");
+});
+
+// ---------- Changement d'adresse par l'élève (confirmé par un lien envoyé à la nouvelle adresse) ----------
+routerAdd("POST", "/api/ml/adresse", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  const b = e.requestInfo().body || {};
+  const nouvelle = L.emailPropre(b.email);
+  if (!nouvelle) return L.erreur(e, 400, "Adresse e-mail invalide.");
+  if (nouvelle === m.email()) return L.erreur(e, 400, "C'est déjà ton adresse.");
+  try { $app.findAuthRecordByEmail("membres", nouvelle); return L.erreur(e, 409, "Cette adresse a déjà un compte. Écris à contact@muslimlifefitness.com pour réunir les deux."); } catch (_) {}
+  const jeton = $security.randomString(40);
+  m.set("email_nouvelle", nouvelle);
+  m.set("email_jeton", jeton);
+  m.set("email_jeton_fin", new Date(Date.now() + 3600000).toISOString().replace("T", " "));
+  $app.save(m);
+  const ok = L.envoyerMail(nouvelle, "Confirme ta nouvelle adresse Muslim Life",
+    "Salam alaykoum,\n\nPour que ton espace Muslim Life utilise désormais cette adresse, ouvre ce lien (valable 1 heure) :\n" +
+    L.siteUrl() + "/espace.html#adresse=" + jeton + "\n\nSi tu n'as rien demandé, ignore ce mail.\n\nMuslim Life");
+  L.envoyerMail(m.email(), "Changement d'adresse demandé",
+    "Salam alaykoum,\n\nUn changement d'adresse vers " + nouvelle + " vient d'être demandé pour ton espace Muslim Life.\n" +
+    "Si ce n'est pas toi, ne fais rien : rien ne change sans la confirmation envoyée à la nouvelle adresse. Et écris-nous à contact@muslimlifefitness.com.\n\nMuslim Life");
+  if (!ok) return L.erreur(e, 503, "Le mail de confirmation n'a pas pu partir. Réessaie plus tard.");
+  return e.json(200, { ok: true });
+});
+
+routerAdd("POST", "/api/ml/adresse/confirmer", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const b = e.requestInfo().body || {};
+  const j = String(b.jeton || "");
+  if (!/^[A-Za-z0-9]{40}$/.test(j)) return L.erreur(e, 400, "Lien invalide.");
+  let m;
+  try { m = $app.findFirstRecordByFilter("membres", "email_jeton = {:j}", { j }); } catch (_) { return L.erreur(e, 400, "Lien invalide ou déjà utilisé."); }
+  const fin = m.getString("email_jeton_fin");
+  if (!fin || new Date(fin.replace(" ", "T")) < new Date()) return L.erreur(e, 400, "Lien expiré. Refais la demande depuis ton espace.");
+  const nouvelle = m.getString("email_nouvelle");
+  try { $app.findAuthRecordByEmail("membres", nouvelle); return L.erreur(e, 409, "Cette adresse a déjà un compte. Écris à contact@muslimlifefitness.com."); } catch (_) {}
+  const ancienne = m.email();
+  m.setEmail(nouvelle);
+  m.set("email_nouvelle", ""); m.set("email_jeton", ""); m.set("email_jeton_fin", "");
+  $app.save(m);
+  L.envoyerMail(ancienne, "Ton adresse Muslim Life a changé",
+    "Salam alaykoum,\n\nTon espace Muslim Life utilise maintenant l'adresse " + nouvelle + ".\nSi ce n'est pas toi, écris-nous tout de suite à contact@muslimlifefitness.com.\n\nMuslim Life");
+  return e.json(200, { ok: true, email: nouvelle });
+});
+
+// ---------- Catalogue : prix en cours et campagne (bandeau, prix barrés) ----------
+routerAdd("GET", "/api/ml/catalogue", (e) => {
+  const E = require(`${__hooks}/espace_lib.js`);
+  const produits = $app.findRecordsByFilter("produits", "actif = true && vente_en_ligne = true && prix > 0 && statut = 'publie' && cache != true", "ordre", 100, 0);
+  let campagne = null;
+  const out = produits.map((p) => {
+    const x = E.prix(p);
+    if (x.campagne && (!campagne || x.campagne.pourcentage > campagne.pourcentage)) campagne = x.campagne;
+    return { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), page: p.getString("page"),
+      prix: x.prix, prix_3x: x.prix_3x, catalogue: x.catalogue, reference: x.reference, campagne: x.campagne ? x.campagne.titre : null, panier: E.enPanier(p) };
+  });
+  return e.json(200, { campagne, produits: out });
+});
+
+// ---------- Avis ----------
+// Publics : seulement les avis publiés par l'admin.
+routerAdd("GET", "/api/ml/avis/{slug}", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const p = L.produitParSlug(e.request.pathValue("slug"));
+  if (!p) return L.erreur(e, 404, "Produit introuvable.");
+  const liste = $app.findRecordsByFilter("avis", "produit = {:p} && statut = 'publie'", "-created", 100, 0, { p: p.id });
+  const notes = liste.map((a) => a.getInt("note")).filter((n) => n > 0);
+  return e.json(200, {
+    nombre: liste.length, moyenne: notes.length ? Math.round(notes.reduce((s, n) => s + n, 0) / notes.length * 10) / 10 : null,
+    avis: liste.map((a) => ({ prenom: a.getString("prenom") || "Un élève", note: a.getInt("note"), texte: a.getString("texte"), date: a.getString("created").slice(0, 10) })),
+  });
+});
+
+// Un élève donne (ou modifie) son avis sur un produit auquel il a accès ; l'admin le publie.
+routerAdd("POST", "/api/ml/avis", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  const b = e.requestInfo().body || {};
+  const p = L.produitParSlug(b.produit);
+  if (!p || !L.aAcces(m.id, p.id)) return L.erreur(e, 403, "Tu peux donner ton avis sur les produits de ton espace.");
+  const note = Math.round(Number(b.note));
+  if (!(note >= 1 && note <= 5)) return L.erreur(e, 400, "Choisis une note de 1 à 5.");
+  const texte = E.propre(b.texte, 2000);
+  if (texte.length < 10) return L.erreur(e, 400, "Écris quelques mots sur ce que ça t'a apporté.");
+  let a;
+  try { a = $app.findFirstRecordByFilter("avis", "membre = {:m} && produit = {:p}", { m: m.id, p: p.id }); }
+  catch (_) { a = new Record($app.findCollectionByNameOrId("avis")); a.set("membre", m.id); a.set("produit", p.id); }
+  a.set("prenom", E.propre(b.prenom, 40)); a.set("note", note); a.set("texte", texte); a.set("statut", "en_attente");
+  $app.save(a);
+  for (const x of L.adressesAdmins()) L.envoyerMail(x, "Nouvel avis sur " + p.getString("nom"),
+    "Note : " + note + "/5\nDe : " + (a.getString("prenom") || m.email()) + "\n\n" + texte + "\n\nÀ publier ou non : " + L.siteUrl() + "/admin.html#avis");
+  return e.json(200, { ok: true });
+});
+
+// ---------- Historique des prix : chaque changement de prix est noté (prix de référence sur 30 jours) ----------
+onRecordAfterCreateSuccess((e) => {
+  try { const h = new Record($app.findCollectionByNameOrId("historique_prix")); h.set("produit", e.record.id); h.set("prix", e.record.getInt("prix")); $app.save(h); } catch (_) {}
+  e.next();
+}, "produits");
+
+onRecordAfterUpdateSuccess((e) => {
+  try {
+    const avant = e.record.original().getInt("prix");
+    if (avant !== e.record.getInt("prix")) {
+      const h = new Record($app.findCollectionByNameOrId("historique_prix")); h.set("produit", e.record.id); h.set("prix", e.record.getInt("prix")); $app.save(h);
+    }
+  } catch (_) {}
+  e.next();
+}, "produits");
+
+// ---------- Back-office : demandes de rétractation et avis (compteurs pour le menu) ----------
+routerAdd("GET", "/api/ml/admin/a-traiter", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  const n = (col, f) => { try { return $app.findRecordsByFilter(col, f, "", 1000, 0).length; } catch (_) { return 0; } };
+  return e.json(200, { retractations: n("retractations", "statut = 'recue' || statut = 'en_cours'"), avis: n("avis", "statut = 'en_attente'") });
+});

@@ -8,7 +8,7 @@ halo2: #E3C77E
 sur_titre: Espace membre
 titre_1: FORMATION
 titre_2:
-promesse: Une leçon après l'autre. Coche-la quand elle est faite.
+promesse: Une leçon après l'autre. Ta progression se garde toute seule.
 ---
 == PROGRAMME | LES LEÇONS
 @html

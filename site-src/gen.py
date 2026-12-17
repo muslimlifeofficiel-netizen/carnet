@@ -417,7 +417,8 @@ PIED_LIENS = ('<span style="display: flex; flex-wrap: wrap; gap: 18px">'
               '<a href="cgv.html" style="text-decoration: none">CGV</a>'
               '<a href="remboursement.html" style="text-decoration: none">Remboursement</a>'
               '<a href="confidentialite.html" style="text-decoration: none">Confidentialité</a>'
-              '<a href="mentions-legales.html" style="text-decoration: none">Mentions légales</a></span>')
+              '<a href="mentions-legales.html" style="text-decoration: none">Mentions légales</a>'
+              '<a href="retractation.html" style="text-decoration: none">Se rétracter du contrat ici</a></span>')
 CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', 'oussoul.webp': 'oussoul.html',
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 

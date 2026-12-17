@@ -1,0 +1,90 @@
+// Site Muslim Life : fonctions de l'espace membre v2 (17/12/2026).
+
+function date(s) { return s ? new Date(String(s).replace(" ", "T")) : null; }
+
+// Campagne en cours pour un produit (la plus forte si plusieurs), ou null.
+function campagne(p) {
+  const now = new Date();
+  let best = null;
+  let liste = [];
+  try { liste = $app.findRecordsByFilter("campagnes", "actif = true", "-pourcentage", 50, 0); } catch (_) { return null; }
+  for (const c of liste) {
+    const d = date(c.getString("debut")), f = date(c.getString("fin"));
+    if (!d || !f || d > now || f < now) continue;
+    const ps = c.getStringSlice("produits");
+    if (ps.length ? ps.indexOf(p.id) < 0 : p.getString("type") !== "formation") continue;
+    if (!best || c.getFloat("pourcentage") > best.getFloat("pourcentage")) best = c;
+  }
+  return best;
+}
+
+// Prix le plus bas pratiqué pendant les 30 jours précédant une date (règle des annonces de réduction).
+function reference30(p, avant) {
+  const fin = avant || new Date();
+  const debut = new Date(fin.getTime() - 30 * 86400000);
+  let hist = [];
+  try { hist = $app.findRecordsByFilter("historique_prix", "produit = {:p}", "created", 500, 0, { p: p.id }); } catch (_) {}
+  if (!hist.length) return p.getInt("prix");
+  // prix en vigueur au début de la fenêtre, puis chaque changement dans la fenêtre
+  let enVigueur = null;
+  let min = null;
+  for (const h of hist) {
+    const t = date(h.getString("created"));
+    if (t <= debut) { enVigueur = h.getInt("prix"); continue; }
+    if (t > fin) break;
+    min = min === null ? h.getInt("prix") : Math.min(min, h.getInt("prix"));
+  }
+  if (enVigueur !== null) min = min === null ? enVigueur : Math.min(min, enVigueur);
+  return min === null ? p.getInt("prix") : min;
+}
+
+// Prix à payer maintenant (une fois et 3 fois), prix catalogue, prix de référence et campagne.
+function prix(p) {
+  const c = campagne(p);
+  const catalogue = p.getInt("prix");
+  const out = { prix: catalogue, prix_3x: p.getInt("prix_3x"), catalogue, reference: null, campagne: null };
+  if (!c) return out;
+  const pc = Math.min(90, Math.max(1, c.getFloat("pourcentage")));
+  const r = (v) => Math.max(100, Math.round(v * (100 - pc) / 100));
+  out.prix = r(catalogue);
+  if (out.prix_3x) out.prix_3x = r(out.prix_3x);
+  out.reference = reference30(p, date(c.getString("debut")));
+  out.campagne = { titre: c.getString("titre"), badge: c.getString("badge"), message: c.getString("message"), pourcentage: pc, fin: c.getString("fin") };
+  return out;
+}
+
+// Les produits qui peuvent aller dans un panier : formations et guides payés en une fois.
+function enPanier(p) {
+  return ["formation", "guide"].indexOf(p.getString("type")) >= 0 && p.getBool("vente_en_ligne") && p.getInt("prix") > 0;
+}
+
+// Ressources d'une formation (leconId vide = celles de la formation entière), avec lien de téléchargement protégé.
+function ressources(m, produitId, leconId) {
+  let liste = [];
+  try {
+    liste = $app.findRecordsByFilter("ressources", leconId ? "produit = {:p} && lecon = {:l}" : "produit = {:p} && lecon = ''", "ordre,created", 200, 0, { p: produitId, l: leconId });
+  } catch (_) { return []; }
+  let jeton = "";
+  try { jeton = m.newFileToken(); } catch (_) {}
+  const out = [];
+  for (const r of liste) {
+    if (r.getString("type") === "lien") {
+      const u = r.getString("lien");
+      if (/^https:\/\//.test(u)) out.push({ titre: r.getString("titre"), type: "lien", url: u });
+    } else if (r.getString("fichier")) {
+      const f = r.getString("fichier");
+      out.push({ titre: r.getString("titre"), type: "fichier", extension: (f.match(/\.([a-z0-9]{1,6})$/i) || ["", ""])[1].toLowerCase(),
+        url: "/api/files/" + r.collection().id + "/" + r.id + "/" + encodeURIComponent(f) + "?token=" + jeton + "&download=1" });
+    }
+  }
+  return out;
+}
+
+// Numéro lisible d'une demande de rétractation : R-AAAAMMJJ-XXXX.
+function numero() {
+  return "R-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + $security.randomStringWithAlphabet(4, "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+}
+
+function propre(x, max) { return String(x || "").replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, max); }
+
+module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre };

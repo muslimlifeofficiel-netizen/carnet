@@ -19,6 +19,15 @@ Ensuite, chaque changement de `pb_hooks/` ou `pb_migrations/` est appliqué par 
 
 `GET moi`, `POST moi` · `GET formation/{slug}` · `GET lecon/{id}` · `POST progression` · `GET produit/{slug}` · `POST paiement` · `POST stripe` (webhook) · `GET commande/{id}` · `POST newsletter` · `POST desinscription`.
 
+Espace membre v2 (17/12/2026, `espace.pb.js`, `espace_lib.js`, migration `1797000400_espace.js`, inspiré de l'étude de l'espace d'Antoine BM, rien de copié) :
+`POST retractation` (deux étapes : `verifier` puis `envoyer`, accusé de réception par mail) · `GET paiements` · `GET recu/{id}` (reçu Stripe) · `POST adresse`, `POST adresse/confirmer` (changement d'adresse par lien, 1 h) · `GET catalogue` (prix, campagne, prix de référence 30 jours) · `GET avis/{slug}` (publiés), `POST avis` (élève inscrit, publié par l'admin) · `GET admin/a-traiter`.
+- **Progression automatique** : le lecteur (YouTube par messages `enablejsapi`, Bunny par `player.js`, sans script tiers) envoie la position toutes les 30 s ; reprise à la position gardée ; date `quart` à 25 % (preuve d'usage du contenu) ; leçon faite à 90 %. Durée de la leçon saisie dans l'admin ou apprise du lecteur.
+- **Panier** : formations et guides, payés ensemble en une fois (`POST paiement` avec `produits`), commandes liées par `panier`.
+- **Campagnes** : remise appliquée par le serveur ; prix barré = prix le plus bas des 30 jours avant la campagne (historique `historique_prix`).
+- **Contenu numérique** : case « accès immédiat et renonciation à la rétractation » obligatoire avant paiement, horodatée dans `commandes.renonciation`.
+- **Ressources** : collection `ressources` (fichier protégé ou lien) par formation ou leçon. Caddy limite les envois à 2 Mo sur cette collection (210 Mo seulement pour `lecons`).
+- **Source des ventes** : `commandes.source` (première source de la visite, sans cookie).
+
 ## Sécurité
 
 - Aucune collection lisible ni modifiable en direct par le public ; tout passe par les routes, qui vérifient l'accès.

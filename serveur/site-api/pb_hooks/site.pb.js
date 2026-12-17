@@ -17,11 +17,15 @@ routerAdd("GET", "/api/ml/moi", (e) => {
     let p;
     try { p = $app.findRecordById("produits", a.getString("produit")); } catch (_) { continue; }
     if (!p.getBool("actif")) continue;
-    const item = { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), fin: fin || null };
+    const item = { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), fin: fin || null, image: p.getString("image") };
+    item.lecons = $app.findRecordsByFilter("lecons", "produit = {:p}", "", 2000, 0, { p: p.id }).length;
+    item.faites = item.lecons ? $app.findRecordsByFilter("progression", "membre = {:m} && lecon.produit = {:p} && faite = true", "", 2000, 0, { m: m.id, p: p.id }).length : 0;
+    try { const av = $app.findFirstRecordByFilter("avis", "membre = {:m} && produit = {:p}", { m: m.id, p: p.id }); item.avis = { note: av.getInt("note"), statut: av.getString("statut") }; } catch (_) { item.avis = null; }
     if (p.getString("type") === "rendez-vous" && p.getString("lien_reservation")) item.reservation = p.getString("lien_reservation");
     produits.push(item);
   }
-  return e.json(200, { email: m.email(), nom: m.getString("nom"), admin: m.getBool("admin"), produits });
+  return e.json(200, { email: m.email(), nom: m.getString("nom"), admin: m.getBool("admin"), produits,
+    email_en_attente: m.getString("email_nouvelle") && m.getString("email_jeton_fin") && new Date(m.getString("email_jeton_fin").replace(" ", "T")) > new Date() ? m.getString("email_nouvelle") : "" });
 });
 
 // Changer son nom affiché.
@@ -45,19 +49,22 @@ routerAdd("GET", "/api/ml/formation/{slug}", (e) => {
   if (!p) return L.erreur(e, 404, "Formation introuvable.");
   const ok = L.aAcces(m.id, p.id);
   const sections = $app.findRecordsByFilter("sections", "produit = {:p}", "ordre,created", 200, 0, { p: p.id });
-  const faites = {};
+  const suivi = {};
   if (ok) {
     for (const g of $app.findRecordsByFilter("progression", "membre = {:m} && lecon.produit = {:p}", "", 2000, 0, { m: m.id, p: p.id })) {
-      faites[g.getString("lecon")] = true;
+      suivi[g.getString("lecon")] = { faite: g.getBool("faite"), secondes: g.getInt("secondes") };
     }
   }
   const plan = sections.map((s) => ({
     titre: s.getString("titre"),
-    lecons: $app.findRecordsByFilter("lecons", "section = {:s}", "ordre,created", 500, 0, { s: s.id }).map((l) => ({
-      id: l.id, titre: l.getString("titre"), ouverte: ok || l.getBool("apercu"), faite: !!faites[l.id],
-    })),
+    lecons: $app.findRecordsByFilter("lecons", "section = {:s}", "ordre,created", 500, 0, { s: s.id }).map((l) => {
+      const x = suivi[l.id] || {};
+      return { id: l.id, titre: l.getString("titre"), ouverte: ok || l.getBool("apercu"), faite: !!x.faite, secondes: x.secondes || 0, duree: l.getInt("duree") };
+    }),
   }));
-  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), acces: ok, page: p.getString("page"), sections: plan });
+  const E = require(`${__hooks}/espace_lib.js`);
+  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), acces: ok, page: p.getString("page"), sections: plan,
+    ressources: ok ? E.ressources(m, p.id, "") : [] });
 });
 
 // Une leçon complète, seulement avec un accès valide (ou si c'est un aperçu).
@@ -75,13 +82,20 @@ routerAdd("GET", "/api/ml/lecon/{id}", (e) => {
     nom: f.replace(/_[a-z0-9]{10}(\.[^.]+)$/i, "$1"),
     url: "/api/files/" + l.collection().id + "/" + l.id + "/" + encodeURIComponent(f) + "?token=" + jeton,
   }));
+  let g = null;
+  try { g = $app.findFirstRecordByFilter("progression", "membre = {:m} && lecon = {:l}", { m: m.id, l: l.id }); } catch (_) {}
+  const E = require(`${__hooks}/espace_lib.js`);
   return e.json(200, {
-    id: l.id, titre: l.getString("titre"), video: l.getString("video"), contenu: l.getString("contenu"),
-    fichiers, faite: (() => { try { $app.findFirstRecordByFilter("progression", "membre = {:m} && lecon = {:l}", { m: m.id, l: l.id }); return true; } catch (_) { return false; } })(),
+    id: l.id, titre: l.getString("titre"), video: l.getString("video"), contenu: l.getString("contenu"), duree: l.getInt("duree"),
+    fichiers, faite: !!(g && g.getBool("faite")), secondes: g ? g.getInt("secondes") : 0,
+    ressources: E.ressources(m, l.getString("produit"), l.id),
   });
 });
 
-// Marquer une leçon faite ou non faite.
+// Progression d'une leçon. Deux usages :
+// - à la main : { lecon, faite: true|false } (bouton « Terminer »)
+// - par le lecteur vidéo : { lecon, secondes, duree, ouverte, commencee } toutes les 30 s ;
+//   à 25 % la date « quart » est posée (preuve d'usage du contenu), à 90 % la leçon passe faite.
 routerAdd("POST", "/api/ml/progression", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const m = L.membre(e);
@@ -90,99 +104,135 @@ routerAdd("POST", "/api/ml/progression", (e) => {
   let l;
   try { l = $app.findRecordById("lecons", String(b.lecon || "")); } catch (_) { return L.erreur(e, 404, "Leçon introuvable."); }
   if (!l.getBool("apercu") && !L.aAcces(m.id, l.getString("produit"))) return L.erreur(e, 403, "Accès refusé.");
+  const maintenant = new Date().toISOString().replace("T", " ");
   let g = null;
   try { g = $app.findFirstRecordByFilter("progression", "membre = {:m} && lecon = {:l}", { m: m.id, l: l.id }); } catch (_) {}
-  if (b.faite && !g) {
-    g = new Record($app.findCollectionByNameOrId("progression"));
-    g.set("membre", m.id); g.set("lecon", l.id);
-    $app.save(g);
-  } else if (!b.faite && g) {
-    $app.delete(g);
+  if (!g) { g = new Record($app.findCollectionByNameOrId("progression")); g.set("membre", m.id); g.set("lecon", l.id); }
+  // durée : apprise du lecteur à la première lecture si l'admin ne l'a pas saisie
+  const d = Math.floor(Number(b.duree) || 0);
+  if (d > 0 && d < 36000 && !l.getInt("duree")) { l.set("duree", d); $app.save(l); }
+  const duree = l.getInt("duree") || d;
+  if (b.ouverte && !g.getString("ouverte")) g.set("ouverte", maintenant);
+  if (typeof b.secondes === "number" && isFinite(b.secondes)) {
+    const sec = Math.max(0, Math.min(Math.floor(b.secondes), duree > 0 ? duree : 36000));
+    if (sec > 0 && !g.getString("commencee")) g.set("commencee", maintenant);
+    g.set("secondes", Math.max(g.getInt("secondes"), sec));
+    if (duree > 0 && sec / duree >= 0.25 && !g.getString("quart")) g.set("quart", maintenant);
+    if (duree > 0 && sec / duree >= 0.9 && !g.getBool("faite")) { g.set("faite", true); g.set("terminee", maintenant); }
   }
-  return e.json(200, { ok: true });
+  if (b.faite === true && !g.getBool("faite")) { g.set("faite", true); g.set("terminee", maintenant); }
+  if (b.faite === false) { g.set("faite", false); g.set("terminee", ""); }
+  $app.save(g);
+  return e.json(200, { ok: true, faite: g.getBool("faite"), secondes: g.getInt("secondes") });
 });
 
 // ---------- Vente ----------
 
 // Prix d'un produit vendu en ligne (pour le choix 1 fois / 3 fois). Rien pour le Premium.
+// Avec une campagne en cours : prix remisé, prix de référence (le plus bas des 30 jours avant la campagne).
 routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
   const p = L.produitParSlug(e.request.pathValue("slug"));
   if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Produit introuvable.");
-  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), prix: p.getInt("prix"), prix_3x: p.getInt("prix_3x"), codes: L.reglage("codes_actifs", false) === true });
+  const x = E.prix(p);
+  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x,
+    catalogue: x.catalogue, reference: x.reference, campagne: x.campagne, codes: L.reglage("codes_actifs", false) === true, panier: E.enPanier(p) });
 });
 
 // Vérifie un code promo pour un produit (seulement si les codes sont allumés dans les réglages).
 routerAdd("GET", "/api/ml/code", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
   const q = e.requestInfo().query || {};
   const p = L.produitParSlug(q.produit);
   if (!p || !p.getBool("vente_en_ligne")) return L.erreur(e, 404, "Produit introuvable.");
   const c = L.codeValable(q.code, p.id);
   if (!c) return L.erreur(e, 404, "Ce code n'est pas valable.");
-  return e.json(200, { code: c.getString("code"), une_fois: p.getInt("prix") - L.remise(c, p.getInt("prix"), 1), trois_fois: p.getInt("prix_3x") ? p.getInt("prix_3x") - L.remise(c, p.getInt("prix_3x"), 3) : 0 });
+  const x = E.prix(p);
+  return e.json(200, { code: c.getString("code"), une_fois: x.prix - L.remise(c, x.prix, 1), trois_fois: x.prix_3x ? x.prix_3x - L.remise(c, x.prix_3x, 3) : 0 });
 });
 
 // Ouvre une page de paiement Stripe. Le prix vient toujours de la base, jamais du navigateur.
+// Un produit : { produit, mode, code, ref, source }. Un panier : { produits: [slugs], ref, source } (en une fois).
 routerAdd("POST", "/api/ml/paiement", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
   const b = e.requestInfo().body || {};
-  const p = L.produitParSlug(b.produit);
-  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
-  const mode = b.mode === "trois_fois" ? "trois_fois" : "une_fois";
-  if (mode === "trois_fois" && p.getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en 3 fois.");
+  const panier = Array.isArray(b.produits);
+  const slugs = panier ? b.produits.map(String).filter((x, i, t) => t.indexOf(x) === i).slice(0, 10) : [String(b.produit || "")];
+  if (!slugs.length) return L.erreur(e, 400, "Panier vide.");
+  const prods = [];
+  for (const sl of slugs) {
+    const p = L.produitParSlug(sl);
+    if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
+    if (panier && !E.enPanier(p)) return L.erreur(e, 400, p.getString("nom") + " se paie seul, hors panier.");
+    prods.push(p);
+  }
+  const mode = !panier && b.mode === "trois_fois" ? "trois_fois" : "une_fois";
+  if (mode === "trois_fois" && prods[0].getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en 3 fois.");
   let email = "";
   const m = L.membre(e);
   if (m) email = m.email();
   else if (b.email) { email = L.emailPropre(b.email); if (!email) return L.erreur(e, 400, "Adresse e-mail invalide."); }
   if (!$os.getenv("STRIPE_SECRET")) return L.erreur(e, 503, "Le paiement en ligne ouvre très bientôt. Écris-nous sur la page Appel Bilan en attendant.");
 
-  const base_montant = mode === "trois_fois" ? p.getInt("prix_3x") : p.getInt("prix");
-  const codeRec = b.code ? L.codeValable(b.code, p.id) : null;
-  if (b.code && !codeRec) return L.erreur(e, 400, "Ce code n'est pas valable.");
-  const rem = L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
+  // Contenu numérique (formations, guides) : accès immédiat demandé et renonciation à la rétractation, cochés par le client.
+  const numerique = prods.some((p) => ["formation", "guide"].indexOf(p.getString("type")) >= 0);
+  if (numerique && b.renonciation !== true) return L.erreur(e, 400, "Coche la case d'accès immédiat pour continuer.");
+  const codeRec = !panier && b.code ? L.codeValable(b.code, prods[0].id) : null;
+  if (!panier && b.code && !codeRec) return L.erreur(e, 400, "Ce code n'est pas valable.");
   const aff = L.affilieParCode(b.ref);
-  const cmd = new Record($app.findCollectionByNameOrId("commandes"));
-  cmd.set("email", email || "inconnu@commande.invalid");
-  cmd.set("produit", p.id);
-  cmd.set("mode", mode);
-  cmd.set("statut", "en_attente");
-  cmd.set("montant", base_montant - rem);
-  if (codeRec) { cmd.set("code_promo", codeRec.getString("code")); cmd.set("remise", rem); }
-  if (aff) cmd.set("affilie", aff.id);
-  $app.save(cmd);
-
+  const source = String(b.source || "").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 80);
+  const lot = panier ? "pan" + $security.randomStringWithAlphabet(17, "abcdefghijklmnopqrstuvwxyz0123456789") : "";
   const base = L.siteUrl();
+  const cmds = [];
   const prm = {
     "mode": mode === "trois_fois" ? "subscription" : "payment",
     "locale": "fr",
-    "client_reference_id": cmd.id,
-    "success_url": base + "/merci.html?c=" + cmd.id,
-    "cancel_url": base + "/" + (p.getString("page") || "catalogue.html"),
-    "line_items[0][quantity]": 1,
-    "line_items[0][price_data][currency]": "eur",
-    "line_items[0][price_data][product_data][name]": p.getString("nom") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec ? " · code " + codeRec.getString("code") : ""),
-    "line_items[0][price_data][unit_amount]": base_montant - rem,
-    "metadata[commande]": cmd.id,
-    "metadata[produit]": p.getString("slug"),
+    "success_url": "",
+    "cancel_url": base + "/" + (panier ? "catalogue.html" : (prods[0].getString("page") || "catalogue.html")),
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": "J'accepte les [conditions générales de vente](" + base + "/cgv.html).",
   };
+  prods.forEach((p, i) => {
+    const x = E.prix(p);
+    const base_montant = mode === "trois_fois" ? x.prix_3x : x.prix;
+    const rem = L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
+    const cmd = new Record($app.findCollectionByNameOrId("commandes"));
+    cmd.set("email", email || "inconnu@commande.invalid");
+    cmd.set("produit", p.id); cmd.set("mode", mode); cmd.set("statut", "en_attente");
+    cmd.set("montant", base_montant - rem);
+    cmd.set("prix_catalogue", mode === "trois_fois" ? p.getInt("prix_3x") : p.getInt("prix"));
+    if (x.campagne) cmd.set("campagne", x.campagne.titre);
+    if (codeRec) { cmd.set("code_promo", codeRec.getString("code")); cmd.set("remise", rem); }
+    if (aff) cmd.set("affilie", aff.id);
+    if (lot) cmd.set("panier", lot);
+    if (source) cmd.set("source", source);
+    if (numerique && ["formation", "guide"].indexOf(p.getString("type")) >= 0) cmd.set("renonciation", new Date().toISOString().replace("T", " "));
+    $app.save(cmd);
+    cmds.push(cmd);
+    prm["line_items[" + i + "][quantity]"] = 1;
+    prm["line_items[" + i + "][price_data][currency]"] = "eur";
+    prm["line_items[" + i + "][price_data][product_data][name]"] = p.getString("nom") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec ? " · code " + codeRec.getString("code") : "") + (x.campagne ? " · " + x.campagne.titre : "");
+    prm["line_items[" + i + "][price_data][unit_amount]"] = base_montant - rem;
+    if (mode === "trois_fois") prm["line_items[" + i + "][price_data][recurring][interval]"] = "month";
+  });
+  const ref = lot || cmds[0].id;
+  prm["client_reference_id"] = ref;
+  prm["success_url"] = base + "/merci.html?c=" + ref;
+  prm["metadata[commande]"] = ref;
+  prm["metadata[produit]"] = slugs.join(",").slice(0, 400);
   if (email) prm["customer_email"] = email;
-  if (mode === "trois_fois") {
-    prm["line_items[0][price_data][recurring][interval]"] = "month";
-    prm["subscription_data[metadata][commande]"] = cmd.id;
-  } else {
-    prm["payment_intent_data[metadata][commande]"] = cmd.id;
-  }
+  if (mode === "trois_fois") prm["subscription_data[metadata][commande]"] = ref;
+  else prm["payment_intent_data[metadata][commande]"] = ref;
   try {
     const s = L.stripe("POST", "checkout/sessions", prm);
-    cmd.set("stripe_session", s.id);
-    $app.save(cmd);
+    for (const c of cmds) { c.set("stripe_session", s.id); $app.save(c); }
     return e.json(200, { url: s.url });
   } catch (err) {
     $app.logger().error("paiement : session Stripe refusée", "erreur", String(err));
-    cmd.set("statut", "echouee"); $app.save(cmd);
+    for (const c of cmds) { c.set("statut", "echouee"); $app.save(c); }
     return L.erreur(e, 502, "Le paiement n'a pas pu s'ouvrir. Réessaie dans un instant.");
   }
 });
@@ -208,47 +258,63 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
 
     if (evt.type === "checkout.session.completed" || evt.type === "checkout.session.async_payment_succeeded") {
       if (o.payment_status !== "paid") return; // paiement différé : on attend async_payment_succeeded
-      const cmd = cmdPar("id = {:v}", o.client_reference_id);
-      if (!cmd || cmd.getString("statut") === "payee") return;
+      const ref = String(o.client_reference_id || "");
+      let lot = [];
+      if (/^pan[a-z0-9]{17}$/.test(ref)) { try { lot = tx.findRecordsByFilter("commandes", "panier = {:v}", "created", 20, 0, { v: ref }); } catch (_) {} }
+      else { const c1 = cmdPar("id = {:v}", ref); if (c1) lot = [c1]; }
+      lot = lot.filter((c) => c.getString("statut") !== "payee");
+      if (!lot.length) return;
       const email = (o.customer_details && o.customer_details.email) || o.customer_email || "";
       const em = L.emailPropre(email);
-      if (!em) { $app.logger().error("stripe : commande payée sans e-mail exploitable", "commande", cmd.id); return; }
-      const p = tx.findRecordById("produits", cmd.getString("produit"));
+      if (!em) { $app.logger().error("stripe : commande payée sans e-mail exploitable", "commande", ref); return; }
       const mb = (() => { try { return tx.findAuthRecordByEmail("membres", em); } catch (_) {
         const r = new Record(tx.findCollectionByNameOrId("membres"));
         r.setEmail(em); r.setPassword($security.randomString(48)); r.setVerified(true); r.setEmailVisibility(true); r.set("source", "achat"); tx.save(r); return r; } })();
-      cmd.set("email", em); cmd.set("membre", mb.id); cmd.set("statut", "payee");
-      if (o.payment_intent) cmd.set("stripe_paiement", String(o.payment_intent));
-      if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); }
-      const paye = typeof o.amount_total === "number" ? o.amount_total : cmd.getInt("montant");
-      cmd.set("total_paye", paye);
-      if (cmd.getString("affilie")) {
-        try { const af = tx.findRecordById("affilies", cmd.getString("affilie")); cmd.set("commission", Math.round(paye * af.getFloat("commission") / 100)); } catch (_) {}
+      const noms = [];
+      let totalPaye = 0;
+      for (const cmd of lot) {
+        const p = tx.findRecordById("produits", cmd.getString("produit"));
+        noms.push(p.getString("nom"));
+        cmd.set("email", em); cmd.set("membre", mb.id); cmd.set("statut", "payee");
+        if (o.payment_intent) cmd.set("stripe_paiement", String(o.payment_intent));
+        if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); }
+        // un seul article : le total de Stripe ; un panier : le montant de chaque ligne
+        const paye = lot.length === 1 && typeof o.amount_total === "number" ? o.amount_total : cmd.getInt("montant");
+        totalPaye += paye;
+        cmd.set("total_paye", paye);
+        if (cmd.getString("affilie")) {
+          try { const af = tx.findRecordById("affilies", cmd.getString("affilie")); cmd.set("commission", Math.round(paye * af.getFloat("commission") / 100)); } catch (_) {}
+        }
+        tx.save(cmd);
+        if (cmd.getString("code_promo")) {
+          try { const cr = tx.findFirstRecordByFilter("codes", "code = {:c}", { c: cmd.getString("code_promo") }); cr.set("utilisations", cr.getInt("utilisations") + 1); tx.save(cr); } catch (_) {}
+        }
+        // accès (même logique que site_lib.ouvrirAcces, dans la transaction)
+        const poser = (prod, src) => {
+          let a;
+          try { a = tx.findFirstRecordByFilter("acces", "membre = {:m} && produit = {:p}", { m: mb.id, p: prod.id }); }
+          catch (_) { a = new Record(tx.findCollectionByNameOrId("acces")); a.set("membre", mb.id); a.set("produit", prod.id); }
+          const d = prod.getInt("duree_jours");
+          if (!(a.getBool("actif") && !a.getString("fin"))) a.set("fin", d > 0 ? new Date(Date.now() + d * 86400000).toISOString().replace("T", " ") : "");
+          a.set("actif", true); a.set("source", src); a.set("commande", cmd.id); tx.save(a);
+        };
+        poser(p, "achat");
+        for (const id of p.getStringSlice("contient")) { try { poser(tx.findRecordById("produits", id), "pack"); } catch (_) {} }
       }
-      tx.save(cmd);
-      if (cmd.getString("code_promo")) {
-        try { const cr = tx.findFirstRecordByFilter("codes", "code = {:c}", { c: cmd.getString("code_promo") }); cr.set("utilisations", cr.getInt("utilisations") + 1); tx.save(cr); } catch (_) {}
-      }
-      // accès (même logique que site_lib.ouvrirAcces, dans la transaction)
-      const poser = (prod, src) => {
-        let a;
-        try { a = tx.findFirstRecordByFilter("acces", "membre = {:m} && produit = {:p}", { m: mb.id, p: prod.id }); }
-        catch (_) { a = new Record(tx.findCollectionByNameOrId("acces")); a.set("membre", mb.id); a.set("produit", prod.id); }
-        const d = prod.getInt("duree_jours");
-        if (!(a.getBool("actif") && !a.getString("fin"))) a.set("fin", d > 0 ? new Date(Date.now() + d * 86400000).toISOString().replace("T", " ") : "");
-        a.set("actif", true); a.set("source", src); a.set("commande", cmd.id); tx.save(a);
-      };
-      poser(p, "achat");
-      for (const id of p.getStringSlice("contient")) { try { poser(tx.findRecordById("produits", id), "pack"); } catch (_) {} }
+      const nomsTxt = noms.join(", ");
       const url = L.siteUrl();
-      L.envoyerMail(em, "Ton accès à " + p.getString("nom") + " est ouvert",
-        "Salam alaykoum,\n\nTon paiement est bien reçu. Ton accès à " + p.getString("nom") + " est ouvert.\n\n" +
-        "Pour entrer dans ton espace :\n" + url + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\nIbn Jawad\nMuslim Life");
+      L.envoyerMail(em, "Ton accès à " + nomsTxt + " est ouvert",
+        "Salam alaykoum,\n\nTon paiement est bien reçu. Ton accès à " + nomsTxt + " est ouvert.\n\n" +
+        "Pour entrer dans ton espace :\n" + url + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\n" +
+        "Ton reçu de paiement est dans ton espace, onglet Mes paiements.\n\nIbn Jawad\nMuslim Life");
       if (L.reglage("alerte_ventes", true) === true) {
-        const txt = "Nouvelle vente : " + p.getString("nom") + "\nMontant : " + (paye / 100).toFixed(2).replace(".", ",") + " €" +
-          (cmd.getString("mode") === "trois_fois" ? " (1re échéance sur 3)" : "") + "\nClient : " + em +
-          (cmd.getString("code_promo") ? "\nCode : " + cmd.getString("code_promo") : "") + "\n\nBack-office : " + url + "/admin.html";
-        for (const a of L.adressesAdmins()) L.envoyerMail(a, "Nouvelle vente : " + p.getString("nom"), txt);
+        const c0 = lot[0];
+        const txt = "Nouvelle vente : " + nomsTxt + "\nMontant : " + (totalPaye / 100).toFixed(2).replace(".", ",") + " €" +
+          (c0.getString("mode") === "trois_fois" ? " (1re échéance sur 3)" : "") + "\nClient : " + em +
+          (c0.getString("code_promo") ? "\nCode : " + c0.getString("code_promo") : "") +
+          (c0.getString("campagne") ? "\nCampagne : " + c0.getString("campagne") : "") +
+          (c0.getString("source") ? "\nSource : " + c0.getString("source") : "") + "\n\nBack-office : " + url + "/admin.html";
+        for (const a of L.adressesAdmins()) L.envoyerMail(a, "Nouvelle vente : " + nomsTxt, txt);
       }
       return;
     }
@@ -284,29 +350,36 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
 
     // Remboursement total : accès fermé.
     if (evt.type === "charge.refunded" && o.refunded === true && o.payment_intent) {
-      const cmd = cmdPar("stripe_paiement = {:v}", o.payment_intent);
-      if (!cmd) return;
-      cmd.set("statut", "remboursee"); cmd.set("commission", 0); tx.save(cmd);
-      for (const a of tx.findRecordsByFilter("acces", "commande = {:c}", "", 50, 0, { c: cmd.id })) { a.set("actif", false); tx.save(a); }
+      let lot = [];
+      try { lot = tx.findRecordsByFilter("commandes", "stripe_paiement = {:v}", "", 20, 0, { v: String(o.payment_intent) }); } catch (_) {}
+      for (const cmd of lot) {
+        cmd.set("statut", "remboursee"); cmd.set("commission", 0); tx.save(cmd);
+        for (const a of tx.findRecordsByFilter("acces", "commande = {:c}", "", 50, 0, { c: cmd.id })) { a.set("actif", false); tx.save(a); }
+      }
       return;
     }
 
     if (evt.type === "checkout.session.expired" || evt.type === "checkout.session.async_payment_failed") {
-      const cmd = cmdPar("id = {:v}", o.client_reference_id);
-      if (cmd && cmd.getString("statut") === "en_attente") { cmd.set("statut", evt.type.endsWith("expired") ? "annulee" : "echouee"); tx.save(cmd); }
+      const ref = String(o.client_reference_id || "");
+      let lot = [];
+      if (/^pan[a-z0-9]{17}$/.test(ref)) { try { lot = tx.findRecordsByFilter("commandes", "panier = {:v}", "", 20, 0, { v: ref }); } catch (_) {} }
+      else { const c1 = cmdPar("id = {:v}", ref); if (c1) lot = [c1]; }
+      for (const cmd of lot) if (cmd.getString("statut") === "en_attente") { cmd.set("statut", evt.type.endsWith("expired") ? "annulee" : "echouee"); tx.save(cmd); }
     }
   });
   return e.json(200, { ok: true });
 });
 
-// Page « merci » : dit seulement si la commande est payée (aucune donnée personnelle renvoyée).
+// Page « merci » : dit seulement si la commande (ou le panier) est payée (aucune donnée personnelle renvoyée).
 routerAdd("GET", "/api/ml/commande/{id}", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
-  let c;
-  try { c = $app.findRecordById("commandes", e.request.pathValue("id")); } catch (_) { return L.erreur(e, 404, "Commande introuvable."); }
-  let nom = "";
-  try { nom = $app.findRecordById("produits", c.getString("produit")).getString("nom"); } catch (_) {}
-  return e.json(200, { payee: c.getString("statut") === "payee", produit: nom });
+  const id = e.request.pathValue("id");
+  let lot = [];
+  if (/^pan[a-z0-9]{17}$/.test(id)) { try { lot = $app.findRecordsByFilter("commandes", "panier = {:v}", "", 20, 0, { v: id }); } catch (_) {} }
+  else { try { lot = [$app.findRecordById("commandes", id)]; } catch (_) {} }
+  if (!lot.length) return L.erreur(e, 404, "Commande introuvable.");
+  const noms = lot.map((c) => { try { return $app.findRecordById("produits", c.getString("produit")).getString("nom"); } catch (_) { return ""; } }).filter(Boolean);
+  return e.json(200, { payee: lot.every((c) => c.getString("statut") === "payee"), produit: noms.join(", ") });
 });
 
 // ---------- Audience ----------
