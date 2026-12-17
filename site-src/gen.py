@@ -456,6 +456,9 @@ CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', '
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 
 
+# Adresse du site. Le jour de la bascule, une seule ligne change ici (puis python3 site-src/gen.py).
+BASE = 'https://test.muslimlifefitness.com'
+
 DESC_FIXES = {
     'index.html': "Le fitness sans fitnah. La santé, le sport et la nutrition pour les musulmans pratiquants francophones.",
     'catalogue.html': "Tout mon savoir-faire et mon expertise pour t'aider à prendre soin de ton corps, de ton mental et de ta santé.",
@@ -478,7 +481,7 @@ def meta_partage(nom, s):
     im = re.search(r'<img[^>]+class="(?:image-art|vignette)"[^>]+src="([^"]+)"', s) or re.search(r'class="visuel-ouss"[^>]*>\s*<img[^>]+src="([^"]+)"', s)
     img = im.group(1) if im else 'img/logo-ml-noir.png?v=2'
     if not img.startswith('http'):
-        img = 'https://test.muslimlifefitness.com/' + img
+        img = BASE + '/' + img
     e = lambda x: html.escape(x, quote=True)
     tags = ('<meta name="description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Muslim Life">\n'
             '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:image" content="%s">\n'
@@ -499,6 +502,10 @@ def relier():
         p = os.path.join(SITE, nom)
         s = lire(p)
         s = meta_partage(nom, s)
+        # Adresse officielle de la page, pour Google (évite les doublons avec ?ref=, ?utm=…).
+        if nom not in PAGES_MEMBRE and 'rel="canonical"' not in s:
+            url = BASE + '/' + ('' if nom == 'index.html' else nom)
+            s = s.replace('</title>', '</title>\n<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url), 1)
         s = s.replace('<a href="#" style="text-decoration: none">Blog</a>', '<a href="blog.html" style="text-decoration: none">Blog</a>')
         s = s.replace('<a href="#" class="vert-degrade"', '<a href="guide-de-la-sante.html" class="vert-degrade"')
         s = re.sub(r'<span style="display: flex; flex-wrap: wrap; gap: 18px">.*?</span>(?=\s*</div>\s*</footer>)', PIED_LIENS, s, flags=re.S)
@@ -531,6 +538,21 @@ def relier():
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
     print('liens reliés')
+    plan_du_site()
+
+
+def plan_du_site():
+    """sitemap.xml : les pages publiques seulement (ni espace membre, ni back-office)."""
+    import datetime
+    urls = []
+    for nom in sorted(os.listdir(SITE)):
+        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom == 'retractation.html':
+            continue
+        jour = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(SITE, nom))).isoformat()
+        urls.append('<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>' % (BASE, '' if nom == 'index.html' else nom, jour))
+    with open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8') as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(urls) + '\n</urlset>\n')
+    print('écrit sitemap.xml (%d pages)' % len(urls))
 
 
 if __name__ == '__main__':

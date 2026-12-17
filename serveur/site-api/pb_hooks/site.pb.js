@@ -136,8 +136,20 @@ routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   const p = L.produitParSlug(e.request.pathValue("slug"));
   if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Produit introuvable.");
   const x = E.prix(p);
+  const m = L.membre(e);
   return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x,
-    catalogue: x.catalogue, reference: x.reference, campagne: x.campagne, codes: L.reglage("codes_actifs", false) === true, panier: E.enPanier(p) });
+    catalogue: x.catalogue, reference: x.reference, campagne: x.campagne, codes: L.reglage("codes_actifs", false) === true, panier: E.enPanier(p),
+    upsells: E.upsells([p.id], m ? m.id : "").map((u) => ({ slug: u.slug, nom: u.nom, type: u.type, texte: u.texte, prix: u.prix, catalogue: u.catalogue })) });
+});
+
+// Upsells proposés pour un panier : GET /api/ml/upsells?produits=a,b
+routerAdd("GET", "/api/ml/upsells", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const E = require(`${__hooks}/espace_lib.js`);
+  const slugs = String((e.requestInfo().query || {}).produits || "").split(",").slice(0, 10);
+  const ids = slugs.map((sl) => L.produitParSlug(sl)).filter(Boolean).map((p) => p.id);
+  const m = L.membre(e);
+  return e.json(200, { upsells: E.upsells(ids, m ? m.id : "").map((u) => ({ slug: u.slug, nom: u.nom, type: u.type, texte: u.texte, prix: u.prix, catalogue: u.catalogue })) });
 });
 
 // Vérifie un code promo pour un produit (seulement si les codes sont allumés dans les réglages).
@@ -170,6 +182,19 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     prods.push(p);
   }
   const mode = !panier && b.mode === "trois_fois" ? "trois_fois" : "une_fois";
+  // Upsells cochés : seulement en une fois, au prix réservé à l'achat, jamais deux fois le même produit.
+  const prixUpsell = {};
+  if (mode === "une_fois" && Array.isArray(b.upsells) && b.upsells.length) {
+    const mm = L.membre(e);
+    const dispo = E.upsells(prods.map((p) => p.id), mm ? mm.id : "");
+    for (const sl of b.upsells.map(String).slice(0, 5)) {
+      const u = dispo.filter((x) => x.slug === sl)[0];
+      if (!u) return L.erreur(e, 400, "Cette offre n'est plus disponible. Recharge la page.");
+      if (prixUpsell[u.id]) continue;
+      prods.push($app.findRecordById("produits", u.id));
+      prixUpsell[u.id] = u.prix;
+    }
+  }
   if (mode === "trois_fois" && prods[0].getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en 3 fois.");
   let email = "";
   const m = L.membre(e);
@@ -184,7 +209,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
   if (!panier && b.code && !codeRec) return L.erreur(e, 400, "Ce code n'est pas valable.");
   const aff = L.affilieParCode(b.ref);
   const source = String(b.source || "").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 80);
-  const lot = panier ? "pan" + $security.randomStringWithAlphabet(17, "abcdefghijklmnopqrstuvwxyz0123456789") : "";
+  const lot = prods.length > 1 ? "pan" + $security.randomStringWithAlphabet(17, "abcdefghijklmnopqrstuvwxyz0123456789") : "";
   const base = L.siteUrl();
   const cmds = [];
   const prm = {
@@ -192,13 +217,15 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     "locale": "fr",
     "success_url": "",
     "cancel_url": base + "/" + (panier ? "catalogue.html" : (prods[0].getString("page") || "catalogue.html")),
+
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": "J'accepte les [conditions générales de vente](" + base + "/cgv.html).",
   };
   prods.forEach((p, i) => {
-    const x = E.prix(p);
+    const estUpsell = !!prixUpsell[p.id];
+    const x = estUpsell ? { prix: prixUpsell[p.id], prix_3x: 0, campagne: null } : E.prix(p);
     const base_montant = mode === "trois_fois" ? x.prix_3x : x.prix;
-    const rem = L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
+    const rem = estUpsell ? 0 : L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
     const cmd = new Record($app.findCollectionByNameOrId("commandes"));
     cmd.set("email", email || "inconnu@commande.invalid");
     cmd.set("produit", p.id); cmd.set("mode", mode); cmd.set("statut", "en_attente");
@@ -208,13 +235,14 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     if (codeRec) { cmd.set("code_promo", codeRec.getString("code")); cmd.set("remise", rem); }
     if (aff) cmd.set("affilie", aff.id);
     if (lot) cmd.set("panier", lot);
+    if (estUpsell) cmd.set("upsell", true);
     if (source) cmd.set("source", source);
     if (numerique && ["formation", "guide"].indexOf(p.getString("type")) >= 0) cmd.set("renonciation", new Date().toISOString().replace("T", " "));
     $app.save(cmd);
     cmds.push(cmd);
     prm["line_items[" + i + "][quantity]"] = 1;
     prm["line_items[" + i + "][price_data][currency]"] = "eur";
-    prm["line_items[" + i + "][price_data][product_data][name]"] = p.getString("nom") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec ? " · code " + codeRec.getString("code") : "") + (x.campagne ? " · " + x.campagne.titre : "");
+    prm["line_items[" + i + "][price_data][product_data][name]"] = p.getString("nom") + (estUpsell ? " · offre réservée à cette commande" : "") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec && !estUpsell ? " · code " + codeRec.getString("code") : "") + (x.campagne ? " · " + x.campagne.titre : "");
     prm["line_items[" + i + "][price_data][unit_amount]"] = base_montant - rem;
     if (mode === "trois_fois") prm["line_items[" + i + "][price_data][recurring][interval]"] = "month";
   });

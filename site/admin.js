@@ -171,6 +171,7 @@
     ["codes", "Codes promo", "M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4h16v-4a2 2 0 0 1 0-4zM10 9v6"],
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
     ["campagnes", "Campagnes", "M3 11l18-8v18L3 13zM7 12v6a2 2 0 0 0 4 0v-4"],
+    ["upsells", "Upsells", "M12 19V5M5 12l7-7 7 7"],
     ["avis", "Avis", "M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z"],
     ["retractations", "Rétractations", "M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3"],
     ["stats", "Statistiques", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
@@ -185,7 +186,7 @@
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     MENU.forEach(function (m, i) {
       if (i === 4) cote.appendChild(h("div", { classe: "sep" }));
-      if (i === 11) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
+      if (i === 12) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -208,7 +209,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, avis: vueAvis, retractations: vueRetractations,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -598,7 +599,7 @@
       vider(zone);
       zone.appendChild(tableau(["Date", "Client", "Produit", "Mode", "Payé", "Statut", "Source", "Code", "Affilié"], ls.map(function (c) {
         return { donnee: c, cellules: [dateHeure(c.created), c.email, nomProduit(c.produit), c.mode === "trois_fois" ? "3 fois (" + c.echeances_payees + "/3)" : c.mode === "manuel" ? "manuel" : "1 fois",
-          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), c.source || "—", c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—"] };
+          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), (c.upsell ? "upsell · " : "") + (c.source || "—"), c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—"] };
       }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
     }
     [statut, prod].forEach(function (s) { s.addEventListener("change", dessiner); }); rech.addEventListener("input", dessiner);
@@ -1021,6 +1022,39 @@
         if (!v.debut || !v.fin) throw new Error("Début et fin obligatoires.");
         v.fin = v.fin.replace("00:00:00", "23:59:59");
         return (c ? api("PATCH", "/api/collections/campagnes/records/" + c.id, v) : api("POST", "/api/collections/campagnes/records", v)).then(vueCampagnes);
+      });
+    });
+  }
+
+  // ---------------- upsells ----------------
+  function vueUpsells() {
+    var corps = page("Upsells", "Au moment de payer un produit, le client peut cocher un autre produit à un prix réservé à cette commande.", [h("button", { classe: "btn", type: "button", texte: "Nouvel upsell", onclick: function () { editerUpsell(null); } })]);
+    Promise.all([produits(), liste("upsells", { tri: "ordre,created" }), liste("commandes", { filtre: "upsell = true && statut = 'payee'", par: 5000 })]).then(function (r) {
+      var ventes = {}, ca = {};
+      r[2].items.forEach(function (c) { ventes[c.produit] = (ventes[c.produit] || 0) + 1; ca[c.produit] = (ca[c.produit] || 0) + (c.total_paye || c.montant); });
+      corps.appendChild(h("div", { classe: "cartes" }, [carte("Upsells actifs", r[1].items.filter(function (u) { return u.actif; }).length), carte("Ventes en upsell", r[2].items.length), carte("CA des upsells", eur(r[2].items.reduce(function (s, c) { return s + (c.total_paye || c.montant); }, 0)))]));
+      corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Quand on achète", "On propose", "Prix réservé", "Prix normal", "Ventes", "Statut"], r[1].items.map(function (u) {
+        var pr = (cacheProduits || []).filter(function (x) { return x.id === u.propose; })[0];
+        return { donnee: u, cellules: [h("strong", { texte: nomProduit(u.declencheur) }), nomProduit(u.propose), eur(u.prix), pr ? eur(pr.prix) : "—",
+          String(ventes[u.propose] || 0), u.actif ? h("span", { classe: "pastille vert", texte: "Actif" }) : h("span", { classe: "pastille", texte: "Éteint" })] };
+      }), editerUpsell)]));
+      corps.appendChild(h("p", { classe: "sous", texte: "Les upsells se paient en une fois, avec le produit principal. Un produit que le client a déjà n'est jamais proposé." }));
+    }).catch(erreur);
+  }
+  function editerUpsell(u) {
+    produits().then(function (ps) {
+      var vendus = ps.filter(function (p) { return p.vente_en_ligne && p.prix > 0; }).map(function (p) { return [p.id, p.nom + " (" + eur(p.prix) + ")"]; });
+      formulaire(u ? "Modifier l'upsell" : "Nouvel upsell", [
+        { cle: "declencheur", lib: "Quand le client achète", type: "select", options: vendus },
+        { cle: "propose", lib: "On lui propose", type: "select", options: vendus },
+        { cle: "prix", lib: "Prix réservé (€)", euros: true, aide: "Plus bas que le prix normal : le site affiche la remise en %." },
+        { cle: "ordre", lib: "Ordre", type: "nombre" },
+        { cle: "texte", lib: "Phrase sous le titre", type: "texte", lignes: 2, plein: true, aide: "Ex. Le complément parfait pour passer à l'action." },
+        { cle: "actif", lib: "Actif", type: "case" },
+      ], u || { actif: true, ordre: 10, declencheur: vendus[0] && vendus[0][0], propose: vendus[1] && vendus[1][0] }, function (v) {
+        if (v.declencheur === v.propose) throw new Error("Choisis deux produits différents.");
+        if (v.prix < 100) throw new Error("Prix réservé : 1 € minimum.");
+        return (u ? api("PATCH", "/api/collections/upsells/records/" + u.id, v) : api("POST", "/api/collections/upsells/records", v)).then(vueUpsells);
       });
     });
   }

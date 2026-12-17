@@ -133,4 +133,28 @@ function demandesAvis() {
   return n;
 }
 
-module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis };
+// Upsells proposés quand on paie ces produits (un par produit proposé, le moins cher gagne).
+// Jamais un produit déjà dans la commande, ni un produit que le membre connecté possède déjà.
+function upsells(produitIds, membreId) {
+  const L = require(`${__hooks}/site_lib.js`);
+  const out = {};
+  for (const id of produitIds) {
+    let liste = [];
+    try { liste = $app.findRecordsByFilter("upsells", "declencheur = {:d} && actif = true", "ordre,created", 20, 0, { d: id }); } catch (_) { continue; }
+    for (const u of liste) {
+      const pid = u.getString("propose");
+      if (produitIds.indexOf(pid) >= 0) continue;
+      let q;
+      try { q = $app.findRecordById("produits", pid); } catch (_) { continue; }
+      if (!q.getBool("actif") || !q.getBool("vente_en_ligne") || q.getInt("prix") <= 0 || q.getString("statut") !== "publie") continue;
+      if (membreId && L.aAcces(membreId, pid)) continue;
+      const prix = Math.min(u.getInt("prix"), q.getInt("prix"));
+      if (out[pid] && out[pid].prix <= prix) continue;
+      out[pid] = { slug: q.getString("slug"), nom: q.getString("nom"), type: q.getString("type"), texte: u.getString("texte"),
+        prix, catalogue: q.getInt("prix"), id: pid, upsell: u.id };
+    }
+  }
+  return Object.keys(out).map((k) => out[k]);
+}
+
+module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis, upsells };
