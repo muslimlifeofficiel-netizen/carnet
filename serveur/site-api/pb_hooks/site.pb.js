@@ -137,7 +137,7 @@ routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Produit introuvable.");
   const x = E.prix(p);
   const m = L.membre(e);
-  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x,
+  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x, nb_echeances: x.prix_3x ? (p.getInt("nb_echeances") || 3) : 0,
     catalogue: x.catalogue, reference: x.reference, campagne: x.campagne, codes: L.reglage("codes_actifs", false) === true, panier: E.enPanier(p),
     upsells: E.upsells([p.id], m ? m.id : "").map((u) => ({ slug: u.slug, nom: u.nom, type: u.type, texte: u.texte, prix: u.prix, catalogue: u.catalogue })) });
 });
@@ -162,7 +162,8 @@ routerAdd("GET", "/api/ml/code", (e) => {
   const c = L.codeValable(q.code, p.id);
   if (!c) return L.erreur(e, 404, "Ce code n'est pas valable.");
   const x = E.prix(p);
-  return e.json(200, { code: c.getString("code"), une_fois: x.prix - L.remise(c, x.prix, 1), trois_fois: x.prix_3x ? x.prix_3x - L.remise(c, x.prix_3x, 3) : 0 });
+  const n = p.getInt("nb_echeances") || 3;
+  return e.json(200, { code: c.getString("code"), une_fois: x.prix - L.remise(c, x.prix, 1), trois_fois: x.prix_3x ? x.prix_3x - L.remise(c, x.prix_3x, n) : 0, nb_echeances: n });
 });
 
 // Ouvre une page de paiement Stripe. Le prix vient toujours de la base, jamais du navigateur.
@@ -195,7 +196,8 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
       prixUpsell[u.id] = u.prix;
     }
   }
-  if (mode === "trois_fois" && prods[0].getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en 3 fois.");
+  if (mode === "trois_fois" && prods[0].getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en plusieurs fois.");
+  const nbE = mode === "trois_fois" ? (prods[0].getInt("nb_echeances") || 3) : 0;
   let email = "";
   const m = L.membre(e);
   if (m) email = m.email();
@@ -217,6 +219,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     "locale": "fr",
     "success_url": "",
     // Annulation chez Stripe : retour sur la page de commande, panier intact.
+    "expires_at": String(Math.floor(Date.now() / 1000) + 3600),
     "cancel_url": base + "/commande.html?" + (panier ? "panier=1" : "produit=" + encodeURIComponent(prods[0].getString("slug"))),
 
     "consent_collection[terms_of_service]": "required",
@@ -226,7 +229,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     const estUpsell = !!prixUpsell[p.id];
     const x = estUpsell ? { prix: prixUpsell[p.id], prix_3x: 0, campagne: null } : E.prix(p);
     const base_montant = mode === "trois_fois" ? x.prix_3x : x.prix;
-    const rem = estUpsell ? 0 : L.remise(codeRec, base_montant, mode === "trois_fois" ? 3 : 1);
+    const rem = estUpsell ? 0 : L.remise(codeRec, base_montant, mode === "trois_fois" ? nbE : 1);
     const cmd = new Record($app.findCollectionByNameOrId("commandes"));
     cmd.set("email", email || "inconnu@commande.invalid");
     cmd.set("produit", p.id); cmd.set("mode", mode); cmd.set("statut", "en_attente");
@@ -237,13 +240,14 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     if (aff) cmd.set("affilie", aff.id);
     if (lot) cmd.set("panier", lot);
     if (estUpsell) cmd.set("upsell", true);
+    if (nbE) cmd.set("nb_echeances", nbE);
     if (source) cmd.set("source", source);
     if (numerique && ["formation", "guide"].indexOf(p.getString("type")) >= 0) cmd.set("renonciation", new Date().toISOString().replace("T", " "));
     $app.save(cmd);
     cmds.push(cmd);
     prm["line_items[" + i + "][quantity]"] = 1;
     prm["line_items[" + i + "][price_data][currency]"] = "eur";
-    prm["line_items[" + i + "][price_data][product_data][name]"] = p.getString("nom") + (estUpsell ? " · offre réservée à cette commande" : "") + (mode === "trois_fois" ? " (3 paiements mensuels, sans frais)" : "") + (codeRec && !estUpsell ? " · code " + codeRec.getString("code") : "") + (x.campagne ? " · " + x.campagne.titre : "");
+    prm["line_items[" + i + "][price_data][product_data][name]"] = p.getString("nom") + (estUpsell ? " · offre réservée à cette commande" : "") + (mode === "trois_fois" ? " (" + nbE + " paiements mensuels, sans frais)" : "") + (codeRec && !estUpsell ? " · code " + codeRec.getString("code") : "") + (x.campagne ? " · " + x.campagne.titre : "");
     prm["line_items[" + i + "][price_data][unit_amount]"] = base_montant - rem;
     if (mode === "trois_fois") prm["line_items[" + i + "][price_data][recurring][interval]"] = "month";
   });
@@ -306,7 +310,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
         noms.push(p.getString("nom"));
         cmd.set("email", em); cmd.set("membre", mb.id); cmd.set("statut", "payee");
         if (o.payment_intent) cmd.set("stripe_paiement", String(o.payment_intent));
-        if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); }
+        if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); cmd.set("echeance_derniere", new Date().toISOString().replace("T", " ")); }
         // un seul article : le total de Stripe ; un panier : le montant de chaque ligne
         const paye = lot.length === 1 && typeof o.amount_total === "number" ? o.amount_total : cmd.getInt("montant");
         totalPaye += paye;
@@ -339,7 +343,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       if (L.reglage("alerte_ventes", true) === true) {
         const c0 = lot[0];
         const txt = "Nouvelle vente : " + nomsTxt + "\nMontant : " + (totalPaye / 100).toFixed(2).replace(".", ",") + " €" +
-          (c0.getString("mode") === "trois_fois" ? " (1re échéance sur 3)" : "") + "\nClient : " + em +
+          (c0.getString("mode") === "trois_fois" ? " (1re échéance sur " + (c0.getInt("nb_echeances") || 3) + ")" : "") + "\nClient : " + em +
           (c0.getString("code_promo") ? "\nCode : " + c0.getString("code_promo") : "") +
           (c0.getString("campagne") ? "\nCampagne : " + c0.getString("campagne") : "") +
           (c0.getString("source") ? "\nSource : " + c0.getString("source") : "") + "\n\nBack-office : " + url + "/admin.html";
@@ -348,7 +352,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       return;
     }
 
-    // Paiement en 3 fois : chaque échéance payée est comptée ; à la 3e, l'abonnement s'arrête de lui-même.
+    // Paiement en plusieurs fois : chaque échéance payée est comptée ; à la dernière, l'abonnement s'arrête de lui-même.
     // Abonnement de la facture : champ « subscription » (anciennes versions de l'API) ou parent.subscription_details (depuis 2025-03).
     const abo = o.subscription || (o.parent && o.parent.subscription_details && o.parent.subscription_details.subscription) || "";
     if (evt.type === "invoice.paid" && abo && o.billing_reason === "subscription_cycle") {
@@ -357,23 +361,37 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       const n = cmd.getInt("echeances_payees") + 1;
       const paye = typeof o.amount_paid === "number" ? o.amount_paid : cmd.getInt("montant");
       cmd.set("echeances_payees", n);
+      cmd.set("echeance_derniere", new Date().toISOString().replace("T", " "));
+      cmd.set("echeance_en_echec", false);
       cmd.set("total_paye", cmd.getInt("total_paye") + paye);
       if (cmd.getString("affilie")) {
         try { const af = tx.findRecordById("affilies", cmd.getString("affilie")); cmd.set("commission", cmd.getInt("commission") + Math.round(paye * af.getFloat("commission") / 100)); } catch (_) {}
       }
       tx.save(cmd);
-      if (n >= 3) {
+      if (n >= (cmd.getInt("nb_echeances") || 3)) {
         try { L.stripe("POST", "subscriptions/" + encodeURIComponent(abo), { cancel_at_period_end: "true" }); }
-        catch (err) { $app.logger().error("stripe : arrêt après 3 échéances impossible, à faire à la main", "abonnement", abo, "erreur", String(err)); }
+        catch (err) { $app.logger().error("stripe : arrêt après la dernière échéance impossible, à faire à la main", "abonnement", abo, "erreur", String(err)); }
       }
       return;
     }
     // Garde-fou : dès la 2e échéance payée de la commande, l'arrêt en fin de période est redemandé.
     if (evt.type === "customer.subscription.updated" && o.id) {
       const cmd = cmdPar("stripe_abonnement = {:v}", o.id);
-      if (cmd && cmd.getInt("echeances_payees") >= 3 && !o.cancel_at_period_end && o.status === "active") {
+      if (cmd && cmd.getInt("echeances_payees") >= (cmd.getInt("nb_echeances") || 3) && !o.cancel_at_period_end && o.status === "active") {
         try { L.stripe("POST", "subscriptions/" + encodeURIComponent(o.id), { cancel_at_period_end: "true" }); } catch (_) {}
       }
+      return;
+    }
+
+    // Échéance refusée par la banque : signalée dans le back-office (Stripe réessaie de lui-même).
+    if (evt.type === "invoice.payment_failed" && abo) {
+      const cmd = cmdPar("stripe_abonnement = {:v}", abo);
+      if (!cmd || cmd.getBool("echeance_en_echec")) return;
+      cmd.set("echeance_en_echec", true); tx.save(cmd);
+      let nom = ""; try { nom = tx.findRecordById("produits", cmd.getString("produit")).getString("nom"); } catch (_) {}
+      for (const a of L.adressesAdmins()) L.envoyerMail(a, "Échéance refusée : " + nom,
+        "Une échéance n'est pas passée.\nProduit : " + nom + "\nClient : " + cmd.getString("email") + "\nÉchéances payées : " + cmd.getInt("echeances_payees") + " sur " + (cmd.getInt("nb_echeances") || 3) +
+        "\n\nStripe réessaie de lui-même. Le détail est dans le back-office, Ventes › Échéanciers.");
       return;
     }
 
@@ -393,7 +411,32 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       let lot = [];
       if (/^pan[a-z0-9]{17}$/.test(ref)) { try { lot = tx.findRecordsByFilter("commandes", "panier = {:v}", "", 20, 0, { v: ref }); } catch (_) {} }
       else { const c1 = cmdPar("id = {:v}", ref); if (c1) lot = [c1]; }
-      for (const cmd of lot) if (cmd.getString("statut") === "en_attente") { cmd.set("statut", evt.type.endsWith("expired") ? "annulee" : "echouee"); tx.save(cmd); }
+      const fermees = [];
+      for (const cmd of lot) if (cmd.getString("statut") === "en_attente") { cmd.set("statut", evt.type.endsWith("expired") ? "annulee" : "echouee"); tx.save(cmd); fermees.push(cmd); }
+      // Panier abandonné : un mail, comme Podia, si le réglage est allumé.
+      if (fermees.length && evt.type.endsWith("expired") && L.reglage("panier_relance", false) === true) {
+        const em = L.emailPropre(fermees[0].getString("email") || (o.customer_details && o.customer_details.email) || o.customer_email || "");
+        if (em) {
+          const ids = fermees.map((c) => c.getString("produit"));
+          let deja = false;
+          // Pas de relance si la personne a acheté depuis, ou a déjà été relancée cette semaine.
+          try {
+            const sem = new Date(Date.now() - 7 * 86400000).toISOString().replace("T", " ");
+            const r1 = tx.findRecordsByFilter("commandes", "email = {:e} && (statut = 'payee' && created >= {:d} || relance_panier >= {:s})", "", 50, 0, { e: em, d: fermees[0].getString("created"), s: sem });
+            deja = r1.some((c) => c.getString("statut") !== "payee" || ids.indexOf(c.getString("produit")) >= 0);
+          } catch (_) {}
+          if (!deja) {
+            const noms = ids.map((id) => { try { return tx.findRecordById("produits", id).getString("nom"); } catch (_) { return ""; } }).filter(Boolean);
+            const lien = L.siteUrl() + "/commande.html?" + (fermees.length > 1 ? "panier=1" : "produit=" + encodeURIComponent(tx.findRecordById("produits", ids[0]).getString("slug")));
+            L.envoyerMail(em, "Ta commande t'attend",
+              "Salam alaykoum,\n\nTu as commencé une commande sans aller au bout : " + noms.join(", ") + ".\n\n" +
+              "Si c'est un souci de paiement ou une question, réponds à ce mail, je te réponds.\n\n" +
+              "Si tu veux la reprendre, elle est ici :\n" + lien + "\n\nIbn Jawad\nMuslim Life");
+            const maintenant = new Date().toISOString().replace("T", " ");
+            for (const c of fermees) { c.set("relance_panier", maintenant); tx.save(c); }
+          }
+        }
+      }
     }
   });
   return e.json(200, { ok: true });

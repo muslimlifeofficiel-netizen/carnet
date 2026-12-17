@@ -697,7 +697,7 @@
           el("div", { style: "flex:1;min-width:180px" }, [
             el("strong", { texte: p.produit }),
             el("div", { texte: new Date(p.date.replace(" ", "T")).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) +
-              (p.mode === "trois_fois" ? " · 3 fois, " + p.echeances + " sur 3 payées" : "") + (p.statut === "remboursee" ? " · remboursé" : ""), style: "font-size:13px;color:#777" }),
+              (p.mode === "trois_fois" ? " · " + p.nb_echeances + " fois, " + p.echeances + " sur " + p.nb_echeances + " payées" : "") + (p.statut === "remboursee" ? " · remboursé" : ""), style: "font-size:13px;color:#777" }),
           ]),
           el("strong", { texte: euros(p.montant) }),
           lien,
@@ -1002,7 +1002,7 @@
       if (!d.items.length) { location.href = "catalogue.html"; return; }
       var mode = "une_fois", codeOk = "", prixCode = null, choisis = [];
       function vignette(slug) { var v = th[slug] && th[slug].visuel; return v && /^img\/[a-z0-9._-]+$/i.test(v) ? el("img", { src: v, alt: "" }) : el("span", { "class": "ml-ligne-vide" }); }
-      function prixLigne(p) { return p1 && prixCode !== null ? prixCode : (p1 && mode === "trois_fois" ? p.prix_3x * 3 : p.prix); }
+      function prixLigne(p) { return p1 && prixCode !== null ? prixCode : (p1 && mode === "trois_fois" ? p.prix_3x * p.nb_echeances : p.prix); }
       var lignes = el("ul", { "class": "ml-cmd-lignes", "aria-label": "Produits commandés" });
       var totalZone = el("div", { "class": "ml-total" });
       var note = el("p", { "class": "ml-cmd-note" });
@@ -1025,7 +1025,7 @@
         });
         vider(totalZone).appendChild(el("span", { texte: "Total" }));
         totalZone.appendChild(el("strong", {}, [libellePrix(total, normal > total ? normal : 0)]));
-        note.textContent = p1 && mode === "trois_fois" ? "Soit 3 × " + euros(prixCode !== null ? Math.round(prixCode / 3) : p1.prix_3x) + ", un paiement par mois, sans frais." : (p1 && p1.campagne && p1.reference ? "Prix le plus bas des 30 jours avant l'offre : " + euros(p1.reference) : "");
+        note.textContent = p1 && mode === "trois_fois" ? "Soit " + p1.nb_echeances + " × " + euros(prixCode !== null ? Math.round(prixCode / p1.nb_echeances) : p1.prix_3x) + ", un paiement par mois, sans frais." : (p1 && p1.campagne && p1.reference ? "Prix le plus bas des 30 jours avant l'offre : " + euros(p1.reference) : "");
         note.hidden = !note.textContent;
         var num = numerique || choisis.some(function (u) { return u.type === "formation" || u.type === "guide"; });
         renon.zone.style.display = num ? "" : "none";
@@ -1035,7 +1035,7 @@
       var zoneMode = null;
       if (p1 && p1.prix_3x) {
         zoneMode = el("fieldset", { "class": "ml-cmd-mode" }, [el("legend", { texte: "Paiement" })]);
-        [["une_fois", "En une fois"], ["trois_fois", "En 3 fois sans frais"]].forEach(function (m) {
+        [["une_fois", "En une fois"], ["trois_fois", "En " + p1.nb_echeances + " fois sans frais"]].forEach(function (m) {
           var i = el("input", { type: "radio", name: "ml-mode", value: m[0] }); if (m[0] === mode) i.checked = true;
           i.addEventListener("change", function () { mode = m[0]; if (mode === "trois_fois") { choisis = []; Array.prototype.forEach.call(zone.querySelectorAll(".ml-upsell input"), function (c) { c.checked = false; c.closest(".ml-upsell").classList.remove("on"); }); } if (codeOk) appliquerCode(); else dessiner(); });
           zoneMode.appendChild(el("label", {}, [i, m[1]]));
@@ -1045,7 +1045,7 @@
       var zoneCode = null, champCode, msgCode;
       function appliquerCode() {
         api("GET", "/api/ml/code?produit=" + encodeURIComponent(p1.slug) + "&code=" + encodeURIComponent(champCode.value.trim()))
-          .then(function (r) { codeOk = r.code; prixCode = mode === "trois_fois" ? r.trois_fois * 3 : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
+          .then(function (r) { codeOk = r.code; prixCode = mode === "trois_fois" ? r.trois_fois * p1.nb_echeances : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
           .catch(function (e) { codeOk = ""; prixCode = null; msgCode.className = "ml-cmd-erreur"; msgCode.textContent = e.message; dessiner(); });
       }
       if (p1 && p1.codes) {

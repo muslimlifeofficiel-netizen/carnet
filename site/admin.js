@@ -168,6 +168,8 @@
     ["produits", "Produits", "M20 7l-8-4-8 4v10l8 4 8-4zM4 7l8 4 8-4M12 11v10"],
     ["audience", "Audience", "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"],
     ["ventes", "Ventes", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01"],
+    ["echeanciers", "Échéanciers", "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"],
+    ["paniers", "Paniers abandonnés", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01M14 7l4 4M18 7l-4 4"],
     ["codes", "Codes promo", "M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4a2 2 0 0 1 0 4v4h16v-4a2 2 0 0 1 0-4zM10 9v6"],
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
     ["campagnes", "Campagnes", "M3 11l18-8v18L3 13zM7 12v6a2 2 0 0 0 4 0v-4"],
@@ -185,8 +187,8 @@
     vider(racine);
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     MENU.forEach(function (m, i) {
-      if (i === 4) cote.appendChild(h("div", { classe: "sep" }));
-      if (i === 12) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
+      if (i === 6) cote.appendChild(h("div", { classe: "sep" }));
+      if (i === 14) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -209,7 +211,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, retractations: vueRetractations,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -273,7 +275,7 @@
           TYPES.filter(function (t) { return t[0] === p.type; }).map(function (t) { return t[1]; })[0] || p.type,
           h("span", {}, [pastilleStatut(p.statut), p.cache ? h("span", { classe: "pastille", texte: "Caché", style: "margin-left:6px" }) : null, !p.vente_en_ligne ? h("span", { classe: "pastille or", texte: "Hors vente en ligne", style: "margin-left:6px" }) : null]),
           p.categorie || "—",
-          p.prix ? (eur(p.prix) + (p.prix_3x ? " · 3 × " + eur(p.prix_3x) : "")) : "—",
+          p.prix ? (eur(p.prix) + (p.prix_3x ? " · " + (p.nb_echeances || 3) + " × " + eur(p.prix_3x) : "")) : "—",
           String(nb[p.id] || 0),
           h("div", { classe: "mini" }, [h("a", { classe: "btn clair petit", href: "#contenu/" + p.id, texte: "Contenu" })]),
         ] };
@@ -290,7 +292,8 @@
         { cle: "statut", lib: "Statut", type: "select", options: [["publie", "Publié"], ["brouillon", "Brouillon"], ["ferme", "Fermé (plus de vente, accès gardés)"]] },
         { cle: "categorie", lib: "Catégorie", ph: "Formations, Coachings, Packs…" },
         { cle: "prix", lib: "Prix (une fois)", euros: true, aide: "0 = pas de vente en ligne" },
-        { cle: "prix_3x", lib: "Prix par échéance (3 fois)", euros: true, aide: "0 = pas de paiement en 3 fois" },
+        { cle: "prix_3x", lib: "Prix par échéance", euros: true, aide: "0 = pas de paiement en plusieurs fois" },
+        { cle: "nb_echeances", lib: "Nombre d'échéances", type: "nombre", aide: "2 à 12, une par mois (ex. Premium : 6)" },
         { cle: "duree_jours", lib: "Durée d'accès (jours)", type: "nombre", aide: "0 = à vie" },
         { cle: "ordre", lib: "Ordre d'affichage", type: "nombre" },
         { cle: "page", lib: "Page de vente", ph: "oussoul.html" },
@@ -303,6 +306,7 @@
         { cle: "actif", lib: "Actif", type: "case", aide: "décoché : plus aucun accès possible" },
       ], p || { type: "formation", statut: "brouillon", actif: true, vente_en_ligne: true }, function (v) {
         if (!/^[a-z0-9-]+$/.test(v.slug)) throw new Error("Identifiant : minuscules, chiffres et tirets seulement.");
+        if (v.prix_3x > 0) { if (!(v.nb_echeances >= 2 && v.nb_echeances <= 12)) throw new Error("Nombre d'échéances : entre 2 et 12."); } else v.nb_echeances = 0;
         var req = p ? api("PATCH", "/api/collections/produits/records/" + p.id, v) : api("POST", "/api/collections/produits/records", v);
         return req.then(function () { cacheProduits = null; vueProduits(); });
       }, true);
@@ -469,30 +473,134 @@
   }
 
   // ---------------- audience ----------------
+  // Audience : recherche, filtres (comme Podia), segments enregistrés, export de la liste filtrée.
+  var FILTRES = [
+    ["a_produit", "A le produit", "produit"], ["sans_produit", "N'a pas le produit", "produit"],
+    ["etiquette", "A l'étiquette", "texte"], ["sans_etiquette", "N'a pas l'étiquette", "texte"],
+    ["depense_min", "A dépensé au moins (€)", "nombre"], ["depense_max", "A dépensé au plus (€)", "nombre"],
+    ["newsletter", "Abonné aux mails", "ouinon"], ["inscrit_moins", "Inscrit il y a moins de (jours)", "nombre"], ["inscrit_plus", "Inscrit il y a plus de (jours)", "nombre"],
+    ["actif_moins", "Actif dans les derniers (jours)", "nombre"], ["inactif_plus", "Inactif depuis plus de (jours)", "nombre"],
+    ["origine", "Origine", "origine"], ["echec", "A une échéance en échec", "aucun"],
+  ];
   function vueAudience() {
     var corps = page("Audience", "Élèves (comptes) et abonnés à la newsletter.", [
-      h("button", { classe: "btn clair", type: "button", texte: "Exporter (CSV)", onclick: function () { telecharger("/api/ml/admin/export/audience"); } }),
+      h("button", { classe: "btn clair", type: "button", texte: "Exporter la liste (CSV)", onclick: function () { exporter(); } }),
       h("button", { classe: "btn", type: "button", texte: "Ajouter un élève", onclick: ajouterEleve }),
     ]);
     var recherche = h("input", { classe: "champ", type: "search", placeholder: "Rechercher une adresse ou un nom", style: "flex:1;min-width:220px" });
-    var onglet = "eleves";
+    var onglet = "eleves", filtres = [], segments = [], rgSeg = null, courant = [];
     var bE = h("button", { classe: "btn petit", type: "button", texte: "Élèves" }), bA = h("button", { classe: "btn clair petit", type: "button", texte: "Abonnés" });
+    var selSeg = h("select", { classe: "champ" });
+    var zoneF = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px;align-items:center" });
+    var barreF = h("div", { classe: "bloc", style: "padding:14px 18px" });
     var zone = h("div", { classe: "bloc" });
-    corps.appendChild(h("div", { classe: "outils" }, [bE, bA, recherche])); corps.appendChild(zone);
-    var donnees = { eleves: [], abonnes: [], acces: [] };
+    corps.appendChild(h("div", { classe: "outils" }, [bE, bA, recherche, selSeg])); corps.appendChild(barreF); corps.appendChild(zone);
+    var d = { eleves: [], abonnes: [], acces: [], commandes: [], progression: [] };
+    var depense = {}, possede = {}, actif = {}, abonnes = {}, enEchec = {};
+    function calculer() {
+      d.commandes.forEach(function (c) {
+        var k = c.membre || ""; if (!k) return;
+        if (c.statut === "payee" || c.statut === "remboursee") depense[k] = (depense[k] || 0) + (c.statut === "payee" ? (c.total_paye || c.montant) : 0);
+        if (c.echeance_en_echec && c.statut === "payee") enEchec[k] = true;
+      });
+      d.acces.forEach(function (a) { (possede[a.membre] = possede[a.membre] || {})[a.produit] = true; });
+      d.progression.forEach(function (g) { var t = new Date(String(g.updated || g.created || "").replace(" ", "T")).getTime(); if (t && (!actif[g.membre] || t > actif[g.membre])) actif[g.membre] = t; });
+      d.abonnes.forEach(function (a) { if (!a.desabonne) abonnes[a.email.toLowerCase()] = true; });
+    }
+    function jours(n) { return Date.now() - n * 86400000; }
+    function passe(m, f) {
+      var v = f.valeur, cree = new Date(String(m.created).replace(" ", "T")).getTime(), tags = (m.tags || []).map(function (t) { return String(t).toLowerCase(); });
+      switch (f.type) {
+        case "a_produit": return !!(possede[m.id] && possede[m.id][v]);
+        case "sans_produit": return !(possede[m.id] && possede[m.id][v]);
+        case "etiquette": return tags.indexOf(String(v).toLowerCase()) >= 0;
+        case "sans_etiquette": return tags.indexOf(String(v).toLowerCase()) < 0;
+        case "depense_min": return (depense[m.id] || 0) >= Number(v) * 100;
+        case "depense_max": return (depense[m.id] || 0) <= Number(v) * 100;
+        case "newsletter": return !!abonnes[m.email.toLowerCase()] === (v === "oui");
+        case "inscrit_moins": return cree >= jours(Number(v));
+        case "inscrit_plus": return cree < jours(Number(v));
+        case "actif_moins": return (actif[m.id] || 0) >= jours(Number(v));
+        case "inactif_plus": return (actif[m.id] || 0) < jours(Number(v));
+        case "origine": return (m.source || "") === v;
+        case "echec": return !!enEchec[m.id];
+      }
+      return true;
+    }
+    function libFiltre(f) {
+      var def = FILTRES.filter(function (x) { return x[0] === f.type; })[0] || ["", f.type, ""];
+      var v = def[2] === "produit" ? nomProduit(f.valeur) : f.valeur;
+      return def[1] + (def[2] === "aucun" ? "" : " : " + v);
+    }
+    function dessinerFiltres() {
+      vider(zoneF);
+      filtres.forEach(function (f, i) {
+        zoneF.appendChild(h("span", { classe: "pastille or", style: "display:inline-flex;gap:6px;align-items:center;padding:6px 10px" }, [libFiltre(f),
+          h("button", { type: "button", texte: "×", "aria-label": "Retirer ce filtre", style: "border:0;background:none;cursor:pointer;font-size:16px;line-height:1", onclick: function () { filtres.splice(i, 1); selSeg.value = ""; dessinerFiltres(); dessiner(); } })]));
+      });
+      zoneF.appendChild(h("button", { classe: "btn clair petit", type: "button", texte: "+ Filtre", onclick: ajouterFiltre }));
+      if (filtres.length) {
+        zoneF.appendChild(h("button", { classe: "btn clair petit", type: "button", texte: "Enregistrer en segment", onclick: enregistrerSegment }));
+        zoneF.appendChild(h("button", { classe: "btn clair petit", type: "button", texte: "Tout effacer", onclick: function () { filtres = []; selSeg.value = ""; dessinerFiltres(); dessiner(); } }));
+      }
+      vider(barreF).appendChild(zoneF);
+    }
+    function ajouterFiltre() {
+      produits().then(function (ps) {
+        var type = h("select", { classe: "champ" }, FILTRES.map(function (f) { return h("option", { value: f[0], texte: f[1] }); }));
+        var zv = h("div", {});
+        var val = null;
+        function champ() {
+          var genre = FILTRES.filter(function (f) { return f[0] === type.value; })[0][2];
+          vider(zv);
+          if (genre === "produit") val = h("select", { classe: "champ" }, ps.map(function (p) { return h("option", { value: p.id, texte: p.nom }); }));
+          else if (genre === "ouinon") val = h("select", { classe: "champ" }, [["oui", "Oui"], ["non", "Non"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+          else if (genre === "origine") val = h("select", { classe: "champ" }, [["achat", "Achat sur le site"], ["podia", "Import Podia"], ["manuel", "Ajouté à la main"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+          else if (genre === "aucun") val = null;
+          else val = h("input", { classe: "champ", type: genre === "nombre" ? "number" : "text", min: "0" });
+          if (val) zv.appendChild(val);
+        }
+        type.addEventListener("change", champ); champ();
+        var fermer = fenetre("Ajouter un filtre", h("div", { classe: "formulaire" }, [type, zv, h("div", { classe: "pied" }, [
+          h("button", { classe: "btn", type: "button", texte: "Ajouter", onclick: function () {
+            var v = val ? String(val.value).trim() : "";
+            if (val && !v) return;
+            filtres.push({ type: type.value, valeur: v }); selSeg.value = ""; fermer(); dessinerFiltres(); dessiner();
+          } })])]));
+      });
+    }
+    function enregistrerSegment() {
+      var nom = h("input", { classe: "champ", placeholder: "Nom du segment (ex. Acheteurs OUSSOUL sans MUNDABIT)" });
+      var fermer = fenetre("Enregistrer le segment", h("div", { classe: "formulaire" }, [nom, h("div", { classe: "pied" }, [h("button", { classe: "btn", type: "button", texte: "Enregistrer", onclick: function () {
+        var n = nom.value.trim(); if (!n || !rgSeg) return;
+        segments = segments.filter(function (x) { return x.nom !== n; }).concat([{ nom: n, filtres: filtres.slice() }]);
+        api("PATCH", "/api/collections/reglages/records/" + rgSeg.id, { valeur: segments }).then(function () { fermer(); toast("Segment enregistré"); remplirSegments(); selSeg.value = n; }).catch(erreur);
+      } })])]));
+      nom.focus();
+    }
+    function remplirSegments() {
+      vider(selSeg); selSeg.appendChild(h("option", { value: "", texte: "Segments…" }));
+      segments.forEach(function (x) { selSeg.appendChild(h("option", { value: x.nom, texte: x.nom })); });
+      selSeg.style.display = segments.length ? "" : "none";
+    }
+    selSeg.addEventListener("change", function () { var x = segments.filter(function (y) { return y.nom === selSeg.value; })[0]; filtres = x ? x.filtres.slice() : []; onglet = "eleves"; dessinerFiltres(); dessiner(); });
     function dessiner() {
       var q = recherche.value.trim().toLowerCase();
       bE.className = "btn petit" + (onglet === "eleves" ? "" : " clair"); bA.className = "btn petit" + (onglet === "abonnes" ? "" : " clair");
+      barreF.style.display = onglet === "eleves" ? "" : "none";
       vider(zone);
       if (onglet === "eleves") {
-        var nb = {}; donnees.acces.forEach(function (a) { (nb[a.membre] = nb[a.membre] || []).push(nomProduit(a.produit)); });
-        var ls = donnees.eleves.filter(function (m) { return !q || (m.email + " " + (m.nom || "")).toLowerCase().indexOf(q) >= 0; });
-        zone.appendChild(h("p", { classe: "sous", texte: ls.length + " élève" + (ls.length > 1 ? "s" : "") }));
-        zone.appendChild(tableau(["Adresse", "Nom", "Produits", "Origine", "Depuis"], ls.map(function (m) {
-          return { donnee: m, cellules: [h("span", {}, [h("strong", { texte: m.email }), m.admin ? h("span", { classe: "pastille or", texte: "Admin", style: "margin-left:8px" }) : null]), m.nom || "—", (nb[m.id] || []).join(", ") || "—", m.source || "—", dateCourte(m.created)] };
+        var ls = d.eleves.filter(function (m) { return (!q || (m.email + " " + (m.nom || "")).toLowerCase().indexOf(q) >= 0) && filtres.every(function (f) { return passe(m, f); }); });
+        courant = ls;
+        zone.appendChild(h("p", { classe: "sous", texte: ls.length + " élève" + (ls.length > 1 ? "s" : "") + (filtres.length ? " pour ces filtres" : "") }));
+        zone.appendChild(tableau(["Adresse", "Nom", "Produits", "Dépensé", "Dernière activité", "Depuis"], ls.map(function (m) {
+          var ps = Object.keys(possede[m.id] || {}).map(nomProduit);
+          return { donnee: m, cellules: [h("span", {}, [h("strong", { texte: m.email }), m.admin ? h("span", { classe: "pastille or", texte: "Admin", style: "margin-left:8px" }) : null, enEchec[m.id] ? h("span", { classe: "pastille rouge", texte: "Échéance en échec", style: "margin-left:8px" }) : null]),
+            m.nom || "—", ps.join(", ") || "—", eur(depense[m.id] || 0), actif[m.id] ? dateCourte(new Date(actif[m.id]).toISOString()) : "—", dateCourte(m.created)] };
         }), function (m) { location.hash = "eleve/" + m.id; }));
       } else {
-        var la = donnees.abonnes.filter(function (a) { return !q || a.email.toLowerCase().indexOf(q) >= 0; });
+        var la = d.abonnes.filter(function (a) { return !q || a.email.toLowerCase().indexOf(q) >= 0; });
+        courant = la;
         zone.appendChild(h("p", { classe: "sous", texte: la.filter(function (a) { return !a.desabonne; }).length + " abonnés actifs" }));
         zone.appendChild(tableau(["Adresse", "Inscrit depuis", "Page", "Statut", ""], la.map(function (a) {
           return { donnee: a, cellules: [a.email, dateCourte(a.created), a.source || "—", a.desabonne ? h("span", { classe: "pastille rouge", texte: "Désabonné" }) : h("span", { classe: "pastille vert", texte: "Abonné" }),
@@ -500,10 +608,21 @@
         })));
       }
     }
+    function exporter() {
+      var cel = function (x) { x = String(x == null ? "" : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+      var lignes = onglet === "eleves"
+        ? [["email", "nom", "produits", "depense_eur", "etiquettes", "origine", "inscrit_le"]].concat(courant.map(function (m) { return [m.email, m.nom || "", Object.keys(possede[m.id] || {}).map(nomProduit).join(" | "), ((depense[m.id] || 0) / 100).toFixed(2).replace(".", ","), (m.tags || []).join(" | "), m.source || "", String(m.created).slice(0, 10)]; }))
+        : [["email", "inscrit_le", "page", "statut"]].concat(courant.map(function (a) { return [a.email, String(a.created).slice(0, 10), a.source || "", a.desabonne ? "desabonne" : "abonne"]; }));
+      var b = new Blob(["\ufeff" + lignes.map(function (l) { return l.map(cel).join(";"); }).join("\n")], { type: "text/csv;charset=utf-8" });
+      var a = h("a", { href: URL.createObjectURL(b), download: "audience-" + onglet + "-" + new Date().toISOString().slice(0, 10) + ".csv" }); document.body.appendChild(a); a.click(); a.remove();
+    }
     bE.onclick = function () { onglet = "eleves"; dessiner(); }; bA.onclick = function () { onglet = "abonnes"; dessiner(); };
     recherche.addEventListener("input", dessiner);
-    Promise.all([produits(), liste("membres", { tri: "-created", par: 2000 }), liste("abonnes", { tri: "-created", par: 5000 }), liste("acces", { filtre: "actif = true", par: 5000 })]).then(function (r) {
-      donnees.eleves = r[1].items; donnees.abonnes = r[2].items; donnees.acces = r[3].items; dessiner();
+    Promise.all([produits(), liste("membres", { tri: "-created", par: 2000 }), liste("abonnes", { tri: "-created", par: 5000 }), liste("acces", { filtre: "actif = true", par: 5000 }),
+      liste("commandes", { filtre: "statut = 'payee' || statut = 'remboursee'", par: 5000 }), liste("progression", { tri: "-updated", par: 5000 }).catch(function () { return { items: [] }; }), lireReglages()]).then(function (r) {
+      d.eleves = r[1].items; d.abonnes = r[2].items; d.acces = r[3].items; d.commandes = r[4].items; d.progression = r[5].items;
+      rgSeg = r[6].segments || null; segments = (rgSeg && Array.isArray(rgSeg.valeur)) ? rgSeg.valeur : [];
+      calculer(); remplirSegments(); dessinerFiltres(); dessiner();
     }).catch(erreur);
   }
   function ajouterEleve() {
@@ -572,8 +691,8 @@
             h("button", { classe: "btn clair petit", type: "button", texte: a.actif ? "Fermer" : "Rouvrir", onclick: function () { api("PATCH", "/api/collections/acces/records/" + a.id, { actif: !a.actif }).then(function () { vueEleve(id); }).catch(erreur); } })] };
         })),
       ]));
-      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Commandes" }), tableau(["Date", "Produit", "Mode", "Montant", "Statut"], e.commandes.map(function (c) {
-        return { donnee: c, cellules: [dateCourte(c.quand), c.produit, c.mode === "trois_fois" ? "3 fois (" + c.echeances + "/3)" : c.mode === "manuel" ? "manuel" : "1 fois", eur(c.total_paye || c.montant) + (c.code ? " · " + c.code : ""), pastilleStatut(c.statut)] };
+      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Commandes" }), tableau(["Date", "Produit", "Mode", "Montant", "Statut", ""], e.commandes.map(function (c) {
+        return { donnee: c, cellules: [dateCourte(c.quand), c.produit, c.mode === "trois_fois" ? c.nb_echeances + " fois (" + c.echeances + "/" + c.nb_echeances + ")" : c.mode === "manuel" ? "manuel" : "1 fois", eur(c.total_paye || c.montant) + (c.code ? " · " + c.code : ""), pastilleStatut(c.statut), boutonRembourser(c, function () { vueEleve(id); })] };
       }))]));
     }).catch(erreur);
   }
@@ -597,15 +716,123 @@
       resume.appendChild(carte("Commandes", ls.length)); resume.appendChild(carte("Encaissé", eur(total)));
       resume.appendChild(carte("Panier moyen", eur(ls.filter(function (c) { return c.statut === "payee"; }).length ? Math.round(total / ls.filter(function (c) { return c.statut === "payee"; }).length) : 0)));
       vider(zone);
-      zone.appendChild(tableau(["Date", "Client", "Produit", "Mode", "Payé", "Statut", "Source", "Code", "Affilié"], ls.map(function (c) {
-        return { donnee: c, cellules: [dateHeure(c.created), c.email, nomProduit(c.produit), c.mode === "trois_fois" ? "3 fois (" + c.echeances_payees + "/3)" : c.mode === "manuel" ? "manuel" : "1 fois",
-          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), (c.upsell ? "upsell · " : "") + (c.source || "—"), c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—"] };
+      zone.appendChild(tableau(["Date", "Client", "Produit", "Mode", "Payé", "Statut", "Source", "Code", "Affilié", ""], ls.map(function (c) {
+        return { donnee: c, cellules: [dateHeure(c.created), c.email, nomProduit(c.produit), c.mode === "trois_fois" ? (c.nb_echeances || 3) + " fois (" + c.echeances_payees + "/" + (c.nb_echeances || 3) + ")" : c.mode === "manuel" ? "manuel" : "1 fois",
+          eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), (c.upsell ? "upsell · " : "") + (c.source || "—"), c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—", boutonRembourser(c, vueVentes)] };
       }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
     }
     [statut, prod].forEach(function (s) { s.addEventListener("change", dessiner); }); rech.addEventListener("input", dessiner);
     Promise.all([produits(), liste("commandes", { tri: "-created", par: 5000 }), liste("affilies", { par: 500 })]).then(function (r) {
       r[0].forEach(function (p) { prod.appendChild(h("option", { value: p.id, texte: p.nom })); });
       tout = r[1].items; r[2].items.forEach(function (a) { affs[a.id] = a.nom; }); dessiner();
+    }).catch(erreur);
+  }
+
+  // Remboursement depuis le back-office (paiement en une fois). Le reste passe par Stripe.
+  function boutonRembourser(c, apres) {
+    if (c.statut !== "payee" || !c.id) return "";
+    if (c.mode !== "une_fois" || c.stripe === false || (c.stripe === undefined && !c.stripe_paiement)) return "";
+    return h("button", { classe: "btn clair petit", type: "button", texte: "Rembourser", onclick: function (ev) {
+      ev.stopPropagation();
+      confirmer("Rembourser " + eur(c.total_paye || c.montant) + " à " + (c.email || "ce client") + " ? Stripe rend l'argent sur sa carte (5 à 10 jours) et ses accès se ferment. Si la commande faisait partie d'un panier, tout le panier est remboursé.", "Rembourser").then(function (ok) {
+        if (!ok) return;
+        api("POST", "/api/ml/admin/rembourser/" + c.id).then(function () { toast("Remboursement demandé à Stripe"); setTimeout(apres, 2500); }).catch(erreur);
+      });
+    } });
+  }
+
+  // ---------------- échéanciers (paiements en plusieurs fois) ----------------
+  function vueEcheanciers() {
+    var corps = page("Échéanciers", "Les paiements en plusieurs fois : ce qui est payé, ce qui reste, ce qui bloque.");
+    var filtre = h("select", { classe: "champ" }, [["cours", "En cours"], ["echec", "En échec"], ["solde", "Soldés"], ["", "Tous"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+    var cartes = h("div", { classe: "cartes" }), zone = h("div", { classe: "bloc" });
+    corps.appendChild(h("div", { classe: "outils" }, [filtre])); corps.appendChild(cartes); corps.appendChild(zone);
+    var tout = [];
+    function etat(c) {
+      var n = c.nb_echeances || 3;
+      if (c.statut === "remboursee") return "rembourse";
+      if (c.echeance_en_echec) return "echec";
+      return c.echeances_payees >= n ? "solde" : "cours";
+    }
+    function prochaine(c) {
+      var base = c.echeance_derniere || c.created; if (!base) return "—";
+      var d = new Date(String(base).replace(" ", "T")); d.setMonth(d.getMonth() + 1);
+      return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+    }
+    function dessiner() {
+      var ls = tout.filter(function (c) { return !filtre.value || etat(c) === filtre.value; });
+      var enCours = tout.filter(function (c) { return etat(c) === "cours" || etat(c) === "echec"; });
+      var reste = enCours.reduce(function (s, c) { return s + Math.max(0, (c.nb_echeances || 3) - c.echeances_payees) * c.montant; }, 0);
+      vider(cartes);
+      cartes.appendChild(carte("En cours", enCours.length));
+      cartes.appendChild(carte("Reste à encaisser", eur(reste)));
+      cartes.appendChild(carte("En échec", tout.filter(function (c) { return etat(c) === "echec"; }).length, "Stripe réessaie de lui-même"));
+      cartes.appendChild(carte("Soldés", tout.filter(function (c) { return etat(c) === "solde"; }).length));
+      vider(zone);
+      if (!ls.length) { zone.appendChild(h("p", { classe: "vide", texte: "Aucun échéancier ici." })); return; }
+      zone.appendChild(tableau(["Client", "Produit", "Échéances", "Encaissé", "Reste", "Prochaine", "État", ""], ls.map(function (c) {
+        var n = c.nb_echeances || 3, e = etat(c);
+        var barre = h("div", { style: "display:flex;align-items:center;gap:8px" }, [h("div", { style: "width:90px;height:6px;border-radius:9px;background:#EFEBE3;overflow:hidden" }, [h("i", { style: "display:block;height:100%;background:" + (e === "echec" ? "#B3261E" : "#2E6B3F") + ";width:" + Math.round(100 * c.echeances_payees / n) + "%" })]), c.echeances_payees + " / " + n]);
+        return { donnee: c, cellules: [h("strong", { texte: c.email }), nomProduit(c.produit), barre, eur(c.total_paye || 0), eur(Math.max(0, n - c.echeances_payees) * c.montant),
+          e === "cours" || e === "echec" ? prochaine(c) : "—",
+          { cours: h("span", { classe: "pastille", texte: "En cours" }), echec: h("span", { classe: "pastille rouge", texte: "En échec" }), solde: h("span", { classe: "pastille vert", texte: "Soldé" }), rembourse: h("span", { classe: "pastille", texte: "Remboursé" }) }[e],
+          c.stripe_abonnement ? h("a", { classe: "btn clair petit", href: "https://dashboard.stripe.com/subscriptions/" + encodeURIComponent(c.stripe_abonnement), target: "_blank", rel: "noopener", texte: "Stripe" }) : ""] };
+      }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
+      zone.appendChild(h("p", { classe: "sous", texte: "« Prochaine » est estimée à un mois après la dernière échéance payée. En échec : la banque a refusé la dernière échéance ; tu reçois un mail, et Stripe réessaie." }));
+    }
+    filtre.addEventListener("change", dessiner);
+    Promise.all([produits(), liste("commandes", { filtre: "mode = 'trois_fois' && (statut = 'payee' || statut = 'remboursee')", tri: "-created", par: 2000 })]).then(function (r) { tout = r[1].items; dessiner(); }).catch(erreur);
+  }
+
+  // ---------------- paniers abandonnés ----------------
+  function vuePaniers() {
+    var corps = page("Paniers abandonnés", "Les commandes commencées et pas payées (la page de paiement se ferme après 1 h).");
+    var periode = h("select", { classe: "champ" }, [["30", "30 derniers jours"], ["7", "7 derniers jours"], ["90", "90 derniers jours"], ["365", "12 derniers mois"], ["0", "Depuis le début"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+    var cartes = h("div", { classe: "cartes" }), zone = h("div", { classe: "bloc" }), reglage = h("div", { classe: "bloc" });
+    corps.appendChild(h("div", { classe: "outils" }, [periode])); corps.appendChild(cartes); corps.appendChild(zone); corps.appendChild(reglage);
+    var cmds = [];
+    function dessiner() {
+      var j = parseInt(periode.value, 10), depuis = j ? Date.now() - j * 86400000 : 0;
+      var t = function (c) { return new Date(String(c.created).replace(" ", "T")).getTime(); };
+      var payees = cmds.filter(function (c) { return c.statut === "payee"; });
+      // un panier = un e-mail + un produit ; récupéré si la même personne a payé ce produit ensuite
+      var vus = {}, paniers = [];
+      cmds.filter(function (c) { return (c.statut === "annulee" || c.statut === "echouee") && c.email && t(c) >= depuis; }).forEach(function (c) {
+        var k = c.email + "|" + c.produit;
+        if (vus[k]) { if (c.relance_panier && !vus[k].c.relance_panier) vus[k].relance = c.relance_panier; vus[k].fois++; return; }
+        var achat = payees.filter(function (x) { return x.email === c.email && x.produit === c.produit && t(x) >= t(c); })[0];
+        vus[k] = { c: c, achat: achat, relance: c.relance_panier, fois: 1 }; paniers.push(vus[k]);
+      });
+      var recup = paniers.filter(function (x) { return x.achat; });
+      var ca = recup.reduce(function (s, x) { return s + (x.achat.total_paye || x.achat.montant); }, 0);
+      var perdu = paniers.filter(function (x) { return !x.achat; }).reduce(function (s, x) { return s + (x.c.prix_catalogue || x.c.montant) ; }, 0);
+      vider(cartes);
+      cartes.appendChild(carte("Paniers abandonnés", paniers.length));
+      cartes.appendChild(carte("Récupérés", recup.length, paniers.length ? Math.round(100 * recup.length / paniers.length) + " %" : ""));
+      cartes.appendChild(carte("CA récupéré", eur(ca)));
+      cartes.appendChild(carte("Mails de relance", paniers.filter(function (x) { return x.relance; }).length));
+      cartes.appendChild(carte("Encore en suspens", eur(perdu)));
+      vider(zone);
+      if (!paniers.length) { zone.appendChild(h("p", { classe: "vide", texte: "Aucun panier abandonné sur la période." })); return; }
+      zone.appendChild(tableau(["Date", "Client", "Produit", "Montant", "Relance", "Résultat"], paniers.map(function (x) {
+        return { donnee: x.c, cellules: [dateHeure(x.c.created), h("span", {}, [h("strong", { texte: x.c.email }), x.fois > 1 ? h("span", { classe: "pastille", texte: x.fois + " essais", style: "margin-left:8px" }) : null]), nomProduit(x.c.produit), eur(x.c.prix_catalogue || x.c.montant),
+          x.relance ? dateCourte(x.relance) : "—",
+          x.achat ? h("span", { classe: "pastille vert", texte: "Acheté le " + dateCourte(x.achat.created) }) : h("span", { classe: "pastille", texte: x.c.statut === "echouee" ? "Paiement échoué" : "Pas encore" })] };
+      }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
+    }
+    periode.addEventListener("change", dessiner);
+    Promise.all([produits(), liste("commandes", { filtre: "statut = 'annulee' || statut = 'echouee' || statut = 'payee'", tri: "-created", par: 5000 }), lireReglages()]).then(function (r) {
+      cmds = r[1].items; dessiner();
+      var rg = r[2];
+      if (rg.panier_relance) {
+        var i = h("input", { type: "checkbox" }); i.checked = rg.panier_relance.valeur === true;
+        i.addEventListener("change", function () { api("PATCH", "/api/collections/reglages/records/" + rg.panier_relance.id, { valeur: i.checked }).then(function () { toast(i.checked ? "Relance allumée" : "Relance éteinte"); }).catch(erreur); });
+        reglage.appendChild(h("h2", { texte: "Mail de relance" }));
+        reglage.appendChild(h("div", { classe: "interrupteur" }, [h("div", {}, [h("strong", { texte: "Envoyer un mail à la personne qui n'a pas fini sa commande" }),
+          h("p", { texte: "1 h après, comme Podia. Un seul mail par semaine et par personne, jamais si elle a acheté entre-temps. Le lien ramène sur sa commande." })]), i]));
+        reglage.appendChild(h("pre", { style: "white-space:pre-wrap;background:#F7F4EC;border-radius:10px;padding:14px;font:13px/1.6 Archivo,sans-serif;margin:12px 0 0",
+          texte: "Objet : Ta commande t'attend\n\nSalam alaykoum,\n\nTu as commencé une commande sans aller au bout : OUSSOUL.\n\nSi c'est un souci de paiement ou une question, réponds à ce mail, je te réponds.\n\nSi tu veux la reprendre, elle est ici :\n(lien vers sa commande)\n\nIbn Jawad\nMuslim Life" }));
+      }
     }).catch(erreur);
   }
 

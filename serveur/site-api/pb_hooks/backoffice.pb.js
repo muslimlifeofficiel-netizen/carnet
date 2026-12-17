@@ -75,7 +75,7 @@ routerAdd("GET", "/api/ml/admin/resume", (e) => {
     if (dt >= debutMois) { ventesMois++; caMois += t; }
     if (dt >= il30) ca30 += t;
     const k = dt.toISOString().slice(0, 7); parMois[k] = (parMois[k] || 0) + t;
-    if (c.getString("mode") === "trois_fois") enAttente += Math.max(0, 3 - c.getInt("echeances_payees")) * c.getInt("montant");
+    if (c.getString("mode") === "trois_fois") enAttente += Math.max(0, (c.getInt("nb_echeances") || 3) - c.getInt("echeances_payees")) * c.getInt("montant");
   }
   const mois = [];
   for (let i = 11; i >= 0; i--) {
@@ -93,7 +93,7 @@ routerAdd("GET", "/api/ml/admin/resume", (e) => {
   for (const c of commandes.slice(0, 40)) {
     fil.push({ quand: c.getString("created"), type: c.getString("statut"), qui: c.getString("email"),
       quoi: produits[c.getString("produit")] || "?", montant: c.getInt("total_paye") || c.getInt("montant"),
-      detail: c.getString("mode") === "trois_fois" ? "3 fois, " + c.getInt("echeances_payees") + " sur 3" : "" });
+      detail: c.getString("mode") === "trois_fois" ? (c.getInt("nb_echeances") || 3) + " fois, " + c.getInt("echeances_payees") + " sur " + (c.getInt("nb_echeances") || 3) : "" });
   }
   for (const a of abonnes.slice(0, 20)) fil.push({ quand: a.getString("created"), type: "abonne", qui: a.getString("email"), quoi: a.getString("source") || "site" });
   for (const m of membres.slice(0, 20)) if (m.getString("source") !== "achat") fil.push({ quand: m.getString("created"), type: "membre", qui: m.email(), quoi: m.getString("source") || "" });
@@ -159,7 +159,7 @@ routerAdd("GET", "/api/ml/admin/eleve/{id}", (e) => {
   const commandes = $app.findRecordsByFilter("commandes", "membre = {:m} || email = {:e}", "-created", 200, 0, { m: m.id, e: m.email() }).map((c) => {
     let nom = "?"; try { nom = $app.findRecordById("produits", c.getString("produit")).getString("nom"); } catch (_) {}
     return { id: c.id, quand: c.getString("created"), produit: nom, statut: c.getString("statut"), mode: c.getString("mode"),
-      montant: c.getInt("montant"), total_paye: c.getInt("total_paye"), echeances: c.getInt("echeances_payees"), code: c.getString("code_promo") };
+      montant: c.getInt("montant"), total_paye: c.getInt("total_paye"), echeances: c.getInt("echeances_payees"), nb_echeances: c.getInt("nb_echeances") || 3, id: c.id, stripe: !!c.getString("stripe_paiement"), code: c.getString("code_promo") };
   });
   let abonne = null;
   try { const a = $app.findFirstRecordByFilter("abonnes", "email = {:e}", { e: m.email() }); abonne = { desabonne: a.getBool("desabonne"), depuis: a.getString("created") }; } catch (_) {}
@@ -219,4 +219,17 @@ routerAdd("GET", "/api/ml/admin/export/{quoi}", (e) => {
   e.response.header().set("Content-Type", "text/csv; charset=utf-8");
   e.response.header().set("Content-Disposition", "attachment; filename=\"muslim-life-" + nom + "-" + new Date().toISOString().slice(0, 10) + ".csv\"");
   return e.string(200, L.csv(lignes));
+});
+
+// Remboursement depuis le back-office (comme Podia) : paiement en une fois seulement, montant total.
+// Le webhook charge.refunded ferme ensuite les accès. Un paiement en plusieurs fois se rembourse depuis Stripe.
+routerAdd("POST", "/api/ml/admin/rembourser/{id}", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  let c; try { c = $app.findRecordById("commandes", e.request.pathValue("id")); } catch (_) { return L.erreur(e, 404, "Commande introuvable."); }
+  if (c.getString("statut") !== "payee") return L.erreur(e, 400, "Seule une commande payée se rembourse.");
+  if (c.getString("mode") !== "une_fois" || !c.getString("stripe_paiement")) return L.erreur(e, 400, "Ce paiement se rembourse depuis Stripe (paiement en plusieurs fois ou manuel).");
+  try { L.stripe("POST", "refunds", { payment_intent: c.getString("stripe_paiement"), reason: "requested_by_customer" }); }
+  catch (err) { return L.erreur(e, 502, "Stripe a refusé le remboursement : " + String(err).slice(0, 200)); }
+  return e.json(200, { ok: true });
 });

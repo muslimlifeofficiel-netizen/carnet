@@ -61,7 +61,7 @@ routerAdd("GET", "/api/ml/paiements", (e) => {
   return e.json(200, { paiements: liste.map((c) => {
     let nom = "?"; try { nom = $app.findRecordById("produits", c.getString("produit")).getString("nom"); } catch (_) {}
     return { id: c.id, date: c.getString("created"), produit: nom, montant: c.getInt("total_paye") || c.getInt("montant"), statut: c.getString("statut"),
-      mode: c.getString("mode"), echeances: c.getInt("echeances_payees"), recu: !!(c.getString("stripe_paiement") || c.getString("stripe_abonnement")) };
+      mode: c.getString("mode"), echeances: c.getInt("echeances_payees"), nb_echeances: c.getInt("nb_echeances") || 3, recu: !!(c.getString("stripe_paiement") || c.getString("stripe_abonnement")) };
   }) });
 });
 
@@ -142,7 +142,7 @@ routerAdd("GET", "/api/ml/catalogue", (e) => {
     const x = E.prix(p);
     if (x.campagne && (!campagne || x.campagne.pourcentage > campagne.pourcentage)) campagne = x.campagne;
     return { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), page: p.getString("page"),
-      prix: x.prix, prix_3x: x.prix_3x, catalogue: x.catalogue, reference: x.reference, campagne: x.campagne ? x.campagne.titre : null, panier: E.enPanier(p) };
+      prix: x.prix, prix_3x: x.prix_3x, nb_echeances: x.prix_3x ? (p.getInt("nb_echeances") || 3) : 0, catalogue: x.catalogue, reference: x.reference, campagne: x.campagne ? x.campagne.titre : null, panier: E.enPanier(p) };
   });
   return e.json(200, { campagne, produits: out });
 });
