@@ -729,7 +729,7 @@
         interr("avis_demandes", "Mails de demande d'avis", "Formations : quelques jours après l'achat. Coachings : à la fin du coaching. Un seul mail par commande."),
         interr("achats_recents", "Notifications d'achats sur le site", "Sur les pages de vente : visiteurs en ce moment, achats, renouvellements et inscriptions aux mails privés récents. Vrais chiffres seulement."),
         nombreReglage(rg, "achats_recents_jours", "Achats montrés : ceux des derniers jours", "Au-delà, aucune notification.", false),
-        interr("achats_prenom", "Prénom de l'acheteur dans les notifications", "« Youssef a rejoint OUSSOUL ». Prénom seul, jamais le nom ni la ville. Jamais pour une sœur : « Une sœur a rejoint… ». Éteint : « Un nouvel élève »."),
+        interr("achats_prenom", "Prénom de l'acheteur dans les notifications", "« Youssef a rejoint OUSSOUL ». Prénom seul, jamais le nom ni la ville. Éteint : « Un nouvel élève »."),
         nombreReglage(rg, "presence_seuil", "Présence : afficher à partir de", "« X personnes visitent le site en ce moment » n'apparaît qu'au-dessus de ce nombre de visiteurs réels (20 dernières minutes).", false),
         nombreReglage(rg, "avis_jours", "Jours avant la demande d'avis (formations)", "Le mail part ce nombre de jours après l'achat, à 9 h UTC.", false),
         nombreReglage(rg, "objectif_mois", "Objectif de chiffre d'affaires par mois (€)", "Jauge du Pilotage.", true),

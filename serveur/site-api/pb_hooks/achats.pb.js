@@ -1,8 +1,8 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Notifications du site (inspiré du module d'Antoine, refait) :
 //  1. présence réelle, 2. achats, 3. renouvellements de coaching.
-// Vrais chiffres seulement. Prénom seul (jamais le nom de famille ni la ville) si le réglage « achats_prenom » est allumé ;
-// jamais le prénom d'une sœur (pudeur) : « Une sœur ». Tout est coupé si le réglage « achats_recents » est éteint.
+// Vrais chiffres seulement. Prénom seul (jamais le nom de famille ni la ville) si le réglage « achats_prenom » est allumé,
+// frères et sœurs pareil (Sami, 17/12 : « on s'en fout, c'est des prénoms »). Tout est coupé si le réglage « achats_recents » est éteint.
 
 // Présence : un signal par onglet ouvert toutes les 60 s. Empreinte = hachage de l'IP + navigateur + jour,
 // gardée en mémoire 20 minutes, jamais en base, jamais en cookie.
@@ -53,8 +53,7 @@ routerAdd("GET", "/api/ml/achats-recents", (e) => {
     if (c.getString("membre")) {
       try {
         const mb = $app.findRecordById("membres", c.getString("membre"));
-        if (mb.getString("genre") === "soeur") qui = "Une sœur";
-        else if (avecPrenom) {
+        if (avecPrenom) {
           const pr = (mb.getString("nom").trim().split(/\s+/)[0] || "").replace(/[^A-Za-zÀ-ÿ'-]/g, "");
           if (pr.length >= 2 && pr.length <= 20) qui = pr.charAt(0).toUpperCase() + pr.slice(1).toLowerCase();
         }
