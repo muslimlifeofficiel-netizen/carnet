@@ -143,6 +143,14 @@
       ".ml-etoiles button.on{color:#C9A24A}",
       ".ml-avis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));text-align:left}",
       ".ml-panier-n{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#EBD49A;color:#111;font:800 11px/18px Inter,sans-serif;text-align:center;padding:0 4px}",
+      ".ml-notif{position:fixed;left:20px;bottom:20px;z-index:9998;display:flex;gap:12px;align-items:center;max-width:340px;padding:14px 40px 14px 14px;background:#fff;color:#111;border:1px solid #EAE3D2;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);text-decoration:none;font:14px/1.35 Inter,sans-serif;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}",
+      ".ml-notif.on{opacity:1;transform:none}",
+      ".ml-notif strong{display:block;font-weight:700}",
+      ".ml-notif small{color:#777;font-size:12.5px}",
+      ".ml-notif-ic{flex:0 0 34px;height:34px;border-radius:50%;background:#F6EFDC;color:#8A6D2B;display:grid;place-items:center;font-weight:800}",
+      ".ml-notif-x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:20px;line-height:1;color:#999;cursor:pointer;padding:4px}",
+      "@media (max-width:640px){.ml-notif{left:12px;right:12px;bottom:12px;max-width:none}}",
+      "@media (prefers-reduced-motion:reduce){.ml-notif{transition:none}}",
       ".ml-upsells{margin:0 0 18px;text-align:left}",
       ".ml-upsells h3{margin:0 0 10px;font:800 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFA35A;text-align:center}",
       ".ml-upsell{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px dashed #E3C77E;border-radius:14px;background:#FFFBEF;cursor:pointer;margin-bottom:8px}",
@@ -397,6 +405,39 @@
         grille,
       ]);
       pied.parentNode.insertBefore(sec, pied);
+    }).catch(function () {});
+  }
+
+  // Notifications d'achats récents : vrais achats, sans prénom, 3 au plus par visite, jamais dans l'espace membre.
+  function achatsRecents() {
+    var z = document.getElementById("ml-app");
+    if (z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page"))) return;
+    var vus = 0; try { vus = Number(sessionStorage.getItem("ml_notifs") || 0); } catch (_) {}
+    if (vus >= 3) return;
+    api("GET", "/api/ml/achats-recents").then(function (r) {
+      var liste = (r.achats || []).slice(vus); if (!liste.length) return;
+      var i = 0, boite = null;
+      function depuis(s) {
+        if (s < 3600) return "il y a " + Math.round(s / 60) + " min";
+        if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
+        var j = Math.round(s / 86400); return j === 1 ? "hier" : "il y a " + j + " jours";
+      }
+      function montrer() {
+        if (i >= liste.length || vus >= 3) return;
+        var a = liste[i++]; vus++; try { sessionStorage.setItem("ml_notifs", String(vus)); } catch (_) {}
+        var verbe = a.type === "coaching" ? "a rejoint le " : "a rejoint ";
+        boite = el("a", { "class": "ml-notif", href: a.page || "catalogue.html", role: "status" }, [
+          el("span", { "class": "ml-notif-ic", "aria-hidden": "true", texte: "✓" }),
+          el("span", {}, [el("strong", { texte: "Un nouvel élève " + verbe + a.produit }), el("small", { texte: depuis(a.secondes) })]),
+        ]);
+        var x = el("button", { type: "button", "class": "ml-notif-x", "aria-label": "Fermer", texte: "×" });
+        x.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); vus = 3; try { sessionStorage.setItem("ml_notifs", "3"); } catch (_) {} boite.remove(); });
+        boite.appendChild(x);
+        document.body.appendChild(boite);
+        requestAnimationFrame(function () { boite.classList.add("on"); });
+        setTimeout(function () { boite.classList.remove("on"); setTimeout(function () { boite.remove(); setTimeout(montrer, 25000); }, 400); }, 7000);
+      }
+      setTimeout(montrer, 8000);
     }).catch(function () {});
   }
 
@@ -940,7 +981,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    styles(); refAffilie(); sourceVisite(); visite(); entete(); boutonsAchat(); newsletter(); bandeauCampagne(); avisPublics(); ficheGoogle();
+    styles(); refAffilie(); sourceVisite(); visite(); entete(); boutonsAchat(); newsletter(); bandeauCampagne(); avisPublics(); ficheGoogle(); achatsRecents();
     var z = document.getElementById("ml-app");
     if (!z) return;
     var page = z.getAttribute("data-page");

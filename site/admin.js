@@ -727,6 +727,8 @@
         interr("alerte_ventes", "Mail à chaque vente", "Un mail part vers les admins à chaque paiement reçu."),
         interr("codes_actifs", "Codes promo actifs sur le site", "Allumé : un champ « Code promo » apparaît au moment du paiement."),
         interr("avis_demandes", "Mails de demande d'avis", "Formations : quelques jours après l'achat. Coachings : à la fin du coaching. Un seul mail par commande."),
+        interr("achats_recents", "Notifications d'achats sur le site", "« Un nouvel élève a rejoint OUSSOUL · il y a 3 h ». Vrais achats seulement, jamais de prénom, 3 au plus par visite."),
+        nombreReglage(rg, "achats_recents_jours", "Achats montrés : ceux des derniers jours", "Au-delà, aucune notification.", false),
         nombreReglage(rg, "avis_jours", "Jours avant la demande d'avis (formations)", "Le mail part ce nombre de jours après l'achat, à 9 h UTC.", false),
         nombreReglage(rg, "objectif_mois", "Objectif de chiffre d'affaires par mois (€)", "Jauge du Pilotage.", true),
         nombreReglage(rg, "places_premium", "Places Premium", "Élèves Premium au maximum (jauge du Pilotage).", false),
