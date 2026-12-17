@@ -45,7 +45,7 @@ Espace membre v2 (17/12/2026, `espace.pb.js`, `espace_lib.js`, migration `179700
 ## Stripe (événements à cocher dans le webhook)
 
 URL : `https://test.muslimlifefitness.com/api/ml/stripe`
-`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `customer.subscription.updated`, `charge.refunded`.
+`checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed` (échéance refusée, ajouté le 17/12), `customer.subscription.updated`, `charge.refunded`.
 Clés : `sudo bash /opt/carnet-depot/serveur/regler-site.sh` (saisie masquée, mode test d'abord).
 
 ## Back-office (`admin.html`, 14/12/2026)
@@ -64,3 +64,11 @@ Entrée : https://test.muslimlifefitness.com/admin.html, avec l'adresse du compt
 | Settings | Réglages | mail à chaque vente, codes promo, durée des liens d'affiliés |
 
 Droits : chaque collection du site n'est lisible et modifiable que par un membre `admin` (règles de la base). Caddy laisse passer `/api/collections/<collection>/records` (jamais les collections internes `_…`) ; les fichiers de leçon jusqu'à 200 Mo.
+
+## Ajouts du 17/12/2026 (au niveau de Podia)
+
+- Paiement en 2 à 12 fois : `produits.nb_echeances` (Premium : 6). Le mode interne reste `trois_fois` (« en plusieurs fois »).
+- Échéanciers (back-office) : `commandes.echeance_derniere`, `commandes.echeance_en_echec` (posé par `invoice.payment_failed`, mail à l'admin).
+- Paniers abandonnés : la page Stripe expire après 1 h ; `checkout.session.expired` marque la commande `annulee` et, si le réglage `panier_relance` est allumé, envoie un mail (un par semaine et par personne, jamais après achat). `commandes.relance_panier`.
+- Segments d'audience : réglage `segments` (liste de filtres enregistrés).
+- Remboursement depuis le back-office : `POST /api/ml/admin/rembourser/{id}` (paiement en une fois ; le reste depuis Stripe).
