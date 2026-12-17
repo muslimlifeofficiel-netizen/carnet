@@ -310,7 +310,7 @@
 
   // ---------------- contenu d'une formation ----------------
   function vueContenu(id) {
-    var corps = page("Contenu", "Sections et leçons, comme dans Podia.");
+    var corps = page("Contenu", "Sections, leçons et ressources.");
     Promise.all([api("GET", "/api/collections/produits/records/" + id), liste("sections", { filtre: "produit = '" + id + "'", tri: "ordre,created" }), liste("lecons", { filtre: "produit = '" + id + "'", tri: "ordre,created", par: 1000 })]).then(function (r) {
       var p = r[0], sections = r[1].items, lecons = r[2].items;
       principal.querySelector("h1").textContent = p.nom;
@@ -617,7 +617,7 @@
       var interr = h("input", { type: "checkbox" }); interr.checked = rg && rg.valeur === true;
       interr.addEventListener("change", function () { api("PATCH", "/api/collections/reglages/records/" + rg.id, { valeur: interr.checked }).then(function () { toast(interr.checked ? "Codes allumés sur le site" : "Codes éteints"); }).catch(erreur); });
       corps.appendChild(h("div", { classe: "bloc", style: "border-color:#E3C77E;background:#FFFBEF" }, [h("div", { classe: "interrupteur" }, [
-        h("div", {}, [h("strong", { texte: "Codes promo actifs sur le site" }), h("p", { texte: "Règle actuelle de Muslim Life : les codes se gèrent sur Podia jusqu'à la bascule du site. Laisse éteint d'ici là." })]), interr])]));
+        h("div", {}, [h("strong", { texte: "Codes promo actifs sur le site" }), h("p", { texte: "Allumé : un champ « Code promo » apparaît au moment du paiement. La remise est calculée par le site." })]), interr])]));
       corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Code", "Remise", "Produits", "Validité", "Utilisations", "Statut"], r[1].items.map(function (c) {
         return { donnee: c, cellules: [h("strong", { texte: c.code }), c.type === "pourcentage" ? c.valeur + " %" : eur(c.valeur), (c.produits || []).length ? c.produits.map(nomProduit).join(", ") : "Tous",
           (c.debut ? "du " + dateCourte(c.debut) + " " : "") + (c.fin ? "au " + dateCourte(c.fin) : (c.debut ? "" : "sans fin")), c.utilisations + (c.max_utilisations ? " / " + c.max_utilisations : ""),
@@ -724,7 +724,9 @@
       jours.addEventListener("change", function () { api("PATCH", "/api/collections/reglages/records/" + rg.affiliation_jours.id, { valeur: Math.max(1, Math.min(365, parseInt(jours.value, 10) || 30)) }).then(function () { toast("Réglage enregistré"); }).catch(erreur); });
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Ventes" }),
         interr("alerte_ventes", "Mail à chaque vente", "Un mail part vers les admins à chaque paiement reçu."),
-        interr("codes_actifs", "Codes promo actifs sur le site", "À allumer seulement à la bascule (codes sur Podia d'ici là)."),
+        interr("codes_actifs", "Codes promo actifs sur le site", "Allumé : un champ « Code promo » apparaît au moment du paiement."),
+        interr("avis_demandes", "Mails de demande d'avis", "Formations : quelques jours après l'achat. Coachings : à la fin du coaching. Un seul mail par commande."),
+        nombreReglage(rg, "avis_jours", "Jours avant la demande d'avis (formations)", "Le mail part ce nombre de jours après l'achat, à 9 h UTC.", false),
         nombreReglage(rg, "objectif_mois", "Objectif de chiffre d'affaires par mois (€)", "Jauge du Pilotage.", true),
         nombreReglage(rg, "places_premium", "Places Premium", "Élèves Premium au maximum (jauge du Pilotage).", false),
         h("div", { classe: "interrupteur" }, [h("div", {}, [h("strong", { texte: "Durée d'un lien d'affilié" }), h("p", { texte: "Jours pendant lesquels un visiteur venu par un lien reste attribué à l'affilié." })]), jours]),

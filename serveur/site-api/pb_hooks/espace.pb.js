@@ -161,15 +161,35 @@ routerAdd("GET", "/api/ml/avis/{slug}", (e) => {
   });
 });
 
+// Lien privé reçu par mail : le produit concerné (sans connexion).
+routerAdd("GET", "/api/ml/avis-lien/{jeton}", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const j = e.request.pathValue("jeton");
+  if (!/^[A-Za-z0-9]{40}$/.test(j)) return L.erreur(e, 404, "Lien invalide.");
+  let c;
+  try { c = $app.findFirstRecordByFilter("commandes", "avis_jeton = {:j} && statut = 'payee'", { j }); } catch (_) { return L.erreur(e, 404, "Lien invalide ou expiré."); }
+  let p; try { p = $app.findRecordById("produits", c.getString("produit")); } catch (_) { return L.erreur(e, 404, "Produit introuvable."); }
+  return e.json(200, { produit: p.getString("slug"), nom: p.getString("nom") });
+});
+
 // Un élève donne (ou modifie) son avis sur un produit auquel il a accès ; l'admin le publie.
+// Connecté, ou par le lien privé du mail de demande d'avis ({ jeton }).
 routerAdd("POST", "/api/ml/avis", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const E = require(`${__hooks}/espace_lib.js`);
-  const m = L.membre(e);
-  if (!m) return L.erreur(e, 401, "Connexion requise.");
   const b = e.requestInfo().body || {};
-  const p = L.produitParSlug(b.produit);
-  if (!p || !L.aAcces(m.id, p.id)) return L.erreur(e, 403, "Tu peux donner ton avis sur les produits de ton espace.");
+  let m = L.membre(e);
+  let p = null;
+  if (!m && /^[A-Za-z0-9]{40}$/.test(String(b.jeton || ""))) {
+    try {
+      const c = $app.findFirstRecordByFilter("commandes", "avis_jeton = {:j} && statut = 'payee'", { j: String(b.jeton) });
+      m = $app.findRecordById("membres", c.getString("membre"));
+      p = $app.findRecordById("produits", c.getString("produit"));
+    } catch (_) { return L.erreur(e, 404, "Lien invalide ou expiré."); }
+  }
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  if (!p) p = L.produitParSlug(b.produit);
+  if (!p || !L.aAcces(m.id, p.id) && !b.jeton) return L.erreur(e, 403, "Tu peux donner ton avis sur les produits de ton espace.");
   const note = Math.round(Number(b.note));
   if (!(note >= 1 && note <= 5)) return L.erreur(e, 400, "Choisis une note de 1 à 5.");
   const texte = E.propre(b.texte, 2000);
@@ -199,6 +219,20 @@ onRecordAfterUpdateSuccess((e) => {
   } catch (_) {}
   e.next();
 }, "produits");
+
+// ---------- Demandes d'avis : chaque jour à 9 h UTC ----------
+cronAdd("ml_demandes_avis", "0 9 * * *", () => {
+  try { const E = require(`${__hooks}/espace_lib.js`); const n = E.demandesAvis(); if (n) $app.logger().info("avis : demandes envoyées", "nombre", n); }
+  catch (err) { $app.logger().error("avis : demandes impossibles", "erreur", String(err)); }
+});
+
+// Lancer les demandes tout de suite (back-office, réglages).
+routerAdd("POST", "/api/ml/admin/avis-demandes", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  const E = require(`${__hooks}/espace_lib.js`);
+  return e.json(200, { envoyes: E.demandesAvis() });
+});
 
 // ---------- Back-office : demandes de rétractation et avis (compteurs pour le menu) ----------
 routerAdd("GET", "/api/ml/admin/a-traiter", (e) => {

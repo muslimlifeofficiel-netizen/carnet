@@ -27,6 +27,8 @@ Espace membre v2 (17/12/2026, `espace.pb.js`, `espace_lib.js`, migration `179700
 - **Contenu numérique** : case « accès immédiat et renonciation à la rétractation » obligatoire avant paiement, horodatée dans `commandes.renonciation`.
 - **Ressources** : collection `ressources` (fichier protégé ou lien) par formation ou leçon. Caddy limite les envois à 2 Mo sur cette collection (210 Mo seulement pour `lecons`).
 - **Source des ventes** : `commandes.source` (première source de la visite, sans cookie).
+- **Demandes d'avis par mail** (migration `1797000500_avis_mails.js`) : chaque jour à 9 h UTC, un mail par commande payée (formations : `avis_jours` jours après l'achat, 10 par défaut ; coachings : à la fin de l'accès), avec un lien privé `avis.html?t=<jeton>` qui permet de noter sans se connecter. Rien si l'élève a déjà donné son avis. Réglage `avis_demandes` dans le back-office ; `POST /api/ml/admin/avis-demandes` lance tout de suite.
+- **Codes promo du site** allumés (`codes_actifs`) : le site remplace Podia.
 
 ## Sécurité
 

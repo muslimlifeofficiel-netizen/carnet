@@ -87,4 +87,50 @@ function numero() {
 
 function propre(x, max) { return String(x || "").replace(/[\u0000-\u0008\u000b-\u001f<>]/g, "").trim().slice(0, max); }
 
-module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre };
+// Demandes d'avis par mail : formations et guides N jours après l'achat, coachings à la fin de l'accès.
+// Une seule demande par commande ; rien si l'élève a déjà donné son avis, ou si la commande est remboursée.
+function demandesAvis() {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (L.reglage("avis_demandes", true) !== true) return 0;
+  const jours = Math.max(1, Number(L.reglage("avis_jours", 10)) || 10);
+  const now = new Date();
+  let liste = [];
+  try { liste = $app.findRecordsByFilter("commandes", "statut = 'payee' && avis_demande = '' && membre != ''", "created", 500, 0); } catch (_) { return 0; }
+  let n = 0;
+  for (const c of liste) {
+    let p;
+    try { p = $app.findRecordById("produits", c.getString("produit")); } catch (_) { continue; }
+    const type = p.getString("type");
+    if (type === "rendez-vous") continue;
+    let pret = false;
+    if (type === "formation" || type === "guide" || type === "pack") {
+      pret = date(c.getString("created")) <= new Date(now.getTime() - jours * 86400000);
+    } else {
+      try {
+        const a = $app.findFirstRecordByFilter("acces", "commande = {:c}", { c: c.id });
+        const fin = date(a.getString("fin"));
+        pret = !!fin && fin <= now;
+      } catch (_) { pret = false; }
+    }
+    if (!pret) continue;
+    const deja = (() => { try { $app.findFirstRecordByFilter("avis", "membre = {:m} && produit = {:p}", { m: c.getString("membre"), p: p.id }); return true; } catch (_) { return false; } })();
+    c.set("avis_demande", now.toISOString().replace("T", " "));
+    if (deja) { $app.save(c); continue; }
+    const jeton = $security.randomString(40);
+    c.set("avis_jeton", jeton);
+    $app.save(c);
+    const nom = p.getString("nom");
+    const coaching = type === "coaching";
+    const lien = L.siteUrl() + "/avis.html?t=" + jeton;
+    L.envoyerMail(c.getString("email"), "Ton avis sur " + nom,
+      "Salam alaykoum,\n\n" +
+      (coaching ? "Ton " + nom + " vient de se terminer." : "Ça fait " + jours + " jours que tu as " + nom + ".") + "\n\n" +
+      "Je voudrais savoir ce que ça t'a apporté.\nCe qui t'a servi. Ce qui t'a manqué.\n\n" +
+      "Ton avis m'aide à " + (coaching ? "améliorer le coaching" : "améliorer la formation") + ".\nEt il aide ceux qui hésitent encore à se lancer.\n\n" +
+      "Ça prend deux minutes :\n" + lien + "\n\nIbn Jawad\nMuslim Life");
+    n++;
+  }
+  return n;
+}
+
+module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis };

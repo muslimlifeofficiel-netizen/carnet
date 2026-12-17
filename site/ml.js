@@ -155,7 +155,7 @@
   }
   function bandeauCampagne() {
     var z = document.getElementById("ml-app");
-    if (z && /^(espace|formation|connexion|merci|retractation)$/.test(z.getAttribute("data-page"))) return;
+    if (z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page"))) return;
     lireCatalogue().then(function (c) {
       var k = c.campagne; if (!k) return;
       var fin = new Date(String(k.fin).replace(" ", "T"));
@@ -718,6 +718,35 @@
     }).catch(function (e) { if (e.statut === 401) quitter(); else { vider(zone); message(zone, e.message, true); } });
   }
 
+  // ---------- avis par le lien privé du mail de demande ----------
+  function pageAvis(zone) {
+    var t = new URLSearchParams(location.search).get("t") || "";
+    if (!/^[A-Za-z0-9]{40}$/.test(t)) { vider(zone); message(zone, "Ce lien n'est pas valable. Tu peux donner ton avis depuis ton espace.", true); return; }
+    api("GET", "/api/ml/avis-lien/" + t).then(function (r) {
+      vider(zone);
+      var note = 0;
+      var etoiles = el("div", { "class": "ml-etoiles", role: "radiogroup", "aria-label": "Note sur 5", style: "justify-content:center" });
+      function peindre() { Array.prototype.forEach.call(etoiles.children, function (b, i) { b.classList.toggle("on", i < note); b.setAttribute("aria-checked", i + 1 === note ? "true" : "false"); }); }
+      for (var i = 1; i <= 5; i++) (function (n) { etoiles.appendChild(el("button", { type: "button", role: "radio", "aria-label": n + " sur 5", texte: "★", style: "font-size:36px", onclick: function () { note = n; peindre(); } })); })(i);
+      var texte = el("textarea", { placeholder: "Ce qui t'a servi, ce qui t'a manqué", maxlength: "2000" });
+      var prenom = el("input", { placeholder: "Ton prénom (affiché avec l'avis)", maxlength: "40" });
+      var form = el("form", { "class": "ml-form" }, [
+        el("p", { texte: r.nom, style: "margin:0;font-weight:800;letter-spacing:.06em;text-align:center" }),
+        etoiles, el("label", {}, ["Ton avis", texte]), el("label", {}, ["Prénom", prenom]),
+        el("p", { texte: "Lu par Ibn Jawad avant d'être publié sur la page de " + r.nom + ".", style: "margin:0;font-size:13px;color:#777" }),
+        el("button", { type: "submit", texte: "Envoyer mon avis", style: NOIR + "width:100%" }),
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!note) { message(form, "Choisis une note de 1 à 5.", true); return; }
+        api("POST", "/api/ml/avis", { jeton: t, note: note, texte: texte.value, prenom: prenom.value })
+          .then(function () { vider(zone).appendChild(el("p", { texte: "Merci. Ton avis est bien reçu. Qu'Allah te récompense.", style: "margin:28px 0 0;font-weight:700;font-size:18px" })); })
+          .catch(function (err) { message(form, err.statut === 429 ? "Trop d'envois. Réessaie dans quelques minutes." : err.message, true); });
+      });
+      zone.appendChild(form);
+    }).catch(function (e) { vider(zone); message(zone, e.message, true); });
+  }
+
   // ---------- rétractation en ligne, en deux étapes ----------
   function pageRetractation(zone) {
     var s = session();
@@ -801,5 +830,6 @@
     else if (page === "formation") pageFormation(z);
     else if (page === "merci") pageMerci(z);
     else if (page === "retractation") pageRetractation(z);
+    else if (page === "avis") pageAvis(z);
   });
 })();
