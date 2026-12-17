@@ -216,7 +216,8 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     "mode": mode === "trois_fois" ? "subscription" : "payment",
     "locale": "fr",
     "success_url": "",
-    "cancel_url": base + "/" + (panier ? "catalogue.html" : (prods[0].getString("page") || "catalogue.html")),
+    // Annulation chez Stripe : retour sur la page de commande, panier intact.
+    "cancel_url": base + "/commande.html?" + (panier ? "panier=1" : "produit=" + encodeURIComponent(prods[0].getString("slug"))),
 
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": "J'accepte les [conditions générales de vente](" + base + "/cgv.html).",

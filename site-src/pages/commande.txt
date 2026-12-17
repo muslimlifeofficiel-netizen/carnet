@@ -1,0 +1,17 @@
+fichier: commande.html
+titre: Passer commande : Muslim Life
+couleur: #111111
+halos: 201,162,74,.22|191,163,90,.16|235,212,154,.30
+fonce: #000000
+texte: #111111
+halo2: #E8D9AE
+sur_titre: Passer commande
+titre_1: COMMANDE
+titre_2: 
+promesse: Vérifie ta commande, puis passe au paiement sécurisé.
+---
+== COMMANDE | TA COMMANDE
+@html
+<div id="ml-app" data-page="commande"><p>Chargement de ta commande…</p></div>
+<noscript><p>Active JavaScript pour commander, ou écris à contact@muslimlifefitness.com.</p></noscript>
+@fin

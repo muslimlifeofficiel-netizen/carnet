@@ -159,6 +159,49 @@
       ".ml-notif-x::after{transform:rotate(-45deg)}",
       "@media (max-width:560px){.ml-notifs{right:16px;bottom:16px;width:calc(100vw - 32px)}}",
       "@media (prefers-reduced-motion:reduce){.ml-notif{transition:none;transform:none}}",
+      ".ml-tiroir{position:fixed;inset:0;z-index:9999;pointer-events:none}",
+      ".ml-tiroir-fond{position:absolute;inset:0;border:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s;cursor:pointer;pointer-events:auto}",
+      ".ml-tiroir.on .ml-tiroir-fond{opacity:1}",
+      ".ml-tiroir-boite{position:absolute;top:0;right:0;bottom:0;width:min(420px,100vw);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease;pointer-events:auto;font:15px/1.5 Inter,sans-serif;color:#111}",
+      ".ml-tiroir.on .ml-tiroir-boite{transform:none}",
+      ".ml-tiroir-boite header{display:flex;justify-content:space-between;align-items:flex-start;padding:24px 24px 12px}",
+      ".ml-tiroir-boite header span{font:700 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFA35A}",
+      ".ml-tiroir-boite h2{margin:2px 0 0;font:400 34px/1 'Bebas Neue',sans-serif}",
+      ".ml-tiroir-fermer,.ml-vider,.ml-lien{background:none;border:0;color:#666;text-decoration:underline;cursor:pointer;font:14px Inter,sans-serif;padding:0}",
+      ".ml-tiroir-items{flex:1;overflow:auto;padding:8px 24px;display:grid;align-content:start;gap:10px}",
+      ".ml-tiroir-boite footer{padding:18px 24px 24px;border-top:1px solid #EEE;display:grid;gap:12px}",
+      ".ml-tiroir-boite footer small{color:#777;text-align:center}",
+      ".ml-ligne{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid #ECECEC;border-radius:12px;list-style:none}",
+      ".ml-ligne img,.ml-ligne-vide{width:56px;height:56px;object-fit:contain;mix-blend-mode:multiply;border-radius:8px;background:#F7F4EC;display:block}",
+      ".ml-ligne img{background:none}",
+      ".ml-ligne a,.ml-ligne strong{display:block;color:#111;font-weight:700;text-decoration:none}",
+      ".ml-ligne small{display:block;color:#2E6B3F;font-size:12.5px}",
+      ".ml-ligne-x{border:0;background:none;font-size:22px;color:#888;cursor:pointer;padding:4px 8px}",
+      ".ml-total{display:flex;justify-content:space-between;align-items:baseline;font-size:17px}",
+      ".ml-total strong{font-size:20px}",
+      ".ml-btn-noir{display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;border-radius:10px;border:0;background:#111;color:#fff !important;font:700 15px Inter,sans-serif;text-decoration:none;cursor:pointer}",
+      ".ml-btn-noir:disabled{opacity:.6;cursor:wait}",
+      ".ml-commande{max-width:560px;margin:0 auto;padding:30px;border:1px solid #ECE6D6;border-radius:18px;background:#fff;display:grid;gap:16px;font:15px/1.5 Inter,sans-serif;color:#111;text-align:left}",
+      ".ml-commande h2{margin:0;font:400 38px/1 'Bebas Neue',sans-serif}",
+      ".ml-cmd-lignes{margin:0;padding:0;display:grid;gap:10px}",
+      ".ml-cmd-prix{white-space:nowrap;font-weight:700;text-align:right}",
+      ".ml-cmd-note,.ml-cmd-petit{margin:-6px 0 0;color:#666;font-size:13px}",
+      ".ml-cmd-mode{border:1px solid #ECECEC;border-radius:12px;padding:10px 14px;display:flex;gap:20px;flex-wrap:wrap;margin:0}",
+      ".ml-cmd-mode legend{font-weight:700;padding:0 6px}",
+      ".ml-cmd-mode label{display:flex;gap:8px;align-items:center;cursor:pointer}",
+      ".ml-cmd-code>div{display:flex;gap:8px}",
+      ".ml-cmd-code input,.ml-cmd-mail input{flex:1;width:100%;box-sizing:border-box;padding:14px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif}",
+      ".ml-cmd-code input{text-transform:uppercase}",
+      ".ml-cmd-code button{padding:0 16px;border:1px solid #DADADA;border-radius:10px;background:#fff;font:700 14px Inter,sans-serif;cursor:pointer}",
+      ".ml-cmd-code p,.ml-cmd-mail p{margin:6px 0 0;font-size:13px;color:#666}",
+      ".ml-cmd-mail label{display:block;font-weight:700;margin-bottom:6px}",
+      ".ml-cmd-mail input[readonly]{background:#F6F6F6;color:#444}",
+      ".ml-cmd-ok{color:#2E6B3F !important}",
+      ".ml-cmd-erreur{margin:0;color:#B3261E;font-size:14px}",
+      ".ml-cmd-erreur:empty{display:none}",
+      ".ml-upsell .ml-u-t span{display:block;font-size:13px;color:#555}",
+      ".ml-upsell .ml-u-t .ml-badge{display:inline-block;color:#EBD49A;margin-bottom:4px}",
+      "@media (max-width:560px){.ml-commande{padding:20px;border-radius:14px}}",
       ".ml-upsells{margin:0 0 18px;text-align:left}",
       ".ml-upsells h3{margin:0 0 10px;font:800 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFA35A;text-align:center}",
       ".ml-upsell{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px dashed #E3C77E;border-radius:14px;background:#FFFBEF;cursor:pointer;margin-bottom:8px}",
@@ -187,7 +230,7 @@
   }
   function bandeauCampagne() {
     var z = document.getElementById("ml-app");
-    if (z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page"))) return;
+    if (z && /^(espace|formation|connexion|merci|retractation|avis|commande)$/.test(z.getAttribute("data-page"))) return;
     lireCatalogue().then(function (c) {
       var k = c.campagne; if (!k) return;
       var fin = new Date(String(k.fin).replace(" ", "T"));
@@ -211,44 +254,47 @@
     b.textContent = String(n);
     lien.setAttribute("href", "#panier");
   }
+  // Panier : tiroir à droite. Pas d'upsell ici : ils sont sur la page « Passer commande », comme chez Antoine.
   function ouvrirPanier() {
-    var slugs = panier();
-    lireCatalogue().then(function (c) {
+    var deja = document.querySelector(".ml-tiroir"); if (deja) deja.remove();
+    Promise.all([lireCatalogue(), lireThemes()]).then(function (r) {
+      var c = r[0], th = r[1] || {};
+      var slugs = panier();
       var items = slugs.map(function (s) { return (c.produits || []).filter(function (p) { return p.slug === s && p.panier; })[0]; }).filter(Boolean);
       if (items.length !== slugs.length) poserPanier(items.map(function (p) { return p.slug; }));
-      var f = fond(), fermer = function () { f.remove(); };
-      var liste = el("div", { style: "display:grid;gap:10px;margin:0 0 18px;text-align:left" });
-      var total = 0;
+      var racine = el("div", { "class": "ml-tiroir", role: "dialog", "aria-modal": "true", "aria-labelledby": "ml-tiroir-t" });
+      function fermer() { racine.classList.remove("on"); document.removeEventListener("keydown", esc); setTimeout(function () { racine.remove(); }, 250); }
+      function esc(e) { if (e.key === "Escape") fermer(); }
+      var total = 0, liste = el("div", { "class": "ml-tiroir-items" });
       items.forEach(function (p) {
         total += p.prix;
-        liste.appendChild(el("div", { style: "display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E6E6E6;border-radius:12px" }, [
-          el("strong", { texte: p.nom, style: "flex:1" }),
-          p.prix < p.catalogue ? el("span", { "class": "ml-prix-barre", texte: euros(p.catalogue) }) : null,
-          el("span", { texte: euros(p.prix), style: "font-weight:700" }),
-          el("button", { type: "button", texte: "×", "aria-label": "Retirer " + p.nom, style: "border:0;background:none;font-size:22px;cursor:pointer;color:#777", onclick: function () { poserPanier(panier().filter(function (x) { return x !== p.slug; })); fermer(); if (panier().length) ouvrirPanier(); } }),
+        var v = th[p.slug] && th[p.slug].visuel;
+        liste.appendChild(el("article", { "class": "ml-ligne" }, [
+          v && /^img\/[a-z0-9._-]+$/i.test(v) ? el("img", { src: v, alt: "" }) : el("span", { "class": "ml-ligne-vide" }),
+          el("div", {}, [el("a", { href: p.page || "catalogue.html", texte: p.nom }), el("span", {}, [libellePrix(p.prix, p.catalogue)])]),
+          el("button", { type: "button", "class": "ml-ligne-x", "aria-label": "Retirer " + p.nom, texte: "×", onclick: function () { poserPanier(panier().filter(function (x) { return x !== p.slug; })); ouvrirPanier(); } }),
         ]));
       });
-      var renon = caseRenonciation();
-      var zoneUps = el("div", {});
-      var bu = blocUpsells([], function () {});
-      function libPayer() { return "Payer " + euros(total + bu.total()); }
-      if (items.length) api("GET", "/api/ml/upsells?produits=" + encodeURIComponent(items.map(function (p) { return p.slug; }).join(","))).then(function (r) {
-        bu = blocUpsells(r.upsells, function () { payerBtn.textContent = libPayer(); });
-        if (bu.zone) zoneUps.appendChild(bu.zone);
-      }).catch(function () {});
-      var payerBtn = el("button", { type: "button", style: NOIR + "width:100%", texte: "Payer " + euros(total), onclick: function () {
-        if (!renon.input.checked) { renon.zone.style.color = "#B3261E"; renon.input.focus(); return; }
-        payerBtn.disabled = true; payerBtn.textContent = "Un instant…";
-        api("POST", "/api/ml/paiement", { produits: items.map(function (p) { return p.slug; }), upsells: bu.choisis().length ? bu.choisis() : undefined, ref: refAffilie() || undefined, source: sourceVisite(), renonciation: true })
-          .then(function (r) { if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("Lien de paiement inattendu."); })
-          .catch(function (e) { payerBtn.disabled = false; payerBtn.textContent = "Payer " + euros(total); fermer(); alerte(e.message); });
-      } });
-      var boite = el("div", { style: BOITE }, items.length ? [
-        el("p", { texte: "Ton panier", style: "margin:0 0 18px;font-weight:800;letter-spacing:.04em" }), liste, zoneUps, renon.zone, payerBtn,
-        el("button", { type: "button", texte: "Continuer mes achats", style: "margin-top:14px;background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
-      ] : [el("p", { texte: "Ton panier est vide.", style: "margin:0 0 18px" }), el("a", { href: "catalogue.html", texte: "Voir le catalogue", style: NOIR })]);
-      f.appendChild(boite); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
-      document.body.appendChild(f); (boite.querySelector("button,a") || boite).focus();
+      if (!items.length) liste.appendChild(el("p", { texte: "Ton panier est vide.", style: "color:#666" }));
+      var commander = el("a", { "class": "ml-btn-noir", href: "commande.html?panier=1", texte: "Commander" });
+      if (!items.length) { commander.removeAttribute("href"); commander.setAttribute("aria-disabled", "true"); commander.style.opacity = ".4"; }
+      var tiroir = el("aside", { "class": "ml-tiroir-boite" }, [
+        el("header", {}, [el("div", {}, [el("span", { texte: "Panier" }), el("h2", { id: "ml-tiroir-t", texte: "Tes produits" })]),
+          el("button", { type: "button", "class": "ml-tiroir-fermer", texte: "Fermer", onclick: fermer })]),
+        liste,
+        el("footer", {}, [
+          items.length ? el("button", { type: "button", "class": "ml-vider", texte: "Vider le panier", onclick: function () { poserPanier([]); ouvrirPanier(); } }) : null,
+          el("div", { "class": "ml-total" }, [el("span", { texte: "Total" }), el("strong", { texte: euros(total) })]),
+          commander,
+          el("small", { texte: "Paiement sécurisé par Stripe." }),
+        ]),
+      ]);
+      racine.appendChild(el("button", { type: "button", "class": "ml-tiroir-fond", "aria-label": "Fermer le panier", onclick: fermer }));
+      racine.appendChild(tiroir);
+      document.body.appendChild(racine);
+      document.addEventListener("keydown", esc);
+      requestAnimationFrame(function () { racine.classList.add("on"); });
+      (tiroir.querySelector("button") || tiroir).focus();
     });
   }
   function ajouterAuPanier(slug) {
@@ -264,19 +310,6 @@
     var zone = el("label", { "class": "ml-case", "for": "ml-renon" }, [input, el("span", { texte: "Je demande l'accès immédiat à la formation et je reconnais perdre mon droit de rétractation dès mon premier accès au contenu (CGV, article 7). La garantie Satisfaction Assurée reste valable." })]);
     input.addEventListener("change", function () { zone.style.color = ""; });
     return { input: input, zone: zone };
-  }
-  function payer(slug, mode, bouton, code, ups) {
-    var texte = bouton ? bouton.textContent : "";
-    if (bouton) { bouton.setAttribute("aria-busy", "true"); bouton.textContent = "Un instant…"; }
-    return api("POST", "/api/ml/paiement", { produit: slug, mode: mode, ref: refAffilie() || undefined, code: code || undefined, source: sourceVisite(), renonciation: true, upsells: mode === "une_fois" && ups && ups.length ? ups : undefined })
-      .then(function (r) {
-        if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url;
-        else throw new Error("Lien de paiement inattendu.");
-      })
-      .catch(function (e) {
-        if (bouton) { bouton.textContent = texte; bouton.removeAttribute("aria-busy"); }
-        alerte(e.message);
-      });
   }
   function alerte(t) {
     var f = fond();
@@ -294,83 +327,9 @@
     s.appendChild(document.createTextNode(euros(prix)));
     return s;
   }
-  // Upsells : produits proposés à un prix réservé à cette commande, à cocher (comme une page de commande).
-  function blocUpsells(liste, change) {
-    var choisis = [];
-    if (!liste || !liste.length) return { zone: null, choisis: function () { return []; }, total: function () { return 0; }, numerique: function () { return false; } };
-    var zone = el("div", { "class": "ml-upsells" }, [el("h3", { texte: "Offre valable seulement maintenant" })]);
-    lireThemes().then(function (t) {
-      Array.prototype.forEach.call(zone.querySelectorAll("[data-u]"), function (lab) { var x = t[lab.getAttribute("data-u")]; if (x && x.visuel && /^img\/[a-z0-9._-]+$/i.test(x.visuel)) lab.insertBefore(el("img", { src: x.visuel, alt: "" }), lab.children[1]); });
-    });
-    liste.forEach(function (u) {
-      var pc = u.catalogue > u.prix ? Math.round((1 - u.prix / u.catalogue) * 100) : 0;
-      var cb = el("input", { type: "checkbox", "aria-label": "Ajouter " + u.nom });
-      var lab = el("label", { "class": "ml-upsell", "data-u": u.slug }, [cb,
-        el("span", { "class": "ml-u-t" }, [el("strong", {}, [pc ? el("span", { "class": "ml-badge", texte: "-" + pc + " %" }) : null, "Ajouter " + u.nom]), u.texte || ""]),
-        el("span", { "class": "ml-u-p" }, [pc ? el("span", { "class": "ml-prix-barre", texte: euros(u.catalogue) }) : null, el("br"), euros(u.prix)]),
-      ]);
-      cb.addEventListener("change", function () {
-        lab.classList.toggle("on", cb.checked);
-        choisis = choisis.filter(function (x) { return x.slug !== u.slug; }); if (cb.checked) choisis.push(u);
-        change();
-      });
-      zone.appendChild(lab);
-    });
-    return { zone: zone, choisis: function () { return choisis.map(function (u) { return u.slug; }); },
-      total: function () { return choisis.reduce(function (s, u) { return s + u.prix; }, 0); },
-      numerique: function () { return choisis.some(function (u) { return u.type === "formation" || u.type === "guide"; }); } };
-  }
-
-  function choixPaiement(slug, bouton) {
-    api("GET", "/api/ml/produit/" + encodeURIComponent(slug)).then(function (p) {
-      var numerique = p.type === "formation" || p.type === "guide";
-      var ups = p.upsells || [];
-      if (!p.prix_3x && !p.codes && !numerique && !p.campagne && !ups.length) return payer(slug, "une_fois", bouton);
-      var f = fond(), fermer = function () { f.remove(); };
-      var codeOk = "", prixUneFois = p.prix;
-      var renon = caseRenonciation();
-      var bu = blocUpsells(ups, function () { majTotal(); });
-      function besoinRenon() { return numerique || bu.numerique(); }
-      function majTotal() {
-        renon.zone.style.display = besoinRenon() ? "" : "none";
-        vider(b1); b1.appendChild(document.createTextNode("En une fois : "));
-        b1.appendChild(bu.total() ? document.createTextNode(euros(prixUneFois + bu.total())) : libellePrix(prixUneFois, codeOk ? 0 : p.catalogue));
-        if (b3) b3.style.display = bu.choisis().length ? "none" : "";
-      }
-      var garde = function (go) { return function () { if (besoinRenon() && !renon.input.checked) { renon.zone.style.color = "#B3261E"; renon.input.focus(); return; } fermer(); go(); }; };
-      var b1 = el("button", { type: "button", style: NOIR + "width:100%;margin-bottom:10px", onclick: garde(function () { payer(slug, "une_fois", bouton, codeOk, bu.choisis()); }) });
-      var b3 = p.prix_3x ? el("button", { type: "button", style: CLAIR + "width:100%", texte: "En 3 fois : 3 × " + euros(p.prix_3x) + ", sans frais", onclick: garde(function () { payer(slug, "trois_fois", bouton, codeOk); }) }) : null;
-      majTotal();
-      var bp = p.panier ? el("button", { type: "button", style: CLAIR + "width:100%;margin-top:10px", texte: "Ajouter au panier", onclick: function () { fermer(); ajouterAuPanier(slug); } }) : null;
-      var zoneCode = null;
-      if (p.codes) {
-        var champ = el("input", { placeholder: "Code promo", autocomplete: "off", style: CHAMP + "padding:12px;text-transform:uppercase", "aria-label": "Code promo" });
-        var msg = el("p", { style: "margin:6px 0 0;font-size:13px;color:#777;min-height:18px" });
-        var appliquer = el("button", { type: "button", texte: "Appliquer", style: CLAIR + "padding:12px 16px", onclick: function () {
-          api("GET", "/api/ml/code?produit=" + encodeURIComponent(slug) + "&code=" + encodeURIComponent(champ.value.trim()))
-            .then(function (r) { codeOk = r.code; prixUneFois = r.une_fois; majTotal(); if (b3 && r.trois_fois) b3.textContent = "En 3 fois : 3 × " + euros(r.trois_fois) + ", sans frais"; msg.style.color = "#2E6B3F"; msg.textContent = "Code " + r.code + " appliqué."; })
-            .catch(function (e) { codeOk = ""; msg.style.color = "#B3261E"; msg.textContent = e.message; });
-        } });
-        zoneCode = el("div", { style: "margin:0 0 18px;text-align:left" }, [el("div", { style: "display:flex;gap:8px" }, [champ, appliquer]), msg]);
-      }
-      var offre = p.campagne ? el("p", { style: "margin:-10px 0 20px;font-size:14px;color:#111" }, [
-        el("strong", { texte: (p.campagne.badge || "-" + p.campagne.pourcentage + " %") + " · " + p.campagne.titre }),
-        p.reference ? el("span", { "class": "ml-ref", texte: "Prix le plus bas des 30 jours avant l'offre : " + euros(p.reference) }) : null,
-      ]) : null;
-      var b = el("div", { style: BOITE }, [
-        el("p", { texte: p.nom, style: "margin:0 0 4px;font-weight:800;letter-spacing:.04em" }),
-        el("p", { texte: p.prix_3x ? "Comment veux-tu payer ?" : "Ton paiement", style: "margin:0 0 22px;color:#555" }),
-        offre, zoneCode, bu.zone, renon.zone, b1, b3, bu.zone && b3 ? el("p", { texte: "Les offres cochées se paient en une fois.", style: "margin:8px 0 0;font-size:12px;color:#777" }) : null, bp,
-        el("button", { type: "button", texte: "Annuler", style: "margin-top:14px;background:none;border:0;color:#777;font:14px Inter,sans-serif;cursor:pointer", onclick: fermer }),
-      ]);
-      f.appendChild(b); f.addEventListener("click", function (e) { if (e.target === f) fermer(); });
-      document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { fermer(); document.removeEventListener("keydown", esc); } });
-      document.body.appendChild(f); b.querySelector("button").focus();
-    }).catch(function (e) { alerte(e.message); });
-  }
   function boutonsAchat() {
     document.querySelectorAll("[data-achat]").forEach(function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); choixPaiement(a.getAttribute("data-achat"), a); });
+      a.setAttribute("href", "commande.html?produit=" + encodeURIComponent(a.getAttribute("data-achat")));
       // prix de campagne sous le bouton d'achat
       produitDuCatalogue(a.getAttribute("data-achat")).then(function (p) {
         if (p && p.panier && !a.parentNode.querySelector(".ml-ajout-panier") && !a.closest(".carte")) {
@@ -426,7 +385,7 @@
   }
   function pagePublique() {
     var z = document.getElementById("ml-app");
-    return !(z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page")));
+    return !(z && /^(espace|formation|connexion|merci|retractation|avis|commande)$/.test(z.getAttribute("data-page")));
   }
   var ICONES = {
     personne: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -1022,6 +981,125 @@
   }
 
   // ---------- merci ----------
+  // ---------- page « Passer commande » (seul endroit des upsells, comme chez Antoine) ----------
+  function pageCommande(zone) {
+    // Page sobre, comme une page de commande : pas d'en-tête de rubrique au-dessus du formulaire.
+    var rub = zone.parentNode && zone.parentNode.querySelector(".entete-rubrique"); if (rub) rub.style.display = "none";
+    var q = new URLSearchParams(location.search);
+    var unSeul = q.get("produit") && /^[a-z0-9-]{1,60}$/.test(q.get("produit")) ? q.get("produit") : "";
+    var slugs = unSeul ? [unSeul] : panier();
+    if (!slugs.length) { vider(zone).appendChild(el("div", { "class": "ml-commande" }, [el("p", { texte: "Ton panier est vide." }), el("a", { "class": "ml-btn-noir", href: "catalogue.html", texte: "Voir le catalogue" })])); return; }
+    if (unSeul) appliquerTheme(unSeul, false);
+    var chargeItems = unSeul
+      ? api("GET", "/api/ml/produit/" + encodeURIComponent(unSeul)).then(function (p) { return { items: [p], upsells: p.upsells || [], seul: p }; })
+      : lireCatalogue().then(function (c) {
+          var items = slugs.map(function (s) { return (c.produits || []).filter(function (p) { return p.slug === s && p.panier; })[0]; }).filter(Boolean);
+          return api("GET", "/api/ml/upsells?produits=" + encodeURIComponent(items.map(function (p) { return p.slug; }).join(","))).catch(function () { return { upsells: [] }; })
+            .then(function (u) { return { items: items, upsells: u.upsells || [], seul: null }; });
+        });
+    Promise.all([chargeItems, lireThemes(), session() ? api("GET", "/api/ml/moi").catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
+      var d = r[0], th = r[1] || {}, moi = r[2], p1 = d.seul;
+      if (!d.items.length) { location.href = "catalogue.html"; return; }
+      var mode = "une_fois", codeOk = "", prixCode = null, choisis = [];
+      function vignette(slug) { var v = th[slug] && th[slug].visuel; return v && /^img\/[a-z0-9._-]+$/i.test(v) ? el("img", { src: v, alt: "" }) : el("span", { "class": "ml-ligne-vide" }); }
+      function prixLigne(p) { return p1 && prixCode !== null ? prixCode : (p1 && mode === "trois_fois" ? p.prix_3x * 3 : p.prix); }
+      var lignes = el("ul", { "class": "ml-cmd-lignes", "aria-label": "Produits commandés" });
+      var totalZone = el("div", { "class": "ml-total" });
+      var note = el("p", { "class": "ml-cmd-note" });
+      var numerique = d.items.some(function (p) { return p.type === "formation" || p.type === "guide"; });
+      var renon = caseRenonciation();
+      var erreur = el("p", { "class": "ml-cmd-erreur", role: "alert" });
+      function dessiner() {
+        vider(lignes);
+        var total = 0, normal = 0;
+        d.items.forEach(function (p) {
+          var px = prixLigne(p); total += px; normal += Math.max(p.catalogue || p.prix, px);
+          lignes.appendChild(el("li", { "class": "ml-ligne" }, [vignette(p.slug), el("div", {}, [el("strong", { texte: p.nom }),
+            codeOk && p1 ? el("small", { texte: "Code " + codeOk + " appliqué" }) : null]),
+            el("span", { "class": "ml-cmd-prix" }, [libellePrix(px, (p.catalogue || p.prix) > px ? (p.catalogue || p.prix) : 0)])]));
+        });
+        choisis.forEach(function (u) {
+          total += u.prix; normal += u.catalogue;
+          lignes.appendChild(el("li", { "class": "ml-ligne" }, [vignette(u.slug), el("div", {}, [el("strong", { texte: u.nom }), el("small", { texte: "Ajouté à ta commande" })]),
+            el("span", { "class": "ml-cmd-prix" }, [libellePrix(u.prix, u.catalogue)])]));
+        });
+        vider(totalZone).appendChild(el("span", { texte: "Total" }));
+        totalZone.appendChild(el("strong", {}, [libellePrix(total, normal > total ? normal : 0)]));
+        note.textContent = p1 && mode === "trois_fois" ? "Soit 3 × " + euros(prixCode !== null ? Math.round(prixCode / 3) : p1.prix_3x) + ", un paiement par mois, sans frais." : (p1 && p1.campagne && p1.reference ? "Prix le plus bas des 30 jours avant l'offre : " + euros(p1.reference) : "");
+        note.hidden = !note.textContent;
+        var num = numerique || choisis.some(function (u) { return u.type === "formation" || u.type === "guide"; });
+        renon.zone.style.display = num ? "" : "none";
+        if (zoneUps) zoneUps.hidden = mode === "trois_fois";
+      }
+      // mode de paiement (un seul produit, si le 3 fois existe)
+      var zoneMode = null;
+      if (p1 && p1.prix_3x) {
+        zoneMode = el("fieldset", { "class": "ml-cmd-mode" }, [el("legend", { texte: "Paiement" })]);
+        [["une_fois", "En une fois"], ["trois_fois", "En 3 fois sans frais"]].forEach(function (m) {
+          var i = el("input", { type: "radio", name: "ml-mode", value: m[0] }); if (m[0] === mode) i.checked = true;
+          i.addEventListener("change", function () { mode = m[0]; if (mode === "trois_fois") { choisis = []; Array.prototype.forEach.call(zone.querySelectorAll(".ml-upsell input"), function (c) { c.checked = false; c.closest(".ml-upsell").classList.remove("on"); }); } if (codeOk) appliquerCode(); else dessiner(); });
+          zoneMode.appendChild(el("label", {}, [i, m[1]]));
+        });
+      }
+      // code promo (un seul produit)
+      var zoneCode = null, champCode, msgCode;
+      function appliquerCode() {
+        api("GET", "/api/ml/code?produit=" + encodeURIComponent(p1.slug) + "&code=" + encodeURIComponent(champCode.value.trim()))
+          .then(function (r) { codeOk = r.code; prixCode = mode === "trois_fois" ? r.trois_fois * 3 : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
+          .catch(function (e) { codeOk = ""; prixCode = null; msgCode.className = "ml-cmd-erreur"; msgCode.textContent = e.message; dessiner(); });
+      }
+      if (p1 && p1.codes) {
+        champCode = el("input", { placeholder: "Code promo", autocomplete: "off", "aria-label": "Code promo" });
+        msgCode = el("p", {});
+        zoneCode = el("div", { "class": "ml-cmd-code" }, [el("div", {}, [champCode, el("button", { type: "button", texte: "Appliquer", onclick: appliquerCode })]), msgCode]);
+      }
+      // email
+      var champMail = el("input", { id: "ml-cmd-mail", type: "email", autocomplete: "email", inputmode: "email", autocapitalize: "none", spellcheck: "false" });
+      var zoneMail = el("div", { "class": "ml-cmd-mail" }, [el("label", { "for": "ml-cmd-mail", texte: "Ton adresse e-mail" }), champMail]);
+      if (moi && moi.email) {
+        champMail.value = moi.email; champMail.readOnly = true;
+        zoneMail.appendChild(el("p", {}, ["Ton espace membre est ouvert avec cet e-mail. ",
+          el("button", { type: "button", "class": "ml-lien", texte: "Ce n'est pas toi ?", onclick: function () { try { localStorage.removeItem("ml_session"); } catch (_) {} location.reload(); } })]));
+      } else zoneMail.appendChild(el("p", { texte: "Si tu as déjà un espace membre, entre l'e-mail associé : tes accès s'y ajoutent." }));
+      // upsells
+      var zoneUps = null;
+      if (d.upsells.length) {
+        zoneUps = el("section", { "class": "ml-upsells", "aria-labelledby": "ml-ups-t" }, [el("h3", { id: "ml-ups-t", texte: "Offre valable seulement maintenant" })]);
+        d.upsells.forEach(function (u) {
+          var pc = u.catalogue > u.prix ? Math.round((1 - u.prix / u.catalogue) * 100) : 0;
+          var cb = el("input", { type: "checkbox", "aria-label": "Ajouter " + u.nom });
+          var lab = el("label", { "class": "ml-upsell" }, [cb, vignette(u.slug),
+            el("span", { "class": "ml-u-t" }, [pc ? el("span", { "class": "ml-badge", texte: "-" + pc + " %" }) : null, el("strong", { texte: u.nom }), u.texte ? el("span", { texte: u.texte }) : null]),
+            el("span", { "class": "ml-u-p" }, [pc ? el("span", { "class": "ml-prix-barre", texte: euros(u.catalogue) }) : null, el("br"), euros(u.prix)])]);
+          cb.addEventListener("change", function () { lab.classList.toggle("on", cb.checked); choisis = choisis.filter(function (x) { return x.slug !== u.slug; }); if (cb.checked) choisis.push(u); dessiner(); });
+          zoneUps.appendChild(lab);
+        });
+        if (p1 && p1.prix_3x) zoneUps.appendChild(el("p", { "class": "ml-cmd-petit", texte: "Ces offres se paient en une fois, avec ta commande." }));
+      }
+      var bouton = el("button", { type: "submit", "class": "ml-btn-noir", texte: "Continuer vers le paiement" });
+      var form = el("form", { "class": "ml-commande", novalidate: "novalidate" }, [
+        lignes, totalZone, note, zoneMode, zoneCode, zoneMail, zoneUps, renon.zone, erreur, bouton,
+        el("small", { "class": "ml-cmd-petit", texte: "Paiement sécurisé par Stripe. Tu pourras vérifier ta commande avant de payer." }),
+      ]);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault(); erreur.textContent = "";
+        var mail = champMail.value.trim();
+        if (!moi && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { erreur.textContent = "Indique ton e-mail pour continuer."; champMail.focus(); return; }
+        if (renon.zone.style.display !== "none" && !renon.input.checked) { renon.zone.style.color = "#B3261E"; renon.input.focus(); return; }
+        bouton.disabled = true; bouton.textContent = "Chargement de la page de paiement…";
+        var corps = { mode: mode, ref: refAffilie() || undefined, source: sourceVisite(), renonciation: true, email: moi ? undefined : mail,
+          upsells: mode === "une_fois" && choisis.length ? choisis.map(function (u) { return u.slug; }) : undefined };
+        if (p1) { corps.produit = p1.slug; corps.code = codeOk || undefined; } else corps.produits = d.items.map(function (p) { return p.slug; });
+        api("POST", "/api/ml/paiement", corps).then(function (r) {
+          if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("Lien de paiement inattendu.");
+        }).catch(function (e2) { bouton.disabled = false; bouton.textContent = "Continuer vers le paiement"; erreur.textContent = e2.message; });
+      });
+      window.addEventListener("pageshow", function (e) { if (e.persisted) { bouton.disabled = false; bouton.textContent = "Continuer vers le paiement"; } });
+      dessiner();
+      vider(zone).appendChild(form);
+    }).catch(function (e) { vider(zone).appendChild(el("div", { "class": "ml-commande" }, [el("p", { texte: e.message }), el("a", { "class": "ml-btn-noir", href: "catalogue.html", texte: "Retour au catalogue" })])); });
+  }
+
   function pageMerci(zone) {
     var c = new URLSearchParams(location.search).get("c") || "";
     if (!/^([a-z0-9]{15}|pan[a-z0-9]{17})$/.test(c)) return;
@@ -1050,5 +1128,6 @@
     else if (page === "merci") pageMerci(z);
     else if (page === "retractation") pageRetractation(z);
     else if (page === "avis") pageAvis(z);
+    else if (page === "commande") pageCommande(z);
   });
 })();
