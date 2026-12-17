@@ -351,7 +351,12 @@
     Object.keys(slugs).forEach(function (slug) {
       api("GET", "/api/ml/produit/" + encodeURIComponent(slug)).then(function (p) {
         document.querySelectorAll('[data-achat="' + slug + '"]').forEach(function (a) {
-          if (p.attente) {
+          if (p.ouvre_le) {
+            a.dataset.attente = "1";
+            a.textContent = "Ouvre le " + new Date(p.ouvre_le.replace(" ", "T")).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+            a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.style.pointerEvents = "none";
+            var ap0 = a.parentNode.querySelector(".ml-ajout-panier"); if (ap0) ap0.remove();
+          } else if (p.attente) {
             a.dataset.attente = "1";
             a.textContent = "Rejoindre la liste d'attente"; a.setAttribute("href", "#");
             a.addEventListener("click", function (e) { e.preventDefault(); listeAttente(p); });
@@ -597,6 +602,7 @@
   }
   function barre(pc) { return el("div", { "class": "ml-barre", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pc)) }, [el("i", { style: "width:" + Math.max(0, Math.min(100, pc)) + "%" })]); }
   function onglets(zone, liste, actif) {
+    liste = liste.filter(Boolean);
     var nav = el("div", { "class": "ml-onglets", role: "tablist" });
     var corps = el("div", {});
     function aller(k) {
@@ -628,14 +634,34 @@
       vider(zone);
       zone.appendChild(el("p", { texte: "Connecté avec " + m.email, style: "margin:22px 0 0;color:#555" }));
       if (m.admin) zone.appendChild(el("p", { style: "margin:16px 0 0" }, [el("a", { href: "admin.html", texte: "Ouvrir le back-office", style: NOIR })]));
+      if (m.bienvenue) zone.appendChild(el("div", { style: "margin:22px auto 0;max-width:640px;padding:16px 18px;border-radius:14px;background:#F7F4EC;text-align:left;white-space:pre-line;font:15px/1.6 Inter,sans-serif;color:#222", texte: m.bienvenue }));
+      if (m.liens && m.liens.length) zone.appendChild(el("p", { style: "margin:16px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap" }, m.liens.filter(function (x) { return x && /^https:\/\//.test(x.url); }).map(function (x) {
+        return el("a", { href: x.url, target: "_blank", rel: "noopener", texte: x.titre || x.url, style: "padding:8px 14px;border:1px solid #DDD;border-radius:999px;color:#111;text-decoration:none;font:600 14px Inter,sans-serif" });
+      })));
       onglets(zone, [
         ["produits", "Mes produits", function (c) { ongletProduits(c, m); }],
+        m.documents ? ["documents", "Mes documents", ongletDocuments] : null,
         ["paiements", "Mes paiements", ongletPaiements],
         ["compte", "Mon compte", function (c) { ongletCompte(c, m); }],
         ["aide", "Aide", ongletAide],
       ], location.hash.slice(1));
       zone.appendChild(el("button", { type: "button", texte: "Me déconnecter", style: "margin-top:34px;background:none;border:0;color:#777;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer", onclick: quitter }));
     }).catch(function (e) { if (e.statut === 401) quitter(); else message(zone, e.message, true); });
+  }
+  function ongletDocuments(c) {
+    c.appendChild(el("p", { texte: "Chargement…" }));
+    api("GET", "/api/ml/documents").then(function (r) {
+      vider(c);
+      if (!r.documents.length) { c.appendChild(el("p", { texte: "Aucun document pour le moment." })); return; }
+      c.appendChild(el("div", { style: "display:grid;gap:12px;text-align:left" }, r.documents.map(function (d) {
+        var lien = el("a", { href: d.url, target: "_blank", rel: "noopener", texte: "Ouvrir", style: NOIR + "padding:10px 18px" });
+        lien.addEventListener("click", function () { if (d.nouveau) api("POST", "/api/ml/documents/" + d.id + "/vu").catch(function () {}); });
+        return el("div", { style: "display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px;border:1px solid #E6E2D8;border-radius:14px;background:#fff" }, [
+          el("div", {}, [el("strong", { texte: d.titre }), d.nouveau ? el("span", { texte: "Nouveau", style: "margin-left:8px;padding:2px 8px;border-radius:99px;background:#111;color:#EBD49A;font:700 11px Inter,sans-serif" }) : null,
+            el("div", { texte: new Date(d.quand.replace(" ", "T")).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), style: "color:#777;font-size:13px" }),
+            d.message ? el("p", { texte: d.message, style: "margin:6px 0 0;color:#444;font-size:14px;white-space:pre-line" }) : null]), lien]);
+      })));
+    }).catch(function (e) { vider(c); c.appendChild(el("p", { texte: e.message })); });
   }
   function ongletProduits(c, m) {
     if (!m.produits.length) {
@@ -656,7 +682,10 @@
     });
     m.produits.forEach(function (p) {
       var pc = p.lecons ? p.faites / p.lecons * 100 : 0;
-      var action = p.type === "rendez-vous"
+      var action = p.type === "live"
+        ? el("div", {}, [el("p", { texte: p.live_date ? "Le " + new Date(p.live_date.replace(" ", "T")).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "Date annoncée bientôt", style: "margin:0 0 10px;font-weight:700" }),
+            p.live_lien && /^https:\/\//.test(p.live_lien) ? el("a", { href: p.live_lien, target: "_blank", rel: "noopener noreferrer", texte: "Rejoindre le live", style: NOIR }) : el("span", { texte: "Le lien arrive ici avant le live.", style: "color:#555" })])
+        : p.type === "rendez-vous"
         ? (p.reservation && /^https:\/\//.test(p.reservation) ? el("a", { href: p.reservation, target: "_blank", rel: "noopener noreferrer", texte: "Réserver mon appel", style: NOIR }) : el("span", { texte: "Ibn Jawad te contacte pour fixer l'appel.", style: "color:#555" }))
         : el("a", { href: "formation.html?p=" + encodeURIComponent(p.slug), "class": "ml-btn-p", texte: p.faites ? "Continuer" : "Commencer", style: NOIR });
       var avisBtn = p.type !== "rendez-vous" ? el("button", { type: "button", style: "background:none;border:0;color:#111;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;padding:0",
@@ -826,7 +855,7 @@
         zone.appendChild(el("a", { href: f.page || "catalogue.html", texte: "Voir la formation", style: NOIR }));
       }
       var lecons = [];
-      f.sections.forEach(function (s) { s.lecons.forEach(function (l) { l.module = s.titre; lecons.push(l); }); });
+      f.sections.forEach(function (s) { s.lecons.forEach(function (l) { l.module = s.titre + (s.ouvre_le ? " · s'ouvre le " + new Date(s.ouvre_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : ""); lecons.push(l); }); });
       if (!lecons.length) { zone.appendChild(el("p", { texte: "Les leçons arrivent ici très bientôt.", style: "color:#555" })); return; }
       var compte = el("span", { style: "font-size:14px;color:#555;white-space:nowrap" });
       var jauge = el("div", { style: "flex:1" });
@@ -1036,7 +1065,7 @@
     Promise.all([chargeItems, lireThemes(), session() ? api("GET", "/api/ml/moi").catch(function () { return null; }) : Promise.resolve(null)]).then(function (r) {
       var d = r[0], th = r[1] || {}, moi = r[2], p1 = d.seul;
       if (!d.items.length) { location.href = "catalogue.html"; return; }
-      var mode = "une_fois", codeOk = "", prixCode = null, choisis = [];
+      var mode = "une_fois", codeOk = "", prixCode = null, choisis = [], premiere = 0;
       function vignette(slug) { var v = th[slug] && th[slug].visuel; return v && /^img\/[a-z0-9._-]+$/i.test(v) ? el("img", { src: v, alt: "" }) : el("span", { "class": "ml-ligne-vide" }); }
       function prixLigne(p) { return p1 && prixCode !== null ? prixCode : (p1 && mode === "trois_fois" ? p.prix_3x * p.nb_echeances : p.prix); }
       var lignes = el("ul", { "class": "ml-cmd-lignes", "aria-label": "Produits commandés" });
@@ -1061,7 +1090,7 @@
         });
         vider(totalZone).appendChild(el("span", { texte: "Total" }));
         totalZone.appendChild(el("strong", {}, [libellePrix(total, normal > total ? normal : 0)]));
-        note.textContent = p1 && mode === "trois_fois" ? "Soit " + p1.nb_echeances + " × " + euros(prixCode !== null ? Math.round(prixCode / p1.nb_echeances) : p1.prix_3x) + ", un paiement par mois, sans frais." : (p1 && p1.campagne && p1.reference ? "Prix le plus bas des 30 jours avant l'offre : " + euros(p1.reference) : "");
+        note.textContent = p1 && mode === "trois_fois" ? (premiere && codeOk ? "Soit " + euros(premiere) + " le premier mois, puis " + (p1.nb_echeances - 1) + " × " + euros(p1.prix_3x) + ", sans frais." : "Soit " + p1.nb_echeances + " × " + euros(prixCode !== null ? Math.round(prixCode / p1.nb_echeances) : p1.prix_3x) + ", un paiement par mois, sans frais.") : (p1 && p1.campagne && p1.reference ? "Prix le plus bas des 30 jours avant l'offre : " + euros(p1.reference) : "");
         note.hidden = !note.textContent;
         var num = numerique || choisis.some(function (u) { return u.type === "formation" || u.type === "guide"; });
         renon.zone.style.display = num ? "" : "none";
@@ -1081,7 +1110,7 @@
       var zoneCode = null, champCode, msgCode;
       function appliquerCode() {
         api("GET", "/api/ml/code?produit=" + encodeURIComponent(p1.slug) + "&code=" + encodeURIComponent(champCode.value.trim()))
-          .then(function (r) { codeOk = r.code; prixCode = mode === "trois_fois" ? r.trois_fois * p1.nb_echeances : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
+          .then(function (r) { codeOk = r.code; premiere = r.premiere || 0; prixCode = mode === "trois_fois" ? (r.premiere ? r.premiere + r.trois_fois * (p1.nb_echeances - 1) : r.trois_fois * p1.nb_echeances) : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
           .catch(function (e) { codeOk = ""; prixCode = null; msgCode.className = "ml-cmd-erreur"; msgCode.textContent = e.message; dessiner(); });
       }
       if (p1 && p1.codes) {
@@ -1097,6 +1126,17 @@
         zoneMail.appendChild(el("p", {}, ["Ton espace membre est ouvert avec cet e-mail. ",
           el("button", { type: "button", "class": "ml-lien", texte: "Ce n'est pas toi ?", onclick: function () { try { localStorage.removeItem("ml_session"); } catch (_) {} location.reload(); } })]));
       } else zoneMail.appendChild(el("p", { texte: "Si tu as déjà un espace membre, entre l'e-mail associé : tes accès s'y ajoutent." }));
+      // cadeau (réglage « Offrir un produit »)
+      var zoneCadeau = null, estCadeau = null, cMail, cPrenom, cMsg;
+      if (p1 && p1.cadeaux) {
+        estCadeau = el("input", { type: "checkbox" });
+        cMail = el("input", { type: "email", placeholder: "Son adresse e-mail", autocomplete: "off" });
+        cPrenom = el("input", { placeholder: "Son prénom (facultatif)", autocomplete: "off" });
+        cMsg = el("textarea", { placeholder: "Un mot pour accompagner le cadeau (facultatif)", rows: "3", maxlength: "600", style: "width:100%;box-sizing:border-box;padding:12px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif" });
+        var champs = el("div", { "class": "ml-cmd-mail", style: "display:none;gap:8px" }, [cMail, cPrenom, cMsg]);
+        estCadeau.addEventListener("change", function () { champs.style.display = estCadeau.checked ? "grid" : "none"; });
+        zoneCadeau = el("div", {}, [el("label", { "class": "ml-case" }, [estCadeau, el("span", { texte: "C'est un cadeau : j'offre ce produit à quelqu'un" })]), champs]);
+      }
       // upsells
       var zoneUps = null;
       if (d.upsells.length) {
@@ -1114,7 +1154,7 @@
       }
       var bouton = el("button", { type: "submit", "class": "ml-btn-noir", texte: "Continuer vers le paiement" });
       var form = el("form", { "class": "ml-commande", novalidate: "novalidate" }, [
-        lignes, totalZone, note, zoneMode, zoneCode, zoneMail, zoneUps, renon.zone, erreur, bouton,
+        lignes, totalZone, note, zoneMode, zoneCode, zoneMail, zoneCadeau, zoneUps, renon.zone, erreur, bouton,
         el("small", { "class": "ml-cmd-petit", texte: "Paiement sécurisé par Stripe. Tu pourras vérifier ta commande avant de payer." }),
       ]);
       form.addEventListener("submit", function (e) {
@@ -1125,6 +1165,10 @@
         bouton.disabled = true; bouton.textContent = "Chargement de la page de paiement…";
         var corps = { mode: mode, ref: refAffilie() || undefined, source: sourceVisite(), renonciation: true, email: moi ? undefined : mail,
           upsells: mode === "une_fois" && choisis.length ? choisis.map(function (u) { return u.slug; }) : undefined };
+        if (estCadeau && estCadeau.checked) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cMail.value.trim())) { erreur.textContent = "Indique l'adresse de la personne à qui tu offres."; cMail.focus(); bouton.disabled = false; bouton.textContent = "Continuer vers le paiement"; return; }
+          corps.cadeau = { email: cMail.value.trim(), prenom: cPrenom.value.trim(), message: cMsg.value.trim() };
+        }
         if (p1) { corps.produit = p1.slug; corps.code = codeOk || undefined; } else corps.produits = d.items.map(function (p) { return p.slug; });
         api("POST", "/api/ml/paiement", corps).then(function (r) {
           if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("Lien de paiement inattendu.");
@@ -1147,6 +1191,14 @@
           vider(zone);
           zone.appendChild(el("p", { texte: "Ton accès à " + r.produit + " est ouvert. Un mail de confirmation part sur ton adresse." }));
           zone.appendChild(el("a", { href: "connexion.html", texte: "Entrer dans mon espace", style: NOIR }));
+          if (r.apres && r.apres.length) {
+            zone.appendChild(el("div", { style: "margin:36px auto 0;max-width:560px;text-align:left" }, [
+              el("p", { texte: r.apres_titre || "Pour aller plus loin", style: "margin:0 0 12px;font:800 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFA35A;text-align:center" }),
+            ].concat(r.apres.map(function (u) {
+              return el("a", { "class": "ml-ligne", href: "commande.html?produit=" + encodeURIComponent(u.slug), style: "text-decoration:none;margin-bottom:10px" }, [
+                el("span", { "class": "ml-ligne-vide" }), el("div", {}, [el("strong", { texte: u.nom }), el("small", { texte: "Voir et commander", style: "color:#666" })]), el("span", { "class": "ml-cmd-prix", texte: euros(u.prix) })]);
+            }))));
+          }
         } else if (++essais < 10) setTimeout(verifier, 2000);
         else message(zone, "Ton paiement est en cours de validation. Tu recevras un mail dès que ton accès est ouvert.");
       }).catch(function () {});

@@ -257,3 +257,82 @@ routerAdd("POST", "/api/ml/attente", (e) => {
     "Salam alaykoum,\n\nC'est noté : tu es sur la liste d'attente de " + p.getString("nom") + ".\n\nTu seras prévenu en premier à l'ouverture.\n\nIbn Jawad\nMuslim Life");
   return e.json(200, { ok: true });
 });
+
+// Documents de l'élève (ebook de coaching, bilan…), avec lien de téléchargement temporaire.
+routerAdd("GET", "/api/ml/documents", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  let tok = ""; try { tok = m.newFileToken(); } catch (_) {}
+  const out = $app.findRecordsByFilter("documents", "membre = {:m}", "-created", 200, 0, { m: m.id }).map((d) => ({
+    id: d.id, titre: d.getString("titre"), message: d.getString("message"), quand: d.getString("created"), nouveau: !d.getString("vu"),
+    url: d.getString("fichier") ? "/api/files/documents/" + d.id + "/" + d.getString("fichier") + "?token=" + tok : d.getString("lien"),
+  }));
+  return e.json(200, { documents: out });
+});
+routerAdd("POST", "/api/ml/documents/{id}/vu", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  try { const d = $app.findRecordById("documents", e.request.pathValue("id")); if (d.getString("membre") === m.id && !d.getString("vu")) { d.set("vu", new Date().toISOString().replace("T", " ")); $app.save(d); } } catch (_) {}
+  return e.json(200, { ok: true });
+});
+// Back-office : prévenir l'élève par mail que son document est prêt (Podia : le mail « Ton coaching est prêt ! »).
+routerAdd("POST", "/api/ml/admin/documents/{id}/envoyer", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  let d; try { d = $app.findRecordById("documents", e.request.pathValue("id")); } catch (_) { return L.erreur(e, 404, "Document introuvable."); }
+  const m = $app.findRecordById("membres", d.getString("membre"));
+  const b = e.requestInfo().body || {};
+  const objet = String(b.objet || "").trim().slice(0, 150) || d.getString("titre");
+  const corps = String(b.texte || "").trim().slice(0, 6000);
+  if (!corps) return L.erreur(e, 400, "Le texte du mail est vide.");
+  L.envoyerMail(m.email(), objet, corps + "\n\nTon document est dans ton espace, onglet Mes documents :\n" + L.siteUrl() + "/espace.html#documents");
+  d.set("envoye", new Date().toISOString().replace("T", " ")); $app.save(d);
+  return e.json(200, { ok: true });
+});
+
+// Import de contacts (CSV lu dans le navigateur) : comme l'import Podia. Pour le jour de la bascule.
+// lignes : [{ email, nom, tags }] ; produit : id facultatif (ouvre l'accès) ; newsletter : ajoute aux abonnés ; mail : prévient la personne.
+routerAdd("POST", "/api/ml/admin/import", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  const b = e.requestInfo().body || {};
+  const lignes = Array.isArray(b.lignes) ? b.lignes.slice(0, 2000) : [];
+  let prod = null;
+  if (b.produit) { try { prod = $app.findRecordById("produits", String(b.produit)); } catch (_) { return L.erreur(e, 400, "Produit introuvable."); } }
+  const res = { crees: 0, existants: 0, acces: 0, abonnes: 0, invalides: [] };
+  for (const li of lignes) {
+    const em = L.emailPropre(li && li.email);
+    if (!em) { if (li && li.email) res.invalides.push(String(li.email).slice(0, 80)); continue; }
+    let m;
+    try { m = $app.findAuthRecordByEmail("membres", em); res.existants++; }
+    catch (_) {
+      m = new Record($app.findCollectionByNameOrId("membres"));
+      m.setEmail(em); m.setPassword($security.randomString(48)); m.setVerified(true); m.setEmailVisibility(true); m.set("source", "import");
+      if (li.nom) m.set("nom", String(li.nom).slice(0, 120));
+      $app.save(m); res.crees++;
+    }
+    if (li.tags) {
+      const neuf = String(li.tags).split(/[|,]/).map((x) => x.trim()).filter(Boolean);
+      let tg = []; try { tg = JSON.parse(m.getString("tags") || "[]"); } catch (_) {}
+      if (!Array.isArray(tg)) tg = [];
+      for (const x of neuf) if (tg.indexOf(x) < 0) tg.push(x);
+      m.set("tags", tg); $app.save(m);
+    }
+    if (prod) {
+      let a;
+      try { a = $app.findFirstRecordByFilter("acces", "membre = {:m} && produit = {:p}", { m: m.id, p: prod.id }); }
+      catch (_) { a = new Record($app.findCollectionByNameOrId("acces")); a.set("membre", m.id); a.set("produit", prod.id); }
+      if (!a.getBool("actif")) { const d = prod.getInt("duree_jours"); a.set("fin", d > 0 ? new Date(Date.now() + d * 86400000).toISOString().replace("T", " ") : ""); }
+      a.set("actif", true); a.set("source", "import"); $app.save(a); res.acces++;
+    }
+    if (b.newsletter) {
+      try { $app.findFirstRecordByFilter("abonnes", "email = {:e}", { e: em }); }
+      catch (_) { const ab = new Record($app.findCollectionByNameOrId("abonnes")); ab.set("email", em); ab.set("source", "import"); ab.set("jeton", $security.randomString(32)); $app.save(ab); res.abonnes++; }
+    }
+    if (b.mail && prod) L.envoyerMail(em, "Ton accès à " + prod.getString("nom") + " est ouvert",
+      "Salam alaykoum,\n\nTon accès à " + prod.getString("nom") + " est ouvert sur le nouveau site Muslim Life.\n\nPour entrer dans ton espace :\n" + L.siteUrl() + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\nIbn Jawad\nMuslim Life");
+  }
+  return e.json(200, res);
+});

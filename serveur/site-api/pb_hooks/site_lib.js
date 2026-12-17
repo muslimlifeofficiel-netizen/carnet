@@ -58,6 +58,14 @@ function membreParEmail(email, source) {
 }
 
 // Ouvre (ou prolonge) l'accès d'un membre à un produit et aux produits qu'il contient.
+// Date lisible en français (jj/mm/aaaa), le moteur du serveur ne connaît pas les formats locaux.
+function dateFr(t) { const d = new Date(t); const z = (n) => (n < 10 ? "0" : "") + n; return z(d.getUTCDate()) + "/" + z(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear(); }
+
+// Début de l'accès d'un membre à un produit (pour la diffusion progressive), en millisecondes.
+function debutAcces(membreId, produitId) {
+  try { const a = $app.findFirstRecordByFilter("acces", "membre = {:m} && produit = {:p}", { m: membreId, p: produitId }); return new Date(a.getString("created").replace(" ", "T")).getTime(); } catch (_) { return Date.now(); }
+}
+
 function ouvrirAcces(membreRec, produitRec, source, commandeId) {
   const duree = produitRec.getInt("duree_jours");
   const fin = duree > 0 ? new Date(Date.now() + duree * 86400000).toISOString().replace("T", " ") : "";
@@ -215,7 +223,7 @@ function csv(lignes) {
   return "\ufeff" + lignes.map((l) => l.map(q).join(";")).join("\r\n");
 }
 
-module.exports = {
+module.exports = { dateFr, debutAcces,
   siteUrl, emailPropre, erreur, membre, produitParSlug, aAcces, membreParEmail,
   ouvrirAcces, fermerAcces, stripe, signatureStripeOk, envoyerMail,
   reglage, admin, codeValable, remise, affilieParCode, adressesAdmins, csv,

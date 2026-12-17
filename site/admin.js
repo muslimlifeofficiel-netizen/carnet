@@ -108,8 +108,8 @@
         } else if (c.type === "texte") {
           input = h("textarea", { classe: "champ", rows: c.lignes || 4, style: c.mono ? "" : "font-family:Archivo,sans-serif;font-size:14px" }); input.value = v || "";
         } else {
-          input = h("input", { classe: "champ", type: c.type === "nombre" || c.euros ? "number" : (c.type || "text"), step: c.euros ? "0.01" : (c.type === "nombre" ? "any" : null), placeholder: c.ph || null });
-          input.value = c.euros ? (v ? (v / 100).toFixed(2) : "") : (c.type === "date" ? versInputDate(v) : (v === undefined || v === null ? "" : v));
+          input = h("input", { classe: "champ", type: c.type === "nombre" || c.euros ? "number" : (c.type === "heure" ? "datetime-local" : (c.type || "text")), step: c.euros ? "0.01" : (c.type === "nombre" ? "any" : null), placeholder: c.ph || null });
+          input.value = c.euros ? (v ? (v / 100).toFixed(2) : "") : (c.type === "date" ? versInputDate(v) : c.type === "heure" ? (v ? (function () { var d = new Date(String(v).replace(" ", "T")); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); })() : "") : (v === undefined || v === null ? "" : v));
         }
         grille.appendChild(h("label", { classe: c.plein ? "plein" : "" }, [h("span", { texte: c.lib }), input, c.aide ? h("span", { classe: "aide", texte: c.aide }) : null]));
       }
@@ -128,6 +128,7 @@
         else if (c.euros) out[k] = i.value === "" ? 0 : Math.round(parseFloat(String(i.value).replace(",", ".")) * 100);
         else if (c.type === "nombre") out[k] = i.value === "" ? 0 : parseFloat(String(i.value).replace(",", "."));
         else if (c.type === "date") out[k] = depuisInputDate(i.value);
+        else if (c.type === "heure") out[k] = i.value ? new Date(i.value).toISOString().replace("T", " ") : "";
         else out[k] = i.value.trim();
       });
       btn.disabled = true;
@@ -219,7 +220,7 @@
   function tableau(entetes, lignes, clic) {
     if (!lignes.length) return h("p", { classe: "vide", texte: "Rien pour le moment." });
     return h("div", { classe: "tableau" }, [h("table", {}, [
-      h("thead", {}, [h("tr", {}, entetes.map(function (t) { return h("th", { texte: t }); }))]),
+      h("thead", {}, [h("tr", {}, entetes.map(function (t) { return t && t.nodeType ? h("th", { style: "width:34px" }, [t]) : h("th", { texte: t }); }))]),
       h("tbody", {}, lignes.map(function (l) {
         var tr = h("tr", { classe: clic ? "cliquable" : "" }, l.cellules.map(function (c) { return h("td", {}, [c]); }));
         if (clic) tr.addEventListener("click", function (e) { if (e.target.closest("button,a,input,select")) return; clic(l.donnee); });
@@ -263,7 +264,7 @@
   function carte(lib, val, pt) { return h("div", { classe: "carte" }, [h("div", { classe: "lib", texte: lib }), h("div", { classe: "val", texte: String(val) }), pt ? h("div", { classe: "pt", texte: pt }) : null]); }
 
   // ---------------- produits ----------------
-  var TYPES = [["formation", "Formation"], ["coaching", "Coaching"], ["rendez-vous", "Rendez-vous"], ["pack", "Pack"], ["guide", "Guide (gratuit)"]];
+  var TYPES = [["formation", "Formation"], ["coaching", "Coaching"], ["rendez-vous", "Rendez-vous"], ["pack", "Pack"], ["guide", "Guide (gratuit)"], ["live", "Live (événement)"]];
   function vueProduits() {
     cacheProduits = null;
     var corps = page("Produits", "Formations, coachings, packs. Le prix du Premium ne s'affiche jamais en public.", [h("button", { classe: "btn", type: "button", texte: "Nouveau produit", onclick: function () { editerProduit(null); } })]);
@@ -317,6 +318,11 @@
         { cle: "cache", lib: "Caché du catalogue", type: "case", aide: "la page reste accessible par son lien" },
         { cle: "liste_attente", lib: "Liste d'attente", type: "case", aide: "pas encore ouvert : le bouton d'achat devient « Rejoindre la liste d'attente »" },
         { cle: "places_max", lib: "Places maximum", type: "nombre", aide: "0 = illimité ; au-delà, le produit affiche « Complet »" },
+        { cle: "vente_debut", lib: "Ventes ouvertes à partir du", type: "date", aide: "vide = tout de suite ; avant, le bouton affiche « Ouvre le … »" },
+        { cle: "live_date", lib: "Live : date et heure", type: "heure", aide: "type Live seulement (heure de ton ordinateur)" },
+        { cle: "live_lien", lib: "Live : lien (Zoom, YouTube…)", ph: "https://…", aide: "visible seulement par les inscrits, dans leur espace" },
+        { cle: "apres_achat", lib: "Proposé après l'achat", type: "multi", options: autres, plein: true, aide: "sur la page de remerciement ; jamais un produit déjà possédé" },
+        { cle: "apres_achat_titre", lib: "Titre de cette proposition", ph: "Pour aller plus loin" },
         { cle: "actif", lib: "Actif", type: "case", aide: "décoché : plus aucun accès possible" },
       ], p || { type: "formation", statut: "brouillon", actif: true, vente_en_ligne: true }, function (v) {
         if (!/^[a-z0-9-]+$/.test(v.slug)) throw new Error("Identifiant : minuscules, chiffres et tirets seulement.");
@@ -344,7 +350,11 @@
         titre.addEventListener("change", function () { api("PATCH", "/api/collections/sections/records/" + s.id, { titre: titre.value.trim() || "Section" }).then(function () { toast("Section renommée"); }).catch(erreur); });
         var ls = lecons.filter(function (l) { return l.section === s.id; });
         var bloc = h("div", { classe: "section-contenu" }, [h("div", { classe: "tete" }, [
-          h("span", { texte: String(i + 1), style: "font:22px 'Bebas Neue';color:#BFA35A;width:22px" }), titre,
+          h("span", { texte: String(i + 1), style: "font:22px 'Bebas Neue';color:#BFA35A;width:22px" }), titre, (function () {
+            var dj = h("input", { classe: "champ", type: "number", min: "0", value: s.delai_jours || "", placeholder: "0", title: "S'ouvre N jours après l'achat (0 = tout de suite)", style: "width:74px" });
+            dj.addEventListener("change", function () { api("PATCH", "/api/collections/sections/records/" + s.id, { delai_jours: Math.max(0, parseInt(dj.value, 10) || 0) }).then(function () { toast(parseInt(dj.value, 10) ? "S'ouvre " + dj.value + " jours après l'achat" : "Ouvert tout de suite"); }).catch(erreur); });
+            return h("label", { style: "display:flex;align-items:center;gap:6px;font-size:13px;color:#6B665E;white-space:nowrap" }, ["Ouvre à J+", dj]);
+          })(),
           h("div", { classe: "mini" }, [
             h("button", { classe: "btn clair petit", type: "button", texte: "↑", title: "Monter", disabled: i === 0, onclick: function () { echanger("sections", sections[i - 1], s).then(function () { vueContenu(id); }); } }),
             h("button", { classe: "btn clair petit", type: "button", texte: "↓", title: "Descendre", disabled: i === sections.length - 1, onclick: function () { echanger("sections", s, sections[i + 1]).then(function () { vueContenu(id); }); } }),
@@ -498,6 +508,8 @@
   ];
   function vueAudience() {
     var corps = page("Audience", "Élèves (comptes) et abonnés à la newsletter.", [
+      h("button", { classe: "btn clair", type: "button", texte: "Étiquettes", onclick: function () { gererEtiquettes(); } }),
+      h("button", { classe: "btn clair", type: "button", texte: "Importer (CSV)", onclick: function () { importer(); } }),
       h("button", { classe: "btn clair", type: "button", texte: "Exporter la liste (CSV)", onclick: function () { exporter(); } }),
       h("button", { classe: "btn", type: "button", texte: "Ajouter un élève", onclick: ajouterEleve }),
     ]);
@@ -510,6 +522,91 @@
     var zone = h("div", { classe: "bloc" });
     corps.appendChild(h("div", { classe: "outils" }, [bE, bA, recherche, selSeg])); corps.appendChild(barreF); corps.appendChild(zone);
     var d = { eleves: [], abonnes: [], acces: [], commandes: [], progression: [] };
+    var choix = {};
+    var barreG = h("div", { classe: "bloc", style: "display:none;padding:12px 18px;position:sticky;top:10px;z-index:5" });
+    corps.insertBefore(barreG, zone);
+    function majBarre() {
+      var ids = Object.keys(choix).filter(function (k) { return choix[k]; });
+      barreG.style.display = ids.length ? "" : "none"; vider(barreG);
+      if (!ids.length) return;
+      barreG.appendChild(h("div", { classe: "outils", style: "margin:0" }, [h("strong", { texte: ids.length + " sélectionné" + (ids.length > 1 ? "s" : "") }),
+        h("button", { classe: "btn clair petit", type: "button", texte: "Ajouter une étiquette", onclick: function () { etiqueterGroupe(ids, true); } }),
+        h("button", { classe: "btn clair petit", type: "button", texte: "Retirer une étiquette", onclick: function () { etiqueterGroupe(ids, false); } }),
+        h("button", { classe: "btn clair petit", type: "button", texte: "Inscrire aux mails", onclick: function () { inscrireGroupe(ids); } }),
+        h("button", { classe: "btn clair petit", type: "button", texte: "Exporter la sélection", onclick: function () { var garde = courant; courant = d.eleves.filter(function (m) { return choix[m.id]; }); exporter(); courant = garde; } }),
+        h("button", { classe: "btn clair petit", type: "button", texte: "Tout désélectionner", onclick: function () { choix = {}; dessiner(); majBarre(); } })]));
+    }
+    function etiqueterGroupe(ids, ajout) {
+      var t = h("input", { classe: "champ", placeholder: "Étiquette (ex. Premium 2026)" });
+      var fermer = fenetre((ajout ? "Ajouter" : "Retirer") + " une étiquette (" + ids.length + ")", h("div", { classe: "formulaire" }, [t, h("div", { classe: "pied" }, [h("button", { classe: "btn", type: "button", texte: "Valider", onclick: function () {
+        var v = t.value.trim(); if (!v) return;
+        Promise.all(ids.map(function (id) {
+          var m = d.eleves.filter(function (x) { return x.id === id; })[0]; var tags = (m.tags || []).slice();
+          if (ajout && tags.indexOf(v) < 0) tags.push(v); if (!ajout) tags = tags.filter(function (x) { return x !== v; });
+          m.tags = tags; return api("PATCH", "/api/collections/membres/records/" + id, { tags: tags });
+        })).then(function () { fermer(); toast("Étiquette " + (ajout ? "ajoutée" : "retirée")); dessiner(); }).catch(erreur);
+      } })])])); t.focus();
+    }
+    function inscrireGroupe(ids) {
+      var mails = d.eleves.filter(function (m) { return ids.indexOf(m.id) >= 0 && !abonnes[m.email.toLowerCase()]; }).map(function (m) { return m.email; });
+      if (!mails.length) return toast("Tous sont déjà inscrits aux mails.");
+      confirmer("Inscrire " + mails.length + " personne" + (mails.length > 1 ? "s" : "") + " aux mails privés ? À faire seulement si elles ont accepté de les recevoir.", "Inscrire").then(function (ok) {
+        if (!ok) return;
+        api("POST", "/api/ml/admin/import", { lignes: mails.map(function (x) { return { email: x }; }), newsletter: true }).then(function (r) { toast(r.abonnes + " inscription" + (r.abonnes > 1 ? "s" : "")); vueAudience(); }).catch(erreur);
+      });
+    }
+    function gererEtiquettes() {
+      var compte = {}; d.eleves.forEach(function (m) { (m.tags || []).forEach(function (t) { compte[t] = (compte[t] || 0) + 1; }); });
+      var noms = Object.keys(compte).sort();
+      var fermer = fenetre("Étiquettes", h("div", {}, [noms.length ? tableau(["Étiquette", "Personnes", ""], noms.map(function (t) {
+        return { donnee: t, cellules: [h("strong", { texte: t }), String(compte[t]), h("div", { classe: "mini" }, [
+          h("button", { classe: "btn clair petit", type: "button", texte: "Voir", onclick: function () { fermer(); filtres = [{ type: "etiquette", valeur: t }]; onglet = "eleves"; dessinerFiltres(); dessiner(); } }),
+          h("button", { classe: "btn clair petit", type: "button", texte: "Renommer", onclick: function () { var n = prompt("Nouveau nom pour « " + t + " »", t); if (n && n.trim() && n.trim() !== t) remplacer(t, n.trim()); } }),
+          h("button", { classe: "btn danger petit", type: "button", texte: "Retirer de tout le monde", onclick: function () { confirmer("Retirer « " + t + " » des " + compte[t] + " personnes ?").then(function (ok) { if (ok) remplacer(t, null); }); } })])] };
+      })) : h("p", { classe: "vide", texte: "Aucune étiquette. Ajoute-en depuis la fiche d'un élève ou en sélectionnant plusieurs élèves." })]));
+      function remplacer(ancien, neuf) {
+        var vis = d.eleves.filter(function (m) { return (m.tags || []).indexOf(ancien) >= 0; });
+        Promise.all(vis.map(function (m) { var tags = m.tags.filter(function (x) { return x !== ancien; }); if (neuf && tags.indexOf(neuf) < 0) tags.push(neuf); m.tags = tags; return api("PATCH", "/api/collections/membres/records/" + m.id, { tags: tags }); }))
+          .then(function () { fermer(); toast("Fait pour " + vis.length + " personne" + (vis.length > 1 ? "s" : "")); dessiner(); }).catch(erreur);
+      }
+    }
+    function importer() {
+      produits().then(function (ps) {
+        var f = h("input", { classe: "champ", type: "file", accept: ".csv,text/csv" });
+        var prod = h("select", { classe: "champ" }, [h("option", { value: "", texte: "Aucun : seulement dans l'audience" })].concat(ps.map(function (p) { return h("option", { value: p.id, texte: "Ouvrir l'accès à " + p.nom }); })));
+        var nl = h("input", { type: "checkbox" }), ml = h("input", { type: "checkbox" });
+        var info = h("p", { classe: "sous", texte: "Fichier CSV avec une colonne email (et si tu veux nom, tags). L'export Podia marche tel quel." });
+        var lignes = [];
+        f.addEventListener("change", function () {
+          var lec = new FileReader();
+          lec.onload = function () {
+            var txt = String(lec.result).replace(/^\ufeff/, ""), rows = txt.split(/\r?\n/).filter(function (l) { return l.trim(); });
+            var sep = (rows[0].match(/;/g) || []).length > (rows[0].match(/,/g) || []).length ? ";" : ",";
+            var coupe = function (l) { var out = [], cur = "", q = false; for (var i = 0; i < l.length; i++) { var c = l[i]; if (c === '"') { if (q && l[i + 1] === '"') { cur += '"'; i++; } else q = !q; } else if (c === sep && !q) { out.push(cur); cur = ""; } else cur += c; } out.push(cur); return out.map(function (x) { return x.trim(); }); };
+            var tete = coupe(rows[0]).map(function (x) { return x.toLowerCase(); });
+            var iE = tete.findIndex(function (x) { return /e-?mail/.test(x); }), iN = tete.findIndex(function (x) { return /^(nom|name|full ?name|prénom|first ?name)/.test(x); }), iT = tete.findIndex(function (x) { return /tag|étiquette/.test(x); });
+            if (iE < 0) { info.textContent = "Aucune colonne « email » trouvée dans la première ligne."; lignes = []; return; }
+            lignes = rows.slice(1).map(coupe).map(function (c) { return { email: c[iE], nom: iN >= 0 ? c[iN] : "", tags: iT >= 0 ? c[iT] : "" }; }).filter(function (x) { return x.email; });
+            info.textContent = lignes.length + " contact" + (lignes.length > 1 ? "s" : "") + " trouvé" + (lignes.length > 1 ? "s" : "") + ".";
+          };
+          lec.readAsText(f.files[0]);
+        });
+        var go = h("button", { classe: "btn", type: "button", texte: "Importer", onclick: function () {
+          if (!lignes.length) return toast("Choisis d'abord un fichier CSV.", true);
+          if (ml.checked && !prod.value) return toast("Le mail de bienvenue part seulement avec un accès à un produit.", true);
+          go.disabled = true; go.textContent = "Import en cours…";
+          var tot = { crees: 0, existants: 0, acces: 0, abonnes: 0, invalides: [] }, paquets = [];
+          for (var i = 0; i < lignes.length; i += 200) paquets.push(lignes.slice(i, i + 200));
+          paquets.reduce(function (pr, pq) { return pr.then(function () { return api("POST", "/api/ml/admin/import", { lignes: pq, produit: prod.value || undefined, newsletter: nl.checked, mail: ml.checked }).then(function (r) { ["crees", "existants", "acces", "abonnes"].forEach(function (k) { tot[k] += r[k]; }); tot.invalides = tot.invalides.concat(r.invalides); }); }); }, Promise.resolve())
+            .then(function () { fermer(); toast(tot.crees + " créé(s), " + tot.existants + " déjà là, " + tot.acces + " accès, " + tot.abonnes + " inscrit(s) aux mails" + (tot.invalides.length ? ", " + tot.invalides.length + " adresse(s) invalide(s)" : "")); vueAudience(); })
+            .catch(function (e2) { go.disabled = false; go.textContent = "Importer"; erreur(e2); });
+        } });
+        var fermer = fenetre("Importer des contacts", h("div", { classe: "formulaire" }, [info, f, prod,
+          h("label", { classe: "case plein" }, [nl, h("span", { texte: "Les inscrire aussi aux mails privés (seulement s'ils l'avaient accepté)" })]),
+          h("label", { classe: "case plein" }, [ml, h("span", { texte: "Leur envoyer un mail « ton accès est ouvert » (avec un produit)" })]),
+          h("div", { classe: "pied" }, [go])]));
+      });
+    }
     var depense = {}, possede = {}, actif = {}, abonnes = {}, enEchec = {};
     function calculer() {
       d.commandes.forEach(function (c) {
@@ -607,9 +704,14 @@
         var ls = d.eleves.filter(function (m) { return (!q || (m.email + " " + (m.nom || "")).toLowerCase().indexOf(q) >= 0) && filtres.every(function (f) { return passe(m, f); }); });
         courant = ls;
         zone.appendChild(h("p", { classe: "sous", texte: ls.length + " élève" + (ls.length > 1 ? "s" : "") + (filtres.length ? " pour ces filtres" : "") }));
-        zone.appendChild(tableau(["Adresse", "Nom", "Produits", "Dépensé", "Dernière activité", "Depuis"], ls.map(function (m) {
+        var tous = h("input", { type: "checkbox", "aria-label": "Tout sélectionner", onclick: function (ev) { ev.stopPropagation(); } });
+        tous.checked = ls.length > 0 && ls.every(function (m) { return choix[m.id]; });
+        tous.addEventListener("change", function () { ls.forEach(function (m) { choix[m.id] = tous.checked; }); dessiner(); majBarre(); });
+        zone.appendChild(tableau([tous, "Adresse", "Nom", "Produits", "Dépensé", "Dernière activité", "Depuis"], ls.map(function (m) {
           var ps = Object.keys(possede[m.id] || {}).map(nomProduit);
-          return { donnee: m, cellules: [h("span", {}, [h("strong", { texte: m.email }), m.admin ? h("span", { classe: "pastille or", texte: "Admin", style: "margin-left:8px" }) : null, enEchec[m.id] ? h("span", { classe: "pastille rouge", texte: "Échéance en échec", style: "margin-left:8px" }) : null]),
+          var cb = h("input", { type: "checkbox", "aria-label": "Sélectionner " + m.email, onclick: function (ev) { ev.stopPropagation(); } }); cb.checked = !!choix[m.id];
+          cb.addEventListener("change", function () { choix[m.id] = cb.checked; majBarre(); });
+          return { donnee: m, cellules: [cb, h("span", {}, [h("strong", { texte: m.email }), m.admin ? h("span", { classe: "pastille or", texte: "Admin", style: "margin-left:8px" }) : null, enEchec[m.id] ? h("span", { classe: "pastille rouge", texte: "Échéance en échec", style: "margin-left:8px" }) : null]),
             m.nom || "—", ps.join(", ") || "—", eur(depense[m.id] || 0), actif[m.id] ? dateCourte(new Date(actif[m.id]).toISOString()) : "—", dateCourte(m.created)] };
         }), function (m) { location.hash = "eleve/" + m.id; }));
       } else {
@@ -701,6 +803,7 @@
           return h("li", { style: "display:flex;gap:14px;align-items:baseline;border-bottom:1px solid #F0ECE3;padding-bottom:8px" }, [h("span", { texte: dateCourte(x.quand), style: "flex:0 0 90px;color:#6B665E;font-size:13px" }), h("span", {}, [h("strong", { texte: e.nom || e.email.split("@")[0] }), " " + x.quoi])]);
         })) : h("p", { classe: "vide", texte: "Pas encore d'activité." }),
       ]));
+      blocDocuments(corps, e);
       var selProd = h("select", { classe: "champ" }, ps.map(function (p) { return h("option", { value: p.id, texte: p.nom }); }));
       var fin = h("input", { classe: "champ", type: "date", title: "Fin d'accès (vide = durée du produit)" });
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Accès" }),
@@ -717,6 +820,48 @@
         return { donnee: c, cellules: [dateCourte(c.quand), c.produit, c.mode === "trois_fois" ? c.nb_echeances + " fois (" + c.echeances + "/" + c.nb_echeances + ")" : c.mode === "manuel" ? "manuel" : "1 fois", eur(c.total_paye || c.montant) + (c.code ? " · " + c.code : ""), pastilleStatut(c.statut), boutonRembourser(c, function () { vueEleve(id); })] };
       }))]));
     }).catch(erreur);
+  }
+
+  // Documents d'un élève (son ebook de coaching, ses bilans) + mail « ton coaching est prêt ».
+  function blocDocuments(corps, e) {
+    var zone = h("div", {}), bloc = h("div", { classe: "bloc" }, [h("h2", { texte: "Documents" }),
+      h("p", { classe: "sous", texte: "Ses fichiers personnels (ebook de coaching, bilans). Il les retrouve dans son espace, onglet Mes documents." }), zone]);
+    corps.appendChild(bloc);
+    var prenom = (e.nom || "").split(" ")[0];
+    function charger() {
+      liste("documents", { filtre: "membre = '" + e.id + "'", tri: "-created", par: 200 }).then(function (r) {
+        vider(zone);
+        var titre = h("input", { classe: "champ", placeholder: "Titre (ex. Ton coaching 5.0)" });
+        var fichier = h("input", { classe: "champ", type: "file" });
+        var lien = h("input", { classe: "champ", placeholder: "ou un lien https (Google Drive…)" });
+        var ajouter = h("button", { classe: "btn", type: "button", texte: "Ajouter", onclick: function () {
+          if (!titre.value.trim()) return toast("Donne un titre au document.", true);
+          var fd = new FormData(); fd.append("membre", e.id); fd.append("titre", titre.value.trim());
+          if (fichier.files[0]) fd.append("fichier", fichier.files[0]); else if (/^https:\/\//.test(lien.value.trim())) fd.append("lien", lien.value.trim()); else return toast("Choisis un fichier ou colle un lien https.", true);
+          ajouter.disabled = true;
+          api("POST", "/api/collections/documents/records", fd).then(function () { toast("Document ajouté"); charger(); }).catch(function (err) { ajouter.disabled = false; erreur(err); });
+        } });
+        zone.appendChild(h("div", { classe: "outils" }, [titre, fichier, lien, ajouter]));
+        if (!r.items.length) { zone.appendChild(h("p", { classe: "vide", texte: "Aucun document." })); return; }
+        zone.appendChild(tableau(["Document", "Ajouté", "Prévenu", "Ouvert", ""], r.items.map(function (d) {
+          return { donnee: d, cellules: [h("strong", { texte: d.titre }), dateCourte(d.created), d.envoye ? dateCourte(d.envoye) : "—", d.vu ? dateCourte(d.vu) : "pas encore",
+            h("div", { classe: "mini" }, [
+              h("button", { classe: "btn petit", type: "button", texte: "Prévenir par mail", onclick: function () { prevenir(d); } }),
+              h("button", { classe: "btn danger petit", type: "button", texte: "Supprimer", onclick: function () { confirmer("Supprimer « " + d.titre + " » ? Il disparaît de son espace.").then(function (ok) { if (ok) api("DELETE", "/api/collections/documents/records/" + d.id).then(charger).catch(erreur); }); } })])] };
+        })));
+      }).catch(erreur);
+    }
+    function prevenir(d) {
+      var objet = h("input", { classe: "champ", value: "Ton coaching est prêt !" });
+      var texte = h("textarea", { classe: "champ", rows: 8, style: "font-family:Archivo,sans-serif;font-size:14px" });
+      texte.value = "Salam alaykoum" + (prenom ? " " + prenom : "") + ",\n\nTon document « " + d.titre + " » est prêt.\n\nIbn Jawad";
+      var fermer = fenetre("Prévenir " + (e.nom || e.email), h("div", { classe: "formulaire" }, [
+        h("label", { classe: "plein" }, [h("span", { texte: "Objet" }), objet]), h("label", { classe: "plein" }, [h("span", { texte: "Message (le lien vers son espace est ajouté à la fin)" }), texte]),
+        h("div", { classe: "pied" }, [h("button", { classe: "btn", type: "button", texte: "Envoyer à " + e.email, onclick: function () {
+          api("POST", "/api/ml/admin/documents/" + d.id + "/envoyer", { objet: objet.value, texte: texte.value }).then(function () { fermer(); toast("Mail envoyé"); charger(); }).catch(erreur);
+        } })])]));
+    }
+    charger();
   }
 
   // ---------------- ventes ----------------
@@ -943,6 +1088,7 @@
         { cle: "valeur", lib: "Valeur", type: "nombre", aide: "en % ou en euros selon le type" },
         { cle: "max_utilisations", lib: "Utilisations max", type: "nombre", aide: "0 = illimité" },
         { cle: "un_par_client", lib: "Une seule fois par client", type: "case", aide: "une même adresse ne peut pas l'utiliser deux fois" },
+        { cle: "premiere_echeance", lib: "Paiement en plusieurs fois : remise sur la 1re échéance seulement", type: "case", aide: "décoché : la remise est répartie sur toutes les échéances" },
         { cle: "debut", lib: "Début", type: "date" },
         { cle: "fin", lib: "Fin", type: "date" },
         { cle: "produits", lib: "Produits concernés", type: "multi", options: ps.filter(function (p) { return p.vente_en_ligne; }).map(function (p) { return [p.id, p.nom]; }), plein: true, aide: "aucun choisi = tous les produits" },
@@ -1034,6 +1180,7 @@
       jours.addEventListener("change", function () { api("PATCH", "/api/collections/reglages/records/" + rg.affiliation_jours.id, { valeur: Math.max(1, Math.min(365, parseInt(jours.value, 10) || 30)) }).then(function () { toast("Réglage enregistré"); }).catch(erreur); });
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Ventes" }),
         interr("alerte_ventes", "Mail à chaque vente", "Un mail part vers les admins à chaque paiement reçu."),
+        interr("cadeaux", "Offrir un produit", "Sur la page de commande : « C'est un cadeau ». L'accès s'ouvre au compte de la personne, qui reçoit un mail."),
         interr("codes_actifs", "Codes promo actifs sur le site", "Allumé : un champ « Code promo » apparaît au moment du paiement."),
         interr("avis_demandes", "Mails de demande d'avis", "Formations : quelques jours après l'achat. Coachings : à la fin du coaching. Un seul mail par commande."),
         interr("achats_recents", "Notifications d'achats sur le site", "Sur les pages de vente : visiteurs en ce moment, achats, renouvellements et inscriptions aux mails privés récents. Vrais chiffres seulement."),
@@ -1045,6 +1192,17 @@
         nombreReglage(rg, "places_premium", "Places Premium", "Élèves Premium au maximum (jauge du Pilotage).", false),
         h("div", { classe: "interrupteur" }, [h("div", {}, [h("strong", { texte: "Durée d'un lien d'affilié" }), h("p", { texte: "Jours pendant lesquels un visiteur venu par un lien reste attribué à l'affilié." })]), jours]),
       ]));
+      // Espace membre : message d'accueil et liens utiles (Podia : « Accueil des membres », « Liens »)
+      var bv = h("textarea", { classe: "champ", rows: 4, placeholder: "Ex. Salam alaykoum, bienvenue dans ton espace. Commence par la leçon 1…" }); bv.value = (rg.bienvenue && rg.bienvenue.valeur) || "";
+      var li = h("textarea", { classe: "champ", rows: 3, placeholder: "YouTube | https://youtube.com/@…\nInstagram | https://instagram.com/…" });
+      li.value = ((rg.liens_espace && rg.liens_espace.valeur) || []).map(function (x) { return x.titre + " | " + x.url; }).join("\n");
+      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Espace membre" }), h("div", { classe: "formulaire" }, [
+        h("label", { classe: "plein" }, [h("span", { texte: "Message d'accueil (en haut de l'espace, vide = rien)" }), bv]),
+        h("label", { classe: "plein" }, [h("span", { texte: "Liens utiles (un par ligne : titre | adresse https)" }), li]),
+      ]), h("div", { classe: "pied" }, [h("button", { classe: "btn", type: "button", texte: "Enregistrer", onclick: function () {
+        var liens = li.value.split("\n").map(function (l) { var p = l.split("|"); return { titre: (p[0] || "").trim(), url: (p[1] || "").trim() }; }).filter(function (x) { return x.titre && /^https:\/\//.test(x.url); });
+        Promise.all([api("PATCH", "/api/collections/reglages/records/" + rg.bienvenue.id, { valeur: bv.value.trim() }), api("PATCH", "/api/collections/reglages/records/" + rg.liens_espace.id, { valeur: liens })]).then(function () { toast("Espace membre enregistré"); }).catch(erreur);
+      } })])]));
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Outils" }),
         h("p", {}, ["Paiements, remboursements, factures : ", h("a", { href: "https://dashboard.stripe.com/", target: "_blank", rel: "noopener", texte: "tableau de bord Stripe" }), "."]),
         h("p", {}, ["Base de données complète (réglages des mails, sauvegardes) : par le tunnel SSH, ", h("code", { texte: "ssh -L 8095:127.0.0.1:8095 ubuntu@51.79.223.238" }), " puis http://localhost:8095/_/"]),
