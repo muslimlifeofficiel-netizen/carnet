@@ -143,14 +143,22 @@
       ".ml-etoiles button.on{color:#C9A24A}",
       ".ml-avis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));text-align:left}",
       ".ml-panier-n{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;border-radius:9px;background:#EBD49A;color:#111;font:800 11px/18px Inter,sans-serif;text-align:center;padding:0 4px}",
-      ".ml-notif{position:fixed;left:20px;bottom:20px;z-index:9998;display:flex;gap:12px;align-items:center;max-width:340px;padding:14px 40px 14px 14px;background:#fff;color:#111;border:1px solid #EAE3D2;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.12);text-decoration:none;font:14px/1.35 Inter,sans-serif;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}",
+      ".ml-notifs{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:9998;width:min(360px,calc(100vw - 32px));pointer-events:none}",
+      ".ml-notif{display:grid;grid-template-columns:34px 1fr 26px;gap:12px;align-items:center;min-height:76px;padding:13px 11px 13px 14px;background:#fff;color:#111;border:1px solid #EAE3D2;border-radius:14px;box-shadow:0 18px 45px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.05);font:14px/1.3 Inter,sans-serif;opacity:0;transform:translateY(12px);transition:opacity .22s ease,transform .22s ease;pointer-events:auto}",
       ".ml-notif.on{opacity:1;transform:none}",
-      ".ml-notif strong{display:block;font-weight:700}",
-      ".ml-notif small{color:#777;font-size:12.5px}",
-      ".ml-notif-ic{flex:0 0 34px;height:34px;border-radius:50%;background:#F6EFDC;color:#8A6D2B;display:grid;place-items:center;font-weight:800}",
-      ".ml-notif-x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:20px;line-height:1;color:#999;cursor:pointer;padding:4px}",
-      "@media (max-width:640px){.ml-notif{left:12px;right:12px;bottom:12px;max-width:none}}",
-      "@media (prefers-reduced-motion:reduce){.ml-notif{transition:none}}",
+      ".ml-notif.lien{cursor:pointer}",
+      ".ml-notif.lien:hover,.ml-notif.lien:focus-visible{border-color:#D9C48C;outline:0}",
+      ".ml-notif strong{display:block;font-weight:750;overflow-wrap:anywhere}",
+      ".ml-notif small{display:block;margin-top:4px;color:#6B6B6B;font-size:13px}",
+      ".ml-notif-ic{width:34px;height:34px;border-radius:50%;background:#F6EFDC;color:#8A6D2B;display:grid;place-items:center}",
+      ".ml-notif-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
+      ".ml-notif-x{position:relative;align-self:start;width:26px;height:26px;border:0;border-radius:99px;background:none;color:#888;cursor:pointer}",
+      ".ml-notif-x:hover,.ml-notif-x:focus-visible{background:rgba(0,0,0,.06);color:#111;outline:0}",
+      ".ml-notif-x::before,.ml-notif-x::after{content:'';position:absolute;left:8px;top:12px;width:10px;height:1.8px;border-radius:9px;background:currentColor}",
+      ".ml-notif-x::before{transform:rotate(45deg)}",
+      ".ml-notif-x::after{transform:rotate(-45deg)}",
+      "@media (max-width:560px){.ml-notifs{right:16px;bottom:16px;width:calc(100vw - 32px)}}",
+      "@media (prefers-reduced-motion:reduce){.ml-notif{transition:none;transform:none}}",
       ".ml-upsells{margin:0 0 18px;text-align:left}",
       ".ml-upsells h3{margin:0 0 10px;font:800 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#BFA35A;text-align:center}",
       ".ml-upsell{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px dashed #E3C77E;border-radius:14px;background:#FFFBEF;cursor:pointer;margin-bottom:8px}",
@@ -408,37 +416,88 @@
     }).catch(function () {});
   }
 
-  // Notifications d'achats récents : vrais achats, sans prénom, 3 au plus par visite, jamais dans l'espace membre.
-  function achatsRecents() {
+  // Notifications du site : présence réelle, achats, renouvellements. Vrais chiffres seulement, jamais de prénom.
+  // Signal de présence sur toutes les pages publiques ; cartes seulement sur les pages de vente et le catalogue.
+  var presence = null;
+  function signalPresence() {
+    if (document.visibilityState === "hidden") return Promise.resolve(presence);
+    return fetch("/api/ml/presence", { method: "POST", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { presence = d; return d; }).catch(function () { return null; });
+  }
+  function pagePublique() {
     var z = document.getElementById("ml-app");
-    if (z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page"))) return;
-    var vus = 0; try { vus = Number(sessionStorage.getItem("ml_notifs") || 0); } catch (_) {}
-    if (vus >= 3) return;
-    api("GET", "/api/ml/achats-recents").then(function (r) {
-      var liste = (r.achats || []).slice(vus); if (!liste.length) return;
-      var i = 0, boite = null;
-      function depuis(s) {
-        if (s < 3600) return "il y a " + Math.round(s / 60) + " min";
-        if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
-        var j = Math.round(s / 86400); return j === 1 ? "hier" : "il y a " + j + " jours";
+    return !(z && /^(espace|formation|connexion|merci|retractation|avis)$/.test(z.getAttribute("data-page")));
+  }
+  var ICONES = {
+    personne: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    renouv: '<path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8h-3.8"/><path d="M5.5 22v-3.8h3.8"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    groupe: '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16.5 3.13a4 4 0 0 1 0 7.75"/>',
+  };
+  function etatNotifs() { try { return JSON.parse(sessionStorage.getItem("ml_notifs2") || "{}"); } catch (_) { return {}; } }
+  function ecrireNotifs(e) { try { sessionStorage.setItem("ml_notifs2", JSON.stringify(e)); } catch (_) {} }
+  function achatsRecents() {
+    if (!pagePublique()) return;
+    signalPresence(); setInterval(signalPresence, 60000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") signalPresence(); });
+    var surVente = !!document.querySelector("[data-achat]") || /catalogue\.html$/.test(location.pathname);
+    if (!surVente || etatNotifs().coupe) return;
+    function depuis(s) {
+      if (s < 3600) return "il y a " + Math.max(1, Math.round(s / 60)) + " min";
+      if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
+      var j = Math.round(s / 86400); return j === 1 ? "hier" : "il y a " + j + " jours";
+    }
+    Promise.all([api("GET", "/api/ml/achats-recents").catch(function () { return {}; }), signalPresence()]).then(function (r) {
+      var file = [];
+      var n = r[1] && r[1].count;
+      if (n > 0) file.push({ cle: "presence", icone: "groupe", titre: n + " personnes", texte: "visitent le site en ce moment", lien: "" });
+      (r[0].achats || []).forEach(function (a) {
+        var t;
+        if (a.type === "inscription") t = "Quelqu'un vient de rejoindre les mails privés";
+        else if (a.renouvellement) t = (a.qui || "Un élève") + " vient de renouveler son " + a.produit;
+        else t = (a.qui || "Un nouvel élève") + (a.type === "coaching" ? " a rejoint le " : " a rejoint ") + a.produit;
+        file.push({ cle: "a:" + a.id, icone: a.renouvellement ? "renouv" : (a.type === "inscription" ? "mail" : "personne"), titre: t, texte: depuis(a.secondes), lien: a.page || "" });
+      });
+      var deja = etatNotifs().vus || [];
+      file = file.filter(function (x) { return deja.indexOf(x.cle) < 0; });
+      if (file.length) jouer(file);
+    });
+  }
+  function jouer(file) {
+    var calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var hote = el("div", { "class": "ml-notifs", "aria-live": "polite", "aria-atomic": "true" });
+    document.body.appendChild(hote);
+    var minuteur = null, reste = 0, debut = 0, enPause = false, fini = false, carte = null, suite = null;
+    function lancer(fn, ms) { clearTimeout(minuteur); suite = fn; reste = ms; debut = Date.now(); enPause = false; minuteur = setTimeout(fn, ms); }
+    function pause() { if (enPause || fini || !minuteur) return; clearTimeout(minuteur); minuteur = null; reste = Math.max(0, reste - (Date.now() - debut)); enPause = true; }
+    function reprise() { if (!enPause || fini) return; enPause = false; debut = Date.now(); minuteur = setTimeout(suite, reste); }
+    function tout_couper() { fini = true; clearTimeout(minuteur); var e = etatNotifs(); e.coupe = true; ecrireNotifs(e); hote.remove(); }
+    function montrer(i) {
+      if (fini) return;
+      if (i >= file.length) { hote.remove(); return; }
+      var x = file[i], e = etatNotifs(); e.vus = (e.vus || []).concat(x.cle).slice(-100); ecrireNotifs(e);
+      vider(hote);
+      carte = el("div", { "class": "ml-notif", role: x.lien ? "link" : "status" });
+      var ic = el("span", { "class": "ml-notif-ic", "aria-hidden": "true" });
+      ic.innerHTML = '<svg viewBox="0 0 24 24">' + ICONES[x.icone] + "</svg>";
+      var x_ = el("button", { type: "button", "class": "ml-notif-x", "aria-label": "Masquer les notifications" });
+      x_.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); tout_couper(); });
+      carte.appendChild(ic);
+      carte.appendChild(el("span", {}, [el("strong", { texte: x.titre }), el("small", { texte: x.texte })]));
+      carte.appendChild(x_);
+      if (x.lien && /^[a-z0-9-]+\.html$/.test(x.lien)) {
+        carte.classList.add("lien"); carte.tabIndex = 0; carte.setAttribute("aria-label", x.titre + ". Ouvrir la page.");
+        carte.addEventListener("click", function () { location.href = x.lien; });
+        carte.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); location.href = x.lien; } });
       }
-      function montrer() {
-        if (i >= liste.length || vus >= 3) return;
-        var a = liste[i++]; vus++; try { sessionStorage.setItem("ml_notifs", String(vus)); } catch (_) {}
-        var verbe = a.type === "coaching" ? "a rejoint le " : "a rejoint ";
-        boite = el("a", { "class": "ml-notif", href: a.page || "catalogue.html", role: "status" }, [
-          el("span", { "class": "ml-notif-ic", "aria-hidden": "true", texte: "✓" }),
-          el("span", {}, [el("strong", { texte: "Un nouvel élève " + verbe + a.produit }), el("small", { texte: depuis(a.secondes) })]),
-        ]);
-        var x = el("button", { type: "button", "class": "ml-notif-x", "aria-label": "Fermer", texte: "×" });
-        x.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); vus = 3; try { sessionStorage.setItem("ml_notifs", "3"); } catch (_) {} boite.remove(); });
-        boite.appendChild(x);
-        document.body.appendChild(boite);
-        requestAnimationFrame(function () { boite.classList.add("on"); });
-        setTimeout(function () { boite.classList.remove("on"); setTimeout(function () { boite.remove(); setTimeout(montrer, 25000); }, 400); }, 7000);
-      }
-      setTimeout(montrer, 8000);
-    }).catch(function () {});
+      ["mouseenter", "focusin"].forEach(function (t) { carte.addEventListener(t, pause); });
+      ["mouseleave", "focusout"].forEach(function (t) { carte.addEventListener(t, reprise); });
+      hote.appendChild(carte);
+      requestAnimationFrame(function () { carte.classList.add("on"); });
+      var avance = function () { if (fini) return; carte.classList.remove("on"); setTimeout(function () { montrer(i + 1); }, calme ? 0 : 900); };
+      lancer(avance, 5200);
+    }
+    setTimeout(function () { montrer(0); }, 1400);
   }
 
   // Fiche produit lisible par Google (prix réel, note réelle des avis publiés). Rien d'inventé : sans avis, pas de note.
