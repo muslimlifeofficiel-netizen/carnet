@@ -241,3 +241,19 @@ routerAdd("GET", "/api/ml/admin/a-traiter", (e) => {
   const n = (col, f) => { try { return $app.findRecordsByFilter(col, f, "", 1000, 0).length; } catch (_) { return 0; } };
   return e.json(200, { retractations: n("retractations", "statut = 'recue' || statut = 'en_cours'"), avis: n("avis", "statut = 'en_attente'") });
 });
+
+// Liste d'attente d'un produit pas encore ouvert (Podia : « Waitlist »).
+routerAdd("POST", "/api/ml/attente", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const b = e.requestInfo().body || {};
+  if (b.site) return e.json(200, { ok: true });
+  const p = L.produitParSlug(String(b.produit || ""));
+  if (!p || !p.getBool("liste_attente")) return L.erreur(e, 404, "Ce produit n'a pas de liste d'attente.");
+  const em = L.emailPropre(b.email);
+  if (!em) return L.erreur(e, 400, "Adresse e-mail invalide.");
+  try { $app.findFirstRecordByFilter("attentes", "produit = {:p} && email = {:e}", { p: p.id, e: em }); return e.json(200, { ok: true, deja: true }); } catch (_) {}
+  const r = new Record($app.findCollectionByNameOrId("attentes")); r.set("produit", p.id); r.set("email", em); $app.save(r);
+  L.envoyerMail(em, "Tu es sur la liste : " + p.getString("nom"),
+    "Salam alaykoum,\n\nC'est noté : tu es sur la liste d'attente de " + p.getString("nom") + ".\n\nTu seras prévenu en premier à l'ouverture.\n\nIbn Jawad\nMuslim Life");
+  return e.json(200, { ok: true });
+});

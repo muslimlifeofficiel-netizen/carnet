@@ -157,4 +157,13 @@ function upsells(produitIds, membreId) {
   return Object.keys(out).map((k) => out[k]);
 }
 
-module.exports = { campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis, upsells };
+// Places restantes (null = pas de limite). Compte les commandes payées du produit.
+function placesRestantes(p) {
+  const max = p.getInt("places_max");
+  if (!max) return null;
+  let n = 0;
+  try { n = $app.countRecords("commandes", $dbx.exp("produit = {:p} AND statut = 'payee'", { p: p.id })); } catch (_) {}
+  return Math.max(0, max - n);
+}
+
+module.exports = { placesRestantes, campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis, upsells };

@@ -163,8 +163,30 @@ routerAdd("GET", "/api/ml/admin/eleve/{id}", (e) => {
   });
   let abonne = null;
   try { const a = $app.findFirstRecordByFilter("abonnes", "email = {:e}", { e: m.email() }); abonne = { desabonne: a.getBool("desabonne"), depuis: a.getString("created") }; } catch (_) {}
+  // Fil d'activité (comme Podia) : achats, échéances, accès, leçons terminées, avis, liste d'attente.
+  const activite = [];
+  commandes.forEach((c) => {
+    if (c.statut === "payee" || c.statut === "remboursee") activite.push({ quand: c.quand, quoi: "a acheté " + c.produit + (c.mode === "trois_fois" ? " (" + c.nb_echeances + " fois, " + c.echeances + " payées)" : "") });
+    if (c.statut === "remboursee") activite.push({ quand: c.quand, quoi: "remboursé : " + c.produit });
+    if (c.statut === "annulee") activite.push({ quand: c.quand, quoi: "a abandonné sa commande de " + c.produit });
+  });
+  acces.filter((a) => a.source !== "achat").forEach((a) => activite.push({ quand: a.debut, quoi: "accès ouvert à " + a.produit + " (" + (a.source || "manuel") + ")" }));
+  let derniere = "";
+  try {
+    $app.findRecordsByFilter("progression", "membre = {:m}", "-updated", 30, 0, { m: m.id }).forEach((g) => {
+      const q = g.getString("updated") || g.getString("created");
+      if (q && q > derniere) derniere = q;
+      if (g.getBool("faite")) { let t = "une leçon"; try { t = "« " + $app.findRecordById("lecons", g.getString("lecon")).getString("titre") + " »"; } catch (_) {} activite.push({ quand: q, quoi: "a terminé " + t }); }
+    });
+  } catch (_) {}
+  const attentes = [];
+  try { $app.findRecordsByFilter("attentes", "email = {:e}", "-created", 20, 0, { e: m.email() }).forEach((a) => { let n = "?"; try { n = $app.findRecordById("produits", a.getString("produit")).getString("nom"); } catch (_) {} attentes.push({ produit: n, quand: a.getString("created") }); activite.push({ quand: a.getString("created"), quoi: "s'est inscrit sur la liste d'attente de " + n }); }); } catch (_) {}
+  try { $app.findRecordsByFilter("avis", "membre = {:m}", "-created", 20, 0, { m: m.id }).forEach((v) => activite.push({ quand: v.getString("created"), quoi: "a laissé un avis (" + v.getInt("note") + "/5)" })); } catch (_) {}
+  activite.sort((x, y) => (x.quand < y.quand ? 1 : -1));
+  const enAttente = commandes.filter((c) => c.mode === "trois_fois" && c.statut === "payee").reduce((t, c) => t + Math.max(0, c.nb_echeances - c.echeances) * c.montant, 0);
   return e.json(200, { id: m.id, email: m.email(), nom: m.getString("nom"), genre: m.getString("genre"), admin: m.getBool("admin"),
-    source: m.getString("source"), note: m.getString("note"), tags: m.get("tags") || [], depuis: m.getString("created"), acces, commandes, abonne });
+    source: m.getString("source"), note: m.getString("note"), tags: m.get("tags") || [], depuis: m.getString("created"), acces, commandes, abonne,
+    derniere_activite: derniere || null, en_attente: enAttente, attentes, activite: activite.slice(0, 60) });
 });
 
 // Affiliés : ventes, commissions dues, versées, restant à verser.

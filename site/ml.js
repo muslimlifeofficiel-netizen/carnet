@@ -332,7 +332,7 @@
       a.setAttribute("href", "commande.html?produit=" + encodeURIComponent(a.getAttribute("data-achat")));
       // prix de campagne sous le bouton d'achat
       produitDuCatalogue(a.getAttribute("data-achat")).then(function (p) {
-        if (p && p.panier && !a.parentNode.querySelector(".ml-ajout-panier") && !a.closest(".carte")) {
+        if (p && p.panier && !a.dataset.attente && !a.parentNode.querySelector(".ml-ajout-panier") && !a.closest(".carte")) {
           var ap = el("button", { type: "button", "class": "ml-ajout-panier", texte: "Ajouter au panier" });
           ap.addEventListener("click", function () { ajouterAuPanier(p.slug); });
           a.parentNode.appendChild(el("div", { style: "flex-basis:100%;height:0" })); a.parentNode.appendChild(ap);
@@ -344,6 +344,25 @@
         ]);
         a.insertAdjacentElement("afterend", info);
       });
+    });
+    // Liste d'attente / places limitées (réglés dans le back-office, produit par produit)
+    var slugs = {};
+    document.querySelectorAll("[data-achat]").forEach(function (a) { slugs[a.getAttribute("data-achat")] = 1; });
+    Object.keys(slugs).forEach(function (slug) {
+      api("GET", "/api/ml/produit/" + encodeURIComponent(slug)).then(function (p) {
+        document.querySelectorAll('[data-achat="' + slug + '"]').forEach(function (a) {
+          if (p.attente) {
+            a.dataset.attente = "1";
+            a.textContent = "Rejoindre la liste d'attente"; a.setAttribute("href", "#");
+            a.addEventListener("click", function (e) { e.preventDefault(); listeAttente(p); });
+            var ap = a.parentNode.querySelector(".ml-ajout-panier"); if (ap) ap.remove();
+          } else if (p.places === 0) {
+            a.textContent = "Complet"; a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.style.opacity = ".5"; a.style.pointerEvents = "none";
+          } else if (p.places && !a.closest(".carte") && !(a.nextElementSibling && a.nextElementSibling.classList.contains("ml-places"))) {
+            a.insertAdjacentElement("afterend", el("p", { "class": "ml-places", style: "margin:10px 0 0;font:600 14px Inter,sans-serif;color:inherit", texte: p.places + " place" + (p.places > 1 ? "s" : "") + " restante" + (p.places > 1 ? "s" : "") }));
+          }
+        });
+      }).catch(function () {});
     });
     var lien = document.querySelector('a[aria-label="Panier"]');
     if (lien) lien.addEventListener("click", function (e) { if (panier().length) { e.preventDefault(); ouvrirPanier(); } });
@@ -981,6 +1000,23 @@
   }
 
   // ---------- merci ----------
+  function listeAttente(p) {
+    var f = fond(), fermer = function () { f.remove(); };
+    var mail = el("input", { type: "email", placeholder: "Ton adresse e-mail", autocomplete: "email", style: "width:100%;box-sizing:border-box;padding:14px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif;margin:0 0 12px" });
+    var piege = el("input", { type: "text", name: "site", tabindex: "-1", autocomplete: "off", style: "position:absolute;left:-9999px" });
+    var msg = el("p", { style: "margin:0 0 12px;font-size:14px;color:#B3261E" });
+    var ok = el("button", { type: "button", "class": "ml-btn-noir", texte: "Me prévenir à l'ouverture" });
+    var boite = el("div", { style: BOITE }, [el("p", { texte: p.nom, style: "margin:0 0 6px;font-weight:800" }),
+      el("p", { texte: "Pas encore ouvert. Laisse ton e-mail : tu seras prévenu en premier.", style: "margin:0 0 16px;color:#555" }), mail, piege, msg, ok]);
+    ok.addEventListener("click", function () {
+      msg.textContent = ""; ok.disabled = true;
+      api("POST", "/api/ml/attente", { produit: p.slug, email: mail.value.trim(), site: piege.value || undefined })
+        .then(function () { vider(boite).appendChild(el("p", { texte: "C'est noté. Tu seras prévenu en premier, in shâ Allah.", style: "margin:0;font-weight:700" })); setTimeout(fermer, 2500); })
+        .catch(function (e) { ok.disabled = false; msg.textContent = e.message; });
+    });
+    f.appendChild(boite); f.addEventListener("click", function (e) { if (e.target === f) fermer(); }); document.body.appendChild(f); mail.focus();
+  }
+
   // ---------- page « Passer commande » (seul endroit des upsells, comme chez Antoine) ----------
   function pageCommande(zone) {
     // Page sobre, comme une page de commande : pas d'en-tête de rubrique au-dessus du formulaire.

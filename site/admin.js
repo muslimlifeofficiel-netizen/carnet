@@ -267,20 +267,32 @@
   function vueProduits() {
     cacheProduits = null;
     var corps = page("Produits", "Formations, coachings, packs. Le prix du Premium ne s'affiche jamais en public.", [h("button", { classe: "btn", type: "button", texte: "Nouveau produit", onclick: function () { editerProduit(null); } })]);
-    Promise.all([produits(), liste("acces", { filtre: "actif = true", par: 2000 })]).then(function (res) {
+    Promise.all([produits(), liste("acces", { filtre: "actif = true", par: 2000 }), liste("attentes", { tri: "-created", par: 5000 }).catch(function () { return { items: [] }; })]).then(function (res) {
       var nb = {}; res[1].items.forEach(function (a) { nb[a.produit] = (nb[a.produit] || 0) + 1; });
+      var att = {}; res[2].items.forEach(function (a) { (att[a.produit] = att[a.produit] || []).push(a); });
       corps.appendChild(h("div", { classe: "bloc" }, [tableau(["Produit", "Type", "Statut", "Catégorie", "Prix", "Élèves", ""], res[0].map(function (p) {
         return { donnee: p, cellules: [
           h("div", {}, [h("strong", { texte: p.nom }), h("div", { texte: "/" + (p.page || p.slug), style: "font-size:12px;color:#6B665E" })]),
           TYPES.filter(function (t) { return t[0] === p.type; }).map(function (t) { return t[1]; })[0] || p.type,
-          h("span", {}, [pastilleStatut(p.statut), p.cache ? h("span", { classe: "pastille", texte: "Caché", style: "margin-left:6px" }) : null, !p.vente_en_ligne ? h("span", { classe: "pastille or", texte: "Hors vente en ligne", style: "margin-left:6px" }) : null]),
+          h("span", {}, [pastilleStatut(p.statut), p.cache ? h("span", { classe: "pastille", texte: "Caché", style: "margin-left:6px" }) : null, !p.vente_en_ligne ? h("span", { classe: "pastille or", texte: "Hors vente en ligne", style: "margin-left:6px" }) : null,
+            p.liste_attente ? h("span", { classe: "pastille or", texte: "Liste d'attente", style: "margin-left:6px" }) : null, p.places_max ? h("span", { classe: "pastille", texte: p.places_max + " places", style: "margin-left:6px" }) : null]),
           p.categorie || "—",
           p.prix ? (eur(p.prix) + (p.prix_3x ? " · " + (p.nb_echeances || 3) + " × " + eur(p.prix_3x) : "")) : "—",
           String(nb[p.id] || 0),
-          h("div", { classe: "mini" }, [h("a", { classe: "btn clair petit", href: "#contenu/" + p.id, texte: "Contenu" })]),
+          h("div", { classe: "mini" }, [h("a", { classe: "btn clair petit", href: "#contenu/" + p.id, texte: "Contenu" }),
+            att[p.id] ? h("button", { classe: "btn clair petit", type: "button", texte: "Attente (" + att[p.id].length + ")", onclick: function (ev) { ev.stopPropagation(); voirAttente(p, att[p.id]); } }) : null]),
         ] };
       }), function (p) { editerProduit(p); })]));
     }).catch(erreur);
+  }
+  function voirAttente(p, ls) {
+    var csv = function () {
+      var b = new Blob(["\ufeffemail;inscrit_le\n" + ls.map(function (a) { return a.email + ";" + String(a.created).slice(0, 10); }).join("\n")], { type: "text/csv;charset=utf-8" });
+      var a = h("a", { href: URL.createObjectURL(b), download: "liste-attente-" + p.slug + ".csv" }); document.body.appendChild(a); a.click(); a.remove();
+    };
+    fenetre("Liste d'attente : " + p.nom, h("div", {}, [h("p", { classe: "sous", texte: ls.length + " personne" + (ls.length > 1 ? "s" : "") + " à prévenir à l'ouverture." }),
+      tableau(["Adresse", "Inscrite le"], ls.map(function (a) { return { donnee: a, cellules: [a.email, dateCourte(a.created)] }; })),
+      h("div", { classe: "pied" }, [h("button", { classe: "btn clair", type: "button", texte: "Exporter (CSV)", onclick: csv })])]));
   }
   function editerProduit(p) {
     produits().then(function (ps) {
@@ -302,7 +314,9 @@
         { cle: "description", lib: "Description courte (interne)", type: "texte", plein: true, lignes: 3 },
         { cle: "contient", lib: "Contient (packs, Premium)", type: "multi", options: autres, plein: true, aide: "Ctrl + clic pour en choisir plusieurs. L'accès à ce produit ouvre aussi ceux-là." },
         { cle: "vente_en_ligne", lib: "Vendu en ligne", type: "case" },
-        { cle: "cache", lib: "Caché du catalogue", type: "case" },
+        { cle: "cache", lib: "Caché du catalogue", type: "case", aide: "la page reste accessible par son lien" },
+        { cle: "liste_attente", lib: "Liste d'attente", type: "case", aide: "pas encore ouvert : le bouton d'achat devient « Rejoindre la liste d'attente »" },
+        { cle: "places_max", lib: "Places maximum", type: "nombre", aide: "0 = illimité ; au-delà, le produit affiche « Complet »" },
         { cle: "actif", lib: "Actif", type: "case", aide: "décoché : plus aucun accès possible" },
       ], p || { type: "formation", statut: "brouillon", actif: true, vente_en_ligne: true }, function (v) {
         if (!/^[a-z0-9-]+$/.test(v.slug)) throw new Error("Identifiant : minuscules, chiffres et tirets seulement.");
@@ -677,7 +691,15 @@
           h("p", {}, ["Compte créé le ", h("strong", { texte: dateCourte(e.depuis) }), " (", e.source || "—", ")"]),
           h("p", {}, ["Newsletter : ", h("strong", { texte: e.abonne ? (e.abonne.desabonne ? "désabonné" : "abonné depuis le " + dateCourte(e.abonne.depuis)) : "non inscrit" })]),
           h("p", {}, ["Total payé : ", h("strong", { texte: eur(e.commandes.filter(function (c) { return c.statut === "payee"; }).reduce(function (s, c) { return s + (c.total_paye || c.montant); }, 0)) })]),
+          e.en_attente ? h("p", {}, ["Reste à encaisser (échéances) : ", h("strong", { texte: eur(e.en_attente) })]) : null,
+          h("p", {}, ["Dernière activité : ", h("strong", { texte: e.derniere_activite ? dateCourte(e.derniere_activite) : "aucune" })]),
+          e.attentes && e.attentes.length ? h("p", {}, ["Liste d'attente : ", h("strong", { texte: e.attentes.map(function (a) { return a.produit; }).join(", ") })]) : null,
         ]),
+      ]));
+      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Activité" }),
+        (e.activite || []).length ? h("ul", { style: "list-style:none;margin:0;padding:0;display:grid;gap:10px" }, e.activite.map(function (x) {
+          return h("li", { style: "display:flex;gap:14px;align-items:baseline;border-bottom:1px solid #F0ECE3;padding-bottom:8px" }, [h("span", { texte: dateCourte(x.quand), style: "flex:0 0 90px;color:#6B665E;font-size:13px" }), h("span", {}, [h("strong", { texte: e.nom || e.email.split("@")[0] }), " " + x.quoi])]);
+        })) : h("p", { classe: "vide", texte: "Pas encore d'activité." }),
       ]));
       var selProd = h("select", { classe: "champ" }, ps.map(function (p) { return h("option", { value: p.id, texte: p.nom }); }));
       var fin = h("input", { classe: "champ", type: "date", title: "Fin d'accès (vide = durée du produit)" });
@@ -704,13 +726,56 @@
     var statut = h("select", { classe: "champ" }, [["payee", "Payées"], ["", "Toutes"], ["en_attente", "En attente"], ["echouee", "Échouées"], ["remboursee", "Remboursées"], ["annulee", "Abandonnées"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
     var prod = h("select", { classe: "champ" }, [h("option", { value: "", texte: "Tous les produits" })]);
     var rech = h("input", { classe: "champ", type: "search", placeholder: "Adresse du client", style: "flex:1;min-width:200px" });
+    var periode = h("select", { classe: "champ" }, [["tout", "Depuis le début"], ["jour", "Aujourd'hui"], ["hier", "Hier"], ["7", "7 derniers jours"], ["30", "30 derniers jours"], ["mois", "Ce mois-ci"], ["moisp", "Le mois dernier"], ["an", "Cette année"], ["libre", "Dates libres…"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+    var du = h("input", { classe: "champ", type: "date", style: "display:none" }), au = h("input", { classe: "champ", type: "date", style: "display:none" });
+    var metrique = "ca", graphe = h("div", { classe: "bloc", style: "padding:18px" });
+    function bornes() {
+      var d = new Date(), j0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), v = periode.value;
+      if (v === "jour") return [j0, Infinity]; if (v === "hier") return [j0 - 864e5, j0];
+      if (v === "7" || v === "30") return [j0 - (Number(v) - 1) * 864e5, Infinity];
+      if (v === "mois") return [new Date(d.getFullYear(), d.getMonth(), 1).getTime(), Infinity];
+      if (v === "moisp") return [new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime(), new Date(d.getFullYear(), d.getMonth(), 1).getTime()];
+      if (v === "an") return [new Date(d.getFullYear(), 0, 1).getTime(), Infinity];
+      if (v === "libre") return [du.value ? new Date(du.value).getTime() : 0, au.value ? new Date(au.value).getTime() + 864e5 : Infinity];
+      return [0, Infinity];
+    }
+    function courbe(ls) {
+      var payees = ls.filter(function (c) { return c.statut === "payee"; });
+      vider(graphe);
+      var onglets = h("div", { style: "display:flex;gap:8px;margin-bottom:12px" }, [["ca", "Chiffre d'affaires"], ["nb", "Ventes"]].map(function (m) {
+        return h("button", { classe: "btn petit" + (metrique === m[0] ? "" : " clair"), type: "button", texte: m[1], onclick: function () { metrique = m[0]; dessiner(); } });
+      }));
+      graphe.appendChild(onglets);
+      if (!payees.length) { graphe.appendChild(h("p", { classe: "vide", texte: "Aucune vente payée sur la période." })); return; }
+      var t = payees.map(function (c) { return new Date(String(c.created).replace(" ", "T")); });
+      var etendue = (Math.max.apply(null, t) - Math.min.apply(null, t)) / 864e5;
+      var parJour = etendue <= 62, cles = {}, ordre = [];
+      payees.forEach(function (c, i) {
+        var d = t[i], k = parJour ? d.toISOString().slice(0, 10) : d.toISOString().slice(0, 7);
+        if (!cles[k]) { cles[k] = 0; ordre.push(k); } cles[k] += metrique === "ca" ? (c.total_paye || c.montant) : 1;
+      });
+      ordre.sort();
+      var max = Math.max.apply(null, ordre.map(function (k) { return cles[k]; })) || 1, W = 760, H = 160, bw = Math.max(4, Math.min(40, W / ordre.length - 4));
+      var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 22)); svg.setAttribute("style", "width:100%;height:auto;display:block");
+      ordre.forEach(function (k, i) {
+        var x = i * (W / ordre.length) + 2, hgt = Math.max(2, Math.round(cles[k] / max * H));
+        var b = document.createElementNS(NS, "rect"); b.setAttribute("x", x); b.setAttribute("y", H - hgt); b.setAttribute("width", bw); b.setAttribute("height", hgt); b.setAttribute("rx", 3); b.setAttribute("fill", "#C9A24A");
+        var ti = document.createElementNS(NS, "title"); ti.textContent = k + " : " + (metrique === "ca" ? eur(cles[k]) : cles[k] + " vente" + (cles[k] > 1 ? "s" : "")); b.appendChild(ti); svg.appendChild(b);
+        if (ordre.length <= 14 || i % Math.ceil(ordre.length / 12) === 0) { var tx = document.createElementNS(NS, "text"); tx.setAttribute("x", x); tx.setAttribute("y", H + 16); tx.setAttribute("font-size", "11"); tx.setAttribute("fill", "#6B665E"); tx.textContent = parJour ? k.slice(8) + "/" + k.slice(5, 7) : k.slice(5) + "/" + k.slice(2, 4); svg.appendChild(tx); }
+      });
+      graphe.appendChild(svg);
+    }
     var resume = h("div", { classe: "cartes" });
     var zone = h("div", { classe: "bloc" });
-    corps.appendChild(h("div", { classe: "outils" }, [statut, prod, rech])); corps.appendChild(resume); corps.appendChild(zone);
+    corps.appendChild(h("div", { classe: "outils" }, [periode, du, au, statut, prod, rech])); corps.appendChild(resume); corps.appendChild(graphe); corps.appendChild(zone);
     var tout = [], affs = {};
     function dessiner() {
       var q = rech.value.trim().toLowerCase();
-      var ls = tout.filter(function (c) { return (!statut.value || c.statut === statut.value) && (!prod.value || c.produit === prod.value) && (!q || c.email.toLowerCase().indexOf(q) >= 0); });
+      var bo = bornes();
+      du.style.display = au.style.display = periode.value === "libre" ? "" : "none";
+      var ls = tout.filter(function (c) { var tt = new Date(String(c.created).replace(" ", "T")).getTime(); return tt >= bo[0] && tt < bo[1] && (!statut.value || c.statut === statut.value) && (!prod.value || c.produit === prod.value) && (!q || c.email.toLowerCase().indexOf(q) >= 0); });
+      courbe(ls);
       var total = ls.reduce(function (s, c) { return s + (c.statut === "payee" ? (c.total_paye || c.montant) : 0); }, 0);
       vider(resume);
       resume.appendChild(carte("Commandes", ls.length)); resume.appendChild(carte("Encaissé", eur(total)));
@@ -721,7 +786,7 @@
           eur(c.total_paye || (c.statut === "payee" ? c.montant : 0)), pastilleStatut(c.statut), (c.upsell ? "upsell · " : "") + (c.source || "—"), c.campagne ? c.campagne : (c.code_promo || "—"), affs[c.affilie] || "—", boutonRembourser(c, vueVentes)] };
       }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
     }
-    [statut, prod].forEach(function (s) { s.addEventListener("change", dessiner); }); rech.addEventListener("input", dessiner);
+    [statut, prod, periode, du, au].forEach(function (s) { s.addEventListener("change", dessiner); }); rech.addEventListener("input", dessiner);
     Promise.all([produits(), liste("commandes", { tri: "-created", par: 5000 }), liste("affilies", { par: 500 })]).then(function (r) {
       r[0].forEach(function (p) { prod.appendChild(h("option", { value: p.id, texte: p.nom })); });
       tout = r[1].items; r[2].items.forEach(function (a) { affs[a.id] = a.nom; }); dessiner();
@@ -777,8 +842,23 @@
           e === "cours" || e === "echec" ? prochaine(c) : "—",
           { cours: h("span", { classe: "pastille", texte: "En cours" }), echec: h("span", { classe: "pastille rouge", texte: "En échec" }), solde: h("span", { classe: "pastille vert", texte: "Soldé" }), rembourse: h("span", { classe: "pastille", texte: "Remboursé" }) }[e],
           c.stripe_abonnement ? h("a", { classe: "btn clair petit", href: "https://dashboard.stripe.com/subscriptions/" + encodeURIComponent(c.stripe_abonnement), target: "_blank", rel: "noopener", texte: "Stripe" }) : ""] };
-      }), function (c) { if (c.membre) location.hash = "eleve/" + c.membre; }));
+      }), detail));
       zone.appendChild(h("p", { classe: "sous", texte: "« Prochaine » est estimée à un mois après la dernière échéance payée. En échec : la banque a refusé la dernière échéance ; tu reçois un mail, et Stripe réessaie." }));
+    }
+    function detail(c) {
+      var n = c.nb_echeances || 3, e = etat(c), hist = Array.isArray(c.echeancier) ? c.echeancier : [];
+      var tete = e === "cours" || e === "echec"
+        ? "Prochain paiement : " + eur(c.montant) + " vers le " + prochaine(c) + " (paiement " + (c.echeances_payees + 1) + " sur " + n + ")" + (e === "echec" ? ". La dernière échéance a été refusée, Stripe réessaie." : ".")
+        : e === "solde" ? "Soldé : les " + n + " échéances sont payées." : "Remboursé.";
+      var lignes = hist.length ? hist.map(function (x, i) { return { donnee: x, cellules: ["Paiement " + (i + 1) + " sur " + n, dateCourte(x.date), h("span", { classe: "pastille vert", texte: "Payé" }), eur(x.montant)] }; })
+        : [{ donnee: {}, cellules: [c.echeances_payees + " paiement" + (c.echeances_payees > 1 ? "s" : "") + " sur " + n, "—", h("span", { classe: "pastille vert", texte: "Payé" }), eur(c.total_paye || 0)] }];
+      for (var k = Math.max(hist.length, c.echeances_payees); k < n && e !== "rembourse"; k++) lignes.push({ donnee: {}, cellules: ["Paiement " + (k + 1) + " sur " + n, "—", h("span", { classe: "pastille", texte: "À venir" }), eur(c.montant)] });
+      fenetre("Échéancier : " + nomProduit(c.produit), h("div", {}, [
+        h("p", { style: "margin:0 0 14px;padding:12px 14px;border-radius:10px;background:" + (e === "echec" ? "#FBEAEA" : "#F4F1EA"), texte: tete }),
+        h("p", { classe: "sous", texte: c.email + " · commencé le " + dateCourte(c.created) + " · total " + eur(c.montant * n) }),
+        tableau(["Échéance", "Date", "Statut", "Montant"], lignes),
+        h("div", { classe: "pied" }, [c.membre ? h("a", { classe: "btn clair", href: "#eleve/" + c.membre, texte: "Fiche de l'élève" }) : null,
+          c.stripe_abonnement ? h("a", { classe: "btn clair", href: "https://dashboard.stripe.com/subscriptions/" + encodeURIComponent(c.stripe_abonnement), target: "_blank", rel: "noopener", texte: "Ouvrir dans Stripe" }) : null])]));
     }
     filtre.addEventListener("change", dessiner);
     Promise.all([produits(), liste("commandes", { filtre: "mode = 'trois_fois' && (statut = 'payee' || statut = 'remboursee')", tri: "-created", par: 2000 })]).then(function (r) { tout = r[1].items; dessiner(); }).catch(erreur);
@@ -858,16 +938,18 @@
       var v0 = c ? Object.assign({}, c) : { type: "pourcentage", actif: true };
       if (c && c.type === "montant") v0.valeur_e = c.valeur;
       formulaire(c ? "Code " + c.code : "Nouveau code", [
-        { cle: "code", lib: "Code", aide: "majuscules, chiffres, - et _" },
+        { cle: "code", lib: "Code", aide: "majuscules, chiffres, - et _ · laisse vide pour en générer un" },
         { cle: "type", lib: "Type de remise", type: "select", options: [["pourcentage", "Pourcentage"], ["montant", "Montant fixe"]] },
         { cle: "valeur", lib: "Valeur", type: "nombre", aide: "en % ou en euros selon le type" },
         { cle: "max_utilisations", lib: "Utilisations max", type: "nombre", aide: "0 = illimité" },
+        { cle: "un_par_client", lib: "Une seule fois par client", type: "case", aide: "une même adresse ne peut pas l'utiliser deux fois" },
         { cle: "debut", lib: "Début", type: "date" },
         { cle: "fin", lib: "Fin", type: "date" },
         { cle: "produits", lib: "Produits concernés", type: "multi", options: ps.filter(function (p) { return p.vente_en_ligne; }).map(function (p) { return [p.id, p.nom]; }), plein: true, aide: "aucun choisi = tous les produits" },
         { cle: "actif", lib: "Actif", type: "case" },
       ], Object.assign(v0, c && c.type === "montant" ? { valeur: c.valeur / 100 } : {}), function (v) {
-        v.code = v.code.toUpperCase();
+        v.code = (v.code || "").trim().toUpperCase();
+        if (!v.code) { var al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c8 = ""; var rnd = new Uint32Array(8); crypto.getRandomValues(rnd); for (var k = 0; k < 8; k++) c8 += al[rnd[k] % al.length]; v.code = "ML-" + c8; }
         if (!/^[A-Z0-9_-]{2,40}$/.test(v.code)) throw new Error("Code : 2 à 40 signes, lettres, chiffres, - ou _.");
         if (v.type === "montant") v.valeur = Math.round(v.valeur * 100);
         if (v.type === "pourcentage" && (v.valeur <= 0 || v.valeur > 100)) throw new Error("Pourcentage entre 1 et 100.");
@@ -1333,7 +1415,7 @@
     api("GET", "/api/ml/admin/moi").then(function (moi) {
       if (location.hash.indexOf("#otp=") === 0) history.replaceState(null, "", location.pathname);
       squelette(moi);
-      window.onhashchange = route;
+      window.onhashchange = function () { document.querySelectorAll(".voile").forEach(function (v) { v.remove(); }); route(); };
       route();
     }).catch(function (e) {
       if (e.statut === 403) return ecranConnexion("Tu es connecté avec un compte élève. Entre l'adresse de l'admin pour ouvrir le back-office.");

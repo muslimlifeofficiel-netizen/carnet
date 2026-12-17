@@ -139,6 +139,7 @@ routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   const m = L.membre(e);
   return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x, nb_echeances: x.prix_3x ? (p.getInt("nb_echeances") || 3) : 0,
     catalogue: x.catalogue, reference: x.reference, campagne: x.campagne, codes: L.reglage("codes_actifs", false) === true, panier: E.enPanier(p),
+    attente: p.getBool("liste_attente"), places: E.placesRestantes(p),
     upsells: E.upsells([p.id], m ? m.id : "").map((u) => ({ slug: u.slug, nom: u.nom, type: u.type, texte: u.texte, prix: u.prix, catalogue: u.catalogue })) });
 });
 
@@ -197,6 +198,10 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     }
   }
   if (mode === "trois_fois" && prods[0].getInt("prix_3x") <= 0) return L.erreur(e, 400, "Ce produit ne se paie pas en plusieurs fois.");
+  for (const p of prods) {
+    if (p.getBool("liste_attente")) return L.erreur(e, 400, p.getString("nom") + " n'est pas encore ouvert : inscris-toi sur la liste d'attente.");
+    if (E.placesRestantes(p) === 0) return L.erreur(e, 400, p.getString("nom") + " est complet.");
+  }
   const nbE = mode === "trois_fois" ? (prods[0].getInt("nb_echeances") || 3) : 0;
   let email = "";
   const m = L.membre(e);
@@ -207,7 +212,11 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
   // Contenu numérique (formations, guides) : accès immédiat demandé et renonciation à la rétractation, cochés par le client.
   const numerique = prods.some((p) => ["formation", "guide"].indexOf(p.getString("type")) >= 0);
   if (numerique && b.renonciation !== true) return L.erreur(e, 400, "Coche la case d'accès immédiat pour continuer.");
-  const codeRec = !panier && b.code ? L.codeValable(b.code, prods[0].id) : null;
+  let codeRec = !panier && b.code ? L.codeValable(b.code, prods[0].id) : null;
+  if (codeRec && codeRec.getBool("un_par_client")) {
+    const qui = L.emailPropre(b.email || (L.membre(e) ? L.membre(e).getString("email") : ""));
+    try { if (qui && $app.findRecordsByFilter("commandes", "email = {:e} && code_promo = {:c} && statut = 'payee'", "", 1, 0, { e: qui, c: codeRec.getString("code") }).length) return L.erreur(e, 400, "Ce code a déjà été utilisé avec cette adresse."); } catch (_) {}
+  }
   if (!panier && b.code && !codeRec) return L.erreur(e, 400, "Ce code n'est pas valable.");
   const aff = L.affilieParCode(b.ref);
   const source = String(b.source || "").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 80);
@@ -310,7 +319,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
         noms.push(p.getString("nom"));
         cmd.set("email", em); cmd.set("membre", mb.id); cmd.set("statut", "payee");
         if (o.payment_intent) cmd.set("stripe_paiement", String(o.payment_intent));
-        if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); cmd.set("echeance_derniere", new Date().toISOString().replace("T", " ")); }
+        if (o.subscription) { cmd.set("stripe_abonnement", String(o.subscription)); cmd.set("echeances_payees", 1); cmd.set("echeance_derniere", new Date().toISOString().replace("T", " ")); cmd.set("echeancier", [{ date: new Date().toISOString(), montant: Number(o.amount_total) || cmd.getInt("montant") }]); }
         // un seul article : le total de Stripe ; un panier : le montant de chaque ligne
         const paye = lot.length === 1 && typeof o.amount_total === "number" ? o.amount_total : cmd.getInt("montant");
         totalPaye += paye;
@@ -361,6 +370,9 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
       const n = cmd.getInt("echeances_payees") + 1;
       const paye = typeof o.amount_paid === "number" ? o.amount_paid : cmd.getInt("montant");
       cmd.set("echeances_payees", n);
+      let hist = []; try { hist = JSON.parse(cmd.getString("echeancier") || "[]"); } catch (_) {}
+      if (!Array.isArray(hist)) hist = [];
+      hist.push({ date: new Date().toISOString(), montant: Number(o.amount_paid) || cmd.getInt("montant") }); cmd.set("echeancier", hist);
       cmd.set("echeance_derniere", new Date().toISOString().replace("T", " "));
       cmd.set("echeance_en_echec", false);
       cmd.set("total_paye", cmd.getInt("total_paye") + paye);
