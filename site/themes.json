@@ -1,0 +1,70 @@
+{
+ "oussoul": {
+  "couleur": "#487018",
+  "fonce": "#355412",
+  "halo2": "#6E4832",
+  "visuel": "img/oussoul.webp",
+  "halos": [
+   "72,112,24,.3",
+   "110,72,50,.24",
+   "128,170,60,.24"
+  ]
+ },
+ "coaching-premium": {
+  "couleur": "#EBD49A",
+  "fonce": "#E3C77E",
+  "halo2": "#E3C77E",
+  "texte": "#BFA35A",
+  "halos": [
+   "227,199,126,.34",
+   "201,162,74,.22",
+   "247,233,184,.5"
+  ],
+  "visuel": "img/premium.webp"
+ },
+ "coaching-pro": {
+  "couleur": "#6F9493",
+  "fonce": "#4E6271",
+  "halo2": "#4E6271",
+  "texte": "#4E6271",
+  "halos": [
+   "16,140,90,.24",
+   "22,109,215,.2",
+   "217,34,38,.2"
+  ],
+  "visuel": "img/pro.webp"
+ },
+ "mundabit": {
+  "couleur": "#005068",
+  "fonce": "#003A4C",
+  "halo2": "#4F9AAE",
+  "halos": [
+   "0,80,104,.24",
+   "79,154,174,.3",
+   "0,58,76,.22"
+  ],
+  "visuel": "img/mundabit2.webp"
+ },
+ "oukhty": {
+  "couleur": "#E048B8",
+  "fonce": "#A040A0",
+  "halo2": "#A040A0",
+  "texte": "#A040A0",
+  "halos": [
+   "224,72,184,.26",
+   "160,64,160,.22",
+   "240,150,210,.3"
+  ],
+  "visuel": "img/oukhty.webp"
+ },
+ "phone-coaching": {
+  "couleur": "#1A8ACC",
+  "fonce": "#136A9E",
+  "halo2": "#C21814",
+  "halos": [
+   "26,138,204,.26",
+   "194,24,20,.2",
+   "19,106,158,.22"
+  ]
+ }
+}

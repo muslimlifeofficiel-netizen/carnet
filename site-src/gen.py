@@ -7,7 +7,7 @@ site-src/blog/*.md. Le script produit les fichiers HTML dans site/.
 L'en-tête (styles) vient de site/oussoul.html, page validée par Sami,
 avec les couleurs de chaque produit substituées.
 """
-import html, os, re, sys
+import html, json, os, re, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ICI, '..', 'site')
@@ -259,6 +259,39 @@ def main():
             with open(os.path.join(SITE, fichier), 'w', encoding='utf-8') as f:
                 f.write(contenu)
             print('écrit', fichier)
+    themes()
+
+
+# Couleurs de chaque produit, reprises par l'espace membre (Sami, 17/12 : « la DA de l'espace membre
+# doit être la même que le produit »). OUSSOUL est fait à la main : ses couleurs sont celles de oussoul.html.
+PRODUITS_THEMES = {'oussoul', 'mundabit', 'oukhty', 'coaching-pro', 'coaching-premium', 'phone-coaching'}
+
+
+def themes():
+    out = {'oussoul': {'couleur': '#487018', 'fonce': '#355412', 'halo2': '#6E4832', 'visuel': 'img/oussoul.webp',
+                       'halos': ['72,112,24,.3', '110,72,50,.24', '128,170,60,.24']}}
+    pages = os.path.join(ICI, 'pages')
+    for nom in sorted(os.listdir(pages)):
+        slug = nom[:-4]
+        if not nom.endswith('.txt') or slug not in PRODUITS_THEMES:
+            continue
+        meta = {}
+        for l in lire(os.path.join(pages, nom)).split('\n---\n', 1)[0].splitlines():
+            if ':' in l:
+                k, v = l.split(':', 1)
+                meta[k.strip()] = v.strip()
+        hs = [x.strip() for x in meta.get('halos', '').split('|') if x.strip()]
+        if len(hs) == 1:
+            hs = CAT_VARIANTES.get(hs[0], hs * 3)
+        hs = [h if len(h.split(',')) > 3 else h + ',.24' for h in hs]
+        t = {k: meta[k] for k in ('couleur', 'fonce', 'halo2', 'texte') if meta.get(k)}
+        t['halos'] = hs
+        if meta.get('visuel', '').startswith('img/'):
+            t['visuel'] = meta['visuel']
+        out[slug] = t
+    with open(os.path.join(SITE, 'themes.json'), 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print('écrit themes.json')
 
 
 if __name__ == '__main__':

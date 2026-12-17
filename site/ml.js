@@ -107,7 +107,7 @@
       ".ml-onglets button[aria-selected=true]{background:#111;color:#fff;border-color:#111}",
       ".ml-carte{padding:22px;border:1px solid #E6E6E6;border-radius:16px;background:#fff}",
       ".ml-barre{height:6px;border-radius:99px;background:#EFEFEF;overflow:hidden}",
-      ".ml-barre>i{display:block;height:100%;background:linear-gradient(90deg,#C9A24A,#EBD49A);border-radius:99px;transition:width .6s ease}",
+      ".ml-barre>i{display:block;height:100%;background:linear-gradient(90deg,var(--ml-f,#C9A24A),var(--ml-c,#EBD49A));border-radius:99px;transition:width .6s ease}",
       ".ml-form{width:100%;max-width:620px;margin:28px auto 0;display:grid;gap:16px;text-align:left}",
       ".ml-form label{display:grid;gap:8px;font:600 14px Inter,sans-serif;color:#111}",
       ".ml-form input,.ml-form select,.ml-form textarea{width:100%;box-sizing:border-box;padding:14px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif;background:#fff;color:#111}",
@@ -120,11 +120,16 @@
       "@media (min-width:901px){.ml-plan{position:sticky;top:90px;max-height:calc(100vh - 120px);overflow:auto}}",
       ".ml-module{font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8A8A8A;padding:14px 10px 8px}",
       ".ml-lecon{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border:0;border-radius:12px;background:none;text-align:left;cursor:pointer;font:15px/1.35 Inter,sans-serif;color:#111}",
-      ".ml-lecon:hover{background:#F6F4EE}.ml-lecon[aria-current=true]{background:#111;color:#fff}",
-      ".ml-lecon[aria-current=true] .ml-duree{color:#CFCFCF}",
+      ".ml-lecon:hover{background:var(--ml-doux,#F6F4EE)}.ml-lecon[aria-current=true]{background:var(--ml-f,#111);color:var(--ml-ft,#fff)}",
+      ".ml-lecon[aria-current=true] .ml-duree{color:inherit;opacity:.75}",
       ".ml-lecon .ml-rond{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid #CFCFCF;display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;color:#8A8A8A}",
-      ".ml-lecon.faite .ml-rond{background:#C9A24A;border-color:#C9A24A;color:#fff}",
-      ".ml-lecon[aria-current=true] .ml-rond{border-color:#fff;color:#fff}",
+      ".ml-lecon.faite .ml-rond{background:var(--ml-c,#C9A24A);border-color:var(--ml-c,#C9A24A);color:var(--ml-ct,#fff)}",
+      ".ml-lecon[aria-current=true] .ml-rond{border-color:currentColor;color:inherit}",
+      ".ml-plan,.ml-lecteur{border-color:var(--ml-bord,#E6E6E6)}",
+      ".ml-sur{color:var(--ml-c,#BFA35A)}",
+      ".ml-btn-p{background:var(--ml-f,#111)!important;color:var(--ml-ft,#fff)!important}",
+      ".ml-visuel{display:block;margin:0 auto 18px;max-height:150px;max-width:70%;width:auto;mix-blend-mode:multiply}",
+      ".ml-vignette{flex:0 0 64px;height:64px;object-fit:contain;mix-blend-mode:multiply}",
       ".ml-lecon .ml-t{flex:1;min-width:0}.ml-duree{display:block;font-size:12px;color:#8A8A8A;margin-top:2px}",
       ".ml-lecon.fermee{cursor:default;color:#AAA}",
       ".ml-lecteur{border:1px solid #E6E6E6;border-radius:16px;padding:18px;background:#fff}",
@@ -132,7 +137,7 @@
       ".ml-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
       ".ml-ressources{display:grid;gap:8px;margin-top:10px}",
       ".ml-ressources a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #E6E6E6;border-radius:12px;color:#111;text-decoration:none;font:600 14px Inter,sans-serif;background:#fff}",
-      ".ml-ressources a:hover{border-color:#EBD49A;box-shadow:0 0 18px rgba(201,162,74,.18)}",
+      ".ml-ressources a:hover{border-color:var(--ml-c,#EBD49A);box-shadow:0 0 18px var(--ml-ombre,rgba(201,162,74,.18))}",
       ".ml-ressources small{margin-left:auto;color:#8A8A8A;font-weight:500;text-transform:uppercase;font-size:11px;letter-spacing:.08em}",
       ".ml-etoiles{display:flex;gap:6px}.ml-etoiles button{font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:#DDD;padding:0}",
       ".ml-etoiles button.on{color:#C9A24A}",
@@ -403,6 +408,30 @@
     return false;
   }
 
+  // ---------- couleurs de chaque produit (themes.json, tirées des pages de vente) ----------
+  var themes = null;
+  function lireThemes() { if (!themes) themes = fetch("themes.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); return themes; }
+  function hexRgb(h) { var m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function clair(h) { var c = hexRgb(h); if (!c) return false; return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 165; }
+  // Pose les couleurs du produit sur la page : variables CSS, halo, surtitre et visuel au-dessus du titre.
+  function appliquerTheme(slug, avecVisuel) {
+    return lireThemes().then(function (t) {
+      var x = t[slug]; if (!x) return null;
+      var r = document.documentElement.style, c = x.couleur || "#111111", f = x.fonce || c, rgb = hexRgb(c) || [17, 17, 17];
+      r.setProperty("--ml-c", c); r.setProperty("--ml-f", f);
+      r.setProperty("--ml-ct", clair(c) ? "#111" : "#fff"); r.setProperty("--ml-ft", clair(f) ? "#111" : "#fff");
+      r.setProperty("--ml-doux", "rgba(" + rgb.join(",") + ",.08)"); r.setProperty("--ml-bord", "rgba(" + rgb.join(",") + ",.22)");
+      r.setProperty("--ml-ombre", "rgba(" + rgb.join(",") + ",.22)");
+      if (x.halos && window.mlHaloTeinte) window.mlHaloTeinte(x.halos);
+      var sur = document.querySelector(".sur-titre"); if (sur) sur.style.color = clair(c) ? f : c;
+      if (avecVisuel && x.visuel && /^img\/[a-z0-9._-]+$/i.test(x.visuel)) {
+        var h1 = document.querySelector("h1");
+        if (h1 && !document.querySelector(".ml-visuel")) h1.parentNode.insertBefore(el("img", { "class": "ml-visuel", src: x.visuel, alt: "" }), h1);
+      }
+      return x;
+    });
+  }
+
   // ---------- espace membre ----------
   function duree(s) {
     s = Math.round(s || 0); if (!s) return "";
@@ -458,19 +487,29 @@
       return;
     }
     var grille = el("div", { style: "display:grid;gap:14px;text-align:left" });
+    lireThemes().then(function (t) {
+      Array.prototype.forEach.call(grille.querySelectorAll("[data-slug]"), function (carte) {
+        var x = t[carte.getAttribute("data-slug")]; if (!x) return;
+        var c = x.couleur || "#111", f = x.fonce || c, rgb = hexRgb(c) || [17, 17, 17];
+        carte.style.setProperty("--ml-c", c); carte.style.setProperty("--ml-f", f); carte.style.setProperty("--ml-ft", clair(f) ? "#111" : "#fff");
+        carte.style.borderColor = "rgba(" + rgb.join(",") + ",.35)";
+        carte.style.background = "linear-gradient(135deg,rgba(" + rgb.join(",") + ",.07),#fff 55%)";
+        if (x.visuel && /^img\/[a-z0-9._-]+$/i.test(x.visuel)) { var tete = carte.querySelector(".ml-tete"); if (tete) tete.insertBefore(el("img", { "class": "ml-vignette", src: x.visuel, alt: "" }), tete.firstChild); }
+      });
+    });
     m.produits.forEach(function (p) {
       var pc = p.lecons ? p.faites / p.lecons * 100 : 0;
       var action = p.type === "rendez-vous"
         ? (p.reservation && /^https:\/\//.test(p.reservation) ? el("a", { href: p.reservation, target: "_blank", rel: "noopener noreferrer", texte: "Réserver mon appel", style: NOIR }) : el("span", { texte: "Ibn Jawad te contacte pour fixer l'appel.", style: "color:#555" }))
-        : el("a", { href: "formation.html?p=" + encodeURIComponent(p.slug), texte: p.faites ? "Continuer" : "Commencer", style: NOIR });
+        : el("a", { href: "formation.html?p=" + encodeURIComponent(p.slug), "class": "ml-btn-p", texte: p.faites ? "Continuer" : "Commencer", style: NOIR });
       var avisBtn = p.type !== "rendez-vous" ? el("button", { type: "button", style: "background:none;border:0;color:#111;text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;padding:0",
         texte: p.avis ? "Modifier mon avis (" + p.avis.note + "/5)" : "Donner mon avis", onclick: function () { formulaireAvis(p); } }) : null;
-      grille.appendChild(el("div", { "class": "ml-carte" }, [
+      grille.appendChild(el("div", { "class": "ml-carte", "data-slug": p.slug }, [
         el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px" }, [
-          el("div", {}, [
+          el("div", { "class": "ml-tete", style: "display:flex;align-items:center;gap:14px" }, [el("div", {}, [
             el("p", { texte: p.nom, style: "margin:0;font-weight:800;letter-spacing:.04em" }),
             el("p", { texte: p.fin ? "Accès jusqu'au " + new Date(p.fin.replace(" ", "T")).toLocaleDateString("fr-FR") : "Accès à vie", style: "margin:4px 0 0;color:#666;font-size:14px" }),
-          ]),
+          ])]),
           action,
         ]),
         p.lecons ? el("div", { style: "margin-top:16px;display:grid;gap:6px" }, [barre(pc), el("span", { texte: p.faites + " / " + p.lecons + " leçons", style: "font-size:13px;color:#777" })]) : null,
@@ -624,6 +663,7 @@
     api("GET", "/api/ml/formation/" + encodeURIComponent(slug)).then(function (f) {
       vider(zone);
       var titre = document.querySelector("h1"); if (titre) titre.textContent = f.nom;
+      appliquerTheme(f.slug, true);
       if (!f.acces) {
         zone.appendChild(el("p", { texte: "Tu n'as pas encore accès à cette formation sur ce compte." }));
         zone.appendChild(el("a", { href: f.page || "catalogue.html", texte: "Voir la formation", style: NOIR }));
@@ -667,13 +707,13 @@
           var rang = lecons.map(function (x) { return x.id; }).indexOf(l.id);
           var fait = !!l.faite;
           var terminer = el("button", { type: "button" });
-          function peindreBouton() { terminer.style.cssText = (fait ? CLAIR : NOIR) + "padding:11px 18px"; terminer.textContent = fait ? "✓ Terminée" : "Terminer"; }
+          function peindreBouton() { terminer.style.cssText = (fait ? CLAIR : NOIR) + "padding:11px 18px"; terminer.className = fait ? "" : "ml-btn-p"; terminer.textContent = fait ? "✓ Terminée" : "Terminer"; }
           peindreBouton();
           terminer.addEventListener("click", function () {
             api("POST", "/api/ml/progression", { lecon: l.id, faite: !fait }).then(function () { fait = !fait; peindreBouton(); marquer(l.id, fait); }).catch(function (e) { alerte(e.message); });
           });
           lecteur.appendChild(el("div", { style: "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;text-align:left" }, [
-            el("div", {}, [el("p", { texte: "Leçon " + (rang + 1), style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#BFA35A" }), el("h2", { texte: l.titre, style: "margin:2px 0 0;font:700 22px/1.25 Inter,sans-serif;letter-spacing:0" })]),
+            el("div", {}, [el("p", { "class": "ml-sur", texte: "Leçon " + (rang + 1), style: "margin:0;font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase" }), el("h2", { texte: l.titre, style: "margin:2px 0 0;font:700 22px/1.25 Inter,sans-serif;letter-spacing:0" })]),
             terminer,
           ]));
           var reprise = l.secondes && (!l.duree || l.secondes < l.duree * 0.95) ? Math.max(0, l.secondes - 3) : 0;

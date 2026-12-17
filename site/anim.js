@@ -81,7 +81,7 @@
 /* Halos vivants : toujours trois taches de couleur en haut de page, même taille partout
    (celle du blog), qui naissent l'une après l'autre puis dérivent chacune à leur rythme
    et suivent un peu la souris.
-   window.mlHaloTeinte(['r,g,b','r,g,b','r,g,b']) change les couleurs en fondu (blog). */
+   window.mlHaloTeinte(['r,g,b[,a]', …]) change les couleurs en fondu (blog, espace membre aux couleurs du produit). */
 (function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var css = document.createElement('style');
@@ -155,7 +155,9 @@
     var H = halos[0]; if (!H) return;
     cs.forEach(function (c, i) {
       if (!H.blobs[i]) return;
-      var a = H.alphas[i] || 0.2;
+      var p = String(c).split(',');
+      var a = p.length > 3 ? parseFloat(p[3]) || 0.24 : (H.alphas[i] || 0.2);
+      c = p.slice(0, 3).join(',');
       H.cadre.style.setProperty('--v' + (i + 1), rgba(c, aVoile(a)));
       H.blobs[i].el.style.setProperty('--hc', rgba(c, aBlob(a)));
     });
