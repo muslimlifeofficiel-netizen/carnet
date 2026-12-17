@@ -175,6 +175,7 @@
     ["affilies", "Affiliés", "M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
     ["campagnes", "Campagnes", "M3 11l18-8v18L3 13zM7 12v6a2 2 0 0 0 4 0v-4"],
     ["upsells", "Upsells", "M12 19V5M5 12l7-7 7 7"],
+    ["questions", "Questions", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
     ["avis", "Avis", "M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z"],
     ["retractations", "Rétractations", "M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3"],
     ["stats", "Statistiques", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
@@ -187,9 +188,10 @@
   function squelette(moi) {
     vider(racine);
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
+    cote.appendChild(h("button", { type: "button", texte: "Rechercher…  Ctrl K", onclick: function () { chercherPartout(); }, style: "margin:4px 12px 12px;padding:9px 12px;border:1px solid #E6E1D6;border-radius:10px;background:#fff;color:#6B665E;text-align:left;font:13px Archivo,sans-serif;cursor:pointer" }));
     MENU.forEach(function (m, i) {
       if (i === 6) cote.appendChild(h("div", { classe: "sep" }));
-      if (i === 14) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
+      if (i === 15) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -212,7 +214,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, retractations: vueRetractations,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, questions: vueQuestions, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -235,13 +237,24 @@
     corps.appendChild(h("p", { classe: "vide", texte: "Chargement…" }));
     api("GET", "/api/ml/admin/resume").then(function (r) {
       vider(corps);
+      // Cartes cliquables avec mini-courbe (comme la vue d'ensemble de Podia)
+      function mini(vals) {
+        if (!vals || vals.length < 2) return null;
+        var mx = Math.max.apply(null, vals.concat([1])), W = 120, H = 28, NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("style", "width:100%;height:28px;display:block;margin-top:8px");
+        var pts = vals.map(function (v, i) { return (i * W / (vals.length - 1)).toFixed(1) + "," + (H - 2 - v / mx * (H - 4)).toFixed(1); }).join(" ");
+        var pl = document.createElementNS(NS, "polyline"); pl.setAttribute("points", pts); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#C9A24A"); pl.setAttribute("stroke-width", "2"); svg.appendChild(pl);
+        return svg;
+      }
+      function lien(c, vers, vals) { c.style.cursor = "pointer"; c.title = "Ouvrir"; c.addEventListener("click", function () { location.hash = vers; }); var m = mini(vals); if (m) c.appendChild(m); return c; }
+      var caMois = r.mois.map(function (m) { return m.montant; }), nbMois = r.mois.map(function (m) { return m.nombre || 0; });
       corps.appendChild(h("div", { classe: "cartes" }, [
-        carte("Contacts", r.contacts, r.membres + " élèves · " + r.abonnes + " abonnés"),
-        carte("Ventes", r.ventes, r.ventes_mois + " ce mois-ci"),
-        carte("Chiffre d'affaires", eur(r.ca), eur(r.ca_mois) + " ce mois-ci"),
-        carte("30 derniers jours", eur(r.ca_30), "encaissé"),
-        carte("À venir", eur(r.en_attente), "échéances restantes"),
-        carte("Visites", r.visites_30, "30 derniers jours"),
+        lien(carte("Contacts", r.contacts, r.membres + " élèves · " + r.abonnes + " abonnés"), "audience"),
+        lien(carte("Ventes", r.ventes, r.ventes_mois + " ce mois-ci"), "ventes", nbMois.some(Boolean) ? nbMois : null),
+        lien(carte("Chiffre d'affaires", eur(r.ca), eur(r.ca_mois) + " ce mois-ci"), "ventes", caMois),
+        lien(carte("30 derniers jours", eur(r.ca_30), "encaissé"), "ventes"),
+        lien(carte("À venir", eur(r.en_attente), "échéances restantes"), "echeanciers"),
+        lien(carte("Visites", r.visites_30, "30 derniers jours"), "stats"),
       ]));
       var max = Math.max.apply(null, r.mois.map(function (m) { return m.montant; }).concat([1]));
       var barres = h("div", { classe: "barres" }, r.mois.map(function (m) {
@@ -262,6 +275,38 @@
     }).catch(erreur);
   }
   function carte(lib, val, pt) { return h("div", { classe: "carte" }, [h("div", { classe: "lib", texte: lib }), h("div", { classe: "val", texte: String(val) }), pt ? h("div", { classe: "pt", texte: pt }) : null]); }
+
+  // ---------------- recherche globale ----------------
+  var cacheRecherche = null;
+  function chercherPartout() {
+    if (document.querySelector(".voile .recherche-globale")) return;
+    var champ = h("input", { classe: "champ", type: "search", placeholder: "Un élève, un produit, une commande, un écran…", style: "width:100%" });
+    var res = h("div", { style: "margin-top:12px;max-height:60vh;overflow:auto" });
+    var fermer = fenetre("Rechercher", h("div", { classe: "recherche-globale" }, [champ, res]));
+    champ.focus();
+    var donnees = cacheRecherche ? Promise.resolve(cacheRecherche) : Promise.all([produits(), liste("membres", { tri: "-created", par: 3000 }), liste("commandes", { tri: "-created", par: 3000 })]).then(function (r) { cacheRecherche = { ps: r[0], ms: r[1].items, cs: r[2].items }; setTimeout(function () { cacheRecherche = null; }, 120000); return cacheRecherche; });
+    function ligne(icone, titre, sous, vers) {
+      var b = h("button", { type: "button", style: "display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:none;cursor:pointer;font:14px Archivo,sans-serif" }, [
+        h("span", { texte: icone, style: "width:26px;height:26px;border-radius:8px;background:#F4F1EA;display:grid;place-items:center;flex:0 0 auto" }), h("span", {}, [h("strong", { texte: titre }), sous ? h("div", { texte: sous, style: "color:#6B665E;font-size:12px" }) : null])]);
+      b.addEventListener("mouseenter", function () { b.style.background = "#F4F1EA"; }); b.addEventListener("mouseleave", function () { b.style.background = "none"; });
+      b.addEventListener("click", function () { fermer(); location.hash = vers; });
+      return b;
+    }
+    function chercher() {
+      var q = champ.value.trim().toLowerCase(); vider(res);
+      if (!q) { res.appendChild(h("p", { classe: "sous", texte: "Astuce : Ctrl K ou / ouvre cette recherche depuis n'importe quel écran." })); return; }
+      donnees.then(function (d) {
+        vider(res); var n = 0;
+        MENU.filter(function (m) { return m[1].toLowerCase().indexOf(q) >= 0; }).slice(0, 5).forEach(function (m) { res.appendChild(ligne("→", m[1], "Écran", m[0])); n++; });
+        d.ms.filter(function (m) { return (m.email + " " + (m.nom || "")).toLowerCase().indexOf(q) >= 0; }).slice(0, 8).forEach(function (m) { res.appendChild(ligne("@", m.nom || m.email, m.nom ? m.email : "Élève", "eleve/" + m.id)); n++; });
+        d.ps.filter(function (p) { return (p.nom + " " + p.slug).toLowerCase().indexOf(q) >= 0; }).slice(0, 6).forEach(function (p) { res.appendChild(ligne("▦", p.nom, "Produit · contenu", "contenu/" + p.id)); n++; });
+        d.cs.filter(function (c) { return (c.email || "").toLowerCase().indexOf(q) >= 0 || c.id === q || (c.code_promo || "").toLowerCase() === q; }).slice(0, 6).forEach(function (c) { res.appendChild(ligne("€", (c.email || "?") + " · " + nomProduit(c.produit), dateCourte(c.created) + " · " + (c.statut || ""), c.membre ? "eleve/" + c.membre : "ventes")); n++; });
+        if (!n) res.appendChild(h("p", { classe: "vide", texte: "Rien trouvé." }));
+      }).catch(erreur);
+    }
+    champ.addEventListener("input", chercher); chercher();
+    champ.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { var b = res.querySelector("button"); if (b) b.click(); } });
+  }
 
   // ---------------- produits ----------------
   var TYPES = [["formation", "Formation"], ["coaching", "Coaching"], ["rendez-vous", "Rendez-vous"], ["pack", "Pack"], ["guide", "Guide (gratuit)"], ["live", "Live (événement)"]];
@@ -323,6 +368,7 @@
         { cle: "live_lien", lib: "Live : lien (Zoom, YouTube…)", ph: "https://…", aide: "visible seulement par les inscrits, dans leur espace" },
         { cle: "apres_achat", lib: "Proposé après l'achat", type: "multi", options: autres, plein: true, aide: "sur la page de remerciement ; jamais un produit déjà possédé" },
         { cle: "apres_achat_titre", lib: "Titre de cette proposition", ph: "Pour aller plus loin" },
+        { cle: "certificat", lib: "Attestation de fin de formation", type: "case", aide: "l'élève la télécharge quand toutes les leçons sont faites" },
         { cle: "actif", lib: "Actif", type: "case", aide: "décoché : plus aucun accès possible" },
       ], p || { type: "formation", statut: "brouillon", actif: true, vente_en_ligne: true }, function (v) {
         if (!/^[a-z0-9-]+$/.test(v.slug)) throw new Error("Identifiant : minuscules, chiffres et tirets seulement.");
@@ -1064,7 +1110,18 @@
   // ---------------- codes promo ----------------
   function lireReglages() { return liste("reglages").then(function (r) { var o = {}; r.items.forEach(function (x) { o[x.cle] = x; }); return o; }); }
   function vueCodes() {
-    var corps = page("Codes promo", "Gérés ici, jamais dans Stripe : le site calcule la remise lui-même.", [h("button", { classe: "btn", type: "button", texte: "Nouveau code", onclick: function () { editerCode(null); } })]);
+    var corps = page("Codes promo", "Gérés ici, jamais dans Stripe : le site calcule la remise lui-même.", [
+      h("button", { classe: "btn clair", type: "button", texte: "Exporter (CSV)", onclick: function () {
+        Promise.all([produits(), liste("codes", { tri: "-created", par: 1000 })]).then(function (r) {
+          var cel = function (x) { x = String(x == null ? "" : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+          var lignes = [["code", "type", "valeur", "utilisations", "max", "une_fois_par_client", "premiere_echeance", "debut", "fin", "produits", "actif"]].concat(r[1].items.map(function (c) {
+            return [c.code, c.type, c.type === "montant" ? (c.valeur / 100).toFixed(2).replace(".", ",") : c.valeur, c.utilisations || 0, c.max_utilisations || "", c.un_par_client ? "oui" : "non", c.premiere_echeance ? "oui" : "non", String(c.debut || "").slice(0, 10), String(c.fin || "").slice(0, 10), (c.produits || []).map(nomProduit).join(" | ") || "tous", c.actif ? "oui" : "non"];
+          }));
+          var b = new Blob(["\ufeff" + lignes.map(function (l) { return l.map(cel).join(";"); }).join("\n")], { type: "text/csv;charset=utf-8" });
+          var a = h("a", { href: URL.createObjectURL(b), download: "codes-promo-" + new Date().toISOString().slice(0, 10) + ".csv" }); document.body.appendChild(a); a.click(); a.remove();
+        }).catch(erreur);
+      } }),
+      h("button", { classe: "btn", type: "button", texte: "Nouveau code", onclick: function () { editerCode(null); } })]);
     Promise.all([produits(), liste("codes", { tri: "-created" }), lireReglages()]).then(function (r) {
       var rg = r[2].codes_actifs;
       var interr = h("input", { type: "checkbox" }); interr.checked = rg && rg.valeur === true;
@@ -1455,7 +1512,7 @@
   // ---------------- compteurs du menu ----------------
   function majCompteurs() {
     api("GET", "/api/ml/admin/a-traiter").then(function (n) {
-      [["avis", n.avis], ["retractations", n.retractations]].forEach(function (x) {
+      [["avis", n.avis], ["retractations", n.retractations], ["questions", n.questions]].forEach(function (x) {
         var a = cote && cote.querySelector('a[data-r="' + x[0] + '"]'); if (!a) return;
         var b = a.querySelector(".ml-n"); if (b) b.remove();
         if (x[1]) a.appendChild(h("span", { classe: "ml-n", texte: String(x[1]), style: "margin-left:auto;background:#B3261E;color:#fff;border-radius:99px;font:700 11px/18px Archivo,sans-serif;min-width:18px;text-align:center;padding:0 5px" }));
@@ -1530,6 +1587,32 @@
     });
   }
 
+  // ---------------- questions des élèves (sous les leçons, réponses privées) ----------------
+  function vueQuestions() {
+    var corps = page("Questions", "Les questions posées sous les leçons. Ta réponse part par mail et reste visible sous la leçon, pour cet élève seulement.");
+    var filtre = h("select", { classe: "champ" }, [["attente", "Sans réponse"], ["", "Toutes"]].map(function (o) { return h("option", { value: o[0], texte: o[1] }); }));
+    var zone = h("div", { classe: "bloc" }); corps.appendChild(h("div", { classe: "outils" }, [filtre])); corps.appendChild(zone);
+    function charger() {
+      Promise.all([produits(), liste("questions", { filtre: filtre.value ? "reponse = ''" : "", tri: "-created", par: 500, expand: "lecon,membre" })]).then(function (r) {
+        vider(zone);
+        if (!r[1].items.length) { zone.appendChild(h("p", { classe: "vide", texte: filtre.value ? "Aucune question en attente." : "Aucune question." })); return; }
+        r[1].items.forEach(function (q) {
+          var x = q.expand || {}, rep = h("textarea", { classe: "champ", rows: 3, placeholder: "Ta réponse…", style: "font-family:Archivo,sans-serif;font-size:14px" }); rep.value = q.reponse || "";
+          zone.appendChild(h("div", { style: "padding:14px 0;border-bottom:1px solid #EFEBE3;display:grid;gap:8px" }, [
+            h("div", { style: "font-size:13px;color:#6B665E" }, [dateHeure(q.created), " · ", nomProduit(q.produit), " · ", (x.lecon && x.lecon.titre) || "", " · ",
+              x.membre ? h("a", { href: "#eleve/" + x.membre.id, texte: x.membre.nom || x.membre.email }) : ""]),
+            h("p", { texte: q.texte, style: "margin:0;white-space:pre-line;font-weight:600" }), rep,
+            h("div", { classe: "mini" }, [q.repondue_le ? h("span", { classe: "pastille vert", texte: "Répondu le " + dateCourte(q.repondue_le) }) : null,
+              h("button", { classe: "btn petit", type: "button", texte: q.reponse ? "Modifier et renvoyer" : "Répondre", onclick: function () {
+                api("POST", "/api/ml/admin/questions/" + q.id + "/repondre", { reponse: rep.value }).then(function () { toast("Réponse envoyée"); majCompteurs(); charger(); }).catch(erreur);
+              } }),
+              h("button", { classe: "btn danger petit", type: "button", texte: "Supprimer", onclick: function () { confirmer("Supprimer cette question ?").then(function (ok) { if (ok) api("DELETE", "/api/collections/questions/records/" + q.id).then(function () { majCompteurs(); charger(); }).catch(erreur); }); } })])]));
+        });
+      }).catch(erreur);
+    }
+    filtre.addEventListener("change", charger); charger();
+  }
+
   // ---------------- avis ----------------
   function vueAvis() {
     var corps = page("Avis", "Les avis des élèves, publiés sur la page de vente seulement si tu les valides.");
@@ -1573,6 +1656,10 @@
     api("GET", "/api/ml/admin/moi").then(function (moi) {
       if (location.hash.indexOf("#otp=") === 0) history.replaceState(null, "", location.pathname);
       squelette(moi);
+      // Recherche globale (Ctrl K ou /) : élèves, produits, commandes, écrans.
+      document.addEventListener("keydown", function (ev) {
+        if ((ev.key === "k" && (ev.ctrlKey || ev.metaKey)) || (ev.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || ""))) { ev.preventDefault(); chercherPartout(); }
+      });
       window.onhashchange = function () { document.querySelectorAll(".voile").forEach(function (v) { v.remove(); }); route(); };
       route();
     }).catch(function (e) {

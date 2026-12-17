@@ -71,7 +71,7 @@ routerAdd("GET", "/api/ml/formation/{slug}", (e) => {
     };
   });
   const E = require(`${__hooks}/espace_lib.js`);
-  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), acces: ok, page: p.getString("page"), sections: plan,
+  return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), acces: ok, page: p.getString("page"), sections: plan, certificat: p.getBool("certificat"),
     ressources: ok ? E.ressources(m, p.id, "") : [] });
 });
 

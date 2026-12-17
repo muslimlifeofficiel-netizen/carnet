@@ -239,7 +239,7 @@ routerAdd("GET", "/api/ml/admin/a-traiter", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
   const n = (col, f) => { try { return $app.findRecordsByFilter(col, f, "", 1000, 0).length; } catch (_) { return 0; } };
-  return e.json(200, { retractations: n("retractations", "statut = 'recue' || statut = 'en_cours'"), avis: n("avis", "statut = 'en_attente'") });
+  return e.json(200, { retractations: n("retractations", "statut = 'recue' || statut = 'en_cours'"), avis: n("avis", "statut = 'en_attente'"), questions: n("questions", "reponse = ''") });
 });
 
 // Liste d'attente d'un produit pas encore ouvert (Podia : « Waitlist »).
@@ -335,4 +335,51 @@ routerAdd("POST", "/api/ml/admin/import", (e) => {
       "Salam alaykoum,\n\nTon accès à " + prod.getString("nom") + " est ouvert sur le nouveau site Muslim Life.\n\nPour entrer dans ton espace :\n" + L.siteUrl() + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\nIbn Jawad\nMuslim Life");
   }
   return e.json(200, res);
+});
+
+// Question privée sur une leçon : seulement pour un élève qui a accès à la formation.
+routerAdd("POST", "/api/ml/questions", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  const b = e.requestInfo().body || {};
+  const texte = String(b.texte || "").trim();
+  if (texte.length < 3) return L.erreur(e, 400, "Écris ta question.");
+  let l; try { l = $app.findRecordById("lecons", String(b.lecon || "")); } catch (_) { return L.erreur(e, 404, "Leçon introuvable."); }
+  if (!L.aAcces(m.id, l.getString("produit"))) return L.erreur(e, 403, "Cette leçon fait partie d'une formation que tu n'as pas.");
+  const q = new Record($app.findCollectionByNameOrId("questions"));
+  q.set("lecon", l.id); q.set("produit", l.getString("produit")); q.set("membre", m.id); q.set("texte", texte.slice(0, 3000));
+  $app.save(q);
+  let nom = ""; try { nom = $app.findRecordById("produits", l.getString("produit")).getString("nom"); } catch (_) {}
+  for (const a of L.adressesAdmins()) L.envoyerMail(a, "Question d'un élève : " + l.getString("titre"),
+    "Formation : " + nom + "\nLeçon : " + l.getString("titre") + "\nÉlève : " + m.email() + "\n\n" + texte + "\n\nRépondre : " + L.siteUrl() + "/admin.html#questions");
+  return e.json(200, { ok: true });
+});
+// Réponse de l'admin : enregistrée, et l'élève est prévenu par mail.
+routerAdd("POST", "/api/ml/admin/questions/{id}/repondre", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  if (!L.admin(e)) return L.erreur(e, 403, "Réservé à l'admin.");
+  let q; try { q = $app.findRecordById("questions", e.request.pathValue("id")); } catch (_) { return L.erreur(e, 404, "Question introuvable."); }
+  const rep = String((e.requestInfo().body || {}).reponse || "").trim();
+  if (!rep) return L.erreur(e, 400, "La réponse est vide.");
+  q.set("reponse", rep.slice(0, 6000)); q.set("repondue_le", new Date().toISOString().replace("T", " ")); $app.save(q);
+  const m = $app.findRecordById("membres", q.getString("membre"));
+  let p = null; try { p = $app.findRecordById("produits", q.getString("produit")); } catch (_) {}
+  L.envoyerMail(m.email(), "Réponse à ta question",
+    "Salam alaykoum,\n\nTa question :\n« " + q.getString("texte") + " »\n\nMa réponse :\n" + rep +
+    (p ? "\n\nTu la retrouves aussi sous la leçon :\n" + L.siteUrl() + "/formation.html?p=" + encodeURIComponent(p.getString("slug")) : "") + "\n\nIbn Jawad\nMuslim Life");
+  return e.json(200, { ok: true });
+});
+// Attestation de fin de formation : seulement si le produit la propose et que toutes les leçons sont faites.
+routerAdd("GET", "/api/ml/attestation/{slug}", (e) => {
+  const L = require(`${__hooks}/site_lib.js`);
+  const m = L.membre(e);
+  if (!m) return L.erreur(e, 401, "Connexion requise.");
+  const p = L.produitParSlug(e.request.pathValue("slug"));
+  if (!p || !p.getBool("certificat") || !L.aAcces(m.id, p.id)) return L.erreur(e, 404, "Pas d'attestation pour ce produit.");
+  const total = $app.findRecordsByFilter("lecons", "produit = {:p}", "", 2000, 0, { p: p.id }).length;
+  const faites = $app.findRecordsByFilter("progression", "membre = {:m} && lecon.produit = {:p} && faite = true", "-updated", 2000, 0, { m: m.id, p: p.id });
+  if (!total || faites.length < total) return L.erreur(e, 403, "L'attestation s'ouvre quand toutes les leçons sont terminées (" + faites.length + " sur " + total + ").");
+  const fin = faites[0].getString("updated") || faites[0].getString("created");
+  return e.json(200, { nom: m.getString("nom"), formation: p.getString("nom"), date: fin, numero: ("ML-" + p.getString("slug").slice(0, 6) + "-" + m.id.slice(0, 6)).toUpperCase() });
 });

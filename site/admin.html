@@ -34,7 +34,7 @@ h2{font:26px/1.1 "Bebas Neue",sans-serif;letter-spacing:.04em;margin:0 0 14px}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
 .carte{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:18px 20px}
 .carte .lib{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--doux);font-weight:600}
-.carte .val{font:38px/1.05 "Bebas Neue",sans-serif;letter-spacing:.02em;margin-top:6px}
+.carte .val{font:clamp(26px,2.4vw,38px)/1.05 "Bebas Neue",sans-serif;letter-spacing:.02em;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .carte .pt{font-size:13px;color:var(--doux)}
 .bloc{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:20px 22px;margin-bottom:20px}
 .grille2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
@@ -106,6 +106,6 @@ textarea.champ{width:100%;min-height:140px;resize:vertical;font-family:ui-monosp
 </head>
 <body>
 <div id="racine"><p style="padding:40px;color:#6B665E">Chargement…</p></div>
-<script src="admin.js?v=15" defer></script>
+<script src="admin.js?v=17" defer></script>
 </body>
 </html>

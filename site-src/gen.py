@@ -9,6 +9,10 @@ avec les couleurs de chaque produit substituées.
 """
 import html, json, os, re, sys
 
+# Adresse du site. Le jour de la bascule, une seule ligne change ici (puis python3 site-src/gen.py).
+BASE = 'https://test.muslimlifefitness.com'
+
+
 ICI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(ICI, '..', 'site')
 
@@ -435,6 +439,18 @@ teinte(f?V[f]:T)})})})();</script>""" % V_JS
     with open(os.path.join(SITE, 'blog.html'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(index))
     print('écrit blog.html')
+    # Flux RSS du blog (Podia : « RSS Feed ») : lecteurs de flux, agrégateurs.
+    items = []
+    for nom in ORDRE_BLOG:
+        meta, corps, intro = lire_article(nom)
+        texte = re.sub(r'<[^>]+>', '', intro or '').strip()
+        items.append('<item><title>%s</title><link>%s/blog-%s.html</link><guid>%s/blog-%s.html</guid>%s<description>%s</description></item>' % (
+            html.escape(meta['title']), BASE, nom, BASE, nom, ('<category>%s</category>' % html.escape(meta['cat'])) if meta.get('cat') else '', html.escape(texte[:400])))
+    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Le blog Muslim Life</title><link>%s/blog.html</link>'
+           '<description>Santé, sport et nutrition pour les musulmans pratiquants.</description><language>fr</language>%s</channel></rss>\n') % (BASE, ''.join(items))
+    with open(os.path.join(SITE, 'blog.xml'), 'w', encoding='utf-8') as f:
+        f.write(rss)
+    print('écrit blog.xml (%d articles)' % len(items))
 
 
 if __name__ == '__main__':
@@ -455,9 +471,6 @@ PIED_LIENS = ('<span style="display: flex; flex-wrap: wrap; gap: 18px">'
 CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', 'oussoul.webp': 'oussoul.html',
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 
-
-# Adresse du site. Le jour de la bascule, une seule ligne change ici (puis python3 site-src/gen.py).
-BASE = 'https://test.muslimlifefitness.com'
 
 DESC_FIXES = {
     'index.html': "Le fitness sans fitnah. La santé, le sport et la nutrition pour les musulmans pratiquants francophones.",
@@ -491,7 +504,7 @@ def meta_partage(nom, s):
 
 ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 'oukhty',
          'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching'}
-PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html'}
+PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html', 'attestation.html'}
 PAGES_A_PART = {'admin.html', 'mlcorp.html'}  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
 
 
@@ -506,6 +519,8 @@ def relier():
         if nom not in PAGES_MEMBRE and 'rel="canonical"' not in s:
             url = BASE + '/' + ('' if nom == 'index.html' else nom)
             s = s.replace('</title>', '</title>\n<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url), 1)
+        if (nom == 'blog.html' or nom.startswith('blog-')) and 'application/rss+xml' not in s:
+            s = s.replace('</title>', '</title>\n<link rel="alternate" type="application/rss+xml" title="Le blog Muslim Life" href="blog.xml">', 1)
         s = s.replace('<a href="#" style="text-decoration: none">Blog</a>', '<a href="blog.html" style="text-decoration: none">Blog</a>')
         s = s.replace('<a href="#" class="vert-degrade"', '<a href="guide-de-la-sante.html" class="vert-degrade"')
         s = re.sub(r'<span style="display: flex; flex-wrap: wrap; gap: 18px">.*?</span>(?=\s*</div>\s*</footer>)', PIED_LIENS, s, flags=re.S)

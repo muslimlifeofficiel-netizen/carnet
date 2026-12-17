@@ -159,6 +159,7 @@
       ".ml-notif-x::after{transform:rotate(-45deg)}",
       "@media (max-width:560px){.ml-notifs{right:16px;bottom:16px;width:calc(100vw - 32px)}}",
       "@media (prefers-reduced-motion:reduce){.ml-notif{transition:none;transform:none}}",
+      "@media print{header,footer,.ml-sans-impression,section:not(:has(.ml-attestation)) ,.ml-notifs{display:none !important}.ml-attestation{border-color:#C9A24A !important;margin:0 auto !important}body{background:#fff !important}}",
       ".ml-tiroir{position:fixed;inset:0;z-index:9999;pointer-events:none}",
       ".ml-tiroir-fond{position:absolute;inset:0;border:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s;cursor:pointer;pointer-events:auto}",
       ".ml-tiroir.on .ml-tiroir-fond{opacity:1}",
@@ -230,7 +231,7 @@
   }
   function bandeauCampagne() {
     var z = document.getElementById("ml-app");
-    if (z && /^(espace|formation|connexion|merci|retractation|avis|commande)$/.test(z.getAttribute("data-page"))) return;
+    if (z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation)$/.test(z.getAttribute("data-page"))) return;
     lireCatalogue().then(function (c) {
       var k = c.campagne; if (!k) return;
       var fin = new Date(String(k.fin).replace(" ", "T"));
@@ -409,7 +410,7 @@
   }
   function pagePublique() {
     var z = document.getElementById("ml-app");
-    return !(z && /^(espace|formation|connexion|merci|retractation|avis|commande)$/.test(z.getAttribute("data-page")));
+    return !(z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation)$/.test(z.getAttribute("data-page")));
   }
   var ICONES = {
     personne: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -832,6 +833,63 @@
     })(doc.body.firstChild);
     return doc.body.firstChild;
   }
+  // Question privée sur une leçon (réponse d'Ibn Jawad, visible par cet élève seulement)
+  function blocQuestions(leconId) {
+    var zone = el("div", { style: "margin-top:26px;padding:18px;border:1px solid #ECE6D6;border-radius:14px;text-align:left;background:#FCFBF7" });
+    var liste = el("div", { style: "display:grid;gap:12px;margin-bottom:12px" });
+    var champ = el("textarea", { rows: "3", maxlength: "3000", placeholder: "Ta question sur cette leçon…", style: "width:100%;box-sizing:border-box;padding:12px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif" });
+    var msg = el("p", { style: "margin:8px 0 0;font-size:14px" });
+    var b = el("button", { type: "button", texte: "Envoyer à Ibn Jawad", style: NOIR + "margin-top:10px;padding:10px 16px" });
+    function charger() {
+      api("GET", "/api/collections/questions/records?perPage=50&sort=created&filter=" + encodeURIComponent("lecon = '" + leconId + "'")).then(function (r) {
+        vider(liste);
+        r.items.forEach(function (q) {
+          liste.appendChild(el("div", {}, [el("p", { texte: q.texte, style: "margin:0;font-weight:600;white-space:pre-line" }),
+            q.reponse ? el("p", { style: "margin:6px 0 0;padding:10px 12px;border-left:3px solid #C9A24A;background:#fff;white-space:pre-line" }, [el("strong", { texte: "Ibn Jawad : " }), q.reponse])
+              : el("p", { texte: "En attente de réponse.", style: "margin:4px 0 0;color:#777;font-size:13px" })]));
+        });
+      }).catch(function () {});
+    }
+    b.addEventListener("click", function () {
+      if (champ.value.trim().length < 3) return;
+      b.disabled = true;
+      api("POST", "/api/ml/questions", { lecon: leconId, texte: champ.value.trim() }).then(function () { champ.value = ""; msg.textContent = "Envoyée. La réponse arrive par mail et ici."; msg.style.color = "#2E6B3F"; b.disabled = false; charger(); })
+        .catch(function (e) { msg.textContent = e.message; msg.style.color = "#B3261E"; b.disabled = false; });
+    });
+    zone.appendChild(el("p", { texte: "Une question sur cette leçon ?", style: "margin:0 0 4px;font-weight:800" }));
+    zone.appendChild(el("p", { texte: "Elle arrive directement à Ibn Jawad. La réponse est pour toi seul.", style: "margin:0 0 12px;color:#666;font-size:14px" }));
+    zone.appendChild(liste); zone.appendChild(champ); zone.appendChild(b); zone.appendChild(msg);
+    charger();
+    return zone;
+  }
+
+  // ---------- attestation de fin de formation ----------
+  function pageAttestation(zone) {
+    var rub = zone.parentNode && zone.parentNode.querySelector(".entete-rubrique"); if (rub) rub.style.display = "none";
+    if (!exigerSession()) return;
+    var slug = new URLSearchParams(location.search).get("p") || "";
+    api("GET", "/api/ml/attestation/" + encodeURIComponent(slug)).then(function (a) {
+      vider(zone);
+      var nom = el("input", { value: a.nom || "", placeholder: "Ton nom tel qu'il doit apparaître", style: "padding:12px;border:1px solid #DADADA;border-radius:10px;font:15px Inter,sans-serif;width:min(360px,100%)" });
+      var affNom = el("div", { texte: a.nom || "Ton nom", style: "font:400 clamp(34px,6vw,54px)/1.1 'Bebas Neue',sans-serif;letter-spacing:.02em;margin:10px 0" });
+      nom.addEventListener("input", function () { affNom.textContent = nom.value || "Ton nom"; });
+      var d = new Date(String(a.date).replace(" ", "T")).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+      var feuille = el("div", { "class": "ml-attestation", style: "max-width:820px;margin:30px auto;padding:clamp(28px,6vw,64px);border:2px solid #C9A24A;border-radius:6px;background:#fff;text-align:center;font:16px/1.6 Inter,sans-serif;color:#111" }, [
+        el("img", { src: "img/logo-ml-noir.png?v=2", alt: "Muslim Life", style: "height:54px" }),
+        el("p", { texte: "ATTESTATION DE FIN DE FORMATION", style: "margin:26px 0 4px;font:800 13px Inter,sans-serif;letter-spacing:.2em;color:#BFA35A" }),
+        el("p", { texte: "Décernée à", style: "margin:18px 0 0;color:#555" }), affNom,
+        el("p", { texte: "pour avoir suivi l'intégralité de la formation", style: "margin:0;color:#555" }),
+        el("p", { texte: a.formation, style: "margin:8px 0 0;font:700 22px Inter,sans-serif" }),
+        el("p", { texte: "Terminée le " + d, style: "margin:26px 0 0;color:#555" }),
+        el("p", { texte: "Ibn Jawad · Muslim Life", style: "margin:22px 0 0;font-weight:700" }),
+        el("p", { texte: "N° " + a.numero, style: "margin:6px 0 0;font-size:12px;color:#888" }),
+      ]);
+      zone.appendChild(el("div", { "class": "ml-sans-impression", style: "display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px" }, [nom,
+        el("button", { type: "button", texte: "Imprimer ou enregistrer en PDF", style: NOIR, onclick: function () { window.print(); } })]));
+      zone.appendChild(feuille);
+    }).catch(function (e) { if (e.statut === 401) quitter(); else { vider(zone); message(zone, e.message, true); zone.appendChild(el("p", {}, [el("a", { href: "formation.html?p=" + encodeURIComponent(slug), texte: "Retour à la formation", style: NOIR })])); } });
+  }
+
   function listeRessources(titre, liste) {
     if (!liste || !liste.length) return null;
     return el("div", { style: "margin-top:24px;text-align:left" }, [
@@ -932,6 +990,13 @@
           if (l.contenu) { var c = nettoyer(l.contenu); c.style.cssText = "margin-top:20px;line-height:1.7;text-align:left"; lecteur.appendChild(c); }
           var fichiers = (l.fichiers || []).filter(function (x) { return /^\/api\/files\//.test(x.url); }).map(function (x) { return { titre: x.nom, type: "fichier", url: x.url, extension: (x.nom.match(/\.([a-z0-9]{1,6})$/i) || ["", ""])[1] }; });
           var rl = listeRessources("Ressources de la leçon", fichiers.concat(l.ressources || [])); if (rl) lecteur.appendChild(rl);
+          if (f.acces) lecteur.appendChild(blocQuestions(l.id || id));
+          if (f.certificat && f.acces) {
+            var finies = lecons.filter(function (x) { return x.faite; }).length;
+            lecteur.appendChild(el("p", { style: "margin-top:18px;text-align:left;font-size:14px;color:#555" }, finies >= lecons.length
+              ? [el("a", { href: "attestation.html?p=" + encodeURIComponent(f.slug), texte: "Télécharger mon attestation de fin de formation", style: NOIR + "padding:10px 16px" })]
+              : ["Attestation de fin de formation : " + finies + " leçon" + (finies > 1 ? "s" : "") + " sur " + lecons.length + "."]));
+          }
           var suivante = lecons.slice(rang + 1).filter(function (x) { return x.ouverte; })[0];
           if (suivante) lecteur.appendChild(el("div", { style: "margin-top:22px;text-align:right" }, [el("button", { type: "button", texte: "Leçon suivante →", style: CLAIR + "padding:11px 18px", onclick: function () { ouvrir(suivante.id, true); } })]));
           if (defiler && window.matchMedia("(max-width:900px)").matches) lecteur.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1217,5 +1282,6 @@
     else if (page === "retractation") pageRetractation(z);
     else if (page === "avis") pageAvis(z);
     else if (page === "commande") pageCommande(z);
+    else if (page === "attestation") pageAttestation(z);
   });
 })();

@@ -67,6 +67,7 @@ routerAdd("GET", "/api/ml/admin/resume", (e) => {
   for (const p of $app.findAllRecords("produits")) produits[p.id] = p.getString("nom");
   let ca = 0, caMois = 0, ca30 = 0, ventes = 0, ventesMois = 0, enAttente = 0;
   const parMois = {};
+  const nbMois = {};
   for (const c of commandes) {
     if (c.getString("statut") !== "payee") continue;
     const t = c.getInt("total_paye") || c.getInt("montant");
@@ -74,13 +75,13 @@ routerAdd("GET", "/api/ml/admin/resume", (e) => {
     ventes++; ca += t;
     if (dt >= debutMois) { ventesMois++; caMois += t; }
     if (dt >= il30) ca30 += t;
-    const k = dt.toISOString().slice(0, 7); parMois[k] = (parMois[k] || 0) + t;
+    const k = dt.toISOString().slice(0, 7); parMois[k] = (parMois[k] || 0) + t; nbMois[k] = (nbMois[k] || 0) + 1;
     if (c.getString("mode") === "trois_fois") enAttente += Math.max(0, (c.getInt("nb_echeances") || 3) - c.getInt("echeances_payees")) * c.getInt("montant");
   }
   const mois = [];
   for (let i = 11; i >= 0; i--) {
     const x = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
-    mois.push({ mois: x, montant: parMois[x] || 0 });
+    mois.push({ mois: x, montant: parMois[x] || 0, nombre: nbMois[x] || 0 });
   }
   const membres = $app.findRecordsByFilter("membres", "admin != true", "-created", 5000, 0);
   const abonnes = $app.findRecordsByFilter("abonnes", "desabonne != true", "-created", 5000, 0);

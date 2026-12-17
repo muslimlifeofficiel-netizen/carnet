@@ -1,0 +1,16 @@
+fichier: attestation.html
+titre: Attestation : Muslim Life
+couleur: #111111
+halos: 201,162,74,.22|191,163,90,.16|235,212,154,.30
+fonce: #000000
+texte: #111111
+halo2: #E8D9AE
+sur_titre: Fin de formation
+titre_1: ATTESTATION
+titre_2: 
+promesse: Le fruit de ton travail, à garder ou à imprimer.
+---
+== ATTESTATION | TON ATTESTATION
+@html
+<div id="ml-app" data-page="attestation"><p>Chargement…</p></div>
+@fin
