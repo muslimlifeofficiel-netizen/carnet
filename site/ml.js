@@ -634,7 +634,6 @@
     api("GET", "/api/ml/moi").then(function (m) {
       vider(zone);
       zone.appendChild(el("p", { texte: "Connecté avec " + m.email, style: "margin:22px 0 0;color:#555" }));
-      if (m.admin) zone.appendChild(el("p", { style: "margin:16px 0 0" }, [el("a", { href: "admin.html", texte: "Ouvrir le back-office", style: NOIR })]));
       if (m.bienvenue) zone.appendChild(el("div", { style: "margin:22px auto 0;max-width:640px;padding:16px 18px;border-radius:14px;background:#F7F4EC;text-align:left;white-space:pre-line;font:15px/1.6 Inter,sans-serif;color:#222", texte: m.bienvenue }));
       if (m.liens && m.liens.length) zone.appendChild(el("p", { style: "margin:16px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap" }, m.liens.filter(function (x) { return x && /^https:\/\//.test(x.url); }).map(function (x) {
         return el("a", { href: x.url, target: "_blank", rel: "noopener", texte: x.titre || x.url, style: "padding:8px 14px;border:1px solid #DDD;border-radius:999px;color:#111;text-decoration:none;font:600 14px Inter,sans-serif" });

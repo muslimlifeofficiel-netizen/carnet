@@ -403,7 +403,7 @@ routerAdd("POST", "/api/ml/stripe", (e) => {
           (c0.getString("mode") === "trois_fois" ? " (1re échéance sur " + (c0.getInt("nb_echeances") || 3) + ")" : "") + "\nClient : " + em +
           (c0.getString("code_promo") ? "\nCode : " + c0.getString("code_promo") : "") +
           (c0.getString("campagne") ? "\nCampagne : " + c0.getString("campagne") : "") +
-          (c0.getString("source") ? "\nSource : " + c0.getString("source") : "") + "\n\nBack-office : " + url + "/admin.html";
+          (c0.getString("source") ? "\nSource : " + c0.getString("source") : "") + "\n\nBack-office : " + L.adminUrl() + "/";
         for (const a of L.adressesAdmins()) L.envoyerMail(a, "Nouvelle vente : " + nomsTxt, txt);
       }
       return;

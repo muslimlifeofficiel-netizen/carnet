@@ -1,11 +1,26 @@
 // Site Muslim Life : fonctions partagées des routes (14/12/2026).
 // Secrets lus dans l'environnement du service (/etc/ml-site/env, lisible par root seulement) :
-//   STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, SITE_URL. Jamais dans le dépôt.
+//   STRIPE_SECRET, STRIPE_WEBHOOK_SECRET, SITE_URL, ADMIN_URL (facultatif). Jamais dans le dépôt.
 
 const EMAIL_RE = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 
 function siteUrl() {
   return ($os.getenv("SITE_URL") || "https://test.muslimlifefitness.com").replace(/\/+$/, "");
+}
+
+// Back-office à part (18/12/2026, Sami : « un endroit à part, genre admin.muslimlifefitness.com »).
+function adminUrl() {
+  return ($os.getenv("ADMIN_URL") || "https://admin.muslimlifefitness.com").replace(/\/+$/, "");
+}
+
+// La requête arrive-t-elle par l'adresse du back-office (ou par le serveur lui-même, tests et tunnel) ?
+function hoteAdmin(e) {
+  let h = "";
+  try { h = String(e.request.host || "").toLowerCase().replace(/:\d+$/, ""); } catch (_) {}
+  if (h === "localhost" || h === "127.0.0.1") return true;
+  let a = "";
+  try { a = adminUrl().replace(/^https?:\/\//, "").toLowerCase(); } catch (_) {}
+  return h === a;
 }
 
 function emailPropre(x) {
@@ -175,8 +190,10 @@ function reglage(cle, defaut) {
 }
 
 // Le membre connecté s'il est admin (ou un superuser), sinon null.
+// Un compte admin n'a ses droits que par l'adresse du back-office, jamais depuis le site (18/12/2026).
 function admin(e) {
   try { if (e.hasSuperuserAuth && e.hasSuperuserAuth()) return e.auth; } catch (_) {}
+  if (!hoteAdmin(e)) return null;
   const m = membre(e);
   return m && m.getBool("admin") ? m : null;
 }
@@ -224,7 +241,7 @@ function csv(lignes) {
 }
 
 module.exports = { dateFr, debutAcces,
-  siteUrl, emailPropre, erreur, membre, produitParSlug, aAcces, membreParEmail,
+  siteUrl, adminUrl, hoteAdmin, emailPropre, erreur, membre, produitParSlug, aAcces, membreParEmail,
   ouvrirAcces, fermerAcces, stripe, signatureStripeOk, envoyerMail,
   reglage, admin, codeValable, remise, affilieParCode, adressesAdmins, csv,
 };

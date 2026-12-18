@@ -16,7 +16,7 @@ if caddy validate --config "$TMP/Caddyfile" --adapter caddyfile >/dev/null 2>&1;
   rm -f /etc/caddy/sites/*.caddy; cp "$TMP/sites/"*.caddy /etc/caddy/sites/
   grep -qxF "$LIGNE" "$CF" || printf '\n%s\n' "$LIGNE" >> "$CF"
   systemctl reload caddy
-  echo "OK : site ajouté. Ouvre https://test.muslimlifefitness.com (le certificat peut prendre 1 à 2 minutes)."
+  echo "OK : sites ajoutés. Site : https://test.muslimlifefitness.com · Back-office : https://admin.muslimlifefitness.com (le certificat peut prendre 1 à 2 minutes)."
 else
   echo "Config refusée par Caddy, rien n'a changé :"; caddy validate --config "$TMP/Caddyfile" --adapter caddyfile 2>&1 | tail -5
 fi

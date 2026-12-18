@@ -48,7 +48,7 @@ routerAdd("POST", "/api/ml/retractation", (e) => {
   $app.save(r);
   for (const a of L.adressesAdmins()) L.envoyerMail(a, "Demande de rétractation " + r.getString("numero"),
     "Nouvelle demande : " + recap.nature + "\nDe : " + d.nom + " <" + d.email + ">\nProduit : " + d.produit + "\nRéférence : " + recap.reference +
-    "\nPrécisions : " + recap.precisions + "\n\nBack-office : " + L.siteUrl() + "/admin.html#retractations");
+    "\nPrécisions : " + recap.precisions + "\n\nBack-office : " + L.adminUrl() + "/#retractations");
   return e.json(200, { ok: true, numero: r.getString("numero"), accuse: r.getBool("accuse") });
 });
 
@@ -200,7 +200,7 @@ routerAdd("POST", "/api/ml/avis", (e) => {
   a.set("prenom", E.propre(b.prenom, 40)); a.set("note", note); a.set("texte", texte); a.set("statut", "en_attente");
   $app.save(a);
   for (const x of L.adressesAdmins()) L.envoyerMail(x, "Nouvel avis sur " + p.getString("nom"),
-    "Note : " + note + "/5\nDe : " + (a.getString("prenom") || m.email()) + "\n\n" + texte + "\n\nÀ publier ou non : " + L.siteUrl() + "/admin.html#avis");
+    "Note : " + note + "/5\nDe : " + (a.getString("prenom") || m.email()) + "\n\n" + texte + "\n\nÀ publier ou non : " + L.adminUrl() + "/#avis");
   return e.json(200, { ok: true });
 });
 
@@ -352,7 +352,7 @@ routerAdd("POST", "/api/ml/questions", (e) => {
   $app.save(q);
   let nom = ""; try { nom = $app.findRecordById("produits", l.getString("produit")).getString("nom"); } catch (_) {}
   for (const a of L.adressesAdmins()) L.envoyerMail(a, "Question d'un élève : " + l.getString("titre"),
-    "Formation : " + nom + "\nLeçon : " + l.getString("titre") + "\nÉlève : " + m.email() + "\n\n" + texte + "\n\nRépondre : " + L.siteUrl() + "/admin.html#questions");
+    "Formation : " + nom + "\nLeçon : " + l.getString("titre") + "\nÉlève : " + m.email() + "\n\n" + texte + "\n\nRépondre : " + L.adminUrl() + "/#questions");
   return e.json(200, { ok: true });
 });
 // Réponse de l'admin : enregistrée, et l'élève est prévenu par mail.

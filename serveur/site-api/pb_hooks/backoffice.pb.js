@@ -3,7 +3,7 @@
 // statistiques de visite, et accès admin pour l'adresse du compte superuser.
 
 // L'adresse du compte superuser reçoit un compte membre admin à sa première demande de code.
-// Ainsi Sami entre dans admin.html avec admin@muslimlifefitness.com, sans tunnel SSH.
+// Ainsi Sami entre dans le back-office (admin.muslimlifefitness.com depuis le 18/12) avec admin@muslimlifefitness.com, sans tunnel SSH.
 onRecordRequestOTPRequest((e) => {
   try {
     const email = String((e.requestInfo().body || {}).email || "").trim().toLowerCase();
@@ -23,6 +23,21 @@ onRecordRequestOTPRequest((e) => {
       }
     }
   } catch (err) { $app.logger().warn("admin : création du compte impossible", "erreur", String(err)); }
+  e.next();
+}, "membres");
+
+// Le lien du mail de code d'un compte admin mène au back-office, pas à la connexion du site (18/12/2026).
+onMailerRecordOTPSend((e) => {
+  try {
+    if (e.record && e.record.getBool("admin") && e.message) {
+      const L = require(`${__hooks}/site_lib.js`);
+      const vers = L.adminUrl() + "/#otp=";
+      const re = /https?:\/\/[^"'\s<>]*\/connexion\.html#otp=/g;
+      if (e.message.html) e.message.html = String(e.message.html).replace(re, vers).split("Entrer dans mon espace").join("Ouvrir le back-office");
+      if (e.message.text) e.message.text = String(e.message.text).replace(re, vers).split("Entrer dans mon espace").join("Ouvrir le back-office");
+      e.message.subject = "Ton code du back-office Muslim Life";
+    }
+  } catch (err) { $app.logger().warn("admin : lien du code non changé", "erreur", String(err)); }
   e.next();
 }, "membres");
 
@@ -50,7 +65,7 @@ routerAdd("GET", "/api/ml/admin/moi", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const a = L.admin(e);
   if (!a) return L.erreur(e, 403, "Réservé à l'admin.");
-  return e.json(200, { email: a.email(), nom: a.getString("nom") || "" });
+  return e.json(200, { email: a.email(), nom: a.getString("nom") || "", site: L.siteUrl() });
 });
 
 // Vue d'ensemble (comme l'accueil de Podia) : chiffres, chiffre d'affaires par mois, activité récente.

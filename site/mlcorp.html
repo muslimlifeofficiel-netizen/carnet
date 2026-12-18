@@ -77,10 +77,10 @@
   var m = document.getElementById("m");
   function msg(t, lien) { m.textContent = ""; var p = document.createElement("p"); p.textContent = t; m.appendChild(p); if (lien) { var a = document.createElement("a"); a.href = lien[0]; a.textContent = lien[1]; m.appendChild(a); } }
   var s = null; try { s = JSON.parse(localStorage.getItem("ml_session") || "null"); } catch (e) {}
-  if (!s || !s.jeton || s.exp < Date.now()) return msg("Connecte-toi d'abord au back-office.", ["admin.html", "Ouvrir le back-office"]);
+  if (!s || !s.jeton || s.exp < Date.now()) return msg("Connecte-toi d'abord au back-office.", ["/", "Ouvrir le back-office"]);
   fetch("/api/ml/admin/mlcorp/page", { headers: { authorization: s.jeton }, cache: "no-store" }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }); }).then(function (x) {
-    if (x.statut === 403 || x.statut === 401) return msg("Ce compte n'est pas admin.", ["admin.html", "Ouvrir le back-office"]);
-    if (!x.ok || !x.j.html) return msg((x.j && x.j.erreur) || "MLCORP n'est pas encore importé.", ["admin.html#mlcorp-import", "Importer MLCORP"]);
+    if (x.statut === 403 || x.statut === 401) return msg("Ce compte n'est pas admin.", ["/", "Ouvrir le back-office"]);
+    if (!x.ok || !x.j.html) return msg((x.j && x.j.erreur) || "MLCORP n'est pas encore importé.", ["/#mlcorp-import", "Importer MLCORP"]);
     var html = x.j.html;
     var tete = "<script>(" + couche.toString() + ")();<\/script>";
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (t) { return t + tete; }) : tete + html;

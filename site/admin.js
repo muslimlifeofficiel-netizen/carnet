@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var CLE = "ml_session";
+  // Adresse du site public (le back-office vit à part, sur admin.muslimlifefitness.com, depuis le 18/12/2026).
   var SITE = location.origin;
   var racine = document.getElementById("racine");
   var cacheProduits = null;
@@ -198,7 +199,7 @@
       cote.appendChild(a);
     });
     cote.appendChild(h("div", { classe: "bas" }, [
-      h("a", { href: "index.html", target: "_blank", rel: "noopener", texte: "Voir le site" }),
+      h("a", { href: SITE + "/", target: "_blank", rel: "noopener", texte: "Voir le site" }),
       h("p", { texte: moi.email, style: "margin:10px 12px 4px;overflow:hidden;text-overflow:ellipsis" }),
       h("a", { href: "#", texte: "Me déconnecter", onclick: function (e) { e.preventDefault(); try { localStorage.removeItem(CLE); } catch (_) {} ecranConnexion("Déconnecté."); } }),
     ]));
@@ -402,7 +403,7 @@
       var p = r[0], sections = r[1].items, lecons = r[2].items;
       principal.querySelector("h1").textContent = p.nom;
       principal.querySelector(".entete .outils").appendChild(h("a", { classe: "btn clair", href: "#produits", texte: "Retour aux produits" }));
-      principal.querySelector(".entete .outils").appendChild(h("a", { classe: "btn clair", href: "formation.html?p=" + p.slug, target: "_blank", rel: "noopener", texte: "Voir comme un élève" }));
+      principal.querySelector(".entete .outils").appendChild(h("a", { classe: "btn clair", href: SITE + "/formation.html?p=" + p.slug, target: "_blank", rel: "noopener", texte: "Voir comme un élève" }));
       principal.querySelector(".entete .outils").appendChild(h("button", { classe: "btn", type: "button", texte: "Nouvelle section", onclick: function () {
         api("POST", "/api/collections/sections/records", { produit: id, titre: "Nouvelle section", ordre: (sections.length + 1) * 10 }).then(function () { vueContenu(id); }).catch(erreur);
       } }));
@@ -1755,7 +1756,7 @@
 
   // ---------------- rétractations ----------------
   function vueRetractations() {
-    var corps = page("Rétractations", "Les demandes faites par la fonction de rétractation en ligne du site. Le client a reçu un accusé de réception.", [h("a", { classe: "btn clair", href: "retractation.html", target: "_blank", rel: "noopener", texte: "Voir la page" })]);
+    var corps = page("Rétractations", "Les demandes faites par la fonction de rétractation en ligne du site. Le client a reçu un accusé de réception.", [h("a", { classe: "btn clair", href: SITE + "/retractation.html", target: "_blank", rel: "noopener", texte: "Voir la page" })]);
     var noms = { retractation: "Rétractation légale", garantie: "Garantie", resiliation: "Résiliation", autre: "Autre" };
     var st = { recue: ["Reçue", "or"], en_cours: ["En cours", "bleu"], traitee: ["Traitée", "vert"], refusee: ["Refusée", ""] };
     liste("retractations", { tri: "-created", expand: "commande" }).then(function (r) {
@@ -1778,6 +1779,7 @@
     if (!session()) return ecranConnexion();
     api("GET", "/api/ml/admin/moi").then(function (moi) {
       if (location.hash.indexOf("#otp=") === 0) history.replaceState(null, "", location.pathname);
+      if (moi.site && /^https:\/\//.test(moi.site)) SITE = moi.site;
       squelette(moi);
       // Recherche globale (Ctrl K ou /) : élèves, produits, commandes, écrans.
       document.addEventListener("keydown", function (ev) {
