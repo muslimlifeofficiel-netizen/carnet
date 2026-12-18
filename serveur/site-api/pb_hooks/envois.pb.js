@@ -123,3 +123,12 @@ routerAdd("GET", "/api/ml/admin/lien-prive/{id}", (e) => {
   if (!p.getString("cle_privee") || q.nouveau === "1") { p.set("cle_privee", $security.randomStringWithAlphabet(32, "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789")); $app.save(p); }
   return e.json(200, { lien: L.siteUrl() + "/commande.html?produit=" + encodeURIComponent(p.getString("slug")) + "&cle=" + p.getString("cle_privee") });
 });
+
+// Désinscription en un clic (bouton « Se désabonner » de Gmail ou Yahoo, RFC 8058).
+routerAdd("POST", "/api/ml/desinscription/{jeton}", (e) => {
+  const j = String(e.request.pathValue("jeton") || "");
+  if (j.length >= 32 && j.length <= 64) {
+    try { const r = $app.findFirstRecordByFilter("abonnes", "jeton = {:j}", { j }); r.set("desabonne", true); $app.save(r); } catch (_) {}
+  }
+  return e.json(200, { ok: true });
+});

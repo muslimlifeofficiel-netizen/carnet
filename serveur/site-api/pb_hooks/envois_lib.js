@@ -28,7 +28,8 @@ function envoyer(email, objet, texte, jeton) {
       text: texte + pied,
       html: "<div style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#111;max-width:620px\">" + versHtml(texte) +
         (lien ? "<p style=\"margin-top:32px;font-size:12px;color:#777\">Tu reçois ce mail parce que tu es inscrit aux mails privés de Muslim Life.<br><a href=\"" + lien + "\" style=\"color:#777\">Te désinscrire en un clic</a></p>" : "") + "</div>",
-      headers: lien ? { "List-Unsubscribe": "<" + lien + ">" } : {},
+      // Désinscription en un clic depuis Gmail ou Yahoo (RFC 8058) : le bouton envoie un POST à cette adresse.
+      headers: lien ? { "List-Unsubscribe": "<" + require(`${__hooks}/site_lib.js`).siteUrl() + "/api/ml/desinscription/" + encodeURIComponent(jeton) + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {},
     });
     $app.newMailClient().send(msg);
     return true;

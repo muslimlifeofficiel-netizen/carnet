@@ -503,7 +503,8 @@ def meta_partage(nom, s):
 
 
 ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 'oukhty',
-         'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching'}
+         'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching',
+         'coaching-premium.html': 'coaching-premium'}  # page cachée : Sami seul en a le lien (18/12)
 PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html', 'attestation.html', 'desinscription.html'}
 PAGES_A_PART = {'admin.html', 'mlcorp.html'}  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
 
@@ -561,7 +562,7 @@ def plan_du_site():
     import datetime
     urls = []
     for nom in sorted(os.listdir(SITE)):
-        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom == 'retractation.html':
+        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom in ('retractation.html', 'coaching-premium.html'):
             continue
         jour = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(SITE, nom))).isoformat()
         urls.append('<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>' % (BASE, '' if nom == 'index.html' else nom, jour))

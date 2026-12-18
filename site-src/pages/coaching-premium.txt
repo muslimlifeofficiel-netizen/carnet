@@ -16,8 +16,10 @@ tm:
 promesse: Apprends les secrets du fitness et deviens ton propre coach.
 promesse_2: Une expérience de coaching unique, entièrement suivie et mise à jour par le coach Ibn Jawad en personne.
 faits: <strong>6</strong> mois|Suivi <strong>chaque semaine</strong>|Mise à jour <strong>chaque mois</strong>|Sélection <strong>par appel</strong>
-cta: Réserver un appel
-lien: appel-bilan.html
+prix: 2&nbsp;397&nbsp;€
+prix_detail: ou 6 paiements mensuels de 399,50&nbsp;€, sans frais
+cta: Rejoindre le Coaching Premium
+lien: commande.html?produit=coaching-premium
 garantie: Garantie Sérénité Absolue
 final: C'EST TON OPPORTUNITÉ|L'accès au Coaching Premium passe par un Appel Bilan gratuit et sans engagement.
 ---

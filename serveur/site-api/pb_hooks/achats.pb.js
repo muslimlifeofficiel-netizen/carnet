@@ -35,6 +35,8 @@ routerAdd("GET", "/api/ml/achats-recents", (e) => {
   for (const c of cmds) {
     let p;
     try { p = $app.findRecordById("produits", c.getString("produit")); } catch (_) { continue; }
+    if (p.getBool("cache")) continue; // produit caché (Premium) : jamais montré
+
     if (p.getString("statut") !== "publie" || p.getString("type") === "rendez-vous") continue;
     const lot = (c.getString("panier") || c.id) + p.id;
     if (vus[lot]) continue; vus[lot] = 1;
