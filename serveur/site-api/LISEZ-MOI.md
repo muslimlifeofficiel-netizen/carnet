@@ -50,7 +50,7 @@ Clés : `sudo bash /opt/carnet-depot/serveur/regler-site.sh` (saisie masquée, m
 
 ## Back-office (`admin.html`, 14/12/2026)
 
-Entrée (depuis le 18/12/2026) : **https://admin.muslimlifefitness.com**, une adresse à part du site, avec l'adresse du compte superuser (admin@muslimlifefitness.com) : un code part par mail (son lien mène au back-office), le compte admin se crée tout seul. Le site ne sert plus `admin.html`, `admin.js` ni `mlcorp.html`, ni les routes `/api/ml/admin/*` et les collections du back-office (404), et le serveur refuse les droits d'admin à toute demande qui n'arrive pas par cette adresse (`hoteAdmin` dans `site_lib.js`, réglable par `ADMIN_URL`). Bloc Caddy : `serveur/sites/site-admin.caddy`. Un autre membre devient admin par sa fiche (case « Admin du back-office »).
+Entrée (depuis le 18/12/2026) : **https://test.muslimlifefitness.com/admin** (à la bascule : muslimlifefitness.com/admin), avec l'adresse du compte superuser (admin@muslimlifefitness.com) : un code part par mail (son lien mène au back-office), le compte admin se crée tout seul. Fichiers dans `site/admin/` ; session à part de celle du site (`ml_admin_session`) ; aucun lien vers le back-office depuis le site.
 
 | Podia | Back-office | Ce qu'on y fait |
 |---|---|---|

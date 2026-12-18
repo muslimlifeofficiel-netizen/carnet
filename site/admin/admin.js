@@ -3,8 +3,8 @@
    Aucune donnée n'est insérée comme HTML (textContent partout). */
 (function () {
   "use strict";
-  var CLE = "ml_session";
-  // Adresse du site public (le back-office vit à part, sur admin.muslimlifefitness.com, depuis le 18/12/2026).
+  var CLE = "ml_admin_session"; // session à part de celle du site (18/12/2026)
+  // Adresse du site public (le back-office vit à part, sur /admin, depuis le 18/12/2026).
   var SITE = location.origin;
   var racine = document.getElementById("racine");
   var cacheProduits = null;
@@ -156,7 +156,7 @@
     var f2 = h("form", {}, [code, h("button", { classe: "btn", type: "submit", texte: "Entrer", style: "width:100%;justify-content:center;margin-top:12px" })]);
     f1.addEventListener("submit", function (e) { e.preventDefault(); api("POST", "/api/collections/membres/request-otp", { email: mail.value.trim() }).then(function (r) { otpId = r.otpId; f1.replaceWith(f2); info.textContent = "Code envoyé (pense aux spams)."; code.focus(); }).catch(erreur); });
     f2.addEventListener("submit", function (e) { e.preventDefault(); api("POST", "/api/collections/membres/auth-with-otp", { otpId: otpId, password: code.value.trim() }).then(function (r) { poserSession(r.token); demarrer(); }).catch(function () { toast("Code incorrect ou expiré.", true); }); });
-    zone.appendChild(h("img", { src: "img/logo-ml-noir.png?v=2", alt: "Muslim Life", style: "height:34px;margin-bottom:18px" }));
+    zone.appendChild(h("img", { src: "/img/logo-ml-noir.png?v=2", alt: "Muslim Life", style: "height:34px;margin-bottom:18px" }));
     zone.appendChild(h("h1", { texte: "Back-office" }));
     zone.appendChild(info); zone.appendChild(f1);
     var hsh = location.hash.match(/^#otp=([a-z0-9]{15})\.(\d{6})$/);
@@ -189,7 +189,7 @@
   function icone(d) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.appendChild(p); return s; }
   function squelette(moi) {
     vider(racine);
-    cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
+    cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "/img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     cote.appendChild(h("button", { type: "button", texte: "Rechercher…  Ctrl K", onclick: function () { chercherPartout(); }, style: "margin:4px 12px 12px;padding:9px 12px;border:1px solid #E6E1D6;border-radius:10px;background:#fff;color:#6B665E;text-align:left;font:13px Archivo,sans-serif;cursor:pointer" }));
     MENU.forEach(function (m, i) {
       if (i === 7) cote.appendChild(h("div", { classe: "sep" }));

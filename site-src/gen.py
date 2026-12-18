@@ -506,7 +506,7 @@ ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 
          'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching',
          'coaching-premium.html': 'coaching-premium'}  # page cachée : Sami seul en a le lien (18/12)
 PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html', 'attestation.html', 'desinscription.html'}
-PAGES_A_PART = {'admin.html', 'mlcorp.html'}  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
+PAGES_A_PART = {'admin.html', 'mlcorp.html'}  # déplacées dans site/admin/ le 18/12/2026  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
 
 
 def relier():

@@ -3,7 +3,7 @@
 // statistiques de visite, et accès admin pour l'adresse du compte superuser.
 
 // L'adresse du compte superuser reçoit un compte membre admin à sa première demande de code.
-// Ainsi Sami entre dans le back-office (admin.muslimlifefitness.com depuis le 18/12) avec admin@muslimlifefitness.com, sans tunnel SSH.
+// Ainsi Sami entre dans le back-office (muslimlifefitness.com/admin depuis le 18/12) avec admin@muslimlifefitness.com, sans tunnel SSH.
 onRecordRequestOTPRequest((e) => {
   try {
     const email = String((e.requestInfo().body || {}).email || "").trim().toLowerCase();
