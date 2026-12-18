@@ -231,7 +231,7 @@
   }
   function bandeauCampagne() {
     var z = document.getElementById("ml-app");
-    if (z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation)$/.test(z.getAttribute("data-page"))) return;
+    if (z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation|desinscription)$/.test(z.getAttribute("data-page"))) return;
     lireCatalogue().then(function (c) {
       var k = c.campagne; if (!k) return;
       var fin = new Date(String(k.fin).replace(" ", "T"));
@@ -410,7 +410,7 @@
   }
   function pagePublique() {
     var z = document.getElementById("ml-app");
-    return !(z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation)$/.test(z.getAttribute("data-page")));
+    return !(z && /^(espace|formation|connexion|merci|retractation|avis|commande|attestation|desinscription)$/.test(z.getAttribute("data-page")));
   }
   var ICONES = {
     personne: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -1117,11 +1117,12 @@
     var rub = zone.parentNode && zone.parentNode.querySelector(".entete-rubrique"); if (rub) rub.style.display = "none";
     var q = new URLSearchParams(location.search);
     var unSeul = q.get("produit") && /^[a-z0-9-]{1,60}$/.test(q.get("produit")) ? q.get("produit") : "";
+    var clePrivee = unSeul && /^[A-Za-z0-9]{20,64}$/.test(q.get("cle") || "") ? q.get("cle") : "";
     var slugs = unSeul ? [unSeul] : panier();
     if (!slugs.length) { vider(zone).appendChild(el("div", { "class": "ml-commande" }, [el("p", { texte: "Ton panier est vide." }), el("a", { "class": "ml-btn-noir", href: "catalogue.html", texte: "Voir le catalogue" })])); return; }
     if (unSeul) appliquerTheme(unSeul, false);
     var chargeItems = unSeul
-      ? api("GET", "/api/ml/produit/" + encodeURIComponent(unSeul)).then(function (p) { return { items: [p], upsells: p.upsells || [], seul: p }; })
+      ? api("GET", "/api/ml/produit/" + encodeURIComponent(unSeul) + (clePrivee ? "?cle=" + clePrivee : "")).then(function (p) { return { items: [p], upsells: p.upsells || [], seul: p }; })
       : lireCatalogue().then(function (c) {
           var items = slugs.map(function (s) { return (c.produits || []).filter(function (p) { return p.slug === s && p.panier; })[0]; }).filter(Boolean);
           return api("GET", "/api/ml/upsells?produits=" + encodeURIComponent(items.map(function (p) { return p.slug; }).join(","))).catch(function () { return { upsells: [] }; })
@@ -1174,7 +1175,7 @@
       // code promo (un seul produit)
       var zoneCode = null, champCode, msgCode;
       function appliquerCode() {
-        api("GET", "/api/ml/code?produit=" + encodeURIComponent(p1.slug) + "&code=" + encodeURIComponent(champCode.value.trim()))
+        api("GET", "/api/ml/code?produit=" + encodeURIComponent(p1.slug) + "&code=" + encodeURIComponent(champCode.value.trim()) + (clePrivee ? "&cle=" + clePrivee : ""))
           .then(function (r) { codeOk = r.code; premiere = r.premiere || 0; prixCode = mode === "trois_fois" ? (r.premiere ? r.premiere + r.trois_fois * (p1.nb_echeances - 1) : r.trois_fois * p1.nb_echeances) : r.une_fois; msgCode.className = "ml-cmd-ok"; msgCode.textContent = "Code " + r.code + " appliqué."; dessiner(); })
           .catch(function (e) { codeOk = ""; prixCode = null; msgCode.className = "ml-cmd-erreur"; msgCode.textContent = e.message; dessiner(); });
       }
@@ -1234,7 +1235,7 @@
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cMail.value.trim())) { erreur.textContent = "Indique l'adresse de la personne à qui tu offres."; cMail.focus(); bouton.disabled = false; bouton.textContent = "Continuer vers le paiement"; return; }
           corps.cadeau = { email: cMail.value.trim(), prenom: cPrenom.value.trim(), message: cMsg.value.trim() };
         }
-        if (p1) { corps.produit = p1.slug; corps.code = codeOk || undefined; } else corps.produits = d.items.map(function (p) { return p.slug; });
+        if (p1) { corps.produit = p1.slug; corps.code = codeOk || undefined; corps.cle = clePrivee || undefined; } else corps.produits = d.items.map(function (p) { return p.slug; });
         api("POST", "/api/ml/paiement", corps).then(function (r) {
           if (r.url && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error("Lien de paiement inattendu.");
         }).catch(function (e2) { bouton.disabled = false; bouton.textContent = "Continuer vers le paiement"; erreur.textContent = e2.message; });
@@ -1243,6 +1244,17 @@
       dessiner();
       vider(zone).appendChild(form);
     }).catch(function (e) { vider(zone).appendChild(el("div", { "class": "ml-commande" }, [el("p", { texte: e.message }), el("a", { "class": "ml-btn-noir", href: "catalogue.html", texte: "Retour au catalogue" })])); });
+  }
+
+  // Désinscription des mails privés, en un clic depuis le lien du mail.
+  function pageDesinscription(zone) {
+    var rub = zone.parentNode && zone.parentNode.querySelector(".entete-rubrique"); if (rub) rub.style.display = "none";
+    var j = new URLSearchParams(location.search).get("j") || "";
+    if (!/^[A-Za-z0-9]{32,64}$/.test(j)) { vider(zone); message(zone, "Ce lien de désinscription n'est pas valable.", true); return; }
+    api("POST", "/api/ml/desinscription", { jeton: j }).then(function () {
+      vider(zone).appendChild(el("div", { "class": "ml-commande" }, [el("p", { texte: "C'est fait. Tu ne recevras plus les mails privés de Muslim Life." }),
+        el("p", { texte: "Tu peux te réinscrire quand tu veux depuis la page Newsletter." }), el("a", { "class": "ml-btn-noir", href: "newsletter.html", texte: "Page Newsletter" })]));
+    }).catch(function (e) { vider(zone); message(zone, e.message, true); });
   }
 
   function pageMerci(zone) {
@@ -1271,6 +1283,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    // Un grand titre de page ne déborde jamais de sa colonne (téléphone) : il rétrécit jusqu'à tenir.
+    (function () { var t = document.querySelector("h1"); if (!t) return; var ajuster = function () { t.style.fontSize = ""; var f = parseFloat(getComputedStyle(t).fontSize), n = 0; while (t.scrollWidth > t.clientWidth + 1 && f > 24 && n++ < 40) { f -= 2; t.style.fontSize = f + "px"; } }; ajuster(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster); window.addEventListener("resize", ajuster); })();
     styles(); refAffilie(); sourceVisite(); visite(); entete(); boutonsAchat(); newsletter(); bandeauCampagne(); avisPublics(); ficheGoogle(); achatsRecents();
     var z = document.getElementById("ml-app");
     if (!z) return;
@@ -1283,5 +1297,6 @@
     else if (page === "avis") pageAvis(z);
     else if (page === "commande") pageCommande(z);
     else if (page === "attestation") pageAttestation(z);
+    else if (page === "desinscription") pageDesinscription(z);
   });
 })();

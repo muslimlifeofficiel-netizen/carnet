@@ -329,7 +329,7 @@ routerAdd("POST", "/api/ml/admin/import", (e) => {
     }
     if (b.newsletter) {
       try { $app.findFirstRecordByFilter("abonnes", "email = {:e}", { e: em }); }
-      catch (_) { const ab = new Record($app.findCollectionByNameOrId("abonnes")); ab.set("email", em); ab.set("source", "import"); ab.set("jeton", $security.randomString(32)); $app.save(ab); res.abonnes++; }
+      catch (_) { const ab = new Record($app.findCollectionByNameOrId("abonnes")); ab.set("email", em); ab.set("source", "import"); ab.set("jeton", $security.randomString(40)); ab.set("bienvenue_etape", 99); $app.save(ab); res.abonnes++; }
     }
     if (b.mail && prod) L.envoyerMail(em, "Ton accès à " + prod.getString("nom") + " est ouvert",
       "Salam alaykoum,\n\nTon accès à " + prod.getString("nom") + " est ouvert sur le nouveau site Muslim Life.\n\nPour entrer dans ton espace :\n" + L.siteUrl() + "/connexion.html\n\nTu tapes ton adresse e-mail, tu reçois un code, et c'est bon.\n\nIbn Jawad\nMuslim Life");

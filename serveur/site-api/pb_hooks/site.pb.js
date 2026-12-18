@@ -148,7 +148,7 @@ routerAdd("GET", "/api/ml/produit/{slug}", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const E = require(`${__hooks}/espace_lib.js`);
   const p = L.produitParSlug(e.request.pathValue("slug"));
-  if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Produit introuvable.");
+  if (!E.vendable(p, (e.requestInfo().query || {}).cle)) return L.erreur(e, 404, "Produit introuvable.");
   const x = E.prix(p);
   const m = L.membre(e);
   return e.json(200, { slug: p.getString("slug"), nom: p.getString("nom"), type: p.getString("type"), prix: x.prix, prix_3x: x.prix_3x, nb_echeances: x.prix_3x ? (p.getInt("nb_echeances") || 3) : 0,
@@ -175,7 +175,7 @@ routerAdd("GET", "/api/ml/code", (e) => {
   const E = require(`${__hooks}/espace_lib.js`);
   const q = e.requestInfo().query || {};
   const p = L.produitParSlug(q.produit);
-  if (!p || !p.getBool("vente_en_ligne")) return L.erreur(e, 404, "Produit introuvable.");
+  if (!E.vendable(p, q.cle)) return L.erreur(e, 404, "Produit introuvable.");
   const c = L.codeValable(q.code, p.id);
   if (!c) return L.erreur(e, 404, "Ce code n'est pas valable.");
   const x = E.prix(p);
@@ -196,7 +196,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
   const prods = [];
   for (const sl of slugs) {
     const p = L.produitParSlug(sl);
-    if (!p || !p.getBool("vente_en_ligne") || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
+    if (!E.vendable(p, panier ? "" : b.cle)) return L.erreur(e, 404, "Ce produit ne se vend pas en ligne.");
     if (panier && !E.enPanier(p)) return L.erreur(e, 400, p.getString("nom") + " se paie seul, hors panier.");
     prods.push(p);
   }
@@ -255,7 +255,7 @@ routerAdd("POST", "/api/ml/paiement", (e) => {
     "success_url": "",
     // Annulation chez Stripe : retour sur la page de commande, panier intact.
     "expires_at": String(Math.floor(Date.now() / 1000) + 3600),
-    "cancel_url": base + "/commande.html?" + (panier ? "panier=1" : "produit=" + encodeURIComponent(prods[0].getString("slug"))),
+    "cancel_url": base + "/commande.html?" + (panier ? "panier=1" : "produit=" + encodeURIComponent(prods[0].getString("slug")) + (b.cle && !prods[0].getBool("vente_en_ligne") ? "&cle=" + encodeURIComponent(String(b.cle).slice(0, 64)) : "")),
 
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": "J'accepte les [conditions générales de vente](" + base + "/cgv.html).",
@@ -548,7 +548,7 @@ routerAdd("POST", "/api/ml/desinscription", (e) => {
   const L = require(`${__hooks}/site_lib.js`);
   const b = e.requestInfo().body || {};
   const j = String(b.jeton || "");
-  if (j.length !== 40) return L.erreur(e, 400, "Lien invalide.");
+  if (j.length < 32 || j.length > 64) return L.erreur(e, 400, "Lien invalide.");
   try {
     const r = $app.findFirstRecordByFilter("abonnes", "jeton = {:j}", { j });
     r.set("desabonne", true); $app.save(r);

@@ -72,3 +72,9 @@ Droits : chaque collection du site n'est lisible et modifiable que par un membre
 - Paniers abandonnés : la page Stripe expire après 1 h ; `checkout.session.expired` marque la commande `annulee` et, si le réglage `panier_relance` est allumé, envoie un mail (un par semaine et par personne, jamais après achat). `commandes.relance_panier`.
 - Segments d'audience : réglage `segments` (liste de filtres enregistrés).
 - Remboursement depuis le back-office : `POST /api/ml/admin/rembourser/{id}` (paiement en une fois ; le reste depuis Stripe).
+
+## Ajouts du 18/12/2026
+- **E-mails** (back-office) : mails groupés envoyés par le site lui-même, par le serveur mail réglé dans PocketBase (OVH), au rythme du réglage `envoi_par_heure` (150 par défaut ; OVH bloque autour de 200 par heure et par compte). Cible : tous les abonnés, élèves d'un produit, sauf un produit, étiquette. Mail de test, arrêt, lien de désinscription en un clic (`desinscription.html`, en-tête `List-Unsubscribe`). Pas de pixel de suivi.
+- **Séquence de bienvenue** : réglages `bienvenue_mails`, `bienvenue_active`, `bienvenue_depuis` ; seuls les inscrits après l'allumage la reçoivent ; les contacts importés jamais.
+- **Lien de paiement privé** : `produits.cle_privee` (champ caché). Un produit hors vente en ligne (Premium) se paie seulement par `commande.html?produit=…&cle=…`, lien donné par le bouton « Lien privé » de la liste des produits.
+- `{site}` dans un mail devient l'adresse du site (utile avant et après la bascule).

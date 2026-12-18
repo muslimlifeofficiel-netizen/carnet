@@ -1,0 +1,16 @@
+fichier: desinscription.html
+titre: Désinscription : Muslim Life
+couleur: #111111
+halos: 201,162,74,.22|191,163,90,.16|235,212,154,.30
+fonce: #000000
+texte: #111111
+halo2: #E8D9AE
+sur_titre: Désinscription
+titre_1: MAILS PRIVÉS
+titre_2: 
+promesse: Un clic, et c'est fait.
+---
+== DÉSINSCRIPTION | TE DÉSINSCRIRE
+@html
+<div id="ml-app" data-page="desinscription"><p>Chargement…</p></div>
+@fin

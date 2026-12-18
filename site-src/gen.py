@@ -504,7 +504,7 @@ def meta_partage(nom, s):
 
 ACHAT = {'oussoul.html': 'oussoul', 'mundabit.html': 'mundabit', 'oukhty.html': 'oukhty',
          'coaching-pro.html': 'coaching-pro', 'phone-coaching.html': 'phone-coaching'}
-PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html', 'attestation.html'}
+PAGES_MEMBRE = {'connexion.html', 'espace.html', 'formation.html', 'merci.html', 'avis.html', 'commande.html', 'attestation.html', 'desinscription.html'}
 PAGES_A_PART = {'admin.html', 'mlcorp.html'}  # back-office : ni menu du site, ni ml.js, ni aperçu de partage
 
 

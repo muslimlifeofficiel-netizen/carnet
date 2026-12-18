@@ -168,6 +168,7 @@
     ["apercu", "Vue d'ensemble", "M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"],
     ["produits", "Produits", "M20 7l-8-4-8 4v10l8 4 8-4zM4 7l8 4 8-4M12 11v10"],
     ["audience", "Audience", "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"],
+    ["emails", "E-mails", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6"],
     ["ventes", "Ventes", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01"],
     ["echeanciers", "Échéanciers", "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"],
     ["paniers", "Paniers abandonnés", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01M14 7l4 4M18 7l-4 4"],
@@ -190,8 +191,8 @@
     cote = h("nav", { classe: "cote", "aria-label": "Menu du back-office" }, [h("div", { classe: "marque" }, [h("img", { src: "img/logo-ml-noir.png?v=2", alt: "" }), h("span", { texte: "Admin" })])]);
     cote.appendChild(h("button", { type: "button", texte: "Rechercher…  Ctrl K", onclick: function () { chercherPartout(); }, style: "margin:4px 12px 12px;padding:9px 12px;border:1px solid #E6E1D6;border-radius:10px;background:#fff;color:#6B665E;text-align:left;font:13px Archivo,sans-serif;cursor:pointer" }));
     MENU.forEach(function (m, i) {
-      if (i === 6) cote.appendChild(h("div", { classe: "sep" }));
-      if (i === 15) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
+      if (i === 7) cote.appendChild(h("div", { classe: "sep" }));
+      if (i === 16) { cote.appendChild(h("div", { classe: "sep" })); cote.appendChild(h("div", { texte: "MLCORP", style: "font:16px/1 'Bebas Neue',sans-serif;letter-spacing:.12em;color:#BFA35A;padding:4px 12px 6px" })); }
       var a = h("a", m[3] ? { href: m[3] } : { href: "#" + m[0], "data-r": m[0] }, [icone(m[2]), h("span", { texte: m[1] })]);
       a.addEventListener("click", function () { cote.classList.remove("ouvert"); });
       cote.appendChild(a);
@@ -214,7 +215,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, questions: vueQuestions, retractations: vueRetractations,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, emails: vueEmails, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, questions: vueQuestions, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -326,9 +327,24 @@
           p.prix ? (eur(p.prix) + (p.prix_3x ? " · " + (p.nb_echeances || 3) + " × " + eur(p.prix_3x) : "")) : "—",
           String(nb[p.id] || 0),
           h("div", { classe: "mini" }, [h("a", { classe: "btn clair petit", href: "#contenu/" + p.id, texte: "Contenu" }),
+            !p.vente_en_ligne && p.prix > 0 ? h("button", { classe: "btn clair petit", type: "button", texte: "Lien privé", onclick: function (ev) { ev.stopPropagation(); lienPrive(p, false); } }) : null,
             att[p.id] ? h("button", { classe: "btn clair petit", type: "button", texte: "Attente (" + att[p.id].length + ")", onclick: function (ev) { ev.stopPropagation(); voirAttente(p, att[p.id]); } }) : null]),
         ] };
       }), function (p) { editerProduit(p); })]));
+    }).catch(erreur);
+  }
+  // Lien de paiement privé : pour un produit hors vente en ligne (Premium), envoyé après l'Appel Bilan.
+  function lienPrive(p, nouveau) {
+    api("GET", "/api/ml/admin/lien-prive/" + p.id + (nouveau ? "?nouveau=1" : "")).then(function (r) {
+      var champ = h("input", { classe: "champ", readonly: true }); champ.value = r.lien;
+      var fermer = fenetre("Lien de paiement privé : " + p.nom, h("div", {}, [
+        h("p", { classe: "sous", texte: "À envoyer seulement au prospect qualifié. La page n'est reliée nulle part et ne s'ouvre pas sans ce lien. " + (p.prix_3x ? "Paiement en une fois ou en " + (p.nb_echeances || 3) + " fois sans frais." : "") }),
+        champ,
+        h("div", { classe: "pied" }, [
+          h("button", { classe: "btn clair", type: "button", texte: "Changer le lien", onclick: function () { if (confirm("L'ancien lien ne marchera plus. Continuer ?")) { fermer(); lienPrive(p, true); } } }),
+          h("button", { classe: "btn", type: "button", texte: "Copier", onclick: function () { navigator.clipboard.writeText(r.lien).then(function () { toast("Lien copié"); }); } }),
+        ]),
+      ]));
     }).catch(erreur);
   }
   function voirAttente(p, ls) {
@@ -1585,6 +1601,113 @@
         return (u ? api("PATCH", "/api/collections/upsells/records/" + u.id, v) : api("POST", "/api/collections/upsells/records", v)).then(vueUpsells);
       });
     });
+  }
+
+  // ---------------- e-mails : mails groupés + séquence de bienvenue (18/12/2026) ----------------
+  // Envoyés par le site lui-même (serveur mail des réglages), au rythme « envoi_par_heure ». Pas de pixel de suivi : site sans traceur.
+  function vueEmails() {
+    var corps = page("E-mails", "Mails privés envoyés par le site, sans outil payant. Chaque mail porte un lien de désinscription en un clic.", [h("button", { classe: "btn", type: "button", texte: "Nouveau mail", onclick: function () { editerEnvoi(null); } })]);
+    Promise.all([liste("envois", { tri: "-created", par: 200 }), lireReglages(), liste("abonnes", { filtre: "desabonne != true", par: 1 })]).then(function (r) {
+      var envs = r[0].items, rg = r[1];
+      var parHeure = (rg.envoi_par_heure && rg.envoi_par_heure.valeur) || 150;
+      corps.appendChild(h("div", { classe: "cartes" }, [carte("Abonnés actifs", r[2].totalItems), carte("Mails envoyés", envs.reduce(function (s, x) { return s + (x.envoyes || 0); }, 0)), carte("Rythme", parHeure + " / heure", "plafond du serveur mail d'OVH : environ 200 / heure")]));
+      corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Mails groupés" }), tableau(["Objet", "Cible", "Statut", "Envoyés", "Date", ""], envs.map(function (x) {
+        var st = x.statut === "en_cours" ? "En cours" : x.statut === "fini" ? "Envoyé" : "Brouillon";
+        return { donnee: x, cellules: [h("strong", { texte: x.objet }), libelleCible(x.cible), st, (x.envoyes || 0) + " / " + (x.total || "—") + (x.erreurs ? " · " + x.erreurs + " erreur(s)" : ""), dateCourte(x.lance_le || x.created),
+          x.statut === "en_cours" ? h("button", { classe: "btn clair petit", type: "button", texte: "Arrêter", onclick: function (ev) { ev.stopPropagation(); if (confirm("Arrêter l'envoi ? Ceux qui n'ont pas encore reçu le mail ne le recevront pas.")) api("POST", "/api/ml/admin/envois/" + x.id + "/arreter").then(vueEmails).catch(erreur); } }) : null] };
+      }), function (x) { editerEnvoi(x); })]));
+      corps.appendChild(blocBienvenue(rg));
+      if (envs.some(function (x) { return x.statut === "en_cours"; })) setTimeout(function () { if (location.hash === "#emails") vueEmails(); }, 30000);
+    }).catch(erreur);
+  }
+  var cacheEtiquettes = null;
+  function libelleCible(c) {
+    c = c || {}; var t = [];
+    var nom = function (id) { var p = (cacheProduits || []).filter(function (x) { return x.id === id; })[0]; return p ? p.nom : "un produit"; };
+    if (c.produit) t.push("élèves de " + nom(c.produit));
+    if (c.sans_produit) t.push("sans " + nom(c.sans_produit));
+    if (c.etiquette) t.push("étiquette « " + c.etiquette + " »");
+    return t.length ? "Abonnés : " + t.join(", ") : "Tous les abonnés";
+  }
+  function editerEnvoi(x) {
+    produits().then(function (ps) {
+      var opts = [["", "—"]].concat(ps.map(function (p) { return [p.id, p.nom]; }));
+      var c = (x && x.cible) || {};
+      var dejaParti = x && x.statut && x.statut !== "brouillon";
+      var objet = h("input", { classe: "champ", maxlength: "200" }); objet.value = x ? x.objet : "";
+      var texte = h("textarea", { classe: "champ", rows: 14, style: "font-family:Archivo,sans-serif;font-size:14px" }); texte.value = x ? x.texte : "";
+      var selP = h("select", { classe: "champ" }, opts.map(function (o) { var op = h("option", { value: o[0], texte: o[1] }); if (o[0] === (c.produit || "")) op.selected = true; return op; }));
+      var selS = h("select", { classe: "champ" }, opts.map(function (o) { var op = h("option", { value: o[0], texte: o[1] }); if (o[0] === (c.sans_produit || "")) op.selected = true; return op; }));
+      var etiq = h("input", { classe: "champ", placeholder: "facultatif" }); etiq.value = c.etiquette || "";
+      var compte = h("p", { classe: "sous" });
+      var cible = function () { var o = {}; if (selP.value) o.produit = selP.value; if (selS.value) o.sans_produit = selS.value; if (etiq.value.trim()) o.etiquette = etiq.value.trim(); return o; };
+      var recompter = function () { compte.textContent = "…"; api("POST", "/api/ml/admin/envois/compte", { cible: cible() }).then(function (r) { compte.textContent = r.total + " abonné" + (r.total > 1 ? "s" : "") + " recevront ce mail."; }).catch(function (e) { compte.textContent = e.message; }); };
+      [selP, selS].forEach(function (i) { i.addEventListener("change", recompter); }); etiq.addEventListener("change", recompter);
+      if (dejaParti) [objet, texte, selP, selS, etiq].forEach(function (i) { i.disabled = true; });
+      var fermer;
+      var enregistrer = function () {
+        if (!objet.value.trim() || !texte.value.trim()) return Promise.reject(new Error("Objet et texte obligatoires."));
+        var v = { objet: objet.value.trim(), texte: texte.value.replace(/\s+$/, ""), cible: cible(), statut: "brouillon" };
+        return (x ? api("PATCH", "/api/collections/envois/records/" + x.id, v) : api("POST", "/api/collections/envois/records", v)).then(function (r) { x = r; return r; });
+      };
+      var bTest = h("button", { classe: "btn clair", type: "button", texte: "M'envoyer un test", onclick: function () { (dejaParti ? Promise.resolve(x) : enregistrer()).then(function (r) { return api("POST", "/api/ml/admin/envois/" + r.id + "/test"); }).then(function (r) { toast("Test envoyé à " + r.a); }).catch(erreur); } });
+      var bSave = h("button", { classe: "btn clair", type: "button", texte: "Enregistrer le brouillon", onclick: function () { enregistrer().then(function () { toast("Brouillon enregistré"); fermer(); vueEmails(); }).catch(erreur); } });
+      var bGo = h("button", { classe: "btn", type: "button", texte: "Envoyer", onclick: function () {
+        enregistrer().then(function (r) { return api("POST", "/api/ml/admin/envois/compte", { cible: r.cible }).then(function (n) { return [r, n.total]; }); }).then(function (a) {
+          if (!a[1]) throw new Error("Personne ne correspond à cette cible.");
+          if (!confirm("Envoyer « " + a[0].objet + " » à " + a[1] + " abonné" + (a[1] > 1 ? "s" : "") + " ? Ça ne s'annule pas une fois parti.")) return;
+          return api("POST", "/api/ml/admin/envois/" + a[0].id + "/lancer").then(function (r) { toast("C'est parti : " + r.total + " mails, environ " + r.minutes + " min"); fermer(); vueEmails(); });
+        }).catch(erreur);
+      } });
+      var contenu = h("div", {}, [
+        h("div", { classe: "formulaire" }, [
+          h("label", { classe: "plein" }, [h("span", { texte: "Objet" }), objet]),
+          h("label", { classe: "plein" }, [h("span", { texte: "Texte" }), texte, h("span", { classe: "aide", texte: "Texte simple : les sauts de ligne sont gardés, les liens deviennent cliquables. {site} devient l'adresse du site. Le lien de désinscription s'ajoute tout seul en bas." })]),
+          h("label", {}, [h("span", { texte: "Seulement les élèves de" }), selP]),
+          h("label", {}, [h("span", { texte: "Sauf ceux qui ont" }), selS]),
+          h("label", {}, [h("span", { texte: "Étiquette d'élève" }), etiq]),
+        ]), compte,
+        h("div", { classe: "pied" }, dejaParti ? [bTest] : [bTest, bSave, bGo]),
+      ]);
+      fermer = fenetre(x ? (dejaParti ? "Mail envoyé" : "Modifier le mail") : "Nouveau mail", contenu, true);
+      recompter();
+    });
+  }
+  function blocBienvenue(rg) {
+    var mails = (rg.bienvenue_mails && Array.isArray(rg.bienvenue_mails.valeur)) ? rg.bienvenue_mails.valeur.slice() : [];
+    var actif = !!(rg.bienvenue_active && rg.bienvenue_active.valeur === true);
+    var b = h("div", { classe: "bloc" });
+    var dessiner = function () {
+      vider(b);
+      var interr = h("input", { type: "checkbox" }); interr.checked = actif;
+      interr.addEventListener("change", function () {
+        var maj = [api("PATCH", "/api/collections/reglages/records/" + rg.bienvenue_active.id, { valeur: interr.checked })];
+        if (interr.checked && !(rg.bienvenue_depuis && rg.bienvenue_depuis.valeur)) { var d = new Date().toISOString().replace("T", " "); rg.bienvenue_depuis.valeur = d; maj.push(api("PATCH", "/api/collections/reglages/records/" + rg.bienvenue_depuis.id, { valeur: d })); }
+        Promise.all(maj).then(function () { actif = interr.checked; toast(actif ? "Séquence allumée : seuls les nouveaux inscrits la reçoivent" : "Séquence éteinte"); }).catch(erreur);
+      });
+      b.appendChild(h("h2", { texte: "Séquence de bienvenue" }));
+      b.appendChild(h("p", { classe: "sous", texte: "Envoyée aux nouveaux inscrits aux mails privés, à partir du jour où elle est allumée. Les abonnés déjà inscrits et les contacts importés ne la reçoivent pas." }));
+      b.appendChild(h("label", { classe: "case" }, [interr, h("span", { texte: "Séquence allumée" })]));
+      b.appendChild(tableau(["Jour", "Objet", ""], mails.map(function (m, i) {
+        return { donnee: i, cellules: ["J+" + (m.jours || 0), h("strong", { texte: m.objet }), h("button", { classe: "btn clair petit", type: "button", texte: "Retirer", onclick: function (ev) { ev.stopPropagation(); if (!confirm("Retirer ce mail de la séquence ?")) return; mails.splice(i, 1); sauver(); } })] };
+      }), function (i) { editerMailBienvenue(i); }));
+      b.appendChild(h("div", { classe: "pied" }, [h("button", { classe: "btn clair", type: "button", texte: "Ajouter un mail", onclick: function () { editerMailBienvenue(-1); } })]));
+    };
+    var sauver = function () { mails.sort(function (a, c) { return (a.jours || 0) - (c.jours || 0); }); return api("PATCH", "/api/collections/reglages/records/" + rg.bienvenue_mails.id, { valeur: mails }).then(function () { toast("Séquence enregistrée"); dessiner(); }); };
+    var editerMailBienvenue = function (i) {
+      formulaire(i < 0 ? "Nouveau mail de bienvenue" : "Mail de bienvenue", [
+        { cle: "jours", lib: "Envoyé au jour (J+)", type: "nombre", aide: "0 = dans l'heure qui suit l'inscription" },
+        { cle: "objet", lib: "Objet", plein: true },
+        { cle: "texte", lib: "Texte", type: "texte", lignes: 12, plein: true },
+      ], i < 0 ? { jours: mails.length ? (mails[mails.length - 1].jours || 0) + 2 : 0 } : mails[i], function (v) {
+        if (!v.objet || !v.texte) throw new Error("Objet et texte obligatoires.");
+        var m = { jours: Math.max(0, Math.round(v.jours || 0)), objet: v.objet, texte: v.texte };
+        if (i < 0) mails.push(m); else mails[i] = m;
+        return sauver();
+      }, true);
+    };
+    dessiner();
+    return b;
   }
 
   // ---------------- questions des élèves (sous les leçons, réponses privées) ----------------

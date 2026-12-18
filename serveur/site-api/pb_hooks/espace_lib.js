@@ -53,6 +53,14 @@ function prix(p) {
   return out;
 }
 
+// Produit payable : en vente en ligne, ou hors vente avec sa clé privée (Premium après l'Appel Bilan).
+function vendable(p, cle) {
+  if (!p || p.getInt("prix") <= 0 || p.getString("statut") === "ferme") return false;
+  if (p.getBool("vente_en_ligne")) return true;
+  const k = p.getString("cle_privee");
+  return k.length >= 20 && String(cle || "") === k;
+}
+
 // Les produits qui peuvent aller dans un panier : formations et guides payés en une fois.
 function enPanier(p) {
   return ["formation", "guide"].indexOf(p.getString("type")) >= 0 && p.getBool("vente_en_ligne") && p.getInt("prix") > 0;
@@ -166,4 +174,4 @@ function placesRestantes(p) {
   return Math.max(0, max - n);
 }
 
-module.exports = { placesRestantes, campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis, upsells };
+module.exports = { vendable, placesRestantes, campagne, reference30, prix, enPanier, ressources, numero, propre, demandesAvis, upsells };
