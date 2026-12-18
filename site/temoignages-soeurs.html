@@ -32,9 +32,9 @@ h1{font:400 clamp(64px,13vw,128px)/.92 "Bebas Neue",sans-serif;letter-spacing:.0
 .fil::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(160,64,160,0),rgba(160,64,160,.25) 12%,rgba(224,72,184,.25) 88%,rgba(224,72,184,0));z-index:-1}
 .temoin{margin:0 0 90px;text-align:center}
 .num{display:inline-block;font:400 18px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#A040A0;background:#fff;padding:6px 14px;border-radius:99px;border:1px solid rgba(160,64,160,.18)}
-.prenom{position:relative;font:400 64px/1 "Bebas Neue",sans-serif;letter-spacing:.02em;margin:14px 0 22px}
+.prenom{position:relative;font:400 46px/1.02 "Bebas Neue",sans-serif;letter-spacing:.02em;margin:16px auto 26px;max-width:420px}
 .prenom span{position:relative;z-index:1}
-.prenom::after{content:attr(data-o);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:150px;color:transparent;-webkit-text-stroke:1px rgba(224,72,184,.16);white-space:nowrap;z-index:0;pointer-events:none}
+.prenom::after{content:attr(data-o);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:180px;color:transparent;-webkit-text-stroke:1px rgba(224,72,184,.16);white-space:nowrap;z-index:0;pointer-events:none}
 .carte{position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#2A1430,#5A1E52 55%,#8E2A7A);box-shadow:0 0 0 1px rgba(160,64,160,.12),0 30px 70px -20px rgba(160,64,160,.45),0 0 90px -10px rgba(224,72,184,.28);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
 .carte:hover{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(224,72,184,.25),0 40px 80px -20px rgba(160,64,160,.55),0 0 120px -6px rgba(224,72,184,.42)}
 .carte button{all:unset;position:absolute;inset:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
@@ -53,7 +53,7 @@ h1{font:400 clamp(64px,13vw,128px)/.92 "Bebas Neue",sans-serif;letter-spacing:.0
 footer{text-align:center;padding:0 20px 40px;color:#9A9A9A;font-size:13px}
 .ap{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .ap.vu{opacity:1;transform:none}
-@media (max-width:640px){.hero{padding-top:70px}.prenom{font-size:54px}.prenom::after{font-size:110px}.temoin{margin-bottom:70px}}
+@media (max-width:640px){.hero{padding-top:70px}.prenom{font-size:38px}.prenom::after{font-size:140px}.temoin{margin-bottom:70px}}
 @media (prefers-reduced-motion:reduce){.fond i,.lecture::after{animation:none;opacity:1}.ap{opacity:1;transform:none;transition:none}}
 </style>
 </head>
@@ -74,21 +74,21 @@ footer{text-align:center;padding:0 20px 40px;color:#9A9A9A;font-size:13px}
 
 <script>
 (function(){
-  // Témoignages, dans l'ordre. yt : identifiant de la vidéo YouTube (non répertoriée).
+  // Témoignages, dans l'ordre (aucun prénom affiché, Sami 18/12). yt : identifiant de la vidéo YouTube (non répertoriée).
   var TEMOINS = [
-    { prenom: "Alicia", yt: "" },
-    { prenom: "Hanen", yt: "" },
-    { prenom: "Samia", yt: "" }
+    { titre: "Elle reprend le contrôle sur sa santé", yt: "" },
+    { titre: "Elle se libère de ses TCA", yt: "" },
+    { titre: "Elle gagne son combat contre Hashimoto", yt: "" }
   ];
   var fil = document.getElementById("fil");
   function el(t, c, txt){ var n = document.createElement(t); if (c) n.className = c; if (txt) n.textContent = txt; return n; }
   TEMOINS.forEach(function (t, i) {
     var b = el("article", "temoin ap");
     b.appendChild(el("span", "num", (i < 9 ? "0" : "") + (i + 1) + " —"));
-    var p = el("h2", "prenom"); p.setAttribute("data-o", t.prenom); p.appendChild(el("span", "", t.prenom)); b.appendChild(p);
+    var p = el("h2", "prenom"); p.setAttribute("data-o", (i < 9 ? "0" : "") + (i + 1)); p.appendChild(el("span", "", t.titre)); b.appendChild(p);
     var c = el("div", "carte");
     if (/^[A-Za-z0-9_-]{11}$/.test(t.yt)) {
-      var btn = el("button"); btn.type = "button"; btn.setAttribute("aria-label", "Lire le témoignage de " + t.prenom);
+      var btn = el("button"); btn.type = "button"; btn.setAttribute("aria-label", "Lire le témoignage : " + t.titre);
       btn.style.backgroundImage = "url(https://i.ytimg.com/vi/" + t.yt + "/hqdefault.jpg)";
       var l = el("span", "lecture"); l.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"></path></svg>';
       btn.appendChild(l);
@@ -96,13 +96,13 @@ footer{text-align:center;padding:0 20px 40px;color:#9A9A9A;font-size:13px}
         document.querySelectorAll(".carte iframe").forEach(function (f) { f.src = "about:blank"; });
         var f = document.createElement("iframe");
         f.src = "https://www.youtube-nocookie.com/embed/" + t.yt + "?autoplay=1&rel=0&playsinline=1";
-        f.title = "Témoignage de " + t.prenom;
+        f.title = t.titre;
         f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
         btn.replaceWith(f);
       });
       c.appendChild(btn);
     } else {
-      var s = el("div", "bientot"); s.appendChild(el("b", "", t.prenom)); s.appendChild(el("span", "", "Vidéo bientôt en ligne")); c.appendChild(s);
+      var s = el("div", "bientot"); s.appendChild(el("b", "", "Bientôt")); s.appendChild(el("span", "", "La vidéo arrive")); c.appendChild(s);
     }
     b.appendChild(c); fil.appendChild(b);
   });
