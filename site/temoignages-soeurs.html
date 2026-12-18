@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Elles témoignent : Muslim Life</title>
+<!-- Page cachée (18/12/2026, Sami : « une page cachée, personne ne voit la page mais elle existe », comme la page Premium).
+     Reliée nulle part, hors plan du site, jamais référencée. Vidéos : YouTube non répertoriées, lecteur youtube-nocookie. -->
+<link rel="icon" href="img/m-blanc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:#fff;color:#111;font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:inherit}
+.fond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fond i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:.0;animation:nait 1.6s ease forwards,derive 22s ease-in-out infinite alternate}
+.fond i:nth-child(1){left:-22vmax;top:-30vmax;background:radial-gradient(circle,rgba(224,72,184,.30),rgba(224,72,184,0) 68%);animation-delay:0s,0s}
+.fond i:nth-child(2){left:30%;top:-36vmax;background:radial-gradient(circle,rgba(160,64,160,.26),rgba(160,64,160,0) 68%);animation-delay:.4s,-6s;animation-duration:1.6s,26s}
+.fond i:nth-child(3){right:-24vmax;top:-28vmax;background:radial-gradient(circle,rgba(244,177,222,.42),rgba(244,177,222,0) 68%);animation-delay:.8s,-12s;animation-duration:1.6s,30s}
+@keyframes nait{to{opacity:1}}
+@keyframes derive{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(4vmax,5vmax,0) scale(1.08)}}
+header{display:flex;justify-content:center;padding:26px 20px 0}
+header img{height:26px}
+.hero{max-width:720px;margin:0 auto;padding:110px 22px 40px;text-align:center}
+.sur-titre{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A040A0;margin:0}
+h1{font:400 clamp(64px,13vw,128px)/.92 "Bebas Neue",sans-serif;letter-spacing:.01em;margin:14px 0 18px;background:linear-gradient(120deg,#A040A0,#E048B8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:520px;margin:0 auto;color:#4A4A4A;font-size:17px}
+.fil{position:relative;max-width:480px;margin:0 auto;padding:30px 22px 40px}
+.fil::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(180deg,rgba(160,64,160,0),rgba(160,64,160,.25) 12%,rgba(224,72,184,.25) 88%,rgba(224,72,184,0));z-index:-1}
+.temoin{margin:0 0 90px;text-align:center}
+.num{display:inline-block;font:400 18px/1 "Bebas Neue",sans-serif;letter-spacing:.14em;color:#A040A0;background:#fff;padding:6px 14px;border-radius:99px;border:1px solid rgba(160,64,160,.18)}
+.prenom{position:relative;font:400 64px/1 "Bebas Neue",sans-serif;letter-spacing:.02em;margin:14px 0 22px}
+.prenom span{position:relative;z-index:1}
+.prenom::after{content:attr(data-o);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:150px;color:transparent;-webkit-text-stroke:1px rgba(224,72,184,.16);white-space:nowrap;z-index:0;pointer-events:none}
+.carte{position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#2A1430,#5A1E52 55%,#8E2A7A);box-shadow:0 0 0 1px rgba(160,64,160,.12),0 30px 70px -20px rgba(160,64,160,.45),0 0 90px -10px rgba(224,72,184,.28);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease}
+.carte:hover{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(224,72,184,.25),0 40px 80px -20px rgba(160,64,160,.55),0 0 120px -6px rgba(224,72,184,.42)}
+.carte button{all:unset;position:absolute;inset:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.carte button::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,8,24,.05),rgba(20,8,24,.45));transition:background .4s ease}
+.carte button:hover::before{background:linear-gradient(180deg,rgba(20,8,24,0),rgba(20,8,24,.25))}
+.lecture{position:relative;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding-left:4px;background:linear-gradient(135deg,#E048B8,#A040A0);box-shadow:0 0 0 10px rgba(255,255,255,.14),0 0 40px rgba(224,72,184,.7);transition:transform .35s ease,box-shadow .35s ease}
+.carte button:hover .lecture{transform:scale(1.1);box-shadow:0 0 0 14px rgba(255,255,255,.18),0 0 60px rgba(224,72,184,.9)}
+.lecture::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(255,255,255,.5);animation:onde 2.4s ease-out infinite}
+@keyframes onde{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+.carte iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bientot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:rgba(255,255,255,.85);font-size:14px;letter-spacing:.06em}
+.bientot b{font:400 26px/1 "Bebas Neue",sans-serif;letter-spacing:.1em;color:#fff}
+.fin{text-align:center;padding:10px 22px 90px}
+.btn{display:inline-block;padding:16px 30px;border-radius:14px;background:#111;color:#fff;text-decoration:none;font-weight:700;transition:transform .35s ease,box-shadow .35s ease,background .35s ease}
+.btn:hover{background:linear-gradient(135deg,#A040A0,#E048B8);transform:translateY(-3px);box-shadow:0 0 0 4px rgba(224,72,184,.15),0 14px 40px rgba(224,72,184,.45)}
+footer{text-align:center;padding:0 20px 40px;color:#9A9A9A;font-size:13px}
+.ap{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.ap.vu{opacity:1;transform:none}
+@media (max-width:640px){.hero{padding-top:70px}.prenom{font-size:54px}.prenom::after{font-size:110px}.temoin{margin-bottom:70px}}
+@media (prefers-reduced-motion:reduce){.fond i,.lecture::after{animation:none;opacity:1}.ap{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="fond" aria-hidden="true"><i></i><i></i><i></i></div>
+<header><a href="index.html" aria-label="Muslim Life"><img src="img/logo-ml-noir.png?v=2" alt="Muslim Life"></a></header>
+
+<section class="hero">
+<p class="sur-titre">Témoignages de sœurs</p>
+<h1>ELLES TÉMOIGNENT</h1>
+<p>Des sœurs suivies par Muslim Life racontent leur parcours, avec leurs mots.</p>
+</section>
+
+<main class="fil" id="fil"></main>
+
+<div class="fin ap"><a class="btn" href="oukhty.html">Découvrir OUKHTY</a></div>
+<footer>Muslim Life · Le Fitness sans Fitnah</footer>
+
+<script>
+(function(){
+  // Témoignages, dans l'ordre. yt : identifiant de la vidéo YouTube (non répertoriée).
+  var TEMOINS = [
+    { prenom: "Alicia", yt: "" },
+    { prenom: "Hanen", yt: "" },
+    { prenom: "Samia", yt: "" }
+  ];
+  var fil = document.getElementById("fil");
+  function el(t, c, txt){ var n = document.createElement(t); if (c) n.className = c; if (txt) n.textContent = txt; return n; }
+  TEMOINS.forEach(function (t, i) {
+    var b = el("article", "temoin ap");
+    b.appendChild(el("span", "num", (i < 9 ? "0" : "") + (i + 1) + " —"));
+    var p = el("h2", "prenom"); p.setAttribute("data-o", t.prenom); p.appendChild(el("span", "", t.prenom)); b.appendChild(p);
+    var c = el("div", "carte");
+    if (/^[A-Za-z0-9_-]{11}$/.test(t.yt)) {
+      var btn = el("button"); btn.type = "button"; btn.setAttribute("aria-label", "Lire le témoignage de " + t.prenom);
+      btn.style.backgroundImage = "url(https://i.ytimg.com/vi/" + t.yt + "/hqdefault.jpg)";
+      var l = el("span", "lecture"); l.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff"></path></svg>';
+      btn.appendChild(l);
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".carte iframe").forEach(function (f) { f.src = "about:blank"; });
+        var f = document.createElement("iframe");
+        f.src = "https://www.youtube-nocookie.com/embed/" + t.yt + "?autoplay=1&rel=0&playsinline=1";
+        f.title = "Témoignage de " + t.prenom;
+        f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+        btn.replaceWith(f);
+      });
+      c.appendChild(btn);
+    } else {
+      var s = el("div", "bientot"); s.appendChild(el("b", "", t.prenom)); s.appendChild(el("span", "", "Vidéo bientôt en ligne")); c.appendChild(s);
+    }
+    b.appendChild(c); fil.appendChild(b);
+  });
+  var aps = document.querySelectorAll(".ap");
+  if ("IntersectionObserver" in window) {
+    var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("vu"); o.unobserve(e.target); } }); }, { threshold: .12 });
+    aps.forEach(function (a) { o.observe(a); });
+  } else aps.forEach(function (a) { a.classList.add("vu"); });
+})();
+</script>
+<script src="ml.js" defer></script>
+</body>
+</html>

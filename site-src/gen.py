@@ -562,7 +562,7 @@ def plan_du_site():
     import datetime
     urls = []
     for nom in sorted(os.listdir(SITE)):
-        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom in ('retractation.html', 'coaching-premium.html'):
+        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom in ('retractation.html', 'coaching-premium.html', 'temoignages-soeurs.html'):
             continue
         jour = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(SITE, nom))).isoformat()
         urls.append('<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>' % (BASE, '' if nom == 'index.html' else nom, jour))
