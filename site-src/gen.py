@@ -551,6 +551,9 @@ def relier():
             s = s.replace('</body>', '<script src="ml.js" defer></script>\n</body>', 1)
         if 'src="anim.js"' not in s:
             s = s.replace('</body>', '<script src="anim.js" defer></script>\n</body>', 1)
+        # sous-banderole, bouton « Appel bilan gratuit », bouton WhatsApp (Sami, 19/12/2026)
+        if 'src="bandeau.js"' not in s and 'class="entete"' in s:
+            s = s.replace('</body>', '<script src="bandeau.js" defer></script>\n</body>', 1)
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
     print('liens reliés')
