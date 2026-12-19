@@ -11,24 +11,20 @@
      guide = dégradé vert ; mails privés = dégradé doré. */
   var MESSAGES = [
     { cls: 'bd-app', lien: 'newsletter.html',
-      txt: "Bientôt : le <strong>Carnet de Suivi</strong>, l'application Muslim Life. Sois prévenu le premier",
-      court: "Bientôt : le <strong>Carnet de Suivi</strong>, l'app Muslim Life" },
+      txt: "Bientôt : le <strong>Carnet de Suivi</strong>, l'application Muslim Life. Sois prévenu le premier" },
     { cls: 'bd-guide', lien: 'guide-de-la-sante.html',
-      txt: "<strong>Le Guide de la Santé</strong> t'est offert. Récupère-le gratuitement",
-      court: "<strong>Le Guide de la Santé</strong> t'est offert" },
+      txt: "<strong>Le Guide de la Santé</strong> t'est offert. Récupère-le gratuitement" },
     { cls: 'bd-mails', lien: 'newsletter.html',
-      txt: "<strong>Les mails privés de Muslim Life</strong> : inscris-toi, c'est gratuit",
-      court: "<strong>Les mails privés de Muslim Life</strong>, gratuits" }
+      txt: "<strong>Les mails privés de Muslim Life</strong> : inscris-toi, c'est gratuit" }
   ];
 
   var css = '' +
     '.bd{position:relative;height:42px;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.2}' +
-    '.bd a{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}' +
+    '.bd a{position:absolute;inset:0;display:flex;white-space:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}' +
     '.bd a.on{opacity:1;visibility:visible;transition:opacity .6s ease}' +
     '.bd a:hover{opacity:1}' +
-    '.bd .fl{display:inline-block;font-weight:700;transition:transform .3s ease}' +
-    '.bd a:hover .fl{transform:translateX(4px)}' +
-    '.bd .ct{display:none}' +
+    '.bd .tx{display:inline-block;white-space:nowrap}' +
+    '.bd a.long{justify-content:flex-start}' +
     '.bd-app{color:#111111;background:linear-gradient(100deg,#FFFFFF 0%,#F7E9B8 30%,#EBD49A 52%,#C9B8F5 78%,#9C86F0 100%)}' +
     '.bd-guide{color:#FFFFFF;background:linear-gradient(100deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}' +
     '.bd-mails{color:#111111;background:linear-gradient(100deg,#E3C77E 0%,#F7E9B8 50%,#EBD49A 100%)}' +
@@ -40,7 +36,7 @@
     '.wa-flot:hover{opacity:1;transform:translateY(-3px) scale(1.05);box-shadow:0 12px 30px rgba(37,211,102,.45)}' +
     '.ml-notifs{bottom:max(90px,env(safe-area-inset-bottom)) !important}' +
     '@media (max-width:640px){' +
-      '.bd{height:40px;font-size:13px}.bd a{padding:0 12px;gap:6px;white-space:nowrap}.bd .lg{display:none}.bd .ct{display:inline}' +
+      '.bd{height:40px;font-size:13px}.bd a{padding:0 14px}' +
       '.nav-haut .cta-bilan{display:none}' +
       '.cta-bilan-tel{display:inline-flex;margin-left:auto;padding:9px 13px;font-size:13.5px}' +
       '.cta-bilan-tel+.burger{margin-left:4px !important}' +
@@ -53,7 +49,7 @@
     var a = document.createElement('a');
     a.href = 'appel-bilan.html';
     a.className = 'cta-bilan ' + cls;
-    a.innerHTML = 'Appel bilan gratuit <span aria-hidden="true">→</span>';
+    a.textContent = 'Appel bilan gratuit';
     return a;
   }
 
@@ -75,21 +71,40 @@
       MESSAGES.forEach(function (m, k) {
         var a = document.createElement('a');
         a.href = m.lien; a.className = m.cls + (k === 0 ? ' on' : '');
-        a.innerHTML = '<span class="lg">' + m.txt + '</span><span class="ct">' + m.court + '</span><span class="fl" aria-hidden="true">→</span>';
+        a.innerHTML = '<span class="tx">' + m.txt + '</span>';
         if (k) a.setAttribute('tabindex', '-1');
         bd.appendChild(a);
       });
       bloc.parentNode.insertBefore(bd, bloc.nextSibling);
-      var liens = bd.querySelectorAll('a'), i = 0, t;
+      var liens = bd.querySelectorAll('a'), i = 0, t, anim;
+      var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /* Une seule ligne, toujours : si le texte dépasse, il défile au lieu de passer à la ligne. */
+      function depasse(a) { var tx = a.querySelector('.tx'); return Math.max(0, tx.scrollWidth - (a.clientWidth - 28)); }
+      function duree(a) { var d = depasse(a); return d ? Math.max(5000, 1500 + d * 28 + 1500) : 5000; }
+      function defile(a) {
+        var tx = a.querySelector('.tx'), d = depasse(a);
+        if (anim) { anim.cancel(); anim = null; }
+        a.classList.toggle('long', d > 0);
+        tx.style.transform = '';
+        if (!d || calme || !tx.animate) return;
+        var tot = duree(a);
+        anim = tx.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 1500 / tot },
+          { transform: 'translateX(' + (-d) + 'px)', offset: (tot - 1500) / tot }, { transform: 'translateX(' + (-d) + 'px)' }],
+          { duration: tot, fill: 'forwards' });
+      }
       function montre(k) {
         liens[i].classList.remove('on'); liens[i].setAttribute('tabindex', '-1');
         i = k; liens[i].classList.add('on'); liens[i].removeAttribute('tabindex');
+        defile(liens[i]); lance();
       }
-      function lance() { clearInterval(t); t = setInterval(function () { montre((i + 1) % liens.length); }, 5000); }
-      bd.addEventListener('mouseenter', function () { clearInterval(t); });
+      function lance() { clearTimeout(t); t = setTimeout(function () { montre((i + 1) % liens.length); }, duree(liens[i])); }
+      bd.addEventListener('mouseenter', function () { clearTimeout(t); });
       bd.addEventListener('mouseleave', lance);
-      bd.addEventListener('focusin', function () { clearInterval(t); });
+      bd.addEventListener('focusin', function () { clearTimeout(t); });
       bd.addEventListener('focusout', lance);
+      addEventListener('resize', function () { defile(liens[i]); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { defile(liens[i]); lance(); });
+      defile(liens[0]);
       lance();
     }
   }
