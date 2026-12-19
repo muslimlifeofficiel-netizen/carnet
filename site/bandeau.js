@@ -19,6 +19,7 @@
   ];
 
   var css = '' +
+    '.haut-colle{position:sticky;top:0;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.08)}' +
     '.bd{position:relative;height:42px;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.2}' +
     '.bd a{position:absolute;inset:0;display:flex;white-space:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}' +
     '.bd a.on{opacity:1;visibility:visible;transition:opacity .6s ease}' +
@@ -75,7 +76,12 @@
         if (k) a.setAttribute('tabindex', '-1');
         bd.appendChild(a);
       });
-      bloc.parentNode.insertBefore(bd, bloc.nextSibling);
+      /* Bandeau du haut et banderole restent visibles pendant le défilement (Sami, 19/12, 22 h 14). */
+      var colle = document.createElement('div');
+      colle.className = 'haut-colle';
+      bloc.parentNode.insertBefore(colle, bloc);
+      colle.appendChild(bloc);
+      colle.appendChild(bd);
       var liens = bd.querySelectorAll('a'), i = 0, t, anim;
       var calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
       /* Une seule ligne, toujours : si le texte dépasse, il défile au lieu de passer à la ligne. */
