@@ -72,9 +72,8 @@
     var eau = (100 - gras) * 0.7; eau = borne(eau * (eau <= 50 ? 1.02 : 0.98), 35, 75);
     var os = (( F ? 0.245691014 : 0.18016894) - lbm * 0.05158) * -1; os = os > 2.2 ? os + 0.1 : os - 0.1; if ((F && os > 5.1) || (!F && os > 5.2)) os = 8; os = borne(os, 0.5, 8);
     var muscle = w - gras / 100 * w - os; if ((F && muscle >= 84) || (!F && muscle >= 93.5)) muscle = 120; muscle = borne(muscle, 10, 120);
-    var prot = borne(muscle / w * 100 - eau, 5, 32);
     var bmr = borne(F ? 864.6 + w * 10.2036 - h * 0.39336 - a * 6.204 : 877.8 + w * 14.916 - h * 0.726 - a * 8.976, 500, 5000);
-    return { gras: gras, maigre: w - gras / 100 * w, eau: eau, os: os, muscle: muscle, proteines: prot, bmr: bmr };
+    return { gras: gras, maigre: w - gras / 100 * w, eau: eau, os: os, muscle: muscle, bmr: bmr };
   }
   function nb(v, d) { return Number(v).toFixed(d).replace(".", ","); }
 

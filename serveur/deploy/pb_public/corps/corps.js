@@ -28,9 +28,7 @@
     {k:"eau", l:"Eau corporelle", u:"%", d:1, p:1},
     {k:"imc", l:"IMC", u:"", d:1},
     {k:"masseMaigre", l:"Masse maigre", u:"kg", d:1},
-    {k:"os", l:"Masse osseuse", u:"kg", d:1},
     {k:"visceral", l:"Graisse viscérale", u:"", d:0},
-    {k:"proteines", l:"Protéines", u:"%", d:1},
     {k:"metabolisme", l:"Métabolisme de base", u:"kcal", d:0},
     {k:"ageMetabolique", l:"Âge métabolique", u:"ans", d:0}
   ];
@@ -175,9 +173,7 @@
     masseMusculaire:"Le poids de tes muscles, estimé par la balance. Pendant une perte de poids, le but est de la garder.",
     eau:"La part d'eau dans ton corps. Elle bouge dans la journée avec ce que tu bois, manges et transpires. Environ 73 % de la masse maigre est de l'eau, la graisse en contient très peu : ta zone dépend donc de ta masse grasse. Quand tu perds de la graisse, ton pourcentage d'eau monte tout seul.",
     masseMaigre:"Tout ce qui n'est pas de la graisse : muscles, os, organes, eau. Ramenée à ta taille, elle donne l'indice de masse maigre. Plus le poids est haut, plus il monte : c'est normal.",
-    os:"Le poids estimé de tes os. Il bouge très peu.",
     visceral:"La graisse autour des organes du ventre. La balance ne la voit pas directement : elle est estimée à partir de ton poids, ta taille et ton âge. Au-dessus de 10, elle est élevée. Compare-la à tes propres pesées.",
-    proteines:"La part de protéines dans ton corps, estimée par la balance.",
     metabolisme:"Les calories que ton corps brûle au repos complet. Ce sont surtout tes muscles qui les brûlent, la graisse très peu. La barre compare ce que brûle ta masse maigre à ce qu'on attend pour ton poids : plus de muscle et moins de graisse, et ton métabolisme monte. Pour l'augmenter : de la musculation régulière pour gagner du muscle, assez de protéines pour le construire, et la perte de graisse.",
     ageMetabolique:"Ton corps comparé à ton âge, à partir de ton poids, ton IMC et ta masse grasse. C'est un repère de motivation, pas un âge biologique mesuré."
   };
@@ -423,6 +419,8 @@
     var x = docs.filter(function(d){ return d.date === date; })[0] || {type:"corps", date:date}, n = JSON.parse(JSON.stringify(x));
     n[champ] = Object.assign({}, n[champ] || {}, valeur);
     if (n.balance){ delete n.balance.__calc; delete n.balance.visceral; delete n.balance.ageMetabolique; }
+    // Sami, 19/12 : la balance n'affiche et ne garde que les mesures décidées (liste BALANCE), même si l'appareil en donne d'autres.
+    if (n.balance){ var ok = {ohms:1}; BALANCE.forEach(function(f){ ok[f.k] = 1; }); Object.keys(n.balance).forEach(function(k){ if (!ok[k]) delete n.balance[k]; }); }
     return db.collection("data/users/" + uid).doc("corps-" + date).set(n);
   }
   function connecteMontre(){
@@ -447,7 +445,7 @@
       if (!r) return;
       var c = r.compo, b = {poids: Math.round(r.kg*10)/10, imc: Math.round(r.kg / Math.pow((profil.cm || prof.taille) / 100, 2) * 10)/10};
       if (c){ b.masseGrasse = Math.round(c.gras*10)/10; b.masseMaigre = Math.round(c.maigre*10)/10; b.eau = Math.round(c.eau*10)/10;
-        b.masseMusculaire = Math.round(c.muscle*10)/10; b.os = Math.round(c.os*10)/10; b.proteines = Math.round(c.proteines*10)/10; b.metabolisme = Math.round(c.bmr); }
+        b.masseMusculaire = Math.round(c.muscle*10)/10; b.metabolisme = Math.round(c.bmr); }
       if (r.ohms) b.ohms = r.ohms;
       if (quandPoids) try{ quandPoids(b.poids); }catch(x){}
       msgBal = "Pesée enregistrée."; return sauveJour(auj(), "balance", b).then(lire);
