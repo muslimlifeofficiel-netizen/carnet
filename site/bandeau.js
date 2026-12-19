@@ -21,8 +21,9 @@
   var css = '' +
     '.haut-colle{position:sticky;top:0;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.08)}' +
     '.bd{position:relative;height:42px;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.2}' +
-    '.bd a{position:absolute;inset:0;display:flex;white-space:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}' +
-    '.bd a.on{opacity:1;visibility:visible;transition:opacity .6s ease}' +
+    '.bd a{position:absolute;inset:0;display:flex;white-space:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;transform:translateX(100%);transition:none}' +
+    '.bd a.on{transform:translateX(0);transition:transform .7s cubic-bezier(.65,0,.35,1)}' +
+    '.bd a.out{transform:translateX(-100%);transition:transform .7s cubic-bezier(.65,0,.35,1)}' +
     '.bd a:hover{opacity:1}' +
     '.bd .tx{display:inline-block;white-space:nowrap}' +
     '.bd a.long{justify-content:flex-start}' +
@@ -43,7 +44,7 @@
       '.cta-bilan-tel+.burger{margin-left:4px !important}' +
       '.wa-flot{right:14px;bottom:14px;width:54px;height:54px}' +
     '}' +
-    '@media (prefers-reduced-motion:reduce){.bd a{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){.bd a,.bd a.on,.bd a.out{transition:none !important}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function bouton(cls) {
@@ -99,7 +100,9 @@
           { duration: tot, fill: 'forwards' });
       }
       function montre(k) {
-        liens[i].classList.remove('on'); liens[i].setAttribute('tabindex', '-1');
+        var avant = liens[i];
+        avant.classList.add('out'); avant.classList.remove('on'); avant.setAttribute('tabindex', '-1');
+        setTimeout(function () { avant.classList.remove('out'); }, 750);
         i = k; liens[i].classList.add('on'); liens[i].removeAttribute('tabindex');
         defile(liens[i]); lance();
       }
