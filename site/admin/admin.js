@@ -1607,11 +1607,11 @@
   // ---------------- e-mails : mails groupés + séquence de bienvenue (18/12/2026) ----------------
   // Envoyés par le site lui-même (serveur mail des réglages), au rythme « envoi_par_heure ». Pas de pixel de suivi : site sans traceur.
   function vueEmails() {
-    var corps = page("E-mails", "Mails privés envoyés par le site, sans outil payant. Chaque mail porte un lien de désinscription en un clic.", [h("button", { classe: "btn", type: "button", texte: "Nouveau mail", onclick: function () { editerEnvoi(null); } })]);
+    var corps = page("E-mails", "Mails privés envoyés par le site, par Brevo. Chaque mail porte un lien de désinscription en un clic.", [h("button", { classe: "btn", type: "button", texte: "Nouveau mail", onclick: function () { editerEnvoi(null); } })]);
     Promise.all([liste("envois", { tri: "-created", par: 200 }), lireReglages(), liste("abonnes", { filtre: "desabonne != true", par: 1 })]).then(function (r) {
       var envs = r[0].items, rg = r[1];
       var parHeure = (rg.envoi_par_heure && rg.envoi_par_heure.valeur) || 150;
-      corps.appendChild(h("div", { classe: "cartes" }, [carte("Abonnés actifs", r[2].totalItems), carte("Mails envoyés", envs.reduce(function (s, x) { return s + (x.envoyes || 0); }, 0)), carte("Rythme", parHeure + " / heure", "plafond du serveur mail d'OVH : environ 200 / heure")]));
+      corps.appendChild(h("div", { classe: "cartes" }, [carte("Abonnés actifs", r[2].totalItems), carte("Mails envoyés", envs.reduce(function (s, x) { return s + (x.envoyes || 0); }, 0)), carte("Rythme", parHeure + " / heure", "envoyés par Brevo")]));
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Mails groupés" }), tableau(["Objet", "Cible", "Statut", "Envoyés", "Date", ""], envs.map(function (x) {
         var st = x.statut === "en_cours" ? "En cours" : x.statut === "fini" ? "Envoyé" : "Brouillon";
         return { donnee: x, cellules: [h("strong", { texte: x.objet }), libelleCible(x.cible), st, (x.envoyes || 0) + " / " + (x.total || "—") + (x.erreurs ? " · " + x.erreurs + " erreur(s)" : ""), dateCourte(x.lance_le || x.created),

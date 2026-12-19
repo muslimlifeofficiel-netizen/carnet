@@ -1,4 +1,4 @@
-// Mails groupés du site (18/12/2026). Envoi par le serveur mail réglé dans PocketBase (OVH aujourd'hui),
+// Mails groupés du site (18/12/2026). Envoi par le serveur mail réglé dans PocketBase (Brevo depuis le 19/12/2026),
 // au rythme du réglage « envoi_par_heure », avec lien de désinscription dans chaque mail.
 
 function lienDesinscription(jeton) {
