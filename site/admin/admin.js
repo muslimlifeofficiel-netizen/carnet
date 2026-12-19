@@ -1607,11 +1607,12 @@
   // ---------------- e-mails : mails groupés + séquence de bienvenue (18/12/2026) ----------------
   // Envoyés par le site lui-même (serveur mail des réglages), au rythme « envoi_par_heure ». Pas de pixel de suivi : site sans traceur.
   function vueEmails() {
-    var corps = page("E-mails", "Mails privés envoyés par le site, sans outil payant. Chaque mail porte un lien de désinscription en un clic.", [h("button", { classe: "btn", type: "button", texte: "Nouveau mail", onclick: function () { editerEnvoi(null); } })]);
+    var corps = page("E-mails", "Mails privés envoyés par le site, par Brevo. Chaque mail porte un lien de désinscription en un clic.", [h("button", { classe: "btn", type: "button", texte: "Nouveau mail", onclick: function () { editerEnvoi(null); } })]);
     Promise.all([liste("envois", { tri: "-created", par: 200 }), lireReglages(), liste("abonnes", { filtre: "desabonne != true", par: 1 })]).then(function (r) {
       var envs = r[0].items, rg = r[1];
       var parHeure = (rg.envoi_par_heure && rg.envoi_par_heure.valeur) || 150;
-      corps.appendChild(h("div", { classe: "cartes" }, [carte("Abonnés actifs", r[2].totalItems), carte("Mails envoyés", envs.reduce(function (s, x) { return s + (x.envoyes || 0); }, 0)), carte("Rythme", parHeure + " / heure", "plafond du serveur mail d'OVH : environ 200 / heure")]));
+      var parJour = (rg.envoi_par_jour && rg.envoi_par_jour.valeur) || 250;
+      corps.appendChild(h("div", { classe: "cartes" }, [carte("Abonnés actifs", r[2].totalItems), carte("Mails envoyés", envs.reduce(function (s, x) { return s + (x.envoyes || 0); }, 0)), carte("Rythme", parHeure + " / heure", "au plus " + parJour + " par jour (Brevo gratuit : 300 par jour, le reste gardé pour les mails du site)")]));
       corps.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Mails groupés" }), tableau(["Objet", "Cible", "Statut", "Envoyés", "Date", ""], envs.map(function (x) {
         var st = x.statut === "en_cours" ? "En cours" : x.statut === "fini" ? "Envoyé" : "Brouillon";
         return { donnee: x, cellules: [h("strong", { texte: x.objet }), libelleCible(x.cible), st, (x.envoyes || 0) + " / " + (x.total || "—") + (x.erreurs ? " · " + x.erreurs + " erreur(s)" : ""), dateCourte(x.lance_le || x.created),
@@ -1657,7 +1658,7 @@
         enregistrer().then(function (r) { return api("POST", "/api/ml/admin/envois/compte", { cible: r.cible }).then(function (n) { return [r, n.total]; }); }).then(function (a) {
           if (!a[1]) throw new Error("Personne ne correspond à cette cible.");
           if (!confirm("Envoyer « " + a[0].objet + " » à " + a[1] + " abonné" + (a[1] > 1 ? "s" : "") + " ? Ça ne s'annule pas une fois parti.")) return;
-          return api("POST", "/api/ml/admin/envois/" + a[0].id + "/lancer").then(function (r) { toast("C'est parti : " + r.total + " mails, environ " + r.minutes + " min"); fermer(); vueEmails(); });
+          return api("POST", "/api/ml/admin/envois/" + a[0].id + "/lancer").then(function (r) { toast("C'est parti : " + r.total + " mails, " + (r.jours > 1 ? "sur " + r.jours + " jours (plafond par jour)" : "environ " + r.minutes + " min")); fermer(); vueEmails(); });
         }).catch(erreur);
       } });
       var contenu = h("div", {}, [

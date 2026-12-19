@@ -1,5 +1,34 @@
-// Mails groupés du site (18/12/2026). Envoi par le serveur mail réglé dans PocketBase (OVH aujourd'hui),
-// au rythme du réglage « envoi_par_heure », avec lien de désinscription dans chaque mail.
+// Mails groupés du site (18/12/2026). Envoi par le serveur mail réglé dans PocketBase (Brevo depuis le 19/12/2026),
+// au rythme du réglage « envoi_par_heure », dans la limite du réglage « envoi_par_jour »,
+// avec lien de désinscription dans chaque mail.
+
+// Plan gratuit Brevo : 300 mails par jour en tout. Les mails groupés et la séquence en prennent au plus
+// « envoi_par_jour » (250 par défaut) : le reste est gardé pour les mails du site (codes, accès, ventes).
+function jourUtc() { return new Date().toISOString().slice(0, 10); }
+
+function compteur() {
+  let r = null;
+  try { r = $app.findFirstRecordByFilter("reglages", "cle = 'envois_jour'"); } catch (_) {}
+  if (!r) { r = new Record($app.findCollectionByNameOrId("reglages")); r.set("cle", "envois_jour"); r.set("valeur", { jour: jourUtc(), n: 0 }); }
+  return r;
+}
+
+function lireCompteur(r) {
+  let v = null; try { v = JSON.parse(r.getString("valeur") || "null"); } catch (_) {}
+  if (!v || v.jour !== jourUtc()) v = { jour: jourUtc(), n: 0 };
+  return v;
+}
+
+// Combien de mails groupés peuvent encore partir aujourd'hui (jour UTC).
+function restantAujourdhui() {
+  const L = require(`${__hooks}/site_lib.js`);
+  const max = Math.max(0, Number(L.reglage("envoi_par_jour", 250)) || 0);
+  return Math.max(0, max - lireCompteur(compteur()).n);
+}
+
+function compter() {
+  try { const r = compteur(); const v = lireCompteur(r); v.n++; r.set("valeur", v); $app.save(r); } catch (_) {}
+}
 
 function lienDesinscription(jeton) {
   const L = require(`${__hooks}/site_lib.js`);
@@ -32,6 +61,7 @@ function envoyer(email, objet, texte, jeton) {
       headers: lien ? { "List-Unsubscribe": "<" + require(`${__hooks}/site_lib.js`).siteUrl() + "/api/ml/desinscription/" + encodeURIComponent(jeton) + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {},
     });
     $app.newMailClient().send(msg);
+    compter();
     return true;
   } catch (err) {
     $app.logger().warn("mail groupé non envoyé", "a", email, "erreur", String(err));
@@ -70,4 +100,4 @@ function destinataires(cible) {
   });
 }
 
-module.exports = { envoyer, destinataires, lienDesinscription };
+module.exports = { envoyer, destinataires, lienDesinscription, restantAujourdhui };

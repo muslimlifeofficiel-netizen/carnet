@@ -48,7 +48,8 @@ routerAdd("POST", "/api/ml/admin/envois/{id}/lancer", (e) => {
     tx.save(ev);
   });
   const rythme = Math.max(10, Number(L.reglage("envoi_par_heure", 150)) || 150);
-  return e.json(200, { ok: true, total: ds.length, minutes: Math.ceil(ds.length / rythme * 60) });
+  const parJour = Math.max(1, Number(L.reglage("envoi_par_jour", 250)) || 250);
+  return e.json(200, { ok: true, total: ds.length, minutes: Math.ceil(ds.length / rythme * 60), jours: Math.ceil(ds.length / parJour) });
 });
 
 // Arrêt : ce qui n'est pas parti ne partira pas.
@@ -67,7 +68,9 @@ cronAdd("ml_envois", "* * * * *", () => {
   const L = require(`${__hooks}/site_lib.js`);
   const V = require(`${__hooks}/envois_lib.js`);
   const rythme = Math.max(10, Number(L.reglage("envoi_par_heure", 150)) || 150);
-  let reste = Math.max(1, Math.floor(rythme / 60));
+  // Plafond du jour (plan gratuit Brevo) : au-delà, la suite part le lendemain.
+  let reste = Math.min(Math.max(1, Math.floor(rythme / 60)), V.restantAujourdhui());
+  if (reste <= 0) return;
   const envs = $app.findRecordsByFilter("envois", "statut = 'en_cours'", "lance_le", 20, 0);
   for (const ev of envs) {
     if (reste <= 0) break;
@@ -98,7 +101,7 @@ cronAdd("ml_bienvenue", "20 * * * *", () => {
   if (!Array.isArray(mails) || !mails.length || !depuis) return;
   const etapes = mails.slice(0, 10).map((m) => ({ jours: Math.max(0, Number(m.jours) || 0), objet: String(m.objet || ""), texte: String(m.texte || "") })).filter((m) => m.objet && m.texte);
   if (!etapes.length) return;
-  let budget = 40;
+  let budget = Math.min(40, V.restantAujourdhui());
   const abs = $app.findRecordsByFilter("abonnes", "desabonne != true && created >= {:d} && bienvenue_etape < {:n}", "created", 500, 0, { d: depuis, n: etapes.length });
   for (const a of abs) {
     if (budget <= 0) break;
