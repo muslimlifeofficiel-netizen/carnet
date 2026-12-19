@@ -8,14 +8,12 @@
   var WA_TEXTE = "Salam, j'ai une question sur le coaching";
 
   /* Les trois messages, dans l'ordre. Couleurs : app = blanc, or, prisme (icône du Carnet) ;
-     guide = dégradé vert ; mails privés = dégradé doré. */
+     guide = dégradé vert. Mails privés retirés (Sami, 19/12, 22 h 34). */
   var MESSAGES = [
     { cls: 'bd-app', lien: 'newsletter.html',
       txt: "Bientôt : le <strong>Carnet de Suivi</strong>, l'application Muslim Life. Sois prévenu le premier" },
     { cls: 'bd-guide', lien: 'guide-de-la-sante.html',
-      txt: "<strong>Le Guide de la Santé</strong> t'est offert. Récupère-le gratuitement" },
-    { cls: 'bd-mails', lien: 'newsletter.html',
-      txt: "<strong>Les mails privés de Muslim Life</strong> : inscris-toi, c'est gratuit" }
+      txt: "<strong>Le Guide de la Santé</strong> t'est offert. Récupère-le gratuitement" }
   ];
 
   var css = '' +
@@ -29,8 +27,7 @@
     '.bd a.long{justify-content:flex-start}' +
     '.bd-app{color:#111111;background:linear-gradient(100deg,#FFFFFF 0%,#F7E9B8 30%,#EBD49A 52%,#C9B8F5 78%,#9C86F0 100%)}' +
     '.bd-guide{color:#FFFFFF;background:linear-gradient(100deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}' +
-    '.bd-mails{color:#111111;background:linear-gradient(100deg,#E3C77E 0%,#F7E9B8 50%,#EBD49A 100%)}' +
-    '.bd-app strong,.bd-mails strong{color:#000000}' +
+    '.bd-app strong{color:#000000}' +
     '.cta-bilan{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:15px;color:#111111 !important;text-decoration:none;white-space:nowrap;background:linear-gradient(120deg,#E3C77E,#F7E9B8 55%,#EBD49A);box-shadow:0 0 18px rgba(235,212,154,.35);transition:transform .3s ease,box-shadow .3s ease}' +
     '.cta-bilan:hover{opacity:1;transform:translateY(-2px);box-shadow:0 0 28px rgba(235,212,154,.6)}' +
     '.cta-bilan-tel{display:none}' +
