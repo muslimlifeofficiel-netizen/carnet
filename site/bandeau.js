@@ -9,12 +9,23 @@
 
   /* Les trois messages, dans l'ordre. Couleurs : app = blanc, or, prisme (icône du Carnet) ;
      guide = dégradé vert ; mails privés = dégradé vert, bleu, rouge du logo (Sami, 20/12). */
+  /* Une icône par message, au trait, couleur du texte (Sami, 20/12) :
+     app = téléphone, guide = livre ouvert, mails privés = enveloppe. */
+  function ico(d) {
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  }
+  var ICONES = {
+    app: ico('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+    guide: ico('<path d="M12 6.5C10.3 5 7.8 4.5 3.5 4.5v14c4.3 0 6.8.5 8.5 2 1.7-1.5 4.2-2 8.5-2v-14c-4.3 0-6.8.5-8.5 2z"/><path d="M12 6.5v14"/>'),
+    mails: ico('<rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>')
+  };
+
   var MESSAGES = [
-    { cls: 'bd-app', lien: 'newsletter.html',
+    { cls: 'bd-app', ic: 'app', lien: 'newsletter.html',
       txt: "Bientôt : le <strong>Carnet de Suivi</strong>, l'application Muslim Life. Sois prévenu le premier" },
-    { cls: 'bd-guide', lien: 'guide-de-la-sante.html',
+    { cls: 'bd-guide', ic: 'guide', lien: 'guide-de-la-sante.html',
       txt: "<strong>Le Guide de la Santé</strong> t'est offert. Récupère-le gratuitement" },
-    { cls: 'bd-mails', lien: 'newsletter.html',
+    { cls: 'bd-mails', ic: 'mails', lien: 'newsletter.html',
       txt: "<strong>Les mails privés de Muslim Life</strong> : inscris-toi, c'est gratuit" }
   ];
 
@@ -26,7 +37,8 @@
     '.bd a.on{transform:translateX(0);transition:transform .7s cubic-bezier(.65,0,.35,1)}' +
     '.bd a.out{transform:translateX(-100%);transition:transform .7s cubic-bezier(.65,0,.35,1)}' +
     '.bd a:hover{opacity:1}' +
-    '.bd .tx{display:inline-block;white-space:nowrap}' +
+    '.bd .tx{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}' +
+    '.bd .ic{width:18px;height:18px;flex:0 0 auto}' +
     '.bd a.long{justify-content:flex-start}' +
     '.bd-app{color:#111111;background:linear-gradient(100deg,#FFFFFF 0%,#F7E9B8 30%,#EBD49A 52%,#C9B8F5 78%,#9C86F0 100%)}' +
     '.bd-guide{color:#FFFFFF;background:linear-gradient(100deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}' +
@@ -39,7 +51,7 @@
     '.wa-flot:hover{opacity:1;transform:translateY(-3px) scale(1.05);box-shadow:0 12px 30px rgba(37,211,102,.45)}' +
     '.ml-notifs{bottom:max(90px,env(safe-area-inset-bottom)) !important}' +
     '@media (max-width:640px){' +
-      '.bd{height:40px;font-size:13px}.bd a{padding:0 14px}' +
+      '.bd{height:40px;font-size:13px}.bd a{padding:0 14px}.bd .ic{width:16px;height:16px}.bd .tx{gap:7px}' +
       '.nav-haut .cta-bilan{display:none}' +
       '.cta-bilan-tel{display:inline-flex;margin-left:auto;padding:9px 13px;font-size:13.5px}' +
       '.cta-bilan-tel+.burger{margin-left:4px !important}' +
@@ -74,7 +86,7 @@
       MESSAGES.forEach(function (m, k) {
         var a = document.createElement('a');
         a.href = m.lien; a.className = m.cls + (k === 0 ? ' on' : '');
-        a.innerHTML = '<span class="tx">' + m.txt + '</span>';
+        a.innerHTML = '<span class="tx">' + ICONES[m.ic] + '<span>' + m.txt + '</span></span>';
         if (k) a.setAttribute('tabindex', '-1');
         bd.appendChild(a);
       });
