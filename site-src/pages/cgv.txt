@@ -8,7 +8,7 @@ halo2: #BBBBBB
 sur_titre: Projet à relire par un professionnel avant la mise en ligne
 titre_1: CONDITIONS&nbsp;
 titre_2: DE VENTE
-promesse: Les conditions qui s'appliquent à tout achat sur le site Muslim Life.
+promesse: Les conditions de vente, la rétractation, les remboursements, tes données et les mentions légales du site Muslim Life.
 ---
 == VENDEUR | QUI VEND
 ### Article 1. Qui vend
@@ -37,19 +37,37 @@ Les codes de réduction ne s'appliquent que sur le site, aux conditions indiqué
 Les formations sont accessibles dès le paiement, dans l'espace membre.
 Les coachings démarrent après le paiement et la remise du questionnaire d'entrée.
 Les accès sont personnels. Les partager entraîne la fermeture de l'accès, sans remboursement.
-== RÉTRACTATION | RÉTRACTATION ET GARANTIES
+== RÉTRACTATION | RÉTRACTATION ET GARANTIES | retractation
 ### Article 7. Droit de rétractation
-Le client dispose de 14 jours après l'achat pour se rétracter, sans donner de raison, en écrivant à contact@muslimlifefitness.com ou par la fonction de rétractation en ligne du site (page « Se rétracter du contrat ici », lien en bas de chaque page). Un accusé de réception lui est envoyé par mail.
+Le client dispose de 14 jours après l'achat pour se rétracter, sans donner de raison, en écrivant à contact@muslimlifefitness.com ou par la fonction de rétractation en ligne du site (bouton « Se rétracter du contrat ici » ci-dessous, aussi dans l'espace membre). Un accusé de réception lui est envoyé par mail.
 **Formations vidéo** : en demandant l'accès immédiat, le client accepte que la formation commence tout de suite et renonce à son droit de rétractation dès le premier accès au contenu. La garantie « Satisfaction Assurée » (article 9) reste valable.
 **Coachings** : en demandant que le coaching commence avant la fin des 14 jours, le client accepte de payer la part déjà réalisée s'il se rétracte. Si le coaching est entièrement réalisé avant la fin des 14 jours, le droit de rétractation ne s'applique plus.
 Le remboursement se fait sous 14 jours, par le même moyen de paiement.
+**[Se rétracter du contrat ici](retractation.html)**
 ### Article 8. Engagements du client
 Le client remplit le questionnaire d'entrée de façon exacte et complète. Il signale tout problème de santé, blessure, traitement ou grossesse. Il applique le programme comme indiqué et envoie les éléments demandés (carnet de suivi, photos, repas) dans les délais.
 ### Article 9. Garanties
 **« Satisfaction Assurée »** (formations vidéo) : le client regarde une seule leçon. S'il n'est pas satisfait, il est remboursé en entier, sans question. Condition : n'avoir ouvert aucun autre module, bonus ou mindmap.
 **« Sérénité Absolue »** (Coaching Pro, Coaching Premium, Pack Couple) : le client applique le coaching en entier et n'obtient aucun résultat : il est remboursé en entier. Délai : 3 mois pour le Coaching Pro, 6 mois pour le Coaching Premium. Preuve demandée : captures d'écran et liens montrant l'application du programme. Pour le Coaching Premium, la garantie s'applique à chaque bloc de 6 mois, renouvellements compris.
 **Phone Coaching** : pas de garantie de résultat.
-Le détail figure dans la [politique de remboursement](remboursement.html).
+Comment demander un remboursement : rubrique « Remboursement » ci-dessous.
+== REMBOURSEMENT | REMBOURSEMENT | remboursement
+### Pack Couple Premium
+« Sérénité Absolue », aux conditions du coaching inclus. [Durée à préciser.]
+### Phone Coaching
+Pas de garantie de résultat : c'est un appel unique.
+Un appel annulé par Muslim Life est reprogrammé ou remboursé.
+Un rendez-vous manqué sans prévenir [24 h] avant n'est pas remboursé. [Délai à valider.]
+### Comment demander un remboursement
+Écris à [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com) avec ton nom et l'adresse e-mail de ton achat, le produit, et les preuves demandées pour la garantie concernée.
+Réponse sous 7 jours ouvrés. Remboursement sous 14 jours, par le même moyen de paiement.
+Un paiement en plusieurs fois est remboursé à hauteur de ce qui a été payé, et les échéances suivantes sont annulées.
+### Ce qui n'est pas remboursé
+@liste
+Une formation dont plusieurs modules, bonus ou mindmaps ont été ouverts.
+Un coaching qui n'a pas été appliqué en entier.
+Un accès fermé pour partage des accès.
+@fin
 == SANTÉ | SANTÉ ET RESPONSABILITÉ
 ### Article 10. Santé : ce que Muslim Life n'est pas
 Muslim Life propose du coaching sportif, nutritionnel et d'hygiène de vie. Ce n'est pas un acte médical. Rien ne remplace l'avis d'un médecin.
@@ -60,8 +78,48 @@ Les vidéos, textes, programmes, schémas et fiches restent la propriété de [N
 ### Article 12. Responsabilité
 [Nom de l'entreprise] fait tout pour fournir un contenu exact et un suivi sérieux. Elle ne répond pas d'un résultat qui dépend de l'application du client, ni d'une coupure des outils utilisés (paiement, appels, hébergement).
 ### Article 13. Données personnelles
-Voir la [politique de confidentialité](confidentialite.html).
+Voir la rubrique « Tes données » ci-dessous.
 ### Article 14. Litiges
 En cas de problème, le client écrit d'abord à contact@muslimlifefitness.com. Une réponse est donnée sous 7 jours ouvrés.
 [Médiateur de la consommation : à compléter.]
 Droit applicable : [à fixer avec le professionnel]. Le client qui vit dans l'Union européenne garde la protection des lois de consommation de son pays.
+== DONNÉES | TES DONNÉES | confidentialite
+### Qui est responsable
+[Nom de l'entreprise], [adresse], représentée par Sami Cadoux.
+Contact pour toute question sur tes données : [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com)
+### Quelles données, et pourquoi
+@cartes
+Nom, e-mail, téléphone|Créer ton compte, te livrer le produit, te contacter. Base : exécution du contrat.
+Paiement|Encaisser ta commande. Géré par Stripe : Muslim Life ne voit pas ton numéro de carte. Base : exécution du contrat.
+Questionnaire d'entrée|Âge, poids, taille, santé, blessures, traitements, sommeil, alimentation : construire ton coaching. Base : ton consentement explicite (données de santé).
+Photos et vidéos|Analyser ta progression et corriger tes mouvements. Base : ton consentement explicite.
+Enregistrement des appels|Préparer ton suivi et t'envoyer le résumé de l'appel. Base : ton consentement, demandé avant l'appel.
+Messages et newsletter|Te suivre au quotidien (exécution du contrat). T'envoyer « Les mails privés de Muslim Life » (consentement, retirable à tout moment).
+@fin
+Tu peux refuser l'enregistrement d'un appel : l'appel a lieu quand même, sans enregistrement.
+### Qui d'autre les voit
+Personne ne les achète. Muslim Life ne vend aucune donnée.
+Elles passent par les outils qui font tourner le service : paiement (Stripe), prise de rendez-vous, e-mails, appels et stockage, enregistrement et transcription des appels, messagerie de suivi, notes internes, et un outil d'aide à la rédaction des résumés et des documents de coaching.
+[Liste précise des outils à vérifier au moment de la publication.]
+Plusieurs de ces outils sont basés aux États-Unis, et le coach travaille depuis le Maroc. Tes données peuvent donc sortir de l'Union européenne. Ces transferts s'appuient sur les garanties prévues par le RGPD (clauses contractuelles types) proposées par ces prestataires. [À vérifier prestataire par prestataire.]
+### Combien de temps
+@liste
+Données de coaching (questionnaire, photos, suivis) : 3 ans après la fin de ton dernier coaching, puis suppression. [Durée à valider.]
+Factures et paiements : le temps exigé par la loi comptable.
+Newsletter : jusqu'à ta désinscription.
+@fin
+### Tes droits
+Tu peux à tout moment voir les données qu'on a sur toi, les corriger, les faire effacer, retirer ton consentement (santé, photos, enregistrements), t'opposer à un usage ou le limiter, et les récupérer dans un format lisible.
+Écris à contact@muslimlifefitness.com. Réponse sous 30 jours.
+Si tu vis dans l'Union européenne et que la réponse ne te convient pas, tu peux saisir l'autorité de ton pays (en France : la CNIL, cnil.fr).
+### Sécurité
+Accès protégés par mot de passe et double authentification. Seul le coach accède à tes données de santé et à tes photos.
+== MENTIONS | MENTIONS LÉGALES | mentions-legales
+### Éditeur du site
+[Nom de l'entreprise], [forme juridique], [adresse], [numéro d'immatriculation].
+Directeur de la publication : Sami Cadoux, dit Ibn Jawad.
+Contact : [contact@muslimlifefitness.com](mailto:contact@muslimlifefitness.com)
+### Hébergeur
+OVH SAS, France. [Adresse complète de l'hébergeur à vérifier.]
+### Propriété intellectuelle
+Les textes, vidéos, visuels, logos, programmes et fiches de ce site appartiennent à Muslim Life. Toute reproduction sans accord écrit est interdite.

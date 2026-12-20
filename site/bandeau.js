@@ -19,6 +19,7 @@
   ];
 
   var css = '' +
+    '[id]{scroll-margin-top:130px}' +
     '.haut-colle{position:sticky;top:0;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.08)}' +
     '.bd{position:relative;height:42px;overflow:hidden;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.2}' +
     '.bd a{position:absolute;inset:0;display:flex;white-space:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:10px;padding:0 18px;text-align:center;text-decoration:none;transform:translateX(100%);transition:none}' +

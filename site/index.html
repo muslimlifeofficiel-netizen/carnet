@@ -91,7 +91,7 @@ h2{font-size:46px !important}
 .produit:hover{box-shadow:0 0 50px rgba(var(--g),.25),0 24px 50px rgba(0,0,0,.08) !important;background-color:rgba(var(--g),.025) !important}
 .p-prem .btn-produit:hover{transform:scale(1.04)}
 .trois-cartes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-@media (max-width:640px){.trois-cartes{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.trois-cartes{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-left:20px !important;padding-right:20px !important;scroll-padding:0 20px}.trois-cartes::-webkit-scrollbar{display:none}.trois-cartes>.carte{scroll-snap-align:start}} /* swipe au téléphone (Sami, 20/12) */
 .c-or{--trace:#7C5CD6}.c-vert{--trace:#7A4E2D}.c-rouge{--trace:#E5484D}
 .c-or,.c-vert,.c-rouge{position:relative}
 .c-or:hover,.c-vert:hover,.c-rouge:hover{transform:none;box-shadow:0 8px 24px rgba(0,0,0,.05)}
@@ -359,7 +359,7 @@ img[src*="oussoul"],img[src*="mundabit"],img[src*="oukhty"],img[src*="premium"],
 <footer style="border-top: 1px solid #222226">
 <div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; font-size: 13px; color: #9A9A9A">
 <img src="img/logo-ml-blanc.png" alt="Muslim Life" style="height: 20px; width: auto">
-<span style="display: flex; flex-wrap: wrap; gap: 18px"><a href="qui-suis-je.html" style="text-decoration: none">Qui suis-je ?</a><a href="avant-apres.html" style="text-decoration: none">Avant / après</a><a href="newsletter.html" style="text-decoration: none">Newsletter</a><a href="affiliation.html" style="text-decoration: none">Affiliation</a><a href="cgv.html" style="text-decoration: none">CGV</a><a href="remboursement.html" style="text-decoration: none">Remboursement</a><a href="confidentialite.html" style="text-decoration: none">Confidentialité</a><a href="mentions-legales.html" style="text-decoration: none">Mentions légales</a><a href="retractation.html" style="text-decoration: none">Se rétracter du contrat ici</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 18px"><a href="qui-suis-je.html" style="text-decoration: none">Qui suis-je ?</a><a href="newsletter.html" style="text-decoration: none">Newsletter</a><a href="affiliation.html" style="text-decoration: none">Affiliation</a><a href="cgv.html" style="text-decoration: none">CGV</a></span>
 </div>
 </footer>
 </section>

@@ -175,11 +175,13 @@ def page_produit(src):
             h.append(lire(os.path.join(ICI, 'blocs', rub[2:].split()[0] + '.html')))
             continue
         tete_r, *reste = rub.split('\n')
-        fil, titre = [x.strip() for x in tete_r.lstrip('=').split('|')]
+        morceaux = [x.strip() for x in tete_r.lstrip('=').split('|')]
+        fil, titre = morceaux[0], morceaux[1]
+        ancre = (' id="%s"' % morceaux[2]) if len(morceaux) > 2 and morceaux[2] else ''
         lignes = reste
         n += 1
         large = any(l.startswith('@programme') for l in lignes)
-        h.append('<section class="bloc-ouss" style="background: %s">\n<div class="%s">' % (fond[(n + 1) % 2], 'large' if large else 'colonne'))
+        h.append('<section class="bloc-ouss"%s style="background: %s">\n<div class="%s">' % (ancre, fond[(n + 1) % 2], 'large' if large else 'colonne'))
         h.append('<div class="entete-rubrique"><span class="filigrane fil-ouss" aria-hidden="true">%s</span><span class="numero n-ouss">%02d —</span><h2 class="h2-ouss">%s</h2></div>' % (fil, n, titre))
         h.extend(rendu_lignes(lignes))
         h.append('</div>\n</section>')
@@ -460,14 +462,13 @@ if __name__ == '__main__':
 # ---------------------------------------------------------------- liens
 PIED_LIENS = ('<span style="display: flex; flex-wrap: wrap; gap: 18px">'
               '<a href="qui-suis-je.html" style="text-decoration: none">Qui suis-je ?</a>'
-              '<a href="avant-apres.html" style="text-decoration: none">Avant / après</a>'
               '<a href="newsletter.html" style="text-decoration: none">Newsletter</a>'
               '<a href="affiliation.html" style="text-decoration: none">Affiliation</a>'
-              '<a href="cgv.html" style="text-decoration: none">CGV</a>'
-              '<a href="remboursement.html" style="text-decoration: none">Remboursement</a>'
-              '<a href="confidentialite.html" style="text-decoration: none">Confidentialité</a>'
-              '<a href="mentions-legales.html" style="text-decoration: none">Mentions légales</a>'
-              '<a href="retractation.html" style="text-decoration: none">Se rétracter du contrat ici</a></span>')
+              '<a href="cgv.html" style="text-decoration: none">CGV</a></span>')
+# Pied allégé le 20/12/2026 (Sami) : remboursement, confidentialité, mentions légales et rétractation
+# sont dans la page CGV ; les anciennes adresses renvoient vers leur rubrique (pages ci-dessous).
+ANCIENNES_PAGES = {'remboursement.html': 'cgv.html#remboursement', 'confidentialite.html': 'cgv.html#confidentialite',
+                   'mentions-legales.html': 'cgv.html#mentions-legales'}
 CARTES = {'premium.webp': 'appel-bilan.html', 'pro.webp': 'coaching-pro.html', 'oussoul.webp': 'oussoul.html',
           'mundabit2.webp': 'mundabit.html', 'oukhty.webp': 'oukhty.html'}
 
@@ -519,7 +520,7 @@ def relier():
         # Adresse officielle de la page, pour Google (évite les doublons avec ?ref=, ?utm=…).
         if nom not in PAGES_MEMBRE and 'rel="canonical"' not in s:
             url = BASE + '/' + ('' if nom == 'index.html' else nom)
-            s = s.replace('</title>', '</title>\n<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url), 1)
+            s = s.replace('</title>', '</title>\n\n<meta property="og:url" content="%s">' % (url, url), 1)
         if (nom == 'blog.html' or nom.startswith('blog-')) and 'application/rss+xml' not in s:
             s = s.replace('</title>', '</title>\n<link rel="alternate" type="application/rss+xml" title="Le blog Muslim Life" href="blog.xml">', 1)
         s = s.replace('<a href="#" style="text-decoration: none">Blog</a>', '<a href="blog.html" style="text-decoration: none">Blog</a>')
@@ -557,7 +558,18 @@ def relier():
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
     print('liens reliés')
+    renvois()
     plan_du_site()
+
+
+def renvois():
+    """Anciennes adresses des pages légales : renvoi vers leur rubrique de la page CGV."""
+    for nom, cible in ANCIENNES_PAGES.items():
+        with open(os.path.join(SITE, nom), 'w', encoding='utf-8') as f:
+            f.write('<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+                    '<meta http-equiv="refresh" content="0; url=%s"><title>Muslim Life</title>'
+                    '</head><body><p><a href="%s">Conditions de vente : Muslim Life</a></p>'
+                    '<script>location.replace("%s")</script></body></html>\n' % (cible, cible, cible))
 
 
 def plan_du_site():
@@ -565,7 +577,7 @@ def plan_du_site():
     import datetime
     urls = []
     for nom in sorted(os.listdir(SITE)):
-        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom in ('retractation.html', 'coaching-premium.html', 'temoignages-soeurs.html', 'temoignages-freres.html'):
+        if not nom.endswith('.html') or nom in PAGES_MEMBRE or nom in PAGES_A_PART or nom in ANCIENNES_PAGES or nom in ('retractation.html', 'coaching-premium.html', 'temoignages-soeurs.html', 'temoignages-freres.html'):
             continue
         jour = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(SITE, nom))).isoformat()
         urls.append('<url><loc>%s/%s</loc><lastmod>%s</lastmod></url>' % (BASE, '' if nom == 'index.html' else nom, jour))
