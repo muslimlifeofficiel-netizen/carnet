@@ -8,7 +8,7 @@
   var WA_TEXTE = "Salam, j'ai une question sur le coaching";
 
   /* Les trois messages, dans l'ordre. Couleurs : app = blanc, or, prisme (icône du Carnet) ;
-     guide = dégradé vert ; mails privés = dégradé bleu (Sami, 20/12 : le doré ressemblait trop à l'app). */
+     guide = dégradé vert ; mails privés = dégradé vert, bleu, rouge du logo (Sami, 20/12). */
   var MESSAGES = [
     { cls: 'bd-app', lien: 'newsletter.html',
       txt: "Bientôt : le <strong>Carnet de Suivi</strong>, l'application Muslim Life. Sois prévenu le premier" },
@@ -29,7 +29,7 @@
     '.bd a.long{justify-content:flex-start}' +
     '.bd-app{color:#111111;background:linear-gradient(100deg,#FFFFFF 0%,#F7E9B8 30%,#EBD49A 52%,#C9B8F5 78%,#9C86F0 100%)}' +
     '.bd-guide{color:#FFFFFF;background:linear-gradient(100deg,#0F3F2F 0%,#14513D 45%,#1F7A58 100%)}' +
-    '.bd-mails{color:#FFFFFF;background:linear-gradient(100deg,#0B3D66 0%,#11558C 45%,#1A8ACC 100%)}' +
+    '.bd-mails{color:#FFFFFF;background:linear-gradient(100deg,#14513D 0%,#1F7A58 18%,#11558C 50%,#1A6FB0 62%,#A3141A 88%,#C21814 100%)}' +
     '.bd-app strong{color:#000000}' +
     '.cta-bilan{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:15px;color:#111111 !important;text-decoration:none;white-space:nowrap;background:linear-gradient(120deg,#E3C77E,#F7E9B8 55%,#EBD49A);box-shadow:0 0 18px rgba(235,212,154,.35);transition:transform .3s ease,box-shadow .3s ease}' +
     '.cta-bilan:hover{opacity:1;transform:translateY(-2px);box-shadow:0 0 28px rgba(235,212,154,.6)}' +
