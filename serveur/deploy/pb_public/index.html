@@ -3557,8 +3557,24 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     var b = e.target.closest("[data-hf]"); if (!b) return; var id = b.dataset.id, h = hautsFaits[id]; if (!h) return;
     if (b.dataset.hf==="suppr" && !b.dataset.arme){ b.dataset.arme = "1"; b.textContent = "Supprimer ?"; b.classList.add("arme");
       setTimeout(function(){ if (b.isConnected){ delete b.dataset.arme; b.textContent = "✕"; b.classList.remove("arme"); } }, 3000); return; }
-    else if (b.dataset.hf==="suppr"){ delete hautsFaits[id]; rendTete(); hfSave(id, {type:"hautfait", supprime:true}); rendHF(); return; }
+    else if (b.dataset.hf==="suppr"){ hfOtes[id] = 1; delete hautsFaits[id]; rendTete(); hfSave(id, {type:"hautfait", supprime:true}); rendHF(); return; }
   });
+  // Relit les hauts faits sur le serveur quand l'app revient au premier plan ou qu'on ouvre la page (21/12, Sami : « la validation n'a pas donné les points ») :
+  // une app Android laissée ouverte ne se recharge pas, la décision du coach n'arrivait qu'après une fermeture complète.
+  var hfLu = Date.now(), hfOtes = {};
+  function hfRelit(){
+    if (!db || !userId || Date.now()-hfLu < 5000) return; hfLu = Date.now();
+    db.collection("data/users/"+userId).where("type", "==", "hautfait").get().then(function(sn){
+      var change = false;
+      sn.docs.forEach(function(d){ var x = d.data();
+        if (x.supprime || hfOtes[d.id]){ if (hautsFaits[d.id]){ delete hautsFaits[d.id]; change = true; } return; }
+        var a = hautsFaits[d.id];
+        if (!a || a.valide !== x.valide || !!a.refuse !== !!x.refuse || a.niveau !== x.niveau){ hautsFaits[d.id] = x; change = true; } });
+      if (!change) return;
+      rendTete(); if (vue === "hf") rendHF(); else hfResume(); hfNouveaux();
+    }).catch(function(){});
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) hfRelit(); });
   // Hauts faits validés depuis la dernière ouverture : si le rang a changé, l'animation se joue une fois (« vu » est gardé sur le serveur).
   function hfNouveaux(){
     var ids = Object.keys(hautsFaits).filter(function(k){ return hautsFaits[k].valide && hautsFaits[k].vu === false; }); if (!ids.length) return;
@@ -3867,7 +3883,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     else if (vue==="bilan") rendGlisse();
     else if (vue==="sport") rendSport();
     else if (vue==="histo"){ rendArchives(); rendJournal(); }
-    else if (vue==="hf") rendHF();
+    else if (vue==="hf"){ rendHF(); hfRelit(); }
     else if (vue==="cal"){ rendCal(); rendJour(); rendSuivi(); rendRappel(); rendAgenda(); rendRappelEtat(); rendArchives(); rendJournal(); if (mcp && !stopMois) suivreMois(); }
   }
   function aller(v){
