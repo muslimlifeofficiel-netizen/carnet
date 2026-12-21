@@ -103,9 +103,15 @@
     return api("GET", "/api/collections/docs/records?perPage=1&filter=" + encodeURIComponent("path=" + q(chemin)))
       .then(function (r) { var rec = (r.items || [])[0] || null; if (rec) cache[chemin] = rec; else delete cache[chemin]; return rec; });
   }
-  function fusion(a, b) {
+  // Un null à l'intérieur d'un objet retire la clé (21/12 : refuser une invitation, quitter ou exclure ne retiraient rien, la fusion remettait l'ancienne valeur).
+  // La fusion reste : deux élèves qui modifient le même clan ou pacte ne s'effacent pas l'un l'autre.
+  function objet(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function fusion(a, b, dedans) {
     var r = JSON.parse(JSON.stringify(a || {}));
-    for (var k in b) r[k] = (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && r[k] && typeof r[k] === "object" && !Array.isArray(r[k])) ? fusion(r[k], b[k]) : b[k];
+    for (var k in b) {
+      if (dedans && b[k] === null) delete r[k];
+      else r[k] = objet(b[k]) ? fusion(objet(r[k]) ? r[k] : {}, b[k], true) : b[k];
+    }
     return r;
   }
   var abonnes = [];

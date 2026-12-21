@@ -148,15 +148,15 @@
     if (!p) return;
     if (a === "rejoindre"){ ecritMembres(p, m, true); return; }
     if (a === "refuser"){ ecritMembres(p, m, false); return; }
-    if (a === "tenu"){ var s = JSON.parse(JSON.stringify(p.suivi||{})); s[m.id] = s[m.id]||{}; s[m.id][auj()] = s[m.id][auj()] === "tenu" ? null : "tenu"; confirme = null; ecrit(p, {suivi: s}); return; }
+    if (a === "tenu"){ var dj = ((p.suivi||{})[m.id]||{})[auj()] === "tenu", s = {}; s[m.id] = {}; s[m.id][auj()] = dj ? null : "tenu"; confirme = null; ecrit(p, {suivi: s}); return; }
     if (a === "craque"){
       if (confirme !== p.id){ confirme = p.id; rend(); return; }
       confirme = null; ecrit(p, {statut: "echoue", echec: {id: m.id, pseudo: m.pseudo, date: auj()}}); return;
     }
   }
   function ecritMembres(p, m, oui){
-    var mb = JSON.parse(JSON.stringify(p.membres||{})), iv = JSON.parse(JSON.stringify(p.invites||{}));
-    delete iv[m.id]; if (oui) mb[m.id] = {pseudo: m.pseudo, rejoint: new Date().toISOString()};
+    var mb = {}, iv = {}; iv[m.id] = null; // null = retirer (runtime.js, fusion)
+    if (oui) mb[m.id] = {pseudo: m.pseudo, rejoint: new Date().toISOString()};
     ecrit(p, {membres: mb, invites: iv});
   }
 

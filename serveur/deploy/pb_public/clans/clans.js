@@ -118,15 +118,14 @@
     }
     if (a === "rejoindre" && c){
       if (monClan(m.id)) return;
-      var mb2 = JSON.parse(JSON.stringify(c.membres||{})), iv = JSON.parse(JSON.stringify(c.invites||{}));
-      if (Object.keys(mb2).length >= (+c.limite||MAXI)) return;
-      delete iv[m.id]; mb2[m.id] = {pseudo: m.pseudo, depuis: new Date().toISOString()};
+      if (nb(c) >= (+c.limite||MAXI)) return;
+      var mb2 = {}, iv = {}; iv[m.id] = null; mb2[m.id] = {pseudo: m.pseudo, depuis: new Date().toISOString()};
       ecrit(c, {membres: mb2, invites: iv}).then(function(){ refait(box, L, me); }); return;
     }
-    if (a === "refuser" && c){ var iv2 = JSON.parse(JSON.stringify(c.invites||{})); delete iv2[m.id]; ecrit(c, {invites: iv2}).then(function(){ refait(box, L, me); }); return; }
+    if (a === "refuser" && c){ var iv2 = {}; iv2[m.id] = null; b.disabled = true; ecrit(c, {invites: iv2}).then(function(){ refait(box, L, me); }); return; }
     if (!mc) return;
-    if (a === "inviter"){ var iv3 = JSON.parse(JSON.stringify(mc.invites||{})); iv3[b.dataset.i] = b.dataset.p; ecrit(mc, {invites: iv3}).then(function(){ refait(box, L, me); }); return; }
-    if (a === "exclure"){ var mb3 = JSON.parse(JSON.stringify(mc.membres||{})); delete mb3[b.dataset.i]; ecrit(mc, {membres: mb3}).then(function(){ refait(box, L, me); }); return; }
+    if (a === "inviter"){ var iv3 = {}; iv3[b.dataset.i] = b.dataset.p; ecrit(mc, {invites: iv3}).then(function(){ refait(box, L, me); }); return; }
+    if (a === "exclure"){ var mb3 = {}; mb3[b.dataset.i] = null; ecrit(mc, {membres: mb3}).then(function(){ refait(box, L, me); }); return; }
     if (a === "tag"){ var tg = propre(document.getElementById("cnTagIn").value), ms = document.getElementById("cnMsg");
       if (tg.length < 2){ ms.textContent = "Choisis un tag de 2 à 4 lettres."; return; }
       if (CLANS.some(function(x){ return x.id !== mc.id && x.genre === m.genre && propre(x.tag) === tg; })){ ms.textContent = "Ce tag est déjà pris."; return; }
@@ -135,9 +134,9 @@
     if (a === "quitter"){
       if (ouvert !== "quitter"){ ouvert = "quitter"; rend(box, L, me); return; }
       ouvert = null;
-      var mb4 = JSON.parse(JSON.stringify(mc.membres||{})); delete mb4[m.id];
-      if (!Object.keys(mb4).length){ db.collection("clans").doc(mc.id).delete().then(function(){ refait(box, L, me); }).catch(function(){ ecrit(mc, {membres: {}}).then(function(){ refait(box, L, me); }); }); return; }
-      var ch = {membres: mb4}; if (mc.chef && mc.chef.id === m.id){ var n = autre(mc, m.id); ch.chef = {id: n.id, pseudo: n.pseudo}; }
+      var ote = {}; ote[m.id] = null; // null = retirer (runtime.js, fusion)
+      if (nb(mc) <= 1){ db.collection("clans").doc(mc.id).delete().then(function(){ refait(box, L, me); }).catch(function(){ ecrit(mc, {membres: ote}).then(function(){ refait(box, L, me); }); }); return; }
+      var ch = {membres: ote}; if (mc.chef && mc.chef.id === m.id){ var n = autre(mc, m.id); ch.chef = {id: n.id, pseudo: n.pseudo}; }
       ecrit(mc, ch).then(function(){ refait(box, L, me); }); return;
     }
   }
