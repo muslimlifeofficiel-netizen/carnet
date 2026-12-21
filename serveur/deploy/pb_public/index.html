@@ -3735,13 +3735,12 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     var a = dernierPoint();
     $("iaSem").textContent = a ? "Ta journée du "+joliDate(a.jour) : "Ton résumé du jour";
     if (!aDesDonnees()){ $("iaCorps").innerHTML = '<p class="iaq">Rien à lire pour l\'instant. Pointe ta première journée.</p>'; return; }
-    // la journée d'hier est pointée mais son résumé n'est pas encore écrit (après minuit) : « Réflexion… » (Sami, 02/12)
+    // « Version finale cette nuit · Réflexion… » retiré (Sami, 21/12) : le brouillon du code remplit toujours la carte.
     // Brouillon du code (08/12) : affiché tout de suite tant que l'IA n'a pas fini la version fluide de cette journée.
     var rc = null; try { rc = resumeCode(); } catch(e){ rc = null; }
     if (rc && (!a || a.jour < rc.jour)){
       $("iaSem").textContent = "Ta journée du "+joliDate(rc.jour);
-      $("iaCorps").innerHTML = '<div class="iapara">'+[rc.apercu, rc.resume, rc.conseil].map(function(x){ return '<p>'+ech(x)+'</p>'; }).join("")+'</div>' +
-        '<p class="iaq" style="margin-top:8px;font-size:12px">Version finale cette nuit<span class="iaref">Réflexion<i>.</i><i>.</i><i>.</i></span></p>';
+      $("iaCorps").innerHTML = '<div class="iapara">'+[rc.apercu, rc.resume, rc.conseil].map(function(x){ return '<p>'+ech(x)+'</p>'; }).join("")+'</div>';
       if (rc.jour < aujKey) guetterResume(rc.jour);
       return;
     }
