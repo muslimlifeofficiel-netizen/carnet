@@ -104,11 +104,12 @@
         var cle = "/" + f[0], sig = f[1] + ":" + f[2];
         return Promise.resolve().then(function () {
           var essai = function (n) {
-            // 21/12 : un fichier qui n'avance plus pendant 20 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
+            // 21/12 : un fichier qui n'avance plus pendant 10 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
             var stop = window.AbortController ? new AbortController() : null, garde = null, recu = 0;
-            function vivant() { clearTimeout(garde); if (stop) garde = setTimeout(function () { stop.abort(); }, 20000); }
+            function vivant() { clearTimeout(garde); if (stop) garde = setTimeout(function () { stop.abort(); }, 10000); }
             vivant();
-            return fetch(cle, { cache: "no-cache", credentials: "same-origin", signal: stop ? stop.signal : undefined }).then(function (res) {
+            // adresse unique et « no-store » : une demande restée coincée dans la mémoire du navigateur ne peut plus faire attendre celle-ci (21/12)
+            return fetch(cle + "?maj=" + f[2] + "-" + n + "-" + Date.now(), { cache: "no-store", credentials: "same-origin", signal: stop ? stop.signal : undefined }).then(function (res) {
               if (!res.ok) throw new Error(res.status);
               vivant();
               if (!res.body || !res.body.getReader) return res.blob().then(function (b) { return [res, b]; });
