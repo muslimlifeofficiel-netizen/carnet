@@ -67,6 +67,34 @@ routerAdd("POST", "/api/carnet/acces-admin", (e) => {
     } catch (_) {}
     return e.json(200, { ok: true });
   }
+  // Clashs de clans (21/12/2026) : créer, modifier, supprimer. L'app et les points viendront ensuite.
+  if (b.action === "ev-liste") {
+    const items = e.app.findRecordsByFilter("evenements", "id != ''", "-debut,-created", 200, 0).map((r) => ({
+      id: r.id, nom: r.getString("nom"), genre: r.getString("genre"), debut: r.getString("debut"), fin: r.getString("fin"), points: r.getInt("points"),
+    }));
+    return e.json(200, { items });
+  }
+  if (b.action === "ev-enregistrer" || b.action === "ev-supprimer") {
+    const v = b.evenement || {}, id = String(b.id || "");
+    let r = null;
+    if (id) { try { r = e.app.findRecordById("evenements", id); } catch (_) { return e.json(404, { erreur: "Ce clash n'existe plus." }); } }
+    if (b.action === "ev-supprimer") {
+      if (!r) return e.json(400, { erreur: "Clash introuvable." });
+      e.app.delete(r);
+      return e.json(200, { ok: true });
+    }
+    const jour = (x) => { const s = String(x || ""), d = new Date(s + "T00:00:00Z"); return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : ""; };
+    const nom = String(v.nom || "").trim(), debut = jour(v.debut), fin = jour(v.fin), points = Number(v.points);
+    if (!nom || nom.length > 60) return e.json(400, { erreur: "Donne un nom au clash (60 caractères au plus)." });
+    if (v.genre !== "frere" && v.genre !== "soeur") return e.json(400, { erreur: "Choisis les clans des frères ou des sœurs." });
+    if (!debut || !fin) return e.json(400, { erreur: "Début et fin obligatoires." });
+    if (fin < debut) return e.json(400, { erreur: "La fin est avant le début." });
+    if (!(points >= 1 && points <= 1000000 && Math.floor(points) === points)) return e.json(400, { erreur: "Points : un nombre entier entre 1 et 1 000 000." });
+    if (!r) r = new Record(e.app.findCollectionByNameOrId("evenements"));
+    r.set("nom", nom); r.set("genre", v.genre); r.set("debut", debut); r.set("fin", fin); r.set("points", points);
+    e.app.save(r);
+    return e.json(200, { ok: true, id: r.id });
+  }
   const items = e.app.findRecordsByFilter("acces", "id != ''", "-created", 1000, 0).map((r) => ({
     email: r.getString("email"), note: r.getString("note"), ajoute: r.getString("created"), connecte: !!compte(r.getString("email")),
   }));

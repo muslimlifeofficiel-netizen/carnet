@@ -1579,6 +1579,41 @@
       });
     }
     chargerHf().catch(erreur);
+    // Clashs de clans : création seulement pour l'instant (21/12/2026).
+    var zoneEv = h("div", { classe: "bloc" }); corps.insertBefore(zoneEv, zone);
+    function carnet(o) { return api("POST", "/api/ml/admin/carnet", o); }
+    function editerClash(c) {
+      formulaire(c ? c.nom : "Nouveau clash", [
+        { cle: "nom", lib: "Nom", plein: true },
+        { cle: "genre", lib: "Clans", type: "select", options: [["frere", "Frères"], ["soeur", "Sœurs"]] },
+        { cle: "points", lib: "Points du clan gagnant", type: "nombre" },
+        { cle: "debut", lib: "Début", type: "date" },
+        { cle: "fin", lib: "Fin (incluse)", type: "date" },
+      ], c || {}, function (v) {
+        v.debut = v.debut.slice(0, 10); v.fin = v.fin.slice(0, 10);
+        return carnet({ action: "ev-enregistrer", id: c ? c.id : "", evenement: v }).then(chargerEv);
+      });
+    }
+    function chargerEv() {
+      return carnet({ action: "ev-liste" }).then(function (r) {
+        var n = new Date(), auj = new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        vider(zoneEv);
+        zoneEv.appendChild(h("div", { classe: "entete", style: "align-items:center;margin-bottom:8px" }, [h("h2", { texte: "Clashs de clans", style: "margin:0" }),
+          h("button", { classe: "btn petit", type: "button", texte: "Créer un clash", onclick: function () { editerClash(null); } })]));
+        zoneEv.appendChild(tableau(["Clash", "Clans", "Période", "Points", "Statut", ""], r.items.map(function (c) {
+          var st = c.fin < auj ? ["Terminé", ""] : c.debut > auj ? ["À venir", "or"] : ["En cours", "vert"];
+          return { donnee: c, cellules: [h("strong", { texte: c.nom }), c.genre === "soeur" ? "Sœurs" : "Frères",
+            dateCourte(c.debut + "T12:00:00") + " → " + dateCourte(c.fin + "T12:00:00"), "+" + c.points.toLocaleString("fr-FR"),
+            h("span", { classe: "pastille " + st[1], texte: st[0] }),
+            h("div", { classe: "mini" }, [
+              h("button", { classe: "btn clair petit", type: "button", texte: "Modifier", onclick: function () { editerClash(c); } }),
+              h("button", { classe: "btn danger petit", type: "button", texte: "Supprimer", onclick: function () {
+                confirmer("Supprimer le clash « " + c.nom + " » ?").then(function (ok) { if (ok) return carnet({ action: "ev-supprimer", id: c.id }).then(chargerEv); }).catch(erreur);
+              } })])] };
+        })));
+      });
+    }
+    chargerEv().catch(erreur);
     function charger() {
       return api("POST", "/api/ml/admin/carnet", { action: "liste" }).then(function (r) {
         vider(zone).appendChild(tableau(["Élève", "Ajouté le", "Statut", ""], r.items.map(function (a) {
