@@ -106,16 +106,34 @@
         return reprise.then(function (r) {
           if (r) return neuf.put(cle, r);
           var essai = function (n) {
-            return fetch(cle, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+            // 21/12 : un fichier qui n'avance plus pendant 20 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
+            var stop = window.AbortController ? new AbortController() : null, garde = null, recu = 0;
+            function vivant() { clearTimeout(garde); if (stop) garde = setTimeout(function () { stop.abort(); }, 20000); }
+            vivant();
+            return fetch(cle, { cache: "no-cache", credentials: "same-origin", signal: stop ? stop.signal : undefined }).then(function (res) {
               if (!res.ok) throw new Error(res.status);
-              return res.blob().then(function (b) {
+              vivant();
+              if (!res.body || !res.body.getReader) return res.blob().then(function (b) { return [res, b]; });
+              var lecteur = res.body.getReader(), morceaux = [];
+              return (function lis() {
+                return lecteur.read().then(function (x) {
+                  if (x.done) return [res, new Blob(morceaux, { type: res.headers.get("content-type") || "" })];
+                  vivant(); morceaux.push(x.value);
+                  var plus = Math.min(x.value.length, f[1] - recu); recu += plus; fait += plus; progres(fait, total); // la barre avance aussi pendant un gros fichier
+                  return lis();
+                });
+              })();
+            }).then(function (rb) {
+              clearTimeout(garde);
+              var res = rb[0], b = rb[1];
+              return Promise.resolve().then(function () {
                 var h = new Headers(res.headers); h.set("x-carnet-sig", sig);
                 return neuf.put(cle, new Response(b, { status: 200, headers: h }));
-              });
-            }).catch(function (x) { if (n < 3) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
+              }).then(function () { return recu; });
+            }).catch(function (x) { clearTimeout(garde); fait -= recu; recu = 0; if (n < 3) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
           };
           return essai(1);
-        }).then(function () { fait += f[1]; progres(fait, total); });
+        }).then(function (deja) { fait += f[1] - (typeof deja === "number" ? deja : 0); progres(fait, total); });
       }
       function suivant() { if (i >= liste.length) return Promise.resolve(); var f = liste[i++]; return un(f).then(suivant); }
       progres(0, total);

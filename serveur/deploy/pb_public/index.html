@@ -842,13 +842,19 @@ svg.courbe{display:block;width:100%;height:auto;max-width:100%}
 /* Mon parcours (Sami, 01/12) : le jour touché s'ouvre sous le mois, comme le journal ; rappel du vendredi en bas de la carte */
 .caljour{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
 .caljour .vide{padding:10px 0}
-.etdj{display:flex;flex-wrap:wrap;gap:10px 22px;margin:8px 0 6px}
-.etdj span{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:var(--muted)}
-.etdj svg{width:44px;height:44px;flex:none}
-.etdj svg.fl{width:46px;height:58px}
-.etdj .fl path{stroke-width:1.6}
-.etdj path{fill:color-mix(in srgb,var(--rang) 13%,var(--surface));stroke:var(--surface);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.etdj path.on{fill:var(--rang)}
+/* Mental et énergie en moyenne depuis le début (Sami, 21/12) */
+.moys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.moy{display:flex;align-items:center;gap:10px;min-width:0}
+.moy svg{flex:none;height:62px;width:auto;overflow:visible}
+.moy svg.fl{height:76px}
+.moy b{display:block;font-family:var(--display);font-size:28px;line-height:1;color:var(--rang);font-weight:400;white-space:nowrap}
+.moy span{display:block;font-size:13px;font-weight:700;margin-top:5px}
+.moy em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}
+.moy .fond{fill:color-mix(in srgb,var(--rang) 16%,var(--surface))}
+.moy .plein{fill:var(--rang)}
+.moy .eau{animation:eauMoy 4s linear infinite}
+@keyframes eauMoy{to{transform:translateX(-13px)}}
+@media (prefers-reduced-motion:reduce){.moy .eau{animation:none}}
 .calrap{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .calrap .rheure{margin-bottom:10px}
 .rtxt{font-size:13.5px;margin:0 0 12px;color:var(--muted)}
@@ -3054,6 +3060,23 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   });
 
   // ───── progression ─────
+  // Moyenne depuis le début, note sur 5 ramenée en % : mental en camembert, énergie en flamme qui se remplit comme une bouteille (Sami, 21/12)
+  function moyenneEtat(cle){
+    var e = ETATS.filter(function(x){ return x.cle === cle; })[0], som = 0, n = 0;
+    Object.keys(jours).forEach(function(k){ var v = jours[k] && +jours[k][cle]; if (v >= 1 && v <= 5){ som += v; n++; } });
+    var p = n ? Math.round(som/n*20) : 0, svg;
+    if (cle === "moral"){
+      var a = p/100*2*Math.PI, x = (24+22*Math.sin(a)).toFixed(2), y = (24-22*Math.cos(a)).toFixed(2);
+      svg = '<svg viewBox="1 1 46 46" aria-hidden="true"><circle class="fond" cx="24" cy="24" r="22"/>'+
+        (p >= 100 ? '<circle class="plein" cx="24" cy="24" r="22"/>' : p ? '<path class="plein" d="M24 24V2A22 22 0 '+(p > 50 ? 1 : 0)+' 1 '+x+' '+y+'Z"/>' : '')+'</svg>';
+    } else {
+      var F = "M12 1.5C13.7 5.3 18.5 8.4 18.5 14a6.5 6.5 0 0 1-13 0c0-3 1.5-5 3.1-6.4 0 2 .8 3.4 2.2 4C10.4 8 11 4.6 12 1.5Z", h = 20.5-19*p/100, o = p >= 100 ? 0 : .45;
+      var eau = "M5.5 "+h.toFixed(2); for (var i=0;i<4;i++) eau += "q3.25 "+(i%2 ? o*2 : -o*2)+" 6.5 0"; eau += "V21H5.5Z";
+      svg = '<svg class="fl" viewBox="5 1 14 20" aria-hidden="true"><defs><clipPath id="flMoy"><path d="'+F+'"/></clipPath></defs><path class="fond" d="'+F+'"/>'+
+        (p ? '<g clip-path="url(#flMoy)"><path class="plein eau" d="'+eau+'"/></g>' : '')+'</svg>';
+    }
+    return '<div class="moy">'+svg+'<div>'+(n ? '<b>'+p+' %</b>' : '')+'<span>'+e.nom+'</span>'+(n ? '' : '<em>rien de noté</em>')+'</div></div>';
+  }
   function rendSuivi(){
     var f28 = fenetre(28);
 
@@ -3080,19 +3103,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         '<i style="width:'+(x/n*100)+'%;background:var('+a.v+');opacity:.2"></i>'+
         '</div></div>';
     }).join("") +
-    // Mental et énergie (Sami, 14/12) : notes de 1 à 5, dans le vert de la santé ; 4-5 bon, 3 moyen, 1-2 bas
-    ETATS.slice().reverse().map(function(e){
-      var b=0,m=0,x=0;
-      f28.forEach(function(j){ var v = j.doc && +j.doc[e.cle]; if (!v) return; if (v>=4) b++; else if (v===3) m++; else x++; });
-      var n=b+m+x;
-      if (!n) return '<div class="barre"><div class="barretete"><span>'+e.nom+'</span><em>rien de noté</em></div><div class="piste"></div></div>';
-      return '<div class="barre"><div class="barretete"><span>'+e.nom+'</span>'+
-        '<em>'+b+' bon · '+m+' moyen · '+x+' bas</em></div><div class="piste">'+
-        '<i style="width:'+(b/n*100)+'%;background:var(--sante)"></i>'+
-        '<i style="width:'+(m/n*100)+'%;background:var(--sante);opacity:.5"></i>'+
-        '<i style="width:'+(x/n*100)+'%;background:var(--sante);opacity:.2"></i>'+
-        '</div></div>';
-    }).join("");
+    '<div class="moys">'+moyenneEtat("moral")+moyenneEtat("energie")+'</div>';
 
     var total = totalVu();
     $("echelle").innerHTML = PALIERS.map(function(p){
@@ -3405,17 +3416,6 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   $("moisSuiv").addEventListener("click", function(){ if (!this.disabled){ moisVu.setMonth(moisVu.getMonth()+1); rendCal(); suivreMois(); } });
   $("cal").addEventListener("click", function(e){ var b=e.target.closest("[data-c]"); if(!b) return; jourSel=b.dataset.c; rendCal(); rendAgenda(); rendJour(); });
   // le jour touché, dans le style du journal (Sami, 01/12 : « quand tu appuies sur un jour, la page comme le journal »)
-  // Mental en camembert (5 parts), énergie en flammes emboîtées : seuls les niveaux atteints sont coloriés, à la couleur du rang (Sami, 21/12)
-  function camembertEtat(n){
-    var h = "", R = 21, pt = function(a){ return (24+R*Math.sin(a)).toFixed(2)+" "+(24-R*Math.cos(a)).toFixed(2); };
-    for (var i=0;i<5;i++) h += '<path class="'+(i<n?'on':'')+'" d="M24 24L'+pt(i*Math.PI*.4)+'A'+R+' '+R+' 0 0 1 '+pt((i+1)*Math.PI*.4)+'Z"/>';
-    return '<svg viewBox="0 0 48 48" aria-hidden="true">'+h+'</svg>';
-  }
-  function flammeEtat(n){
-    var h = "", D = "M13 .5C13.4 5.2 20 8.6 20 14.6a8 7.4 0 0 1-16 0C4 9.2 11.6 7 13 .5Z";
-    for (var i=5;i>=1;i--){ var k = .2+.16*i; h += '<path class="'+(i<=n?'on':'')+'" transform="translate('+(12*(1-k)).toFixed(2)+' '+(22*(1-k)).toFixed(2)+') scale('+k.toFixed(2)+')" d="'+D+'"/>'; }
-    return '<svg viewBox="3 0 18 23" class="fl" aria-hidden="true">'+h+'</svg>';
-  }
   function rendJour(){
     var el = $("calJour"); if (!el) return;
     var c = jourSel || aujKey, j = jours[c];
@@ -3426,10 +3426,10 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
       var v=j[a.cle], mot = v==="bien"?"Bien" : v==="moyen"?"Moyen" : "Mauvais";
       return '<b style="color:var('+a.v+');opacity:'+(v==="bien"?1:v==="moyen"?.78:.6)+'">'+a.nom+" · "+mot+'</b>';
     }).join("");
-    var plus = (j.moral ? '<span>'+camembertEtat(j.moral)+'Mental '+j.moral+'/5</span>' : '')+(j.energie ? '<span>'+flammeEtat(j.energie)+'Énergie '+j.energie+'/5</span>' : '');
+    var plus = [j.moral ? "Mental "+j.moral+"/5" : "", j.energie ? "Énergie "+j.energie+"/5" : ""].filter(Boolean).join(" · ");
     el.innerHTML = '<div class="entree"><div class="j">J'+n+'<span>'+courtDate(c)+'</span></div>'+
       '<div><div class="etiq">'+(estParfait(j) ? '<span class="pftag petit">'+PF_ICO+'Perfect</span>' : '')+tags+'</div>'+
-      (plus ? '<div class="etdj">'+plus+'</div>' : '')+'<div class="n">'+ech(j.note||"")+'</div></div></div>';
+      (plus ? '<div class="kg">'+plus+'</div>' : '')+'<div class="n">'+ech(j.note||"")+'</div></div></div>';
   }
 
   // ───── Google Agenda (connecteur du viewer) ─────
