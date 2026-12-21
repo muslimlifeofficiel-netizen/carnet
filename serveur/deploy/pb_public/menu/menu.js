@@ -34,6 +34,7 @@
   }
   // Installer l'app (Sami, 21/12/2026) : un seul bouton pour tous, l'explication en dessous. Absent dans l'app Android elle-même.
   var APK = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk";
+  // « Écrire à mon coach » : WhatsApp de Sami (21/12) ; par mail pour une sœur (non-mixité).
   function installerHtml() {
     if (window.CarnetNatif) return "";
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return ""; // app Android seulement (Sami, 21/12)
@@ -128,7 +129,7 @@
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-cl><span class="tx">Classement<small>' + esc(window.__placeML ? "#" + window.__placeML.place + " sur " + window.__placeML.n : "Ta place parmi les élèves") + '</small></span><span class="fl">›</span></button></section>' +
         '<section class="mcCarte mcListe">' +
         '<button type="button" class="mcLi" data-go="param"><span class="tx">Paramètres<small>Apparence, notifications, IA</small></span><span class="fl">›</span></button>' +
-        '<a class="mcLi" href="mailto:support@muslimlifefitness.com"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
+        '<a class="mcLi" href="' + (genre === "soeur" ? "mailto:support@muslimlifefitness.com" : "https://wa.me/212694243330") + '"><span class="tx">Écrire à mon coach</span><span class="fl">›</span></a>' +
         '<a class="mcLi" href="confidentialite.html"><span class="tx">Confidentialité</span><span class="fl">›</span></a></section>' +
         '<section class="mcCarte mcListe"><button type="button" class="mcLi" data-out><span class="tx">Me déconnecter</span><span class="fl">›</span></button></section>' +
         '<p class="mcVer">' + esc(ver) + '</p></div>' +
