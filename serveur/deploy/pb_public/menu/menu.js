@@ -36,6 +36,7 @@
   var APK = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk";
   function installerHtml() {
     if (window.CarnetNatif) return "";
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return ""; // app Android seulement (Sami, 21/12)
     return '<section class="mcCarte"><a class="mcB mcBl" href="' + APK + '">Installer l\'app</a><p class="mcEx">Ce bouton télécharge l\'app Android du Carnet sur ton téléphone. Ouvre le fichier téléchargé, autorise l\'installation si ton téléphone te le demande, puis connecte-toi avec ton e‑mail et ton mot de passe.</p></section>';
   }
   var PSEUDO_MAX = 16, DESC_MAX = 100;

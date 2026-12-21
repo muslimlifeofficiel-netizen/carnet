@@ -203,8 +203,8 @@
     if (!jetonF || Date.now() - jetonT > 100000) { jetonT = Date.now(); jetonF = api("POST", "/api/files/token").then(function (t) { return t.token; }, function (e) { jetonF = null; throw e; }); }
     return jetonF;
   }
-  function urlFichier(id) {
-    if (urls[id]) return Promise.resolve(urls[id]);
+  function urlFichier(id, frais) { // frais : adresse refaite avec un jeton valable (les adresses gardées expirent), pour relire un fichier
+    if (urls[id] && !frais) return Promise.resolve(urls[id]);
     return Promise.all([api("GET", "/api/collections/fichiers/records/" + id), jetonFichier()]).then(function (r) {
       urls[id] = SERVEUR + "/api/files/fichiers/" + id + "/" + r[0].fichier + "?token=" + r[1];
       return urls[id];

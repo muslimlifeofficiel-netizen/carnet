@@ -85,6 +85,10 @@
     });
     return pdfLib;
   }
+  // 21/12/2026 : sur le serveur, les fichiers ne sont plus à « /_blob/ » (l'adresse rendait la page du Carnet : « Invalid PDF structure »).
+  async function lireFichier(id){
+    var a=await claude.use("assets"),r=await fetch(a&&a.urlFichier?await a.urlFichier(id,true):"/_blob/"+id);
+    if(!r.ok)throw new Error("fichier introuvable");return r}
   function ouvrePdf(data){return pdfPret().then(function(){return pdfjsLib.getDocument({data:data}).promise})}
 
   // texte page par page, lignes reconstruites d'après la position ; " | " sépare les colonnes
@@ -118,7 +122,7 @@
       return "\n=== PAGE "+tete+"\n"+corps}).filter(function(x){return x!==null}).join("")}
 
   // texte brut d'un coaching déjà déposé, pour le carnet de sport (Sami, 22/11)
-  window.__texteCoachingML=async function(pdfId){var r=await fetch("/_blob/"+pdfId);if(!r.ok)throw new Error("PDF introuvable");var pdf=await ouvrePdf(new Uint8Array(await r.arrayBuffer()));return lireTexte(pdf,function(){})};
+  window.__texteCoachingML=async function(pdfId){var r=await lireFichier(pdfId);var pdf=await ouvrePdf(new Uint8Array(await r.arrayBuffer()));return lireTexte(pdf,function(){})};
 
   // allège un PDF de plus de 20 Mo (limite du stockage) : chaque page devient une image JPEG
   async function alleger(pdf){
@@ -368,7 +372,7 @@
   async function lire(d){
     $("cLisT").textContent=titre(d);$("cPages").innerHTML='<p style="color:#fff">Chargement…</p>';lis.style.display="flex";
     try{
-      var data=new Uint8Array(await (await fetch("/_blob/"+d.pdf.id)).arrayBuffer());var pdf=await ouvrePdf(data);$("cPages").innerHTML="";
+      var data=new Uint8Array(await (await lireFichier(d.pdf.id)).arrayBuffer());var pdf=await ouvrePdf(data);$("cPages").innerHTML="";
       var w=Math.min(900,innerWidth-20);
       for(var n=1;n<=pdf.numPages;n++){if(lis.style.display!=="flex")break;
         var p=await pdf.getPage(n),v0=p.getViewport({scale:1}),v=p.getViewport({scale:w/v0.width*(devicePixelRatio||1)});
@@ -443,7 +447,7 @@
         if(b.dataset.a==="changer"){lab.querySelector("input").click();return}
         if(b.dataset.a!=="recadrer")return;
         var id=srcId()||avId();
-        fetch("/_blob/"+id).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){choisirImage(bl,lab.querySelector(".cAvIn"),id)})
+        lireFichier(id).then(function(r){return r.blob()}).then(function(bl){choisirImage(bl,lab.querySelector(".cAvIn"),id)})
           .catch(function(){var n=$("jaugeNote");if(n)n.textContent="Photo introuvable : choisis-la à nouveau."});
       });
     }
