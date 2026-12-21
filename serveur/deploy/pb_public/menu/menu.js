@@ -32,6 +32,12 @@
     var hr = pan.querySelector("[data-nfheure]"); if (hr) hr.onchange = function () { enregistre(); var t = pan.querySelector('[data-nf="point"] small'); if (t) t.textContent = "Pointer ta journée, à " + hr.value + " h, si ce n'est pas déjà fait"; };
     var sys = pan.querySelector("[data-nfsys]"); if (sys) sys.onclick = function () { try { N.notifsReglages(); } catch (e) {} };
   }
+  // Installer l'app (Sami, 21/12/2026) : un seul bouton pour tous, l'explication en dessous. Absent dans l'app Android elle-même.
+  var APK = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk";
+  function installerHtml() {
+    if (window.CarnetNatif) return "";
+    return '<section class="mcCarte"><a class="mcB mcBl" href="' + APK + '">Installer l\'app</a><p class="mcEx">Ce bouton télécharge l\'app Android du Carnet sur ton téléphone. Ouvre le fichier téléchargé, autorise l\'installation si ton téléphone te le demande, puis connecte-toi avec ton e‑mail et ton mot de passe.</p></section>';
+  }
   var PSEUDO_MAX = 16, DESC_MAX = 100;
   var css = document.createElement("style");
   css.textContent =
@@ -66,6 +72,7 @@
     '.mcMoi .av{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--rule-soft,rgba(127,127,127,.12));border:2px solid var(--rule);font-size:22px;font-weight:700;color:var(--muted)}.mcMoi .av img{width:100%;height:100%;object-fit:cover}' +
     '.mcMoi .tx{flex:1;min-width:0}.mcMoi b{display:block;font-size:16.5px}.mcMoi small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}.mcMoi .fl{color:var(--muted);font-size:20px}' +
     '.mcLi .fl{font-size:20px;line-height:1}' +
+    '.mcBl{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin:0}.mcEx{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}' +
     '.mcVer{text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px}' +
     '.pied #modeBtn,.pied #modeBtn+br,.pied #cRazBtn{display:none!important}' + // déplacés dans le menu
     '@media(prefers-reduced-motion:reduce){.mcPan,.mcVoile{transition:none}}';
@@ -132,7 +139,7 @@
         '<label class="mcCh"><span>Taille <i>en cm</i></span><input type="number" inputmode="numeric" min="120" max="230" data-ta value="' + esc(taille) + '"></label>' +
         '<div class="mcFixe"><span>Tu es : <b>' + (genre === "soeur" ? "une sœur" : genre === "frere" ? "un frère" : "non renseigné") + '</b></span><small>Pour le changer, écris à ton coach.</small></div>' +
         '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section></div>' +
-        '<div class="mcVue" data-v="param"><section class="mcCarte mcListe">' +
+        '<div class="mcVue" data-v="param">' + installerHtml() + '<section class="mcCarte mcListe">' +
         '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
         notifsHtml() +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +

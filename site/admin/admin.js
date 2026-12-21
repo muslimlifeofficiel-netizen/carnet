@@ -1547,8 +1547,7 @@
     var corps = page("Carnet de Suivi", "Les élèves qui ont accès à l'app.");
     var form = h("form", { classe: "outils", style: "margin:0" }, [mail, note, btn]);
     corps.appendChild(h("div", { classe: "bloc" }, [form, h("div", { classe: "outils", style: "margin:14px 0 0" }, [
-      copier("Copier le lien Android", "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk"),
-      copier("Copier le lien iPhone", "https://carnet.muslimlifefitness.com")])]));
+      copier("Copier le lien du Carnet", "https://carnet.muslimlifefitness.com")])]));
     var zone = h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Chargement…" })]);
     corps.appendChild(zone);
     function charger() {
