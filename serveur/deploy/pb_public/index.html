@@ -843,18 +843,27 @@ svg.courbe{display:block;width:100%;height:auto;max-width:100%}
 .caljour{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
 .caljour .vide{padding:10px 0}
 /* Mental et énergie en moyenne depuis le début (Sami, 21/12) */
-.moys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.moy{display:flex;align-items:center;gap:10px;min-width:0}
-.moy svg{flex:none;height:62px;width:auto;overflow:visible}
-.moy svg.fl{height:76px}
-.moy b{display:block;font-family:var(--display);font-size:28px;line-height:1;color:var(--rang);font-weight:400;white-space:nowrap}
-.moy span{display:block;font-size:13px;font-weight:700;margin-top:5px}
+.moys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.moy{display:flex;align-items:center;gap:10px;min-width:0;padding:14px 8px 14px 10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--rang) 22%,transparent);
+  background:radial-gradient(circle at 26% 55%,color-mix(in srgb,var(--rang) 17%,transparent),transparent 68%),color-mix(in srgb,var(--paper) 55%,var(--surface))}
+.moy svg{flex:none;width:68px;height:88px;overflow:visible}
+.moy b{display:block;font-family:var(--display);font-size:32px;line-height:1;font-weight:400;white-space:nowrap;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--rang) 45%,#fff),var(--rang));-webkit-background-clip:text;background-clip:text;color:transparent}
+.moy b i{font-style:normal;font-size:.6em;margin-left:2px}
+.moy span{display:block;font-size:12.5px;font-weight:700;margin-top:5px}
 .moy em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}
-.moy .fond{fill:color-mix(in srgb,var(--rang) 16%,var(--surface))}
-.moy .plein{fill:var(--rang)}
-.moy .eau{animation:eauMoy 4s linear infinite}
-@keyframes eauMoy{to{transform:translateX(-13px)}}
-@media (prefers-reduced-motion:reduce){.moy .eau{animation:none}}
+.moy .s0{stop-color:color-mix(in srgb,var(--rang) 35%,#fff)}.moy .s1{stop-color:var(--rang)}.moy .s2{stop-color:color-mix(in srgb,var(--rang) 58%,#000)}
+.moy .verre{fill:color-mix(in srgb,var(--rang) 9%,#0d0d0c);stroke:color-mix(in srgb,var(--rang) 48%,transparent);stroke-width:2.2;stroke-linejoin:round}
+.moy .lueur{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rang) 55%,transparent))}
+.moy .monte{animation:moyMonte 1.3s cubic-bezier(.2,.8,.2,1) both}
+.moy .v1{animation:moyVague 3.6s linear infinite}.moy .v2{animation:moyVague 5.8s linear infinite reverse}
+.moy .bulle{fill:#fff;opacity:0;animation:moyBulle 3.4s ease-in infinite}
+.moy .part{transform-origin:50px 65px;animation:moyPart .8s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes moyMonte{from{transform:translateY(90px)}}
+@keyframes moyVague{to{transform:translateX(-80px)}}
+@keyframes moyBulle{15%{opacity:.55}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes moyPart{from{transform:rotate(-70deg) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.moy svg *{animation:none!important}}
 .calrap{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .calrap .rheure{margin-bottom:10px}
 .rtxt{font-size:13.5px;margin:0 0 12px;color:var(--muted)}
@@ -3064,18 +3073,26 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   function moyenneEtat(cle){
     var e = ETATS.filter(function(x){ return x.cle === cle; })[0], som = 0, n = 0;
     Object.keys(jours).forEach(function(k){ var v = jours[k] && +jours[k][cle]; if (v >= 1 && v <= 5){ som += v; n++; } });
-    var p = n ? Math.round(som/n*20) : 0, svg;
+    var p = n ? Math.round(som/n*20) : 0, svg, st = '<stop offset="0" class="s0"/><stop offset=".45" class="s1"/><stop offset="1" class="s2"/>';
     if (cle === "moral"){
-      var a = p/100*2*Math.PI, x = (24+22*Math.sin(a)).toFixed(2), y = (24-22*Math.cos(a)).toFixed(2);
-      svg = '<svg viewBox="1 1 46 46" aria-hidden="true"><circle class="fond" cx="24" cy="24" r="22"/>'+
-        (p >= 100 ? '<circle class="plein" cx="24" cy="24" r="22"/>' : p ? '<path class="plein" d="M24 24V2A22 22 0 '+(p > 50 ? 1 : 0)+' 1 '+x+' '+y+'Z"/>' : '')+'</svg>';
+      var R = 37, a = p/100*2*Math.PI, x = (50+R*Math.sin(a)).toFixed(2), y = (65-R*Math.cos(a)).toFixed(2);
+      svg = '<svg viewBox="0 0 100 130" aria-hidden="true"><defs><linearGradient id="moyC" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="76" y2="104">'+st+'</linearGradient>'+
+        '<linearGradient id="moyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
+        '<circle class="verre" cx="50" cy="65" r="46"/>'+
+        (p ? '<g class="part"><g class="lueur">'+(p >= 100 ? '<circle cx="50" cy="65" r="39" fill="url(#moyC)"/>' : '<path d="M50 65V'+(65-R)+'A'+R+' '+R+' 0 '+(p > 50 ? 1 : 0)+' 1 '+x+' '+y+'Z" fill="url(#moyC)" stroke="url(#moyC)" stroke-width="4" stroke-linejoin="round"/>')+'</g></g>' : '')+
+        '<path d="M14 58A37 37 0 0 1 86 58C70 47 32 46 14 58Z" fill="url(#moyR)" opacity=".5"/></svg>';
     } else {
-      var F = "M12 1.5C13.7 5.3 18.5 8.4 18.5 14a6.5 6.5 0 0 1-13 0c0-3 1.5-5 3.1-6.4 0 2 .8 3.4 2.2 4C10.4 8 11 4.6 12 1.5Z", h = 20.5-19*p/100, o = p >= 100 ? 0 : .45;
-      var eau = "M5.5 "+h.toFixed(2); for (var i=0;i<4;i++) eau += "q3.25 "+(i%2 ? o*2 : -o*2)+" 6.5 0"; eau += "V21H5.5Z";
-      svg = '<svg class="fl" viewBox="5 1 14 20" aria-hidden="true"><defs><clipPath id="flMoy"><path d="'+F+'"/></clipPath></defs><path class="fond" d="'+F+'"/>'+
-        (p ? '<g clip-path="url(#flMoy)"><path class="plein eau" d="'+eau+'"/></g>' : '')+'</svg>';
+      var F = "M53 4C57 29 90 46 90 83C90 109 72 126 50 126C28 126 10 109 10 85C10 67 20 55 30 44C31 56 36 63 43 66C39 44 42 22 53 4Z";
+      var h = 120-108*p/100, vague = function(d){ var w = "M-20 "+(h+d).toFixed(1); for (var i=0;i<6;i++) w += "q20 "+(i%2 ? 9 : -9)+" 40 0"; return w+"V140H-20Z"; };
+      svg = '<svg viewBox="0 0 100 130" aria-hidden="true"><defs><linearGradient id="moyF" gradientUnits="userSpaceOnUse" x1="0" y1="'+h.toFixed(1)+'" x2="0" y2="130">'+st+'</linearGradient>'+
+        '<clipPath id="moyK"><path d="'+F+'" transform="translate(50 68) scale(.9) translate(-50 -68)"/></clipPath></defs>'+
+        '<path class="verre" d="'+F+'"/>'+
+        (p ? '<g class="lueur"><g clip-path="url(#moyK)"><g class="monte">'+(p >= 100 ? '<rect x="0" y="0" width="100" height="130" fill="url(#moyF)"/>' :
+          '<path class="v2" d="'+vague(-3)+'" fill="url(#moyF)" opacity=".45"/><path class="v1" d="'+vague(1)+'" fill="url(#moyF)"/>')+
+          '<circle class="bulle" cx="38" cy="112" r="2.6"/><circle class="bulle" cx="58" cy="116" r="1.9" style="animation-delay:1.1s"/><circle class="bulle" cx="67" cy="108" r="2.3" style="animation-delay:2.1s"/></g></g></g>' : '')+
+        '<path d="M20 90C18 75 24 65 29 59" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.6" stroke-linecap="round"/><circle cx="22.5" cy="100" r="2" fill="#fff" opacity=".45"/></svg>';
     }
-    return '<div class="moy">'+svg+'<div>'+(n ? '<b>'+p+' %</b>' : '')+'<span>'+e.nom+'</span>'+(n ? '' : '<em>rien de noté</em>')+'</div></div>';
+    return '<div class="moy">'+svg+'<div>'+(n ? '<b>'+p+'<i>%</i></b>' : '')+'<span>'+e.nom+'</span>'+(n ? '' : '<em>rien de noté</em>')+'</div></div>';
   }
   function rendSuivi(){
     var f28 = fenetre(28);
