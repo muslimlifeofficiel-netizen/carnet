@@ -76,7 +76,7 @@
     // il vit à part (shadow DOM) avec les styles de l'app, où « la page » est l'étendard
     var hote = null, lieu = f;
     if (o){
-      hote = document.createElement("div"); hote.className = "etdHote";
+      hote = document.createElement("div"); hote.className = "etdHote"; hote.__o = o; ouvertE = {o:o, hote:hote, ferme:function(){ ferme(); }};
       poseRang(hote, cle); hote.setAttribute("style", vars(o)+"position:fixed;inset:0;z-index:2147483000");
       var sr = hote.attachShadow({mode:"open"});
       sr.appendChild(f); lieu = hote;
@@ -103,6 +103,14 @@
       if (b || ev.target === f || ev.target.classList.contains("etdBox")) ferme();
     });
   }
+  // étendard d'un autre élève déjà ouvert : ses points suivent en direct ; s'il change de rang, l'étendard est refait (21/12)
+  var ouvertE = null;
+  window.__majEtendardML = function(x){
+    if (!ouvertE || !ouvertE.hote.isConnected || ouvertE.o.id !== x.id) return;
+    if (JSON.stringify(ouvertE.o) === JSON.stringify(x)) return;
+    if (ouvertE.o.cle !== x.cle){ var v = ouvertE; window.__ouvrirEtendardML(x); setTimeout(v.ferme, 300); return; }
+    ouvertE.o = x; var r = ouvertE.hote.shadowRoot, b = r.querySelector(".eCh b"), p = r.querySelector(".ePlc b"); if (b) b.textContent = fmtK(x.total); if (p) p.textContent = "#"+x.place;
+  };
   window.__ouvrirEtendardML = function(o){ feuille().then(function(){ ouvrir(null, o); }); };
 
   // le vrai étendard en petit, pour le podium du classement (Sami, 25/11 : « mets le vrai étendard, avec la description »)
@@ -154,13 +162,13 @@
   }, true);
   // page Classement (Sami, 25/11), chargée d'ici pour ne pas toucher au reste de l'app
   (function(){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "classement/classement.css?v=22"; document.head.appendChild(l);
-    var sc = document.createElement("script"); sc.src = "classement/classement.js?v=25"; document.head.appendChild(sc);
+    var sc = document.createElement("script"); sc.src = "classement/classement.js?v=26"; document.head.appendChild(sc);
     // pacte (Sami, 25/11)
     var l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = "pacte/pacte.css?v=2"; document.head.appendChild(l2);
     var s2 = document.createElement("script"); s2.src = "pacte/pacte.js?v=4"; document.head.appendChild(s2);
     // clans (Sami, 25/11)
     var l3 = document.createElement("link"); l3.rel = "stylesheet"; l3.href = "clans/clans.css?v=2"; document.head.appendChild(l3);
-    var s3 = document.createElement("script"); s3.src = "clans/clans.js?v=5"; document.head.appendChild(s3);
+    var s3 = document.createElement("script"); s3.src = "clans/clans.js?v=6"; document.head.appendChild(s3);
     // Mon corps : montre et balance (Sami, 25/11)
     var l4 = document.createElement("link"); l4.rel = "stylesheet"; l4.href = "corps/corps.css?v=15"; document.head.appendChild(l4);
     var s5 = document.createElement("script"); s5.src = "corps/connexion.js?v=6"; document.head.appendChild(s5);

@@ -58,6 +58,13 @@ routerAdd("POST", "/api/carnet/acces-admin", (e) => {
     else if (b.decision !== "annuler") return e.json(400, { erreur: "Décision inconnue." });
     r.set("data", f);
     e.app.save(r);
+    // Les autres voient ses points tout de suite, même si son app est fermée ; à l'ouverture, elle republie le total exact.
+    try {
+      const P = { 1: 1000, 2: 10000, 3: 100000 }, ecart = (f.valide ? P[f.niveau] || 0 : 0) - (d.valide ? P[d.niveau] || 0 : 0);
+      const c = ecart ? e.app.findFirstRecordByFilter("docs", "path = {:p}", { p: "classement/" + r.getString("owner") }) : null;
+      const t = c ? H.lire(c) : {};
+      if (t.total > 0) { t.total = Math.max(0, t.total + ecart); c.set("data", t); e.app.save(c); }
+    } catch (_) {}
     return e.json(200, { ok: true });
   }
   const items = e.app.findRecordsByFilter("acces", "id != ''", "-created", 1000, 0).map((r) => ({

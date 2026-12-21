@@ -161,7 +161,7 @@
   function collRef(chemin, filtres, tri, max) {
     filtres = filtres || [];
     function lire() {
-      return api("GET", "/api/collections/docs/records?perPage=1000&sort=path&filter=" + encodeURIComponent("coll=" + q(chemin))).then(function (r) {
+      return api("GET", "/api/collections/docs/records?perPage=1000&sort=path&filter=" + encodeURIComponent("coll=" + q(chemin) + filtres.filter(function (f) { return f[1] === "==" && typeof f[2] === "string" && /^[a-z]+$/i.test(f[0]); }).map(function (f) { return " && data." + f[0] + "=" + q(f[2]); }).join(""))).then(function (r) {
         var items = (r.items || []).filter(function (rec) { cache[rec.path] = rec; return filtres.every(function (f) { return compare(val(rec.data, f[0]), f[1], f[2]); }); });
         if (tri) items.sort(function (x, y) { var a = val(x.data, tri[0]), b = val(y.data, tri[0]); if (a === undefined) return 1; if (b === undefined) return -1; return (a < b ? -1 : a > b ? 1 : 0) * (tri[1] === "desc" ? -1 : 1); });
         if (max) items = items.slice(0, max);

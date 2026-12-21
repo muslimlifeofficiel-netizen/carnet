@@ -86,9 +86,15 @@
         (o ? '<span class="cnMb">'+Object.keys(c.membres).map(function(k){ return '<span class="cnP">'+esc(c.membres[k].pseudo)+'<small>'+fmtK(pts[k]||0)+'</small></span>'; }).join("")+'</span>' : '')+'</span>'+
         '<span class="clPt"><b>'+fmtK(c._total)+'</b><small>points</small></span></button>';
     }).join("")+'</div>' : '<p class="clVide">Aucun clan pour l\'instant.</p>';
-    box.innerHTML = h;
+    box.innerHTML = h; sigC = JSON.stringify([CLANS, L.map(function(x){ return [x.id, x.total]; })]);
     box.onclick = function(ev){ clic(ev, box, L, me, m, mc); };
   }
+  // points et membres en direct, tant que l'élève ne remplit rien (21/12)
+  var sigC = "";
+  window.__majClansML = function(box, L, me){
+    if (!db || !box || !me || !me.d || !me.d.genre || form) return;
+    lire().then(function(){ if (form) return; var s = JSON.stringify([CLANS, L.map(function(x){ return [x.id, x.total]; })]); if (s === sigC) return; sigC = s; rend(box, L, me); });
+  };
   function autre(c, id){ var k = Object.keys(c.membres||{}).filter(function(x){ return x !== id; })[0]; return k ? {id:k, pseudo:c.membres[k].pseudo} : {id:"", pseudo:""}; }
   function refait(box, L, me){ lire().then(function(){ rend(box, L, me); }); }
 

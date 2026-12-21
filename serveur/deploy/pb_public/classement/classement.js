@@ -50,6 +50,8 @@
     var vus = {}; liste = liste.filter(function(x){ if (!x) return false; var k = x.id || ("p:"+x.pseudo+"|"+x.genre); var k2 = "p:"+x.pseudo+"|"+x.genre; if (vus[k] || (!x.id && vus[k2])) return false; vus[k] = 1; vus[k2] = 1; return true; });
     var L = liste.filter(function(x){ return x && x.genre === genre && x.pseudo; })
       .map(function(x){ return {id:x.id, pseudo:String(x.pseudo).slice(0,24), total:+x.total||0, cle:x.cle||"NC", nom:x.nom||"", titre:x.titre||"", cc:x.cc||"", avatar:x.avatar||"", description:String(x.description||"").slice(0,100)}; })
+      .map(function(x){ // le rang suit toujours les points affichés (21/12)
+        var g = window.__gradeML ? window.__gradeML(x.total) : null; if (g){ x.cle = g.cle||g.nom||"NC"; x.nom = g.nom||""; x.titre = g.titre||""; x.cc = g.cc||""; } return x; })
       .sort(function(a,b){ return b.total - a.total || a.pseudo.localeCompare(b.pseudo); });
     var place = 0; L.forEach(function(x,i){ if (!i || x.total !== L[i-1].total) place = i+1; x.place = place; x.tag = window.__tagClanML ? window.__tagClanML(x.id) : ""; });
     return L;
@@ -164,7 +166,8 @@
       if (lg) f.appendChild(lg.cloneNode(true)); if (cp) f.appendChild(cp.cloneNode(true)); v.querySelector(".clIn").appendChild(f); }
     document.body.appendChild(v); document.documentElement.classList.add("clOuvert");
     requestAnimationFrame(function(){ v.classList.add("on"); });
-    function ferme(){ v.classList.remove("on"); document.documentElement.classList.remove("clOuvert"); setTimeout(function(){ v.remove(); }, 200); document.removeEventListener("keydown", clav); }
+    var direct = null, affiche = "", L = [];
+    function ferme(){ clearInterval(direct); v.classList.remove("on"); document.documentElement.classList.remove("clOuvert"); setTimeout(function(){ v.remove(); }, 200); document.removeEventListener("keydown", clav); }
     function clav(ev){ if (ev.key === "Escape" && !document.querySelector(".etdFond")) ferme(); }
     document.addEventListener("keydown", clav);
     v.querySelector(".retour").addEventListener("click", ferme);
@@ -179,11 +182,25 @@
     if (!m){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Choisis ton pseudo dans le menu (les trois traits, Mon profil) pour entrer dans le classement.</p>'; return; }
     if (!m.d.genre){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Indique si tu es un frère ou une sœur dans ton bilan du vendredi pour entrer dans le classement.</p>'; return; }
     if (!db){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Classement indisponible ici.</p>'; return; }
-    publie();
-    lire().then(function(liste){
+    // En direct (Sami, 21/12 : « voir où en est l'autre en direct ») : relu toutes les 5 s, redessiné seulement si quelque chose a changé.
+    function charge(){ var mm = moi(); if (mm) m = mm; publie(); return lire().then(dessine); }
+    direct = setInterval(function(){
+      if (document.hidden) return;
+      charge().then(function(){ var z = v.querySelector(".clClans"); if (!z.hidden && window.__majClansML) window.__majClansML(z, L, m); }).catch(function(){});
+    }, 5000);
+    v.querySelector(".clListe").addEventListener("click", function(ev){
+      var r = ev.target.closest(".clLig"); if (!r) return;
+      var x = L[+r.dataset.i]; if (!x || !window.__ouvrirEtendardML) return;
+      if (x.id === m.id && document.querySelector("#qui .cAv")) document.querySelector("#qui .cAv").click(); else window.__ouvrirEtendardML(x);
+    });
+    charge().catch(function(){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Le classement n\'a pas pu se charger. Réessaie.</p>'; });
+    function dessine(liste){
       // ma fiche à jour même si l'écriture n'est pas encore revenue
       liste = liste.filter(function(x){ return x.id !== m.id; }); var me = JSON.parse(JSON.stringify(m.d)); me.id = m.id; liste.unshift(me);
-      var L = range(liste, m.d.genre); majSous(L, m.id); window.__dernierClassementML = L;
+      L = range(liste, m.d.genre);
+      var sig = JSON.stringify(L); if (sig === affiche) return; affiche = sig;
+      L.forEach(function(x){ if (window.__majEtendardML) window.__majEtendardML(x); });
+      majSous(L, m.id); window.__dernierClassementML = L;
       v.querySelector(".clSous").textContent = (m.d.genre === "soeur" ? "Les sœurs" : "Les frères")+" · "+L.length+(L.length > 1 ? " élèves" : " élève");
       var box = v.querySelector(".clListe");
       // podium : l'image de Sami (marches or, argent, bronze), le vrai étendard de chacun posé sur sa marche (25/11)
@@ -224,12 +241,7 @@
       });
       requestAnimationFrame(function(){ box.querySelectorAll(".clBan").forEach(cale); });
       });
-      box.addEventListener("click", function(ev){
-        var r = ev.target.closest(".clLig"); if (!r) return;
-        var x = L[+r.dataset.i]; if (!x || !window.__ouvrirEtendardML) return;
-        if (x.id === m.id && document.querySelector("#qui .cAv")) document.querySelector("#qui .cAv").click(); else window.__ouvrirEtendardML(x);
-      });
-    }).catch(function(){ v.querySelector(".clListe").innerHTML = '<p class="clVide">Le classement n\'a pas pu se charger. Réessaie.</p>'; });
+    }
   }
   // centre l'avatar et sa plaque dans la case de la ligne
   function cale(box){
@@ -246,7 +258,7 @@
     if (!window.claude || !window.claude.use) return;
     claude.use("db").then(function(d){
       db = d; if (!db) return;
-      setInterval(publie, 8000); setTimeout(publie, 3000);
+      setInterval(publie, 3000); setTimeout(publie, 3000);
       // place sur la tuile, une fois au chargement
       setTimeout(rafraichit, 4000); setInterval(rafraichit, 60000);
     }).catch(function(){});
