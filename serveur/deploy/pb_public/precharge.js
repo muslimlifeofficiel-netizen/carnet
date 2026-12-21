@@ -66,7 +66,8 @@
     if (!ecran) return;
     var p = total ? Math.min(100, Math.floor(fait * 100 / total)) : 100;
     ecran.querySelector("#pcBarre").style.width = p + "%";
-    ecran.querySelector("#pcChiffre").textContent = p + " %  ·  " + (fait / 1048576).toFixed(1).replace(".", ",") + " / " + (total / 1048576).toFixed(1).replace(".", ",") + " Mo";
+    ecran.querySelector("#pcChiffre").textContent = p + " %" + (!total ? "" : total < 1048576 ? "  ·  " + Math.round(fait / 1024) + " / " + Math.ceil(total / 1024) + " Ko"
+      : "  ·  " + (fait / 1048576).toFixed(1).replace(".", ",") + " / " + (total / 1048576).toFixed(1).replace(".", ",") + " Mo");
   }
   function ferme() {
     if (ecran && !ecran.dansDemarrage) ecran.remove();
@@ -97,14 +98,11 @@
 
   function telecharge(liste, nom, ancienNom) {
     var total = 0, fait = 0;
-    liste.forEach(function (f) { total += f[1]; });
     return Promise.all([cache(nom), ancienNom ? cache(ancienNom) : Promise.resolve(null)]).then(function (cs) {
       var neuf = cs[0], vieux = cs[1], i = 0;
       function un(f) {
         var cle = "/" + f[0], sig = f[1] + ":" + f[2];
-        var reprise = vieux ? vieux.match(cle).then(function (r) { return r && r.headers.get("x-carnet-sig") === sig ? r : null; }) : Promise.resolve(null);
-        return reprise.then(function (r) {
-          if (r) return neuf.put(cle, r);
+        return Promise.resolve().then(function () {
           var essai = function (n) {
             // 21/12 : un fichier qui n'avance plus pendant 20 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
             var stop = window.AbortController ? new AbortController() : null, garde = null, recu = 0;
@@ -135,9 +133,19 @@
           return essai(1);
         }).then(function (deja) { fait += f[1] - (typeof deja === "number" ? deja : 0); progres(fait, total); });
       }
-      function suivant() { if (i >= liste.length) return Promise.resolve(); var f = liste[i++]; return un(f).then(suivant); }
-      progres(0, total);
-      return Promise.all([suivant(), suivant(), suivant(), suivant()]); // 4 fichiers à la fois
+      // Ce qui n'a pas changé est repris du téléphone ; la barre ne compte que ce qui se télécharge vraiment (Sami, 21/12)
+      var manquants = [];
+      return Promise.all(liste.map(function (f) {
+        var cle = "/" + f[0];
+        return (vieux ? vieux.match(cle) : Promise.resolve(null)).then(function (r) {
+          if (r && r.headers.get("x-carnet-sig") === f[1] + ":" + f[2]) return neuf.put(cle, r);
+          manquants.push(f); total += f[1];
+        });
+      })).then(function () {
+        function suivant() { if (i >= manquants.length) return Promise.resolve(); var f = manquants[i++]; return un(f).then(suivant); }
+        progres(0, total);
+        return Promise.all([suivant(), suivant(), suivant(), suivant()]); // 4 fichiers à la fois
+      });
     });
   }
 
