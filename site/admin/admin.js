@@ -169,6 +169,7 @@
     ["apercu", "Vue d'ensemble", "M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"],
     ["produits", "Produits", "M20 7l-8-4-8 4v10l8 4 8-4zM4 7l8 4 8-4M12 11v10"],
     ["audience", "Audience", "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6"],
+    ["carnet", "Carnet de Suivi", "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2"],
     ["emails", "E-mails", "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6"],
     ["ventes", "Ventes", "M3 3h2l2 12h11l2-8H6M9 20a1 1 0 1 0 0 .01M18 20a1 1 0 1 0 0 .01"],
     ["echeanciers", "Échéanciers", "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"],
@@ -216,7 +217,7 @@
   function route() {
     var r = (location.hash.slice(1) || "apercu").split("/");
     Array.prototype.forEach.call(cote.querySelectorAll("a[data-r]"), function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === r[0] || (r[0] === "eleve" && a.getAttribute("data-r") === "audience") || (r[0] === "contenu" && a.getAttribute("data-r") === "produits")); });
-    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, emails: vueEmails, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, questions: vueQuestions, retractations: vueRetractations,
+    var vues = { apercu: vueApercu, produits: vueProduits, contenu: vueContenu, audience: vueAudience, carnet: vueCarnet, emails: vueEmails, eleve: vueEleve, ventes: vueVentes, echeanciers: vueEcheanciers, paniers: vuePaniers, codes: vueCodes, affilies: vueAffilies, stats: vueStats, reglages: vueReglages, campagnes: vueCampagnes, upsells: vueUpsells, avis: vueAvis, questions: vueQuestions, retractations: vueRetractations,
       pilotage: vuePilotage, prospects: vueProspects, registre: vueRegistre, compta: vueCompta, "mlcorp-import": vueImportMlcorp };
     (vues[r[0]] || vueApercu)(r[1]);
     window.scrollTo(0, 0);
@@ -1535,6 +1536,41 @@
         if (x[1]) a.appendChild(h("span", { classe: "ml-n", texte: String(x[1]), style: "margin-left:auto;background:#B3261E;color:#fff;border-radius:99px;font:700 11px/18px Archivo,sans-serif;min-width:18px;text-align:center;padding:0 5px" }));
       });
     }).catch(function () {});
+  }
+
+  // ---------------- Carnet de Suivi : qui a accès (21/12/2026) ----------------
+  function vueCarnet() {
+    var mail = h("input", { classe: "champ", type: "email", required: true, placeholder: "Adresse mail de l'élève", autocomplete: "off", style: "flex:2 1 240px" });
+    var note = h("input", { classe: "champ", type: "text", maxlength: "200", placeholder: "Prénom (facultatif)", autocomplete: "off", style: "flex:1 1 150px" });
+    var btn = h("button", { classe: "btn", type: "submit", texte: "Donner l'accès" });
+    var copier = function (lib, url) { return h("button", { classe: "btn clair petit", type: "button", texte: lib, title: url, onclick: function () { navigator.clipboard.writeText(url).then(function () { toast("Lien copié"); }).catch(erreur); } }); };
+    var corps = page("Carnet de Suivi", "Les élèves qui ont accès à l'app.");
+    var form = h("form", { classe: "outils", style: "margin:0" }, [mail, note, btn]);
+    corps.appendChild(h("div", { classe: "bloc" }, [form, h("div", { classe: "outils", style: "margin:14px 0 0" }, [
+      copier("Copier le lien Android", "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/carnet-ml.apk"),
+      copier("Copier le lien iPhone", "https://carnet.muslimlifefitness.com")])]));
+    var zone = h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Chargement…" })]);
+    corps.appendChild(zone);
+    function charger() {
+      return api("POST", "/api/ml/admin/carnet", { action: "liste" }).then(function (r) {
+        vider(zone).appendChild(tableau(["Élève", "Ajouté le", "Statut", ""], r.items.map(function (a) {
+          return { donnee: a, cellules: [
+            h("div", {}, [h("strong", { texte: a.note || a.email }), a.note ? h("div", { texte: a.email, style: "font-size:12px;color:#6B665E" }) : null]),
+            dateCourte(a.ajoute),
+            h("span", { classe: "pastille " + (a.connecte ? "vert" : "or"), texte: a.connecte ? "Connecté" : "Pas encore connecté" }),
+            a.connecte ? "" : h("button", { classe: "btn danger petit", type: "button", texte: "Retirer", onclick: function () {
+              confirmer("Retirer l'accès de " + a.email + " ?", "Retirer").then(function (ok) { if (ok) return api("POST", "/api/ml/admin/carnet", { action: "retirer", email: a.email }).then(charger); }).catch(erreur);
+            } })] };
+        })));
+      });
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); btn.disabled = true;
+      api("POST", "/api/ml/admin/carnet", { action: "ajouter", email: mail.value.trim(), note: note.value.trim() })
+        .then(function () { toast("Accès donné à " + mail.value.trim()); form.reset(); return charger(); })
+        .catch(erreur).then(function () { btn.disabled = false; });
+    });
+    charger().catch(function (e) { vider(zone).appendChild(h("p", { classe: "vide", texte: e.message })); });
   }
 
   // ---------------- campagnes ----------------

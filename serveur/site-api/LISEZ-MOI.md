@@ -78,3 +78,6 @@ Droits : chaque collection du site n'est lisible et modifiable que par un membre
 - **Séquence de bienvenue** : réglages `bienvenue_mails`, `bienvenue_active`, `bienvenue_depuis` ; seuls les inscrits après l'allumage la reçoivent ; les contacts importés jamais.
 - **Lien de paiement privé** : `produits.cle_privee` (champ caché). Un produit hors vente en ligne (Premium) se paie seulement par `commande.html?produit=…&cle=…`, lien donné par le bouton « Lien privé » de la liste des produits.
 - `{site}` dans un mail devient l'adresse du site (utile avant et après la bascule).
+
+## Ajouts du 21/12/2026
+- **Carnet de Suivi** (back-office, `/admin#carnet`) : donner l'accès au Carnet à une adresse, voir qui s'est connecté, retirer une adresse jamais utilisée. Route `/api/ml/admin/carnet` → Carnet (`127.0.0.1:8090/api/carnet/acces-admin`), qui revérifie la session admin auprès du site. Aucun secret partagé, route du Carnet refusée depuis Internet. Essai local : la page se lit sur `127.0.0.1:8095`, le Carnet doit tourner sur `8090`.
