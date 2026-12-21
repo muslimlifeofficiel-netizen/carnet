@@ -81,3 +81,4 @@ Droits : chaque collection du site n'est lisible et modifiable que par un membre
 
 ## Ajouts du 21/12/2026
 - **Carnet de Suivi** (back-office, `/admin#carnet`) : donner l'accès au Carnet à une adresse, voir qui s'est connecté, retirer une adresse jamais utilisée. Route `/api/ml/admin/carnet` → Carnet (`127.0.0.1:8090/api/carnet/acces-admin`), qui revérifie la session admin auprès du site. Aucun secret partagé, route du Carnet refusée depuis Internet. Essai local : la page se lit sur `127.0.0.1:8095`, le Carnet doit tourner sur `8090`.
+- **Hauts faits du Carnet** (21/12) : l'élève propose, le coach valide, refuse ou annule dans `/admin#carnet` (actions `hf-liste` et `hf-decider` de la même route). Côté Carnet, `haut_fait.pb.js` réécrit tout ce qu'un élève envoie : il ne peut ni se valider, ni modifier un haut fait déjà traité.

@@ -3515,7 +3515,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   $("rapH").addEventListener("input", rendRappel);
 
   // ───── hauts faits (Sami, 28/10) : trois niveaux, validés par le coach ─────
-  // Version actuelle (sans comptes) : Sami définit et valide lui-même. Avec les comptes : l'élève demande, le coach valide.
+  // L'élève propose, Sami valide ou refuse depuis le back-office (21/12) ; le serveur refuse toute validation écrite par l'élève.
   var hautsFaits = {};
   var HF_PTS = {1:1000, 2:10000, 3:100000}; // 25/11 : nouveau barème // 21/11 : progression régulière, les hauts faits se cumulent
   var hfNiveau = 1;
@@ -3533,14 +3533,14 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
     $("hfPoints").textContent = fmtPts(hfPoints());
     var parNiv = {1:[],2:[],3:[]};
     Object.keys(hautsFaits).forEach(function(k){ var h = hautsFaits[k]; (parNiv[h.niveau] || parNiv[1]).push([k,h]); });
-    $("hfCompte").innerHTML = [1,2,3].map(function(n){ var v = parNiv[n].filter(function(x){ return x[1].valide; }).length; return '<span>Niv. '+n+' : '+v+'/'+parNiv[n].length+'</span>'; }).join("");
+    $("hfCompte").innerHTML = [1,2,3].map(function(n){ var v = parNiv[n].filter(function(x){ return x[1].valide; }).length; return '<span>Niv. '+n+' : '+v+'/'+parNiv[n].filter(function(x){ return !x[1].refuse; }).length+'</span>'; }).join("");
     $("hfListe").innerHTML = [1,2,3].map(function(n){
       var it = parNiv[n].sort(function(a,b){ return (b[1].valide?1:0)-(a[1].valide?1:0) || String(a[1].nom).localeCompare(String(b[1].nom)); });
       return '<section class="carte hfsec" data-n="'+n+'"><h2>Niveau '+n+'<em>+'+fmtPts(HF_PTS[n])+'</em></h2>'+
         (it.length ? it.map(function(x){ var h = x[1];
           return '<div class="hfit'+(h.valide?" ok":"")+'"><span class="med">'+(h.valide?MEDAILLE:"")+'</span><div><div class="n">'+ech(h.nom)+'</div>'+
-            (h.valide ? '<div class="d">Validé le '+new Date(h.le).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+'</div>' : '<div class="d">À valider</div>')+'</div>'+
-            '<div class="act">'+(h.valide ? '<button type="button" data-hf="annule" data-id="'+x[0]+'">Annuler</button>' : '<button type="button" class="val" data-hf="valide" data-id="'+x[0]+'">Valider</button>')+'<button type="button" class="sup" data-hf="suppr" data-id="'+x[0]+'" aria-label="Supprimer">✕</button></div></div>';
+            (h.valide ? '<div class="d">Validé le '+new Date(h.le).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})+'</div>' : '<div class="d">'+(h.refuse ? "Refusé" : "En attente de validation")+'</div>')+'</div>'+
+            '<div class="act">'+'<button type="button" class="sup" data-hf="suppr" data-id="'+x[0]+'" aria-label="Supprimer">✕</button></div></div>';
         }).join("") : '<div class="hfvide">Aucun haut fait de ce niveau.</div>')+'</section>';
     }).join("");
     hfResume();
@@ -3555,16 +3555,20 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   });
   $("hfListe").addEventListener("click", function(e){
     var b = e.target.closest("[data-hf]"); if (!b) return; var id = b.dataset.id, h = hautsFaits[id]; if (!h) return;
-    var gAvH = gradeDe(bareme().total).grade;
-    if (b.dataset.hf==="valide"){ h.valide = true; h.le = new Date().toISOString(); }
-    else if (b.dataset.hf==="annule"){ h.valide = false; h.le = null; }
-    else if (b.dataset.hf==="suppr" && !b.dataset.arme){ b.dataset.arme = "1"; b.textContent = "Supprimer ?"; b.classList.add("arme");
+    if (b.dataset.hf==="suppr" && !b.dataset.arme){ b.dataset.arme = "1"; b.textContent = "Supprimer ?"; b.classList.add("arme");
       setTimeout(function(){ if (b.isConnected){ delete b.dataset.arme; b.textContent = "✕"; b.classList.remove("arme"); } }, 3000); return; }
     else if (b.dataset.hf==="suppr"){ delete hautsFaits[id]; rendTete(); hfSave(id, {type:"hautfait", supprime:true}); rendHF(); return; }
-    hfSave(id, h); rendHF(); rendTete();
-    var gApH = gradeDe(bareme().total).grade;
-    if (h.valide && gApH !== gAvH && gApH.cle !== "NC") setTimeout(function(){ RangUp.jouer(gApH); }, 250);
   });
+  // Hauts faits validés depuis la dernière ouverture : si le rang a changé, l'animation se joue une fois (« vu » est gardé sur le serveur).
+  function hfNouveaux(){
+    var ids = Object.keys(hautsFaits).filter(function(k){ return hautsFaits[k].valide && hautsFaits[k].vu === false; }); if (!ids.length) return;
+    var apres = gradeDe(bareme().total).grade, tous = hautsFaits;
+    hautsFaits = {}; Object.keys(tous).forEach(function(k){ if (ids.indexOf(k) < 0) hautsFaits[k] = tous[k]; });
+    var avant = gradeDe(bareme().total).grade; hautsFaits = tous;
+    ids.forEach(function(k){ hautsFaits[k] = Object.assign({}, hautsFaits[k], {vu:true}); hfSave(k, Object.assign({}, hautsFaits[k])); });
+    if (apres === avant || apres.cle === "NC") return;
+    var t = setInterval(function(){ if (document.getElementById("ecranDemarrage") || document.querySelector(".ecran")) return; clearInterval(t); setTimeout(function(){ RangUp.jouer(apres); }, 600); }, 300);
+  }
 
   // ───── Le Point ML (test, visible seulement par le propriétaire) ─────
   // Principe de l'option 2 : les consignes de Sami encadrent l'IA, l'IA lit tout le parcours du carnet.
@@ -3988,7 +3992,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         else if (data.type === "coaching"){ (window.__coachingsML = window.__coachingsML || []).push(data); /* affiché par coaching/coaching.js, lu par Le Point ML */ }
         else { var cle = data.date || d.id; if (cle) jours[cle] = data; }
       });
-      choisirJour(cleJour); chargeBilan(); rendTete(); rendQui(); rendObj(); hfResume();
+      choisirJour(cleJour); chargeBilan(); rendTete(); rendQui(); rendObj(); hfResume(); hfNouveaux();
       user.isOwner().then(function(o){ estProprio = true; rendIA(); pointDuJour(); }).catch(function(){});
       setTimeout(majAuras, 30);
       rendVue();

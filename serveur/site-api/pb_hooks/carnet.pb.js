@@ -9,7 +9,8 @@ routerAdd("POST", "/api/ml/admin/carnet", (e) => {
   try {
     r = $http.send({ url: "http://127.0.0.1:8090/api/carnet/acces-admin", method: "POST", timeout: 20,
       headers: { "content-type": "application/json", "X-Site-Admin": String(e.request.header.get("Authorization") || "").replace(/^Bearer\s+/i, "") },
-      body: JSON.stringify({ action: String(b.action || "liste"), email: String(b.email || ""), note: String(b.note || "") }) });
+      body: JSON.stringify({ action: String(b.action || "liste"), email: String(b.email || ""), note: String(b.note || ""),
+        id: String(b.id || ""), niveau: Number(b.niveau) || 0, decision: String(b.decision || "") }) });
   } catch (_) { return L.erreur(e, 502, "Le Carnet ne répond pas. Réessaie dans une minute."); }
   const j = r.json || {};
   if (r.statusCode !== 200) return L.erreur(e, r.statusCode === 400 || r.statusCode === 404 ? 400 : 502, j.erreur || "Le Carnet a refusé la demande.");

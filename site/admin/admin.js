@@ -1529,13 +1529,15 @@
   // ---------------- démarrage ----------------
   // ---------------- compteurs du menu ----------------
   function majCompteurs() {
-    api("GET", "/api/ml/admin/a-traiter").then(function (n) {
-      [["avis", n.avis], ["retractations", n.retractations], ["questions", n.questions]].forEach(function (x) {
+    api("GET", "/api/ml/admin/a-traiter").then(function (n) { poserCompteurs([["avis", n.avis], ["retractations", n.retractations], ["questions", n.questions]]); }).catch(function () {});
+    api("POST", "/api/ml/admin/carnet", { action: "hf-liste" }).then(function (r) { poserCompteurs([["carnet", r.attente.length]]); }).catch(function () {});
+  }
+  function poserCompteurs(l) {
+      l.forEach(function (x) {
         var a = cote && cote.querySelector('a[data-r="' + x[0] + '"]'); if (!a) return;
         var b = a.querySelector(".ml-n"); if (b) b.remove();
         if (x[1]) a.appendChild(h("span", { classe: "ml-n", texte: String(x[1]), style: "margin-left:auto;background:#B3261E;color:#fff;border-radius:99px;font:700 11px/18px Archivo,sans-serif;min-width:18px;text-align:center;padding:0 5px" }));
       });
-    }).catch(function () {});
   }
 
   // ---------------- Carnet de Suivi : qui a accès (21/12/2026) ----------------
@@ -1550,6 +1552,33 @@
       copier("Copier le lien du Carnet", "https://carnet.muslimlifefitness.com")])]));
     var zone = h("div", { classe: "bloc" }, [h("p", { classe: "vide", texte: "Chargement…" })]);
     corps.appendChild(zone);
+    // Hauts faits proposés par les élèves : valider (niveau modifiable) ou refuser.
+    var zoneHf = h("div", {}); corps.insertBefore(zoneHf, zone);
+    var NIV = { 1: "Niveau 1 (+1 000)", 2: "Niveau 2 (+10 000)", 3: "Niveau 3 (+100 000)" };
+    function decider(a, decision, niveau, btns) {
+      btns.forEach(function (b) { b.disabled = true; });
+      api("POST", "/api/ml/admin/carnet", { action: "hf-decider", id: a.id, decision: decision, niveau: niveau })
+        .then(function () { toast({ valider: "Haut fait validé", refuser: "Haut fait refusé", annuler: "Remis en attente" }[decision]); majCompteurs(); return chargerHf(); })
+        .catch(function (e) { btns.forEach(function (b) { b.disabled = false; }); erreur(e); });
+    }
+    function qui(a) { return h("div", {}, [h("strong", { texte: a.pseudo || a.email }), a.pseudo ? h("div", { texte: a.email, style: "font-size:12px;color:#6B665E" }) : null]); }
+    function chargerHf() {
+      return api("POST", "/api/ml/admin/carnet", { action: "hf-liste" }).then(function (r) {
+        vider(zoneHf);
+        zoneHf.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Hauts faits à valider" }), tableau(["Élève", "Haut fait", "Niveau", "Proposé le", ""], r.attente.map(function (a) {
+          var niv = h("select", { classe: "champ", "aria-label": "Niveau" }, [1, 2, 3].map(function (n) { var o = h("option", { value: String(n), texte: NIV[n] }); if (n === a.niveau) o.selected = true; return o; }));
+          var ok = h("button", { classe: "btn petit", type: "button", texte: "Valider" }), non = h("button", { classe: "btn danger petit", type: "button", texte: "Refuser" });
+          ok.addEventListener("click", function () { decider(a, "valider", +niv.value, [ok, non]); });
+          non.addEventListener("click", function () { decider(a, "refuser", +niv.value, [ok, non]); });
+          return { donnee: a, cellules: [qui(a), a.nom, niv, dateCourte(a.ajoute), h("div", { classe: "mini" }, [ok, non])] };
+        }))]));
+        if (r.traites.length) zoneHf.appendChild(h("div", { classe: "bloc" }, [h("h2", { texte: "Derniers hauts faits traités" }), tableau(["Élève", "Haut fait", "Niveau", "Décision", ""], r.traites.map(function (a) {
+          var an = h("button", { classe: "btn clair petit", type: "button", texte: "Annuler" }); an.addEventListener("click", function () { decider(a, "annuler", a.niveau, [an]); });
+          return { donnee: a, cellules: [qui(a), a.nom, NIV[a.niveau] || "", h("span", { classe: "pastille " + (a.etat === "valide" ? "vert" : "rouge"), texte: a.etat === "valide" ? "Validé" : "Refusé" }), an] };
+        }))]));
+      });
+    }
+    chargerHf().catch(erreur);
     function charger() {
       return api("POST", "/api/ml/admin/carnet", { action: "liste" }).then(function (r) {
         vider(zone).appendChild(tableau(["Élève", "Ajouté le", "Statut", ""], r.items.map(function (a) {
