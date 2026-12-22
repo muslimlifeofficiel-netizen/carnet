@@ -95,6 +95,10 @@
     });
   }
   function cache(nom) { return caches.open(nom); }
+  // « Téléchargement complet » est noté dans le cache lui-même (22/12) : la note du localStorage se perdait
+  // quand l'app était fermée juste après la mise à jour, et tout se retéléchargeait à l'ouverture suivante.
+  var FINI = "/__complet";
+  function complet(nom) { return cache(nom).then(function (c) { return c.match(FINI); }).then(function (r) { return !!r || lit(CLE_PRET) === nom; }); }
 
   function telecharge(liste, nom, ancienNom) {
     var total = 0, fait = 0;
@@ -104,9 +108,9 @@
         var cle = "/" + f[0], sig = f[1] + ":" + f[2];
         return Promise.resolve().then(function () {
           var essai = function (n) {
-            // 21/12 : un fichier qui n'avance plus pendant 10 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
+            // 21/12 : un fichier qui n'avance plus pendant 20 s est abandonné puis repris (avant, l'écran restait bloqué, à 92 % par exemple)
             var stop = window.AbortController ? new AbortController() : null, garde = null, recu = 0;
-            function vivant() { clearTimeout(garde); if (stop) garde = setTimeout(function () { stop.abort(); }, 10000); }
+            function vivant() { clearTimeout(garde); if (stop) garde = setTimeout(function () { stop.abort(); }, 20000); }
             vivant();
             // adresse unique et « no-store » : une demande restée coincée dans la mémoire du navigateur ne peut plus faire attendre celle-ci (21/12)
             return fetch(cle + "?maj=" + f[2] + "-" + n + "-" + Date.now(), { cache: "no-store", credentials: "same-origin", signal: stop ? stop.signal : undefined }).then(function (res) {
@@ -129,7 +133,7 @@
                 var h = new Headers(res.headers); h.set("x-carnet-sig", sig);
                 return neuf.put(cle, new Response(b, { status: 200, headers: h }));
               }).then(function () { return recu; });
-            }).catch(function (x) { clearTimeout(garde); fait -= recu; recu = 0; if (n < 3) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
+            }).catch(function (x) { clearTimeout(garde); fait -= recu; recu = 0; if (n < 5) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
           };
           return essai(1);
         }).then(function (deja) { fait += f[1] - (typeof deja === "number" ? deja : 0); progres(fait, total); });
@@ -138,8 +142,12 @@
       var manquants = [];
       return Promise.all(liste.map(function (f) {
         var cle = "/" + f[0];
-        return (vieux ? vieux.match(cle) : Promise.resolve(null)).then(function (r) {
-          if (r && r.headers.get("x-carnet-sig") === f[1] + ":" + f[2]) return neuf.put(cle, r);
+        function bon(r) { return r && r.headers.get("x-carnet-sig") === f[1] + ":" + f[2]; }
+        return neuf.match(cle).then(function (d) {
+          if (bon(d)) return true; // déjà pris lors d'un essai interrompu (connexion lente, app fermée) : on reprend, on ne refait pas
+          return (vieux ? vieux.match(cle) : Promise.resolve(null)).then(function (r) { return bon(r) ? neuf.put(cle, r).then(function () { return true; }) : false; });
+        }).then(function (deja) {
+          if (deja) return;
           manquants.push(f); total += f[1];
         });
       })).then(function () {
@@ -167,22 +175,23 @@
       return caches.keys().then(function (ks) {
         var miens = ks.filter(function (k) { return k.indexOf("carnet-") === 0; });
         var autres = miens.filter(function (k) { return k !== nom; });
-        if (lit(CLE_PRET) === nom && miens.indexOf(nom) >= 0) {
-          ferme();
+        return (miens.indexOf(nom) >= 0 ? complet(nom) : Promise.resolve(false)).then(function (ok) {
+        if (ok) {
+          ecrit(CLE_PRET, nom); ferme();
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }
-        var ancien = lit(CLE_PRET);
-        var premier = !ancien || miens.indexOf(ancien) < 0;
+        // l'ancienne version la plus sûre pour reprendre les fichiers inchangés (chacun est vérifié par sa signature)
+        var ancien = autres.indexOf(lit(CLE_PRET)) >= 0 ? lit(CLE_PRET) : autres[autres.length - 1] || null;
+        var premier = !ancien;
         montre(premier ? "Téléchargement des données" : "Mise à jour du Carnet");
         // (Sami, 10/12 : aucune phrase d'explication sur cet écran)
-        return caches.delete(nom).then(function () {
-          return telecharge(m.fichiers, nom, premier ? null : ancien);
-        }).then(function () {
+        return telecharge(m.fichiers, nom, ancien).then(function () { return cache(nom); }).then(function (c) { return c.put(FINI, new Response("1")); }).then(function () {
           ecrit(CLE_PRET, nom);
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }).then(function () {
           // Fin : bouton pour passer à la suite (Sami, 08/12 : « un bouton fini où tu dois appuyer pour passer à la suite »)
           return pret(premier && !repareIci); // après la réparation : redémarrage sur les fichiers neufs
+        });
         });
       });
     }); }).catch(function () {
