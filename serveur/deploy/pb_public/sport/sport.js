@@ -298,6 +298,8 @@ function importCoach(forcer){
       return{type:"routine",nom:ps.nom.slice(0,60),jours:ps.jours,source:"coach",coachVersion:ver,ordre:i,consigne:m&&m.consigne?String(m.consigne).slice(0,300):"",page:m&&m.page||null,
         aCompleter:!ex.length,exos:ex.map(function(e){return{nom:e.nom,t:e.t,series:e.series||(e.t==="muscu"||e.t==="pdc"?3:1),rmin:e.rmin,rmax:e.rmax,duree:e.duree,recup:e.recup,note:e.note}}),maj:new Date().toISOString()}});
     var vieilles=S.routines.filter(function(r){return r.source==="coach"});
+    // « Relire mon coaching » : les jours changés par l'élève restent ; un nouveau coaching apporte les siens
+    routs.forEach(function(r){var v=vieilles.filter(function(x){return x.joursPerso&&x.coachVersion===ver&&norm(x.nom)===norm(r.nom)})[0];if(v){r.jours=v.jours||[];r.joursPerso=true}});
     return Promise.all(vieilles.map(function(r){return effacer(r.id).catch(function(){})})).then(function(){
       S.routines=S.routines.filter(function(r){return r.source!=="coach"});
       return Promise.all(routs.map(function(r,i){var id="routine-coach-"+ver.replace(/\W/g,"")+"-"+i;return sauver(id,r).then(function(){r.id=id;S.routines.push(r)})}))})})
@@ -322,6 +324,7 @@ function rendre(){if(!visible())return;var y=window.scrollY;
   else if(S.vue==="exo"&&S.exo)app.innerHTML=vExo();
   else if(S.vue==="detail"&&S.detail)app.innerHTML=vDetail();
   else if(S.vue==="rout"&&S.rout)app.innerHTML=vRout();
+  else if(S.vue==="jours")app.innerHTML=vJours();
   else{S.vue="accueil";app.innerHTML=vAccueil()}
   var bh=vue.querySelector(".barrehaut");if(bh){bh.style.display=(S.vue==="live"||S.vue==="fin")?"none":"";
     // Sami (22/11) : dans une sous-page du carnet de sport, le bouton du haut revient à la page d'avant
@@ -362,7 +365,7 @@ function vHaut(rj,fr){var l0=lundi(new Date()),h='',faites=0,prevues=0,a=auj();
   var jours=[];for(var i=0;i<7;i++){var d=new Date(l0);d.setDate(l0.getDate()+i);var c=cleJ(d),n=S.seances.filter(function(x){return x.date===c}).length,pv=S.routines.some(function(r){return(r.jours||[]).indexOf(JL[i])>=0});
     if(n)faites++;if(pv)prevues++;jours.push({c:c,j:JC[i],d:d.getDate(),n:n,pv:pv})}
   h+='<div class="spCarte spSem"><div class="spSemH"><b>Cette semaine</b><span>'+faites+' séance'+(faites>1?"s":"")+(prevues?' · '+prevues+' jour'+(prevues>1?"s":"")+' prévu'+(prevues>1?"s":""):'')+'</span></div><div class="spSemJ">'+
-    jours.map(function(x){return'<div class="'+(x.c===a?"auj ":"")+(x.n?"fait ":"")+(x.pv&&!x.n?"prevu":"")+'"><small>'+x.j+'</small><b>'+x.d+'</b><i></i></div>'}).join("")+'</div></div>';
+    jours.map(function(x){return'<div class="'+(x.c===a?"auj ":"")+(x.n?"fait ":"")+(x.pv&&!x.n?"prevu":"")+'"><small>'+x.j+'</small><b>'+x.d+'</b><i></i></div>'}).join("")+'</div>'+(S.routines.length?'<button type="button" class="spBtn2 spJchg" data-a="jours">Changer mes jours</button>':'')+'</div>';
   if(S.live){var el=S.live.debut?(Date.now()-new Date(S.live.debut))/1000:0,tot=0,ok=0;S.live.exos.forEach(function(e){e.series.forEach(function(x){tot++;if(x.ok)ok++})});
     h+='<div class="spCarte spJourC live"><span class="lb"><span class="spPouls"></span> Séance en cours</span><b class="nm">'+esc(S.live.nom||"Séance")+'</b><span class="sb">'+(S.live.mode==="passe"?"séance du "+dateC(S.live.date)+" à finir":"depuis "+duree(el))+' · '+ok+'/'+tot+' séries</span>'+
       '<button type="button" class="spGo2" data-a="reprendre">Reprendre</button></div>'}
@@ -740,6 +743,18 @@ function vDetail(){var se=S.seances.filter(function(x){return x.id===S.detail})[
   o+='<div class="spRang"><button type="button" class="spBtn2" data-a="accueil">← Retour</button><button type="button" class="spBtn2" data-a="refaire">Refaire cette séance</button><button type="button" class="spBtn2" data-a="modifier">Modifier</button><button type="button" class="spBtn2 ko" data-a="suppr">'+(S.confSuppr?"Confirmer la suppression":"Supprimer")+'</button></div><div class="spEtat" id="spEtat"></div></div>';
   return o}
 
+// ───── mes jours de sport (Sami, 23/12) : toutes les séances sur un écran, un appui par jour ─────
+function vJours(){return'<div class="spCarte spRout"><h2 class="spT">Mes jours de sport</h2><p class="spSous">Touche un jour pour l\'ajouter ou l\'enlever. C\'est enregistré tout seul.</p>'+
+  routinesTri().map(function(r){return'<div class="lbl" style="margin-top:14px">'+esc(r.nom)+'</div><div class="spJsel">'+
+    JL.map(function(j,i){var on=(r.jours||[]).indexOf(j)>=0;return'<button type="button" data-a="jourDe" data-r="'+esc(r.id)+'" data-j="'+j+'" aria-pressed="'+on+'" class="'+(on?"on":"")+'">'+JC[i]+'</button>'}).join("")+'</div>'}).join("")+
+  '<div class="spEtat" id="spEtat"></div></div>'}
+var tJours={};
+function changeJour(id,j){var r=S.routines.filter(function(x){return x.id===id})[0];if(!r)return;
+  var js=(r.jours||[]).slice(),k=js.indexOf(j);if(k>=0)js.splice(k,1);else js.push(j);
+  r.jours=JL.filter(function(x){return js.indexOf(x)>=0});r.joursPerso=true;r.maj=new Date().toISOString();rendre();
+  clearTimeout(tJours[id]);tJours[id]=setTimeout(function(){var d=Object.assign({},r);delete d.id;
+    sauver(id,d).catch(function(){var e=$("spEtat");if(e)e.textContent="L'enregistrement n'est pas passé. Réessaie.";else dire("L'enregistrement n'est pas passé. Réessaie.")})},400)}
+
 // ───── séance type ─────
 function vRout(){var r=S.rout;
   var o='<div class="spCarte spRout"><h2 class="spT">'+(r.id?"Séance type":"Nouvelle séance type")+'</h2>'+(r.source==="coach"?'<p class="spSous">Tirée de ton coaching '+esc(r.coachVersion||"")+(r.page?", page "+esc(r.page):"")+'.'+(r.consigne?" "+esc(r.consigne):"")+' Tes changements restent jusqu\'au prochain coaching déposé.</p>':'')+
@@ -817,6 +832,8 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"libre":if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(null);break;
   case"passee":if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(null,"passe");break;
   case"coach":importCoach(true);break;
+  case"jours":aller("jours");break;
+  case"jourDe":changeJour(b.dataset.r,b.dataset.j);break;
   case"nouvRout":S.rout={nom:"",jours:[],source:"moi",exos:[]};aller("rout");break;
   case"exo":S.retourExo=S.vue==="detail"?"detailRet":S.vue==="live"?"liveRet":"accueil";S.exo=b.dataset.n;aller("exo");break;
   case"detailRet":aller("detail");break;
@@ -867,12 +884,12 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"suppr":if(!S.confSuppr){S.confSuppr=true;rendre();return}S.confSuppr=false;var sid=S.detail;effacer(sid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==sid});majJournees();dire("Séance supprimée");aller("accueil")}).catch(function(){$("spEtat").textContent="Suppression impossible. Réessaie."});break;
   case"supprL":var lid=b.dataset.id;if(!ouiConf("sup"+lid,"Touche encore ✕ pour supprimer cette séance"))return;
     effacer(lid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==lid});majJournees();dire("Séance supprimée");rendre()}).catch(function(){dire("Suppression impossible. Réessaie.")});break;
-  case"rjour":var jj=b.dataset.j,js=S.rout.jours||(S.rout.jours=[]),k=js.indexOf(jj);if(k>=0)js.splice(k,1);else js.push(jj);rendre();break;
+  case"rjour":var jj=b.dataset.j,js=S.rout.jours||(S.rout.jours=[]),k=js.indexOf(jj);if(k>=0)js.splice(k,1);else js.push(jj);S.rout.joursPerso=true;rendre();break;
   case"rmonter":var q=+b.dataset.i;if(q>0){var z=S.rout.exos.splice(q,1)[0];S.rout.exos.splice(q-1,0,z);rendre()}break;
   case"rretirer":S.rout.exos.splice(+b.dataset.i,1);rendre();break;
   case"rajout":ouvrirPick(function(nom){var inf=infoExo(nom),t=inf?inf.t:"muscu",f=fourchette({nom:nom});S.rout.exos.push({nom:nom,t:t,series:t==="cardio"||t==="combat"?1:3,rmin:t==="muscu"?f[0]:null,rmax:t==="muscu"?f[1]:null,recup:S.prefs.recup[norm(nom)]||null,note:""});rendre()});break;
   case"rsauver":var R=S.rout;if(!String(R.nom||"").trim()){$("spEtat").textContent="Donne un nom à la séance.";return}R.exos=R.exos.filter(function(e){e.nom=String(e.nom||"").trim();return e.nom});if(!R.exos.length){$("spEtat").textContent="Ajoute au moins un exercice.";return}
-    var rid=R.id||("routine-"+Date.now().toString(36)),doc={type:"routine",nom:R.nom.trim().slice(0,60),jours:R.jours||[],source:R.source||"moi",coachVersion:R.coachVersion||null,ordre:R.ordre!=null?R.ordre:S.routines.length,exos:R.exos,maj:new Date().toISOString()};
+    var rid=R.id||("routine-"+Date.now().toString(36)),doc={type:"routine",nom:R.nom.trim().slice(0,60),jours:R.jours||[],joursPerso:!!R.joursPerso,source:R.source||"moi",coachVersion:R.coachVersion||null,ordre:R.ordre!=null?R.ordre:S.routines.length,exos:R.exos,maj:new Date().toISOString()};
     $("spEtat").textContent="Enregistrement…";sauver(rid,doc).then(function(){doc.id=rid;S.routines=S.routines.filter(function(x){return x.id!==rid});S.routines.push(doc);dire("Séance type enregistrée");aller("accueil")}).catch(function(){$("spEtat").textContent="L'enregistrement n'est pas passé."});break;
   case"routDemarrer":var r3=S.routines.filter(function(x){return x.id===S.rout.id})[0];if(r3){if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(r3)}break;
   // petite croix sur chaque séance de « Toutes mes séances » (Sami, 08/12) ; deux touches pour confirmer

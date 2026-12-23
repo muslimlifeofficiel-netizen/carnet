@@ -339,7 +339,8 @@
   function calc(a, q, u, pu) {
     if (u === "pu" && pu) u = "g", q = q * pu[2];
     if (u === "kcal") return { k: q, p: a.p, g: a.g, l: a.l };
-    if (u === "portion" && a.src === "recette") return { k: a.kp * q, p: null, g: null, l: null };
+    if (a.src === "recette") return { k: u === "g" ? (a.portion ? a.kp * q / a.portion : 0) : a.kp * q, p: null, g: null, l: null };
+    if (u === "portion" && !a.portion) return { k: 0, p: null, g: null, l: null }; // poids de la portion pas encore indiqué
     var x = (u === "portion" ? q * (a.portion || 100) : q) / 100, r = { k: a.k * x };
     ["p", "g", "l", "f", "su", "se", "ags"].forEach(function (c) { r[c] = a[c] == null ? null : a[c] * x; });
     return r;
@@ -360,6 +361,8 @@
 
   // fiche d'un aliment : quantité, valeurs, repas
   function ouvrirFiche(a, repas, item, parent) {
+    // poids d'une portion indiqué par l'élève : retenu pour cet aliment ou cette recette
+    var clePoids = a.src + "|" + a.ref; a = Object.assign({}, a); if (prefs.poids && prefs.poids[clePoids]) a.portion = item && item.base && item.base.portion || prefs.poids[clePoids];
     var po = a.src !== "recette" && a.src !== "rapide" && a.po && a.po.length ? a.po : null;
     var pu = item ? item.pu : (po ? po[a.pi || 0] : null);
     var unite = item ? item.unite : (a.src === "recette" ? "portion" : a.src === "rapide" ? "kcal" : po ? "pu" : "g");
@@ -367,10 +370,10 @@
     function choix() { return unite === "g" ? [50, 100, 150, 200] : unite === "pu" ? [1, 2, 3, 4] : unite === "portion" ? [0.5, 1, 1.5, 2] : []; }
     var f = feuille('<div class="kcFh">' + vignette(a) + '<b>' + esc(a.nom) + '</b><button type="button" data-ferme aria-label="Close">×</button></div>' +
       
-      '<div class="kcQ"><button type="button" data-moins aria-label="Less">−</button><input type="text" inputmode="decimal" autocomplete="off" data-qte value="' + qte + '"><button type="button" data-plus aria-label="More">+</button>' +
-      (a.src === "rapide" ? '<span class="u">kcal</span>' : a.src === "recette" ? '<span class="u">serving(s)</span>' : !a.portion && !po ? '<span class="u">grams</span>' : "") + '</div>' +
-      (po ? '<div class="kcSeg kcUn kcPo"><button type="button" data-u="g"' + (unite === "g" ? ' class="on"' : "") + '>grams</button>' + po.map(function (x, i) { return '<button type="button" data-pu="' + i + '"' + (unite === "pu" && pu && String(pu) === String(x) ? ' class="on"' : "") + '>' + esc(x[0]) + ' (' + nb(x[2], x[2] % 1 ? 1 : 0) + ' g)</button>'; }).join("") + '</div>' : "") +
-      (a.portion && a.src !== "recette" && a.src !== "rapide" ? '<div class="kcSeg kcUn"><button type="button" data-u="g"' + (unite === "g" ? ' class="on"' : "") + '>grams</button><button type="button" data-u="portion"' + (unite === "portion" ? ' class="on"' : "") + '>serving of ' + nb(a.portion) + ' g</button></div>' : "") +
+      (a.src === "rapide" ? "" : '<div class="kcSeg kcUn kcMode"><button type="button" data-mode="portion">Serving</button><button type="button" data-mode="g">Grams</button></div>') +
+      '<div class="kcQ"><button type="button" data-moins aria-label="Less">−</button><input type="text" inputmode="decimal" autocomplete="off" data-qte value="' + qte + '"><button type="button" data-plus aria-label="More">+</button></div>' +
+      (po ? '<div class="kcSeg kcUn kcPo" data-units>' + po.map(function (x, i) { return '<button type="button" data-pu="' + i + '">' + esc(x[0]) + ' (' + nb(x[2], x[2] % 1 ? 1 : 0) + ' g)</button>'; }).join("") + '</div>' : "") +
+      (!po && a.src !== "rapide" ? '<label class="kcPp" data-pp>1 serving = <input type="text" inputmode="decimal" autocomplete="off" data-poids value="' + (a.portion || "") + '" placeholder="?"> g</label>' : "") +
       '<div class="kcVite" data-vites></div>' +
       '<div class="kcVal" data-val></div><p class="kcJour" data-jour></p>' +
       '<div class="kcRp">' + REPAS.map(function (r) { return '<button type="button" data-rp="' + r.k + '"' + (r.k === rp ? ' class="on"' : "") + '>' + nomRepas(r.k) + '</button>'; }).join("") + '</div>' +
@@ -378,18 +381,28 @@
       (item ? '<button type="button" class="kcB2 ko" data-sup>Remove from the day</button>' : "") +
       (a.src === "recette" ? '<p class="kcSrc">Recipe from your coaching: ' + nb(a.total) + ' kcal per ' + a.portions + ' serving' + (a.portions > 1 ? "s" : "") + '.</p>' : a.src === "ciqual" ? '<p class="kcSrc">' + (a.us ? 'USDA FoodData Central' : 'Ciqual table (Anses, 2025)') + ', per 100 g: ' + nb(a.k) + ' kcal.' + (po && !a.us ? ' Servings: USDA.' : '') + '</p>' : a.src === "off" ? '<p class="kcSrc">Open Food Facts, per 100 g: ' + nb(a.k) + ' kcal.</p>' : ""));
     var inp = f.querySelector("[data-qte]"), val = f.querySelector("[data-val]"), dj = f.querySelector("[data-jour]"), vites = f.querySelector("[data-vites]");
+    var pp = f.querySelector("[data-pp]"), poids = f.querySelector("[data-poids]"), unites = f.querySelector("[data-units]");
+    if (poids) poids.addEventListener("input", function () { a.portion = parseFloat(String(poids.value).replace(",", ".")) || null; maj(); });
     function lit() { return parseFloat(String(inp.value).replace(",", ".")) || 0; }
     function majVites() { vites.innerHTML = choix().map(function (x) { return '<button type="button" data-v="' + x + '"' + (lit() === x ? ' class="on"' : "") + '>' + nb(x, x % 1 ? 1 : 0) + (unite === "g" ? " g" : "") + '</button>'; }).join(""); vites.hidden = !choix().length; }
     function maj() {
       var v = calc(a, lit(), unite, pu), t = totaux(doc.items.filter(function (x) { return x !== item; })), obj = coaching().objectif;
       val.innerHTML = '<div class="g"><b>' + nb(v.k) + '</b><span>kcal</span></div>' + MAC.map(function (m) { return '<div><b>' + (v[m.k] == null ? "–" : nb(v[m.k], 1) + " g") + '</b><span><i style="background:' + m.c + '"></i>' + m.nom + '</span></div>'; }).join("");
       dj.innerHTML = "Your day will go to <b>" + nb(t.k + v.k) + (obj ? " / " + nb(obj) : "") + " kcal</b>";
+      [].forEach.call(f.querySelectorAll("[data-mode]"), function (x) { x.classList.toggle("on", (x.dataset.mode === "g") === (unite === "g")); });
+      if (unites) { unites.hidden = unite === "g"; [].forEach.call(unites.children, function (x) { x.classList.toggle("on", String(po[+x.dataset.pu]) === String(pu)); }); }
+      if (pp) pp.hidden = a.src === "recette" ? unite !== "g" : unite === "g"; // le poids ne sert qu'à passer de l'un à l'autre
       majVites();
     }
     inp.addEventListener("input", maj);
     f.addEventListener("click", function (e) {
-      var pb = e.target.closest("[data-pu]"); if (pb) { unite = "pu"; pu = po[+pb.dataset.pu]; inp.value = 1; [].forEach.call(f.querySelectorAll("[data-u],[data-pu]"), function (x) { x.classList.toggle("on", x === pb); }); maj(); }
-      var u = e.target.closest("[data-u]"); if (u) { unite = u.dataset.u; inp.value = unite === "portion" ? 1 : (a.portion || 100); [].forEach.call(f.querySelectorAll("[data-u],[data-pu]"), function (x) { x.classList.toggle("on", x === u); }); maj(); }
+      var pb = e.target.closest("[data-pu]"); if (pb) { unite = "pu"; pu = po[+pb.dataset.pu]; inp.value = 1; maj(); }
+      var u = e.target.closest("[data-mode]"); if (u && (u.dataset.mode === "g") !== (unite === "g")) {   // Portion ou Grammes, comme sur MyFitnessPal (Sami, 23/12) : la quantité est convertie
+        var w = unite === "pu" ? pu[2] : a.portion;
+        if (u.dataset.mode === "g") { inp.value = w ? r1(lit() * w) : 100; unite = "g"; }
+        else { if (po) { pu = pu || po[0]; w = pu[2]; unite = "pu"; } else unite = "portion"; inp.value = w ? (r1(lit() / w) || 1) : 1; }
+        maj();
+      }
       var r = e.target.closest("[data-rp]"); if (r) { rp = r.dataset.rp; [].forEach.call(f.querySelectorAll("[data-rp]"), function (x) { x.classList.toggle("on", x === r); }); }
       var vv = e.target.closest("[data-v]"); if (vv) { inp.value = vv.dataset.v; maj(); }
       var pas = unite === "portion" ? 0.5 : unite === "pu" ? 1 : 10;
@@ -398,6 +411,10 @@
     });
     f.querySelector("[data-ok]").onclick = function () {
       var q = lit(); if (!(q > 0)) { dire("Enter an amount."); inp.focus(); return; }
+      if (pp && !pp.hidden) {
+        if (!(a.portion > 0)) { dire("Enter the weight of one serving."); poids.focus(); return; }
+        prefs.poids = prefs.poids || {}; prefs.poids[clePoids] = a.portion;
+      }
       ajoute(a, rp, q, unite, item, null, pu); f.ferme(); if (parent) parent.ferme();
     };
     var sup = f.querySelector("[data-sup]");

@@ -183,3 +183,8 @@ html.kcOuvert,html.kcOuvert body{overflow:hidden}
 .kcValide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 14px;padding:14px 16px;border-radius:99px;border:1px solid transparent;background:var(--nutrition);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .kcValide svg{width:18px;height:18px}
 .kcValide.on{background:var(--nutrition-bg);color:var(--nutrition)}
+/* 23/12/2026 : Portion ou Grammes */
+.kcMode{margin-bottom:12px}.kcMode button{padding:8px 20px;font-weight:600}
+.kcPp{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.kcPp input{width:74px;font:inherit;font-size:16px;font-weight:700;text-align:center;padding:8px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.kcPp[hidden],.kcPo[hidden]{display:none}

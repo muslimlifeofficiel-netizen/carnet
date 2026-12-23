@@ -356,3 +356,6 @@
 .spPage button{display:inline-flex;align-items:center;justify-content:center}
 .spPage button.plus{line-height:1;margin:0;padding:0 0 3px}
 .spPas .spPb,button.spPb{padding:0 0 3px}
+
+/* 23/12/2026 : « Changer mes jours » */
+.spJchg{width:100%;margin-top:12px}
