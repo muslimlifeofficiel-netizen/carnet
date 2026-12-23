@@ -31,6 +31,7 @@
   function api(methode, chemin, corps, brut) {
     var h = {};
     if (session && session.token) h.Authorization = session.token;
+    if (window.__langueML && window.__langueML.ici !== "fr") h["X-Carnet-Langue"] = window.__langueML.ici; // mail du code dans la langue choisie
     if (corps !== undefined && !brut) h["Content-Type"] = "application/json";
     return fetch(SERVEUR + chemin, { method: methode, headers: h, body: corps === undefined ? undefined : (brut ? corps : JSON.stringify(corps)) })
       .then(function (r) {

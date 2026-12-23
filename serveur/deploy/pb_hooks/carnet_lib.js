@@ -14,11 +14,12 @@ const CONSIGNE_PHOTO = "Tu identifies les aliments d'un repas sur une photo pour
   "- \"grammes\" : toujours null. Ne devine jamais un poids.\n" +
   "- N'invente rien : si tu ne reconnais pas un aliment, décris-le simplement. Pas d'aliment : liste vide.\n" +
   "Réponds UNIQUEMENT avec un objet JSON valide : {\"aliments\":[{\"nom\":\"\",\"nombre\":null,\"grammes\":null}]}";
-function appelPhoto(image) {
+function appelPhoto(image, en) {
+  const consignePhoto = en ? CONSIGNE_PHOTO.replace("le nom de l'aliment en français, simple (« riz blanc cuit », « poulet rôti », « œuf dur »)", "le nom de l'aliment en anglais, simple (« white rice, cooked », « roast chicken », « hard-boiled egg »)") : CONSIGNE_PHOTO;
   if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(image)) throw new Error("photo invalide");
   const t0 = Date.now();
   const res = $http.send({ url: IA_NATIF_URL, method: "POST", timeout: 600, headers: { "content-type": "application/json" },
-    body: JSON.stringify({ messages: [{ role: "system", content: CONSIGNE_PHOTO },
+    body: JSON.stringify({ messages: [{ role: "system", content: consignePhoto },
       { role: "user", content: [{ type: "text", text: "Quels aliments vois-tu sur cette photo ?" }, { type: "image_url", image_url: { url: image } }] }],
       max_tokens: 300, temperature: 0.1, response_format: { type: "json_object" }, chat_template_kwargs: { enable_thinking: false } }) }); // 300 : la liste d'aliments est courte (08/12)
   if (res.statusCode !== 200) throw new Error("IA native " + res.statusCode + " " + toString(res.body, 300));
@@ -373,7 +374,7 @@ function traiterTache(app, t) {
   t.set("etat", "en_cours"); t.set("essais", t.getInt("essais") + 1); app.save(t);
   const type = t.getString("type");
   try {
-    const rep = type === "photo" ? appelPhoto(t.getString("texte")) : appelIAPour(app, t.getString("owner"), t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
+    const rep = type === "photo" ? appelPhoto(t.getString("texte"), /English/.test(t.getString("consigne"))) : appelIAPour(app, t.getString("owner"), t.getString("consigne") || "Tu aides le Carnet de Suivi. Réponds en français.",
       t.getString("texte"), Math.min(t.getInt("max") || 3000, 6000), t.getBool("json"));
     if (t.getBool("json")) JSON.parse(rep.texte.replace(/^```(json)?|```$/g, "").trim()); // JSON vérifié avant d'être rendu
     try { if (app.findRecordById("ia_taches", t.id).getString("etat") !== "en_cours") return; } catch (_) { return; } // annulée pendant le calcul (l'élève a quitté l'app)
@@ -407,12 +408,12 @@ function pointFidele(texteTache, texteIA) {
   try { r = JSON.parse(String(texteIA).replace(/^```(json)?|```$/g, "").trim()); } catch (_) { return brouillon; }
   if (!r || typeof r.apercu !== "string") return brouillon;
   const src = [b.apercu, b.resume, b.conseil].join(" "), ia = [r.apercu, r.resume, r.conseil].join(" ");
-  const MOTS = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10 };
-  const chiffres = (x) => String(x).replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/gi, (m) => MOTS[m.toLowerCase()]);
+  const MOTS = { deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, two: 2, three: 3, four: 4, five: 5, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const chiffres = (x) => String(x).replace(/\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three|four|five|seven|eight|nine|ten)\b/gi, (m) => MOTS[m.toLowerCase()]);
   const nombres = (x) => (chiffres(x).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(".", ",")).sort().join("|");
   if (nombres(src) !== nombres(ia)) return brouillon;
-  const tous = /tous les jours|chaque jour de la semaine|sans (en )?(rater|manquer)|aucun jour (raté|manqué)|7 jours sur 7|7 sur 7|semaine (complète|parfaite)/i;
-  if (tous.test(ia) && !tous.test(src) && !/7 jours pointés sur 7/.test(src)) return brouillon;
+  const tous = /tous les jours|chaque jour de la semaine|sans (en )?(rater|manquer)|aucun jour (raté|manqué)|7 jours sur 7|7 sur 7|semaine (complète|parfaite)|every (single )?day|without (missing|skipping)|7 (days )?out of 7|(full|perfect) week/i;
+  if (tous.test(ia) && !tous.test(src) && !/7 jours pointés sur 7|7 days checked in out of 7/.test(src)) return brouillon;
   return texteIA;
 }
 

@@ -44,8 +44,8 @@
   var css = document.createElement("style");
   css.textContent =
     '.mlBarre{display:flex;align-items:center;gap:12px;margin:0 0 12px}' +
-    '#menuBtn{width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:-8px}' +
-    '#menuBtn svg{width:26px;height:26px}' +
+    '.mlMenuBtn{width:42px;height:42px;border-radius:12px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;margin-left:-8px}' +
+    '.mlMenuBtn svg{width:26px;height:26px}' +
     '.mlLogo{height:22px;width:auto;display:block}:root[data-mode="clair"] .mlLogo{filter:invert(1)}' + // logo écriture blanc (Sami), noir en mode clair
     '.mcVoile{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.5);opacity:0;transition:opacity .25s}.mcVoile.on{opacity:1}' +
     '.mcPan{position:fixed;top:0;left:0;bottom:0;z-index:8600;width:min(400px,92vw);background:var(--paper);color:var(--ink);overflow-y:auto;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));box-sizing:border-box;box-shadow:12px 0 40px rgba(0,0,0,.3)}' +
@@ -142,6 +142,7 @@
         '<div class="mcFixe"><span>Tu es : <b>' + (genre === "soeur" ? "une sœur" : genre === "frere" ? "un frère" : "non renseigné") + '</b></span><small>Pour le changer, écris à ton coach.</small></div>' +
         '<button type="button" class="mcB" data-ok>Enregistrer</button><p class="mcEtat" data-et></p></section></div>' +
         '<div class="mcVue" data-v="param">' + installerHtml() + '<section class="mcCarte mcListe">' +
+        (window.__langueML ? '<div class="mcLi"><span class="tx">Langue</span>' + window.__langueML.html("mcSeg") + '</div>' : "") +
         '<div class="mcLi"><span class="tx">Apparence</span><span class="mcSeg"><button type="button" data-mode="clair"' + (mode === "clair" ? ' class="on"' : "") + '>Clair</button><button type="button" data-mode="sombre"' + (mode === "sombre" ? ' class="on"' : "") + '>Sombre</button></span></div>' +
         notifsHtml() +
         '<button type="button" class="mcLi" data-ia><span class="tx">L\'IA du Carnet<small>Résumé du jour et lecture de ton coaching.</small></span><span class="mcSw' + (consent.ia === true ? " on" : "") + '"></span></button>' +
