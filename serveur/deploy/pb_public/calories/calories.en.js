@@ -62,6 +62,7 @@
     doc.maj = new Date().toISOString();
     var d = JSON.parse(JSON.stringify(doc)), p = JSON.parse(JSON.stringify(prefs)); delete p.charge;
     if (tous) tous[d.date] = d;
+    try { if (window.__journeeML) window.__journeeML.repas(d.date, !!d.valide); } catch (e) {} // sport + nutrition le même jour = +100 points
     majTuile();
     return connecte().then(function () { return Promise.all([coll().doc("repas-" + d.date).set(d), coll().doc("calprefs").set(p)]); })
       .catch(function () { dire("It wasn't saved. Try again."); });
@@ -169,6 +170,8 @@
         (cm ? '<p class="kcCoach"><span>Your coaching</span>' + esc(cm.contenu) + '</p>' : "") +
         its.map(function (i) { return '<div class="kcLigne"><button type="button" class="kcIt" data-id="' + esc(i.id) + '">' + vignette(i) + '<span class="tx"><b>' + esc(i.nom) + '</b><small>' + esc(qteTexte(i)) + '</small></span><span class="k">' + nb(i.kcal) + '<small> kcal</small></span></button><button type="button" class="kcDel" data-del="' + esc(i.id) + '" aria-label="Remove ' + esc(i.nom) + '">×</button></div>'; }).join("") + '</section>';
     });
+    // L'élève dit lui-même que tous ses repas sont faits (Sami, 23/12) : leur nombre change selon les gens, rien n'est imposé, ni noté ni compté.
+    h += '<button type="button" class="kcValide' + (doc.valide ? " on" : "") + '" data-valide aria-pressed="' + !!doc.valide + '">' + (doc.valide ? svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 2.4) + 'All my meals are done' : 'Confirm all my meals') + '</button>';
     h += '<p class="kcLeg">Foods: Ciqual table from Anses (2020) and Open Food Facts. Values are indicative.</p>';
     c.innerHTML = h;
   }
@@ -598,6 +601,7 @@
       if (e.target.closest("[data-nut]")) { nutOuvert = !nutOuvert; e.target.closest(".kcNut").classList.toggle("ouv", nutOuvert); return; }
       if (e.target.closest("[data-eau]")) { if (!doc) return; if (eauZero) { eauZero = false; return; } doc.eau = (doc.eau || 0) + 250; garde(); rend(); dire("+250 ml · long press: reset to zero"); return; }
       if (e.target.closest("[data-jeune]")) { if (!doc) return; doc.jeune = !doc.jeune; garde(); rend(); dire(doc.jeune ? "Fasting day: Suhoor, Iftar and Snack." : "Usual meals."); return; }
+      if (e.target.closest("[data-valide]")) { if (!doc) return; doc.valide = !doc.valide; garde(); rend(); if (!doc.valide) dire("Confirmation removed."); return; }
       var m = e.target.closest("[data-m]"); if (m) { if (doc) menuRepas(m.dataset.m); return; }
       var a = e.target.closest(".kcPlus[data-r]"); if (a) { if (doc) ouvrirAjout(a.dataset.r); else { dire("Loading your day…"); chargeJour(jour).then(function () { rend(); if (doc) ouvrirAjout(a.dataset.r); }); } return; }
       // croix : un appui retire l'aliment (Sami, 10/12 : « la croix suffit »)

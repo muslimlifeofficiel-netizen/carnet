@@ -580,7 +580,7 @@ function choisirPour(sec){var L=S.vue==="live"&&S.live?S.live:null,jn=JOURS[new 
   maj();inp.addEventListener("input",maj);
   var garderSeance=function(nom,routine,exos,estSeance){var fin=new Date(),se={type:"seance",v:2,date:auj(),nom:nom.slice(0,60),routine:routine,debut:new Date(fin-sec*1000).toISOString(),fin:fin.toISOString(),duree:sec,chrono:!!estSeance,exos:exos,note:"",maj:fin.toISOString()};
     var id="seance-"+se.date+"-"+Date.now().toString(36);
-    sauver(id,se).then(function(){se.id=id;S.seances.push(se);dire(nom+": "+chrono(sec)+" saved");rendre()}).catch(function(){dire("Couldn't save. Try again.")})};
+    sauver(id,se).then(function(){se.id=id;S.seances.push(se);majJournees();dire(nom+": "+chrono(sec)+" saved");rendre()}).catch(function(){dire("Couldn't save. Try again.")})};
   d.addEventListener("click",function(ev){if(ev.target===d){d.remove();return}
     var c=ev.target.closest("[data-sug]");if(c){inp.value=tr(c.dataset.sug);maj();return}
     var b=ev.target.closest("[data-pr]");if(!b)return;if(b.dataset.pr==="x"){d.remove();return}
@@ -656,12 +656,12 @@ function vFin(){var L=S.live,se=seanceDuLive(),prs=recordsDe(se),v=volumeSeance(
   var cmp=comparer(se);if(cmp)h+='<div class="lbl">Compared with last time</div><div class="spCmp">'+cmp+'</div>';
   var nv=0;L.exos.forEach(function(e){e.series.forEach(function(x){if(!x.ok)nv++})});
   if(nv&&se.exos.length)h+='<p class="spSous">'+nv+' set'+(nv>1?"s":"")+' not completed:'+(nv>1?' they':' it')+' won\'t be kept'+'. <button type="button" class="spLien" data-a="retourLive">Go back and complete them</button></p>';
-  if(!se.exos.length&&!L.dureeChrono)h+='<p class="spVide">No completed sets. Complete at least one set, or time the workout (⏱ Timer then Save), to keep it.</p>';
+  if(!se.exos.length&&!L.dureeChrono)h+='<p class="spVide">Nothing logged, and that\'s fine: your workout still counts.</p>';
   h+='<div class="lbl">How the workout felt</div><div class="spRess">'+["Very easy","Easy","Fair","Hard","Very hard"].map(function(t,i){return'<button type="button" data-a="ress" data-v="'+(i+1)+'" class="'+(L.ressenti===i+1?"on":"")+'">'+t+'</button>'}).join("")+'</div>';
   h+='<textarea data-f="note" placeholder="A note on the workout (shape, pain, context)…">'+esc(L.note||"")+'</textarea>';
   if(!L.routine&&se.exos.length)h+='<label class="spCoche"><input type="checkbox" data-f="garderType"'+(L.garderType?" checked":"")+'> Also save as a workout template</label>';
   else if(L.routine&&L.ref&&L.ref!==JSON.stringify(L.exos.map(function(e){return norm(e.nom)})))h+='<label class="spCoche"><input type="checkbox" data-f="majType"'+(L.majType?" checked":"")+'> Keep these exercise changes in the template</label>';
-  h+='<button type="button" class="spBtn" data-a="enregistrer"'+(se.exos.length||L.dureeChrono?"":" disabled")+'>Save the workout</button><div class="spRang"><button type="button" class="spBtn2" data-a="retourLive">Back to the workout</button></div><div class="spEtat" id="spEtat"></div></div>';
+  h+='<button type="button" class="spBtn" data-a="enregistrer">Save the workout</button><div class="spRang"><button type="button" class="spBtn2" data-a="retourLive">Back to the workout</button></div><div class="spEtat" id="spEtat"></div></div>';
   return h}
 function comparer(se,ref){return(se.exos||[]).map(function(e){var t=e.t||typeDe(e.nom),p=null;
     if(ref){p=(ref.exos||[]).filter(function(x){return norm(x.nom)===norm(e.nom)})[0];if(p&&!travail(p.series).length)p=null}
@@ -670,8 +670,10 @@ function comparer(se,ref){return(se.exos||[]).map(function(e){var t=e.t||typeDe(
     var m=mesure(t,t==="cardio"&&(travail(e.series).concat(travail(p.series))).some(function(s){return s.km})),a=valeur(travail(p.series),m),b=valeur(travail(e.series),m);
     if(a==null||b==null)return"";var d=Math.round((b-a)*100)/100;
     return'<div><span>'+esc(e.nom)+'</span><span>'+esc(txtU(a,m.u))+' → <b>'+esc(txtU(b,m.u))+'</b> '+(d?'<em class="'+(d>0?"up":"down")+'">'+(d>0?"+":"−")+esc(txtU(Math.abs(d),m.u))+'</em>':'<em>=</em>')+'</span></div>'}).join("")}
+// jours où une séance est enregistrée : sport + nutrition le même jour = +100 points (index.html)
+function majJournees(){try{if(window.__journeeML)window.__journeeML.sport(S.seances.map(function(s){return s.date}))}catch(e){}}
 var enreg=false;
-function enregistrer(){if(enreg)return;var L=S.live,se=seanceDuLive();if(!se.exos.length&&!L.dureeChrono)return;
+function enregistrer(){if(enreg)return;var L=S.live,se=seanceDuLive();
   if(!col){$("spEtat").textContent="Carnet offline: nothing could be saved.";return}
   enreg=true;$("spEtat").textContent="Saving…";var id=se.id,doc=Object.assign({},se);delete doc.id;
   var suite=[];
@@ -683,7 +685,7 @@ function enregistrer(){if(enreg)return;var L=S.live,se=seanceDuLive();if(!se.exo
   L.exos.forEach(function(e){if(e.recup)S.prefs.recup[norm(e.nom)]=e.recup});suite.push(sauverPrefs());
   sauver(id,doc).then(function(){return Promise.all(suite)}).then(function(){
     S.seances=S.seances.filter(function(x){return x.id!==id});S.seances.push(se);
-    S.live=null;S.repos=null;oublierBrouillon();eveil(false);enreg=false;dire("Workout saved");S.detail=id;aller("detail")
+    S.live=null;S.repos=null;oublierBrouillon();eveil(false);enreg=false;majJournees();dire("Workout saved");S.detail=id;aller("detail")
   }).catch(function(){enreg=false;$("spEtat").textContent="It wasn't saved. Try again: your workout is kept on this phone."})}
 
 // ───── fiche exercice ─────
@@ -867,9 +869,9 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
     if(a==="modifier"){S.live={id:se.id,mode:"edit",date:se.date,nom:se.nom||"Workout",routine:se.routine||null,debutOrig:se.debut||null,finOrig:se.fin||null,dureeOrig:se.duree||null,dureeMin:se.duree?Math.round(se.duree/60):"",
       exos:clone(se.exos||[]).map(function(e){e.t=e.t||typeDe(e.nom);e.series.forEach(function(s){s.ok=true;s.k=s.k||"n"});return e}),note:se.note||"",ressenti:se.ressenti||null,prs:{}};garder();aller("live")}
     else{var r2=se.routine&&S.routines.filter(function(x){return x.id===se.routine})[0];demarrer(r2||{id:null,nom:se.nom,exos:(se.exos||[]).map(function(e){return{nom:e.nom,t:e.t,series:e.series.filter(function(s){return s.k!=="e"}).length||1,rmin:e.rmin,rmax:e.rmax,recup:e.recup}})});if(!r2)S.live.routine=null}break;
-  case"suppr":if(!S.confSuppr){S.confSuppr=true;rendre();return}S.confSuppr=false;var sid=S.detail;effacer(sid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==sid});dire("Workout deleted");aller("accueil")}).catch(function(){$("spEtat").textContent="Couldn't delete. Try again."});break;
+  case"suppr":if(!S.confSuppr){S.confSuppr=true;rendre();return}S.confSuppr=false;var sid=S.detail;effacer(sid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==sid});majJournees();dire("Workout deleted");aller("accueil")}).catch(function(){$("spEtat").textContent="Couldn't delete. Try again."});break;
   case"supprL":var lid=b.dataset.id;if(!ouiConf("sup"+lid,"Tap ✕ again to delete this workout"))return;
-    effacer(lid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==lid});dire("Workout deleted");rendre()}).catch(function(){dire("Couldn't delete. Try again.")});break;
+    effacer(lid).then(function(){S.seances=S.seances.filter(function(x){return x.id!==lid});majJournees();dire("Workout deleted");rendre()}).catch(function(){dire("Couldn't delete. Try again.")});break;
   case"rjour":var jj=b.dataset.j,js=S.rout.jours||(S.rout.jours=[]),k=js.indexOf(jj);if(k>=0)js.splice(k,1);else js.push(jj);rendre();break;
   case"rmonter":var q=+b.dataset.i;if(q>0){var z=S.rout.exos.splice(q,1)[0];S.rout.exos.splice(q-1,0,z);rendre()}break;
   case"rretirer":S.rout.exos.splice(+b.dataset.i,1);rendre();break;
@@ -880,7 +882,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"routDemarrer":var r3=S.routines.filter(function(x){return x.id===S.rout.id})[0];if(r3){if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(r3)}break;
   // petite croix sur chaque séance de « Toutes mes séances » (Sami, 08/12) ; deux touches pour confirmer
   case"rsupL":var rid=b.dataset.r,rn=(S.routines.filter(function(x){return x.id===rid})[0]||{}).nom||"this workout";if(!ouiConf("rsup"+rid,"Tap ✕ again to delete "+rn))return;
-    effacer(rid).then(function(){S.routines=S.routines.filter(function(x){return x.id!==rid});dire("Workout deleted");rendre()}).catch(function(){dire("Couldn't delete")});break;
+    effacer(rid).then(function(){S.routines=S.routines.filter(function(x){return x.id!==rid});majJournees();dire("Workout deleted");rendre()}).catch(function(){dire("Couldn't delete")});break;
   case"rsuppr":if(!S.confSuppr){S.confSuppr=true;rendre();return}S.confSuppr=false;var did=S.rout.id;effacer(did).then(function(){S.routines=S.routines.filter(function(x){return x.id!==did});dire("Template deleted");aller("accueil")}).catch(function(){$("spEtat").textContent="Couldn't delete."});break;
   }});
 

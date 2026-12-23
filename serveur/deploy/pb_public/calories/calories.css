@@ -178,3 +178,8 @@ html.kcOuvert,html.kcOuvert body{overflow:hidden}
 
 /* portions (10/12) */
 .kcPo{width:auto;max-width:100%}
+
+/* 23/12/2026 : « Valider tous mes repas » */
+.kcValide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 14px;padding:14px 16px;border-radius:99px;border:1px solid transparent;background:var(--nutrition);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.kcValide svg{width:18px;height:18px}
+.kcValide.on{background:var(--nutrition-bg);color:var(--nutrition)}

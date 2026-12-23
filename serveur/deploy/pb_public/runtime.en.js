@@ -28,8 +28,29 @@
   })();
 
   function err(code, message) { var e = new Error((window.__msgML ? window.__msgML(message) : message) || code); e.code = code; return e; }
-  function api(methode, chemin, corps, brut) {
-    var h = {};
+  // Un refus (401) du serveur ne déconnecte plus tout de suite (Sami, 23/12 : « à chaque fois je suis déco tout seul ») :
+  // on redemande deux fois au serveur si la session est morte ; seul un double refus renvoie à la connexion.
+  var controle = null, prolongee = 0;
+  function pose(token, user) { session = { token: token, user: user || (session && session.user) }; prolongee = Date.now(); try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {} }
+  function essaieJeton(jeton) { // "oui", "non" ou "?" (pas de réponse claire)
+    return fetch(SERVEUR + "/api/collections/users/auth-refresh", { method: "POST", headers: { Authorization: jeton }, cache: "no-store" }).then(function (r) {
+      if (r.status === 401) return "non";
+      if (!r.ok) return "?";
+      return r.json().then(function (j) { if (j && j.token && session && session.token === jeton) pose(j.token, j.record); return "oui"; });
+    }).catch(function () { return "?"; });
+  }
+  function sessionVivante(jeton) {
+    if (!session) return Promise.resolve("non");
+    if (session.token !== jeton) return Promise.resolve("oui"); // renouvelée entre-temps
+    try { var g = JSON.parse(localStorage.getItem(CLE) || "null"); if (g && g.token && g.token !== jeton) { session = g; return Promise.resolve("oui"); } } catch (e) {} // renouvelée dans un autre onglet
+    if (!controle) controle = essaieJeton(jeton).then(function (a) {
+      if (a !== "non") return a;
+      return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return essaieJeton(jeton); });
+    }).then(function (a) { controle = null; if (a === "non" && session && session.token === jeton) deconnexion(); return a; });
+    return controle;
+  }
+  function api(methode, chemin, corps, brut, encore) {
+    var h = {}, jeton = session && session.token;
     if (session && session.token) h.Authorization = session.token;
     if (window.__langueML && window.__langueML.ici !== "fr") h["X-Carnet-Langue"] = window.__langueML.ici; // mail du code dans la langue choisie
     if (corps !== undefined && !brut) h["Content-Type"] = "application/json";
@@ -37,7 +58,11 @@
       .then(function (r) {
         return r.text().then(function (t) {
           var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
-          if (r.status === 401) { deconnexion(); throw err("revoked", "Session expirée"); }
+          if (r.status === 401) return sessionVivante(jeton).then(function (a) {
+            if (a === "oui" && !encore) return api(methode, chemin, corps, brut, true);
+            if (a === "non") throw err("revoked", "Session expirée");
+            throw err("unavailable", "Pas de connexion");
+          });
           if (r.status === 404) throw err("not_found", j.message);
           if (r.status === 403) throw err("invalid_argument", j.message || "interdit");
           if (r.status === 429) throw err("resource_exhausted", j.message);
@@ -48,11 +73,11 @@
       }, function () { throw err("unavailable", "Pas de connexion"); });
   }
   function deconnexion() { session = null; try { localStorage.removeItem(CLE); } catch (e) {} try { if (window.caches) caches.delete("photos-ml").catch(function () {}); } catch (e) {} }
-  // Rester connecté (Sami, 08/12 : « recevoir tout le temps un nouveau code ») : à chaque ouverture, la session repart pour 7 jours.
-  // Sans réseau, rien ne change ; session révoquée (401) : retour à l'écran de connexion, comme avant.
-  if (session && session.token) api("POST", "/api/collections/users/auth-refresh").then(function (r) {
-    if (r && r.token) { session = { token: r.token, user: r.record || session.user }; try { localStorage.setItem(CLE, JSON.stringify(session)); } catch (e) {} }
-  }, function () {});
+  // Rester connecté (Sami, 08/12 : « recevoir tout le temps un nouveau code ») : à chaque ouverture, la session repart pour un an (23/12).
+  // Aussi au retour dans une app restée ouverte (Android ne recharge pas la page). Sans réseau, rien ne change.
+  function prolonge() { if (session && session.token) sessionVivante(session.token); }
+  prolonge();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - prolongee > 6 * 3600000) prolonge(); });
   function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
 
   /* ---------- Connexion par code e-mail ---------- */
@@ -268,7 +293,7 @@
         x.upload.onprogress = function (e) { if (e.lengthComputable) try { opts.onProgress(e.loaded, e.total); } catch (_) {} };
         x.onload = function () {
           var j = {}; try { j = JSON.parse(x.responseText || "{}"); } catch (_) {}
-          if (x.status === 401) { deconnexion(); return ko(err("revoked", "Session expirée")); }
+          if (x.status === 401) return api("POST", "/api/collections/fichiers/records", f, true).then(ok, ko); // contrôle de la session, puis nouvel essai
           if (x.status >= 400) return ko(err(x.status >= 500 ? "unavailable" : "invalid_argument", j.message));
           ok(j);
         };
