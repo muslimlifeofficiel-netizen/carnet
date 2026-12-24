@@ -212,6 +212,7 @@
     bar.innerHTML = '<button type="button"' + (id ? ' id="' + id + '"' : "") + ' class="mlMenuBtn" aria-label="My account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<img class="mlLogo" src="menu/logo-ecriture.png" alt="Muslim Life">';
     bar.querySelector("button").onclick = ouvrir;
+    if (window.__notifsML) bar.appendChild(window.__notifsML.bouton()); // lettre des notifications, à droite (Sami, 24/12)
     return bar;
   }
   function habiller(page) {

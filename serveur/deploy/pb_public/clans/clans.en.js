@@ -4,7 +4,7 @@
    La discussion du clan viendra ensuite (chef qui modère, texte et photos).
    Données partagées : collection « clans » (un document par clan). */
 (function(){
-  var db = null, CLANS = [], ouvert = null, form = null, MAXI = 50;
+  var db = null, lu = false, CLANS = [], ouvert = null, form = null, MAXI = 50;
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
   function fmtK(n){ return window.__fmtKML ? window.__fmtKML(n) : String(n||0); }
   function lieu(n){ return n === 1 ? "1er" : n+"e"; }
@@ -16,6 +16,7 @@
       var docs = (snap && snap.docs) ? snap.docs : [];
       CLANS = docs.map(function(d){ var x = typeof d.data === "function" ? d.data() : (d.data && typeof d.data === "object" ? d.data : d); x = Object.assign({}, x||{});
         x.id = String(d.id || (d.ref && d.ref.id) || x.id || "").split("/").pop(); return x; }).filter(function(c){ return c.id && c.nom && nb(c); });
+      lu = true;
       return CLANS;
     }).catch(function(){ return CLANS; });
   }
@@ -28,6 +29,13 @@
     var e = window.__etatML ? window.__etatML() : null, pr = window.__profilML || {}; if (!e || !e.userId || monClan(e.userId)) return [];
     var g = /^s/i.test(String(pr.genre||"")) ? "soeur" : "frere";
     return CLANS.filter(function(c){ return c.genre === g && c.invites && c.invites[e.userId]; }).map(function(c){ return {cle:"c:"+c.id, de:(c.chef||{}).pseudo||"", quoi:"the clan "+(c.tag ? "["+propre(c.tag)+"] " : "")+c.nom}; });
+  };
+  // notifications (24/12) : invitations en attente, et ceux qui ont rejoint mon clan après moi ; null tant que rien n'est lu
+  window.__notifsClansML = function(){
+    var e = window.__etatML ? window.__etatML() : null; if (!lu || !e || !e.userId) return null;
+    var c = monClan(e.userId), moi = c && c.membres[e.userId];
+    return {invit: window.__invitClansML(), arrivees: !c ? [] : Object.keys(c.membres).filter(function(k){ var x = c.membres[k]; return k !== e.userId && x && x.depuis && moi.depuis && x.depuis > moi.depuis; })
+      .map(function(k){ return {clan:c.id, id:k, pseudo:c.membres[k].pseudo, le:c.membres[k].depuis}; })};
   };
   window.__tagClanML = function(id){ var c = id ? monClan(id) : null; return c && c.tag ? propre(c.tag) : ""; };
 

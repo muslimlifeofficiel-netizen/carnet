@@ -1400,7 +1400,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 
   <footer class="pied">
     <img src="/img/611df10d441c.png" alt="Muslim Life">
-    <span>© 2026 MLCORP · Carnet de Suivi v0.204</span><br>
+    <span>© 2026 MLCORP · Carnet de Suivi v0.205</span><br>
     <button type="button" class="mode" id="modeBtn">Light mode</button><br>
     <button type="button" class="mode" id="btBtn" hidden></button>
     <button type="button" class="mode" id="logoBtn">App logo</button>
@@ -3623,6 +3623,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
   var HF_PTS = {1:1000, 2:10000, 3:100000}; // 25/11 : nouveau barème // 21/11 : progression régulière, les hauts faits se cumulent
   var hfNiveau = 1;
   var MEDAILLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  window.__hautsFaitsML = function(){ return userId ? hautsFaits : null; }; // lu par notifs/notifs.js
   function hfPoints(){ var p = 0; Object.keys(hautsFaits).forEach(function(k){ var h = hautsFaits[k]; if (h.valide) p += HF_PTS[h.niveau] || 0; }); return p; }
   function fmtPts(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function hfResume(){ var n = Object.keys(hautsFaits).filter(function(k){ return hautsFaits[k].valide; }).length;
@@ -4109,6 +4110,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         else if (data.type === "seance"){ if (data.date){ seances[data.date] = data; joursSport[data.date] = 1; } }
         else if (data.type === "ia"){ if (data.jour) analyses[data.jour] = data; }
         else if (data.type === "repas" || data.type === "calprefs" || data.type === "monia"){ if (data.type === "repas" && data.date && data.valide) joursRepas[data.date] = 1; /* compteur de calories : lu par calories/calories.js */ }
+        else if (data.type === "notifs"){ /* notifications lues : notifs/notifs.js */ }
         else if (data.type === "routine" || data.type === "sportencours" || data.type === "sportpref"){ /* carnet de sport v2 : lu par sport/sport.js */ }
         else if (data.type === "coaching"){ (window.__coachingsML = window.__coachingsML || []).push(data); /* affiché par coaching/coaching.js, lu par Le Point ML */ }
         else { var cle = data.date || d.id; if (cle) jours[cle] = data; }
@@ -4142,10 +4144,10 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 <script src="effets/logos.js?v=3"></script>
 <script src="envoi/envoi.en.js?v=26"></script>
 <script src="aides/aides.en.js?v=5"></script>
-<script src="compte/compte.en.js?v=2"></script><script src="menu/menu.en.js?v=13"></script><link rel="stylesheet" href="calories/calories.css?v=10"><script src="ia/monia.en.js?v=2"></script><script src="calories/calories.en.js?v=20"></script>
+<script src="compte/compte.en.js?v=2"></script><script src="notifs/notifs.en.js?v=1"></script><script src="menu/menu.en.js?v=14"></script><link rel="stylesheet" href="calories/calories.css?v=10"><script src="ia/monia.en.js?v=2"></script><script src="calories/calories.en.js?v=20"></script>
 <link rel="stylesheet" href="etendard/etendard.css?v=18">
 <link rel="stylesheet" href="effets/fer.css?v=1">
-<script src="etendard/etendard.en.js?v=65"></script>
+<script src="etendard/etendard.en.js?v=66"></script>
 <link rel="stylesheet" href="profil/description.css?v=2">
 <script src="profil/description.en.js?v=3"></script>
 

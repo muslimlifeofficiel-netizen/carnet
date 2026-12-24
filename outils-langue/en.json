@@ -1346,5 +1346,17 @@
 "Perfect ! +100 points": "Perfect! +100 points",
 "Adducteurs": "Adductors",
 "Tu parles": "You speak",
-"Feats": "Feats"
+"Feats": "Feats",
+"À l'instant":"Just now",
+"Il y a # min":"# min ago",
+"Il y a # h":"# h ago",
+"a rejoint ton clan":"joined your clan",
+"Haut fait validé":"Achievement approved",
+"Haut fait refusé":"Achievement declined",
+"Pacte tenu":"Pact kept",
+"Aucune notification.":"No notifications.",
+"Notifications":"Notifications",
+"a craqué :":"slipped:",
+"Tu as craqué":"You slipped",
+"Tout marquer comme lu":"Mark all as read"
 }

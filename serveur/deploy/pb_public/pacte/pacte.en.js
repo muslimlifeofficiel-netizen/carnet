@@ -4,7 +4,7 @@
    Pacte tenu jusqu'au bout : chacun gagne 1 000 points.
    Données partagées : collection « pactes » (un document par pacte). */
 (function(){
-  var db = null, PACTES = [], GAIN = 1000, PERTE = 1000, confirme = null, formOuvert = false;
+  var db = null, lu = false, PACTES = [], GAIN = 1000, PERTE = 1000, confirme = null, formOuvert = false;
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
   function cle(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function auj(){ return cle(new Date()); }
@@ -43,6 +43,12 @@
     return L.length ? "PACTES (défis choisis par l'élève)\n"+L.join("\n") : "";
   };
   window.__invitPactesML = function(){ var m = moi(); if (!m) return []; return PACTES.filter(function(p){ return invite(p, m.id) && etat(p) !== "echoue" && etat(p) !== "reussi"; }).map(function(p){ return {cle:"p:"+p.id, de:(p.createur||{}).pseudo||"", quoi:"the pact “"+p.titre+"”"}; }); };
+  // notifications (24/12) : invitations, pactes tenus, pactes craqués (par un autre ou par moi) ; null tant que rien n'est lu
+  window.__notifsPactesML = function(){
+    var m = moi(); if (!lu || !m) return null;
+    return {invit: window.__invitPactesML(), finis: PACTES.filter(function(p){ var e = etat(p); return membre(p, m.id) && (e === "reussi" || e === "echoue" && p.echec); })
+      .map(function(p){ var r = etat(p) === "reussi", f = depuis(finDe(p)); f.setDate(f.getDate()+1); return {id:p.id, titre:p.titre, reussi:r, moi:!r && p.echec.id === m.id, de:r ? "" : p.echec.pseudo, jour:r ? cle(f) : p.echec.date, points:r ? GAIN : PERTE}; })};
+  };
 
   function lire(){
     if (!db) return Promise.resolve();
@@ -52,6 +58,7 @@
       PACTES = docs.map(function(d){ var x = typeof d.data === "function" ? d.data() : (d.data && typeof d.data === "object" ? d.data : d); x = Object.assign({}, x||{});
         x.id = String(d.id || (d.ref && d.ref.id) || x.id || "").split("/").pop(); return x; })
         .filter(function(p){ return p.id && p.debut && (membre(p, m.id) || invite(p, m.id)); });
+      lu = true;
       if (window.__rendTeteML) window.__rendTeteML();
       rend();
     }).catch(function(){});
