@@ -6,7 +6,7 @@
   var SEUIL = 80, x0, y0, d = 0, suit = false, tire = false, rond = null, parti = false;
   var st = document.createElement("style");
   st.textContent = '#tirerML{position:fixed;z-index:8000;top:0;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#1D1D1B;box-shadow:0 4px 18px rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none;transform:translateY(-60px)}' +
-    '#tirerML svg{width:26px;height:26px}#tirerML.lache{transition:transform .25s}#tirerML.va svg{animation:tirerML .8s linear infinite}@keyframes tirerML{to{transform:rotate(360deg)}}';
+    '#tirerML span{display:block;width:28px;height:28px;background:conic-gradient(from 90deg,#F6F4EF 0deg,#F6F4EF 25deg,#E3B544 125deg,#A27BFF 225deg,#966EFA 300deg,#F6F4EF 360deg)}#tirerML.lache{transition:transform .25s}#tirerML.va span{animation:tirerML .8s linear infinite}@keyframes tirerML{to{transform:rotate(360deg)}}';
   document.head.appendChild(st);
   function fixe(e) { for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; }
   function possible(e) {
@@ -16,7 +16,11 @@
   function pose() {
     if (!rond) {
       rond = document.createElement("div"); rond.id = "tirerML"; rond.setAttribute("aria-hidden", "true");
-      rond.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path stroke="#F6F4EF" d="M20 12a8 8 0 0 1-4 6.93"/><path stroke="#E3B544" d="M12.6 20A8 8 0 0 1 5.1 16"/><path stroke="#A27BFF" d="M4 12a8 8 0 0 1 13.7-5.6"/></svg>';
+      // rond avec une flèche (l'image habituelle du « recharger »), un seul dégradé blanc, or, violet qui suit le tour (Sami, 25/12) ;
+      // la roue à trois couleurs reste celle de l'infusion du coaching
+      rond.innerHTML = '<span><svg viewBox="0 0 24 24" fill="none"><path d="M12 4.6A7.4 7.4 0 1 0 19.4 12" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M11.6 .9v7.4l5.2-3.7z" fill="#000" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg></span>';
+      var m = 'url("data:image/svg+xml,' + encodeURIComponent(rond.querySelector("svg").outerHTML.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"')) + '") center/100% 100% no-repeat', sp = rond.firstChild;
+      sp.innerHTML = ""; sp.style.webkitMask = m; sp.style.mask = m;
       document.body.appendChild(rond);
     }
     rond.className = ""; rond.style.transform = "translateY(" + (d - 50) + "px)";
