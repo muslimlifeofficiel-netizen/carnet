@@ -21,6 +21,13 @@
   var delai = setTimeout(libere, 4000);
 
   var ecran = null;
+  // Copie de l'écran de démarrage (logo et slogan) : si le serveur met plus de 4 s à répondre, l'original est déjà parti ;
+  // la mise à jour s'affiche alors dans cette copie, donc toujours sur le même écran (Sami, 25/12).
+  var modele = null, copie = null;
+  function prendsModele() { // quand la page est lue en entier : servi depuis le téléphone, ce fichier s'exécute avant que l'écran existe
+    var e = document.getElementById("ecranDemarrage");
+    if (e && !modele) { modele = e.cloneNode(true); modele.removeAttribute("style"); }
+  }
   // Barre animée comme celle du coaching (Sami, 08/12 : « mets des petits effets comme pour la barre de coaching ») :
   // les couleurs coulent, un reflet la parcourt, la pointe brille.
   function styleBarre() {
@@ -39,7 +46,11 @@
     clearTimeout(delai);
     styleBarre();
     var dem = document.getElementById("ecranDemarrage");
-    if (dem && window.__carnetPrecharge) {
+    if (!(dem && window.__carnetPrecharge) && modele) {
+      if (dem) dem.remove();
+      dem = copie = modele; copie.style.zIndex = "2147483647"; (document.body || document.documentElement).appendChild(copie);
+    }
+    if (dem && (copie || window.__carnetPrecharge)) {
       ecran = document.createElement("div");
       ecran.setAttribute("style", "display:flex;flex-direction:column;align-items:center;font-family:Archivo,system-ui,sans-serif;color:#EDEBE5;text-align:center;opacity:0;transition:opacity .3s");
       ecran.innerHTML = '<div id="pcTitre" style="font-size:14px;font-weight:600;margin-bottom:4px"></div>' +
@@ -71,6 +82,7 @@
   }
   function ferme() {
     if (ecran && !ecran.dansDemarrage) ecran.remove();
+    if (copie) { copie.remove(); copie = null; }
     ecran = null;
     clearTimeout(delai); libere();
   }
@@ -169,6 +181,7 @@
   }
 
   function verifie() {
+    prendsModele();
     return repare().then(function () { return fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
       if (!m || !m.version || !m.fichiers || !m.fichiers.length) return;
       var nom = "carnet-" + m.version;
