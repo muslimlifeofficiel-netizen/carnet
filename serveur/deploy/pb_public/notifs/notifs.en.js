@@ -3,7 +3,7 @@
    Les nouveautés se déduisent des données déjà là (clans, pactes, hauts faits), puis chaque notification est gardée
    pour toujours (Sami) dans data/users/<id>/notifs : {type:"notifs", vus:{clé:{le, lu, q:qui, x:quoi, n:points}}}.
    Clés : c: et p: invitations (partent une fois répondues), a: arrivée dans le clan, t: pacte tenu, k: craqué par un autre,
-   m: craqué par moi, v: haut fait validé, r: refusé. Lue = touchée, ou « Tout marquer comme lu ». */
+   m: craqué par moi, v: haut fait validé, r: refusé, n: nouveautés d'une mise à jour (menu/nouveautes.js ; c = 1 : cachée, sortie avant l'arrivée de l'élève). Lue = touchée, ou « Tout marquer comme lu ». */
 (function () {
   var JOUR = 864e5, vus = null, db = null, uid = null, liste = [], voile = null, pan = null, occupe = false;
   var INVIT = /^[cp]:/;
@@ -47,6 +47,7 @@
       var h = H[k]; if (!h.valide && !h.refuse) return;
       L.push({ cle: (h.valide ? "v:" : "r:") + k, le: h.le || h.maj, x: h.nom, n: h.valide ? { 1: 1000, 2: 10000, 3: 100000 }[h.niveau] || 1000 : 0 });
     });
+    ((window.__nouveautesML || {}).ids || []).forEach(function (id) { L.push({ cle: "n:" + id }); });
     return { L: L, H: H };
   }
   function phrase(k, v) {
@@ -56,6 +57,7 @@
     if (t === "t") return "<b>Pact kept</b>: " + defi(v.x) + ". " + pts(v.n);
     if (t === "k") return qui + "slipped: " + defi(v.x) + ". " + pts(v.n);
     if (t === "m") return "<b>You slipped</b>: " + defi(v.x) + ". " + pts(v.n);
+    if (t === "n") return "<b>Update installed</b>. See what's new.";
     if (t === "v") return "<b>Achievement approved</b>: " + esc(v.x) + ". " + pts(v.n);
     return "<b>Achievement declined</b>: " + esc(v.x);
   }
@@ -63,23 +65,30 @@
   function maj() {
     if (!vus) return;
     var r = releve(); if (!r) return;
-    var premier = !vus.pret, ch = {}, ici = {}, now = Date.now();
+    var premier = !vus.pret, neuf = premier && nouveau(), ch = {}, ici = {}, now = Date.now();
     r.L.forEach(function (x) {
       ici[x.cle] = 1; if (vus.vus[x.cle]) return;
       var midi = x.jour + "T12:00:00", le = x.le || (x.jour && (premier || now - new Date(midi) > 7 * JOUR) ? new Date(midi).toISOString() : new Date().toISOString());
       // première ouverture : ce qui date d'avant n'est pas annoncé comme nouveau, sauf une invitation en attente
-      var v = vus.vus[x.cle] = { le: le, lu: premier && !INVIT.test(x.cle) }; ch[x.cle] = v;
+      var v = vus.vus[x.cle] = { le: le, lu: premier && !INVIT.test(x.cle) && (neuf || x.cle.charAt(0) !== "n") }; ch[x.cle] = v;
       if (x.q) v.q = x.q; if (x.x) v.x = x.x; if (x.n) v.n = x.n;
+      if (neuf && x.cle.charAt(0) === "n") v.c = 1;
     });
     vus.pret = true;
     Object.keys(vus.vus).forEach(function (k) { // seules partent : une invitation répondue, et une décision que le coach a annulée ou changée
       var h = /^[vr]:/.test(k) && r.H[k.slice(2)];
       if (!ici[k] && (INVIT.test(k) || h)) { delete vus.vus[k]; ch[k] = null; }
     });
-    liste = Object.keys(vus.vus).map(function (k) { return { cle: k, v: vus.vus[k] }; }).sort(function (a, b) { return new Date(b.v.le) - new Date(a.v.le); });
+    liste = Object.keys(vus.vus).filter(function (k) { return !vus.vus[k].c; }).map(function (k) { return { cle: k, v: vus.vus[k] }; }).sort(function (a, b) { return new Date(b.v.le) - new Date(a.v.le); });
     if (premier || Object.keys(ch).length) garde(ch);
     pastille();
     if (pan) rend();
+    if (window.__nouveautesML) { var nv = liste.filter(function (x) { return x.cle.charAt(0) === "n" && !x.v.lu; })[0]; window.__nouveautesML.annonce(nv && nv.cle.slice(2), function () { marque(nv.cle); }); }
+  }
+  // Élève qui vient d'arriver (aucun jour avant aujourd'hui, aucun bilan) : les mises à jour passées ne le concernent pas
+  function nouveau() {
+    var e = window.__etatML() || {}, d = new Date(), auj = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    return !Object.keys(e.bilans || {}).length && !Object.keys(e.jours || {}).some(function (k) { return k < auj; });
   }
   // N'écrit que ce qui a changé, fusionné avec le serveur : deux appareils ouverts ne s'effacent rien. null = retirer.
   var file = Promise.resolve();
@@ -103,7 +112,7 @@
     var sig = liste.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
     c.innerHTML = liste.length ? '<div class="mcCarte nvL">' + liste.map(function (x) {
-      return '<div class="nvR' + (x.v.lu ? " nvLu" : "") + '" data-k="' + esc(x.cle) + '"><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' + (INVIT.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">View</button>' : "") + '</div>';
+      return '<div class="nvR' + (x.v.lu ? " nvLu" : "") + '" data-k="' + esc(x.cle) + '"><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' + (/^[cpn]:/.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">View</button>' : "") + '</div>';
     }).join("") + '</div>' : '<p class="nvVide">No notifications.</p>';
     pan.querySelector(".nvBas").hidden = !reste;
   }
@@ -123,7 +132,7 @@
     pan.addEventListener("click", function (ev) { 
       if (ev.target.closest(".nvBas button")) return marque();
       var b = ev.target.closest("[data-voir]"), l = ev.target.closest(".nvR"); if (l) marque(l.dataset.k);
-      if (b) { fermer(); voir(b.dataset.voir); }
+      if (b) { fermer(); if (b.dataset.voir === "n") window.__nouveautesML.ouvrir(l.dataset.k.slice(2)); else voir(b.dataset.voir); }
     });
     document.addEventListener("keydown", echap);
   }
