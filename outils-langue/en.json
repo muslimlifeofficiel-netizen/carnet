@@ -1382,8 +1382,6 @@
 "Performances":"Performance",
 "Tes 3 meilleures performances : les exercices où tu as le plus progressé depuis ta première séance.":"Your 3 best performances: the exercises where you have improved the most since your first session.",
 "Tes meilleures performances : les exercices où tu as le plus progressé depuis ta première séance.":"Your best performances: the exercises where you have improved the most since your first session.",
-"Une nouvelle version du Carnet est prête.":"A new version of the Carnet is ready.",
-"Mise à jour installée. Découvre les nouveautés.":"Update installed. See what's new.",
 "<b>Mise à jour installée</b>. Découvre les nouveautés.":"<b>Update installed</b>. See what's new.",
 "Mise à jour installée":"Update installed",
 ". Découvre les nouveautés.":". See what's new.",
@@ -1393,5 +1391,6 @@
 "Tes notifications.":"Your notifications.",
 "Touche la lettre en haut à droite : tes invitations, tes pactes et tes hauts faits sont là.":"Tap the envelope at the top right: your invitations, pacts and achievements are there.",
 "Recharger l'app.":"Reload the app.",
-"Sur le tableau de bord, tire l'écran vers le bas.":"On the dashboard, pull the screen down."
+"Sur le tableau de bord, tire l'écran vers le bas.":"On the dashboard, pull the screen down.",
+"Nouveautés":"What's new"
 }

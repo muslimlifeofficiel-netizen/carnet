@@ -18,6 +18,7 @@
     '.nvR .t{flex:1;min-width:0;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}.nvR.nvLu .t{color:var(--muted)}.nvR.nvLu b{color:var(--ink);font-weight:600}.nvR small{display:block;font-size:12px;color:var(--muted);margin-top:3px}' +
     '.nvR button{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:99px;border:0;background:var(--ink);color:var(--paper);align-self:center;cursor:pointer;flex:none}' +
     '.mcPan.nvPan{display:flex;flex-direction:column}.nvC{flex:1 0 auto}.nvBas{position:sticky;bottom:0;padding:10px 0 2px;background:var(--paper)}.nvBas[hidden]{display:none}.nvBas .mcB{margin:0}' +
+    '.nvNouv{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--tex,var(--rule)) border-box}.nvNouv h3{margin:12px 0 -4px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.03em}.nvNouv .nvR{border-top:0}' +
     '.nvVide{text-align:center;color:var(--muted);font-size:14.5px;margin:28px 0}';
   document.head.appendChild(css);
 
@@ -83,7 +84,6 @@
     if (premier || Object.keys(ch).length) garde(ch);
     pastille();
     if (pan) rend();
-    if (window.__nouveautesML) { var nv = liste.filter(function (x) { return x.cle.charAt(0) === "n" && !x.v.lu; })[0]; window.__nouveautesML.annonce(nv && nv.cle.slice(2), function () { marque(nv.cle); }); }
   }
   // Élève qui vient d'arriver (aucun jour avant aujourd'hui, aucun bilan) : les mises à jour passées ne le concernent pas
   function nouveau() {
@@ -107,17 +107,22 @@
     [].forEach.call(document.querySelectorAll(".nvBtn"), function (b) { var i = b.querySelector("i"); i.hidden = !n; i.textContent = n > 9 ? "9+" : n; });
   }
 
+  function estNouv(x) { return x.cle.charAt(0) === "n"; }
+  function ligne(x, lu) {
+    return '<div class="nvR' + (lu ? " nvLu" : "") + '" data-k="' + esc(x.cle) + '"><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' + (/^[cpn]:/.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">Voir</button>' : "") + '</div>';
+  }
   function rend() {
     var reste = liste.some(function (x) { return !x.v.lu; }), c = pan.querySelector(".nvC");
     var sig = liste.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
-    c.innerHTML = liste.length ? '<div class="mcCarte nvL">' + liste.map(function (x) {
-      return '<div class="nvR' + (x.v.lu ? " nvLu" : "") + '" data-k="' + esc(x.cle) + '"><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' + (/^[cpn]:/.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">Voir</button>' : "") + '</div>';
-    }).join("") + '</div>' : '<p class="nvVide">Aucune notification.</p>';
+    // Nouveautés : une partie à elles, en haut, sur une seule ligne ; « Voir » ouvre toutes les mises à jour
+    var nv = liste.filter(estNouv), autres = liste.filter(function (x) { return !estNouv(x); }), lu = !nv.some(function (x) { return !x.v.lu; });
+    c.innerHTML = (nv.length ? '<div class="mcCarte nvL nvNouv"><h3>Nouveautés</h3>' + ligne(nv[0], lu) + '</div>' : "") +
+      (autres.length ? '<div class="mcCarte nvL">' + autres.map(function (x) { return ligne(x, x.v.lu); }).join("") + '</div>' : nv.length ? "" : '<p class="nvVide">Aucune notification.</p>');
     pan.querySelector(".nvBas").hidden = !reste;
   }
   function marque(cle) { // sans clé : toutes
-    var ch = {}; liste.forEach(function (x) { if (!x.v.lu && (!cle || x.cle === cle)) { x.v.lu = true; ch[x.cle] = { lu: true }; } });
+    var ch = {}; liste.forEach(function (x) { if (!x.v.lu && (!cle || x.cle === cle || (cle.charAt(0) === "n" && estNouv(x)))) { x.v.lu = true; ch[x.cle] = { lu: true }; } });
     if (Object.keys(ch).length) { garde(ch); pastille(); if (pan) rend(); }
   }
   function ouvrir() {
@@ -132,7 +137,7 @@
     pan.addEventListener("click", function (ev) { 
       if (ev.target.closest(".nvBas button")) return marque();
       var b = ev.target.closest("[data-voir]"), l = ev.target.closest(".nvR"); if (l) marque(l.dataset.k);
-      if (b) { fermer(); if (b.dataset.voir === "n") window.__nouveautesML.ouvrir(l.dataset.k.slice(2)); else voir(b.dataset.voir); }
+      if (b) { fermer(); if (b.dataset.voir === "n") window.__nouveautesML.ouvrir(liste.filter(estNouv).map(function (x) { return x.cle.slice(2); })); else voir(b.dataset.voir); }
     });
     document.addEventListener("keydown", echap);
   }
