@@ -22,7 +22,17 @@
     '.nvPan .mcHaut{gap:10px}.nvOng{display:flex;gap:18px;min-width:0}.nvOng button{position:relative;border:0;background:none;padding:6px 0;color:var(--muted);font-family:var(--display);font-weight:400;font-size:26px;line-height:1;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
     '.nvOng button[aria-selected=true]{color:var(--ink);box-shadow:0 2px 0 var(--ink)}.nvOng i{position:absolute;top:0;right:-9px;width:8px;height:8px;border-radius:50%;background:#D92D20}.nvOng i[hidden]{display:none}@media(max-width:350px){.nvOng{gap:14px}.nvOng button{font-size:22px}}' +
     '.nvR.nvGo{cursor:pointer}.nvGo .f{align-self:center;color:var(--muted);font-size:22px;line-height:1}.nvRet{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 12px 8px 0;margin-bottom:4px;cursor:pointer}' +
-    '.nvPage h3{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:.03em}.nvPage > small{display:block;margin:4px 0 8px;font-size:13px;color:var(--muted)}.nvPage .pt{padding:14px 0;border-top:1px solid var(--rule)}.nvPage .pt b{display:block;font-size:16px;margin-bottom:3px}.nvPage .pt span{font-size:14.5px;line-height:1.5;color:var(--muted)}' +
+    // la page d'une mise à jour prend tout l'écran du téléphone
+    '.mcPan.nvPan{transition:transform .3s cubic-bezier(.2,.8,.2,1),width .25s}.mcPan.nvPan.nvPleine{width:min(520px,100vw)}' +
+    '.nvPage{--ml:linear-gradient(115deg,#F6F4EF 0%,#E3B544 48%,#A27BFF 100%)}[data-mode=clair] .nvPage{--ml:linear-gradient(115deg,#141414 0%,#A87B12 48%,#7A50E0 100%)}' +
+    '.nvPage header{padding:10px 0 26px}.nvPage h3{margin:0;font-family:var(--display);font-weight:400;font-size:46px;line-height:.98;letter-spacing:.02em;background:var(--ml);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '.nvPage header small{display:block;margin:10px 0 16px;font-size:13px;color:var(--muted)}.nvPage header p{margin:0;font-size:17px;line-height:1.55}' +
+    '.nvPage .pt{padding:34px 0 30px;border-top:1px solid var(--rule)}.nvPage .no{display:block;font-family:var(--display);font-size:20px;letter-spacing:.06em;line-height:1;background:var(--ml);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}' +
+    '.nvPage h4{margin:6px 0 18px;font-family:var(--display);font-weight:400;font-size:34px;line-height:1.02;letter-spacing:.02em}' +
+    '.nvPage figure{margin:0 0 20px;padding:1.5px;border-radius:20px;background:linear-gradient(150deg,rgba(246,244,239,.55),rgba(227,181,68,.5) 45%,rgba(162,123,255,.6));box-shadow:0 18px 50px -14px rgba(162,123,255,.35),0 8px 30px -10px rgba(227,181,68,.22)}.nvPage figure + figure{margin-top:-6px}' +
+    '.nvPage figure div{overflow:hidden;border-radius:18.5px;background:#1B1B19}.nvPage img{display:block;width:100%;height:auto}.nvPage .fo img{-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}' +
+    '.nvPage .pt p{margin:0 0 14px;font-size:16px;line-height:1.6}.nvPage .pt .nb{margin:18px 0 0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--rule);font-size:14px;line-height:1.5;color:var(--muted)}' +
+    '.nvPage .ou{margin:16px 0 0;font-size:13.5px;color:var(--muted)}.nvPage .ou b{color:var(--ink);font-weight:600}' +
     '.nvVide{text-align:center;color:var(--muted);font-size:14.5px;margin:28px 0}';
   document.head.appendChild(css);
 
@@ -126,12 +136,17 @@
       b.setAttribute("aria-selected", b.dataset.o === onglet);
       b.querySelector("i").hidden = !liste.some(function (x) { return !x.v.lu && estNouv(x) === (b.dataset.o === "nouv"); });
     });
+    pan.classList.toggle("nvPleine", !!u);
     pan.querySelector(".nvBas").hidden = !!u || !L.some(function (x) { return !x.v.lu; });
     var sig = onglet + (page || "") + L.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
     if (u) {
-      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.id + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small>' +
-        u.points.map(function (p) { return '<div class="pt"><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join("") + '</div>';
+      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><header><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.id + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small><p>' + esc(u.intro) + '</p></header>' +
+        u.points.map(function (p, i) {
+          return '<section class="pt"><span class="no">' + ("0" + (i + 1)).slice(-2) + '</span><h4>' + esc(p.t) + '</h4>' +
+            p.img.map(function (g) { return '<figure' + (g[2] ? ' class="fo"' : "") + '><div><img src="/' + g[0] + '" alt="' + esc(g[1]) + '"></div></figure>'; }).join("") +
+            p.p.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + (p.n ? '<div class="nb">' + esc(p.n) + '</div>' : "") + '<div class="ou">' + "Where to find it:" + ' <b>' + esc(p.ou) + '</b></div></section>';
+        }).join("") + '</div>';
       return;
     }
     c.innerHTML = L.length ? '<div class="mcCarte nvL">' + L.map(ligne).join("") + '</div>' : '<p class="nvVide">' + (onglet === "nouv" ? "Nothing new." : "No notifications.") + '</p>';

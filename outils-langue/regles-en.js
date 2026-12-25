@@ -117,7 +117,7 @@ module.exports={
   ['calories/calories.js','et.textContent = r.erreur','et.textContent = window.__msgML ? window.__msgML(r.erreur) : r.erreur'],
   ['confidentialite.html','<html lang="fr">','<html lang="en">'],
  ],
- images:{'bienvenue/':'bienvenue/en/'},
+ images:{'bienvenue/':'bienvenue/en/','nouveautes/':'nouveautes/en/'},
  // participes : invariables en anglais (« 3 validés » -> « 3 completed », sans « s »)
  invariables:["added","logged","approved","checked in","completed","planned","read","close","declined","kept"],
  milliers:",",
