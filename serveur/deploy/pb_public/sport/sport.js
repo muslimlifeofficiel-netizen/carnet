@@ -910,6 +910,14 @@ window.__sportTexteML=function(){if(!S.charge)return"";var L=[],ls=seancesTri(),
       (se.exos||[]).map(function(e){return e.nom+" "+travail(e.series).map(function(s){return txtSerie(s,e.t||typeDe(e.nom))}).join(", ")}).join(" ; ")+(pr.length?" · RECORDS : "+pr.map(function(r){return r.nom+" "+r.quoi+" "+r.val}).join(", "):"")+(se.note?" · note : "+se.note:""))});
   return L.join("\n")};
 
+// Page Parcours (Sami, 25/12) : première séance → meilleure séance de chaque exercice, force ou endurance ; seulement ce qui a progressé
+window.__sportPerfML=function(){if(!S.charge)return null;var noms={};
+  seancesTri().forEach(function(se){(se.exos||[]).forEach(function(e){if(travail(e.series).length)noms[norm(e.nom)]=e.nom})});
+  return Object.keys(noms).filter(function(k){return!/^(mobilite|etirements?|technique)$/.test(k)}).map(function(k){var ev=evol(noms[k]);if(!ev||ev.pts.length<2)return null;
+    var z=Math.max.apply(null,ev.pts.map(function(p){return p.v})),a=ev.debut.v;if(!(a>0)||z<=a)return null;
+    var lit=function(v){return ev.u==="s"&&v>=60?chrono(v):txtU(Math.round(v*100)/100,ev.u)};
+    return{nom:noms[k],g:ev.t==="muscu"||ev.t==="pdc"?"force":"endurance",a:a,z:z,debut:lit(a),top:lit(z),n:ev.pts.length}}).filter(Boolean).sort(function(x,y){return y.z/y.a-x.z/x.a})};
+
 // Pour la fiche récap envoyée au coach (envoi/envoi.js, 24/11) : séances des 7 derniers jours
 window.__sportSemaineML=function(){if(!S.charge)return null;var lim=new Date();lim.setDate(lim.getDate()-6);var lc=cleJ(lim);
   return seancesTri().filter(function(se){return se.date>=lc}).map(function(se){return {date:se.date,nom:se.nom||"Séance",duree:se.duree?duree(se.duree):"",

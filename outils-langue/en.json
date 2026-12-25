@@ -1358,5 +1358,20 @@
 "Notifications":"Notifications",
 "a craqué :":"slipped:",
 "Tu as craqué":"You slipped",
-"Tout marquer comme lu":"Mark all as read"
+"Tout marquer comme lu":"Mark all as read",
+"en # jours":"in # days",
+"en # jour":"in # day",
+"en # semaines":"in # weeks",
+"en # mois":"in # months",
+"Pas de photo":"No photo",
+"Ton point de départ":"Your starting point",
+"Au début":"At the start",
+"Maintenant":"Now",
+"Ton prochain bilan":"Your next review",
+"Force":"Strength",
+"Endurance":"Endurance",
+"Performance":"Performance",
+"De ta première séance à ta meilleure.":"From your first session to your best.",
+"Tes progrès apparaîtront ici à partir de deux séances.":"Your progress will appear here after two sessions.",
+"Avant / après":"Before / after"
 }

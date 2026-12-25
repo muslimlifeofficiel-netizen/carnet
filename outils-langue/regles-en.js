@@ -96,6 +96,7 @@ module.exports={
   ['sport/sport.js','var nom=pick.q.trim().slice(0,60)','var nom=nomFr(pick.q.trim().slice(0,60))'],
   ['sport/sport.js','ex.nom=el.value','ex.nom=nomFr(el.value)','*'],['sport/sport.js','re.nom=el.value','re.nom=nomFr(el.value)'],
   ['sport/sport.js','r.quoi.toLowerCase()','quoiFr(r.quoi)','*'],
+  ['sport/sport.js','return{nom:noms[k],g:','return{nom:tr(noms[k]),g:'],
   ['sport/sport.js','lab=e?e.nom+','lab=e?tr(e.nom)+'],['sport/sport.js','"Une série de « "+L.exos[i].nom','"Une série de « "+tr(L.exos[i].nom)'],['sport/sport.js','"Séance « "+r.nom','"Séance « "+tr(r.nom)'],['sport/sport.js','"Durée de la séance « "+L.nom','"Durée de la séance « "+tr(L.nom)'],
   ['sport/sport.js','"Record · "+e.nom','"Record · "+tr(e.nom)','*'],['sport/sport.js','"Touche encore pour retirer "+S.live.exos[i].nom','"Touche encore pour retirer "+tr(S.live.exos[i].nom)'],
   ['sport/sport.js','inp.value=c.dataset.sug','inp.value=tr(c.dataset.sug)'],
