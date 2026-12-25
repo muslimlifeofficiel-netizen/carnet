@@ -49,7 +49,18 @@
     }).then(function (a) { controle = null; if (a === "non" && session && session.token === jeton) deconnexion(); return a; });
     return controle;
   }
+  // Une lecture qui échoue (réseau coupé un instant, serveur qui redémarre) est refaite deux fois avant d'abandonner (25/12). Les écritures ne sont jamais rejouées.
   function api(methode, chemin, corps, brut, encore) {
+    var essai = 0;
+    function va() {
+      return api1(methode, chemin, corps, brut, encore).catch(function (e) {
+        if (methode !== "GET" || !e || (e.code !== "unavailable" && e.code !== "resource_exhausted") || essai >= 2) throw e;
+        return new Promise(function (ok) { setTimeout(ok, essai++ ? 3000 : 1000); }).then(va);
+      });
+    }
+    return va();
+  }
+  function api1(methode, chemin, corps, brut, encore) {
     var h = {}, jeton = session && session.token;
     if (session && session.token) h.Authorization = session.token;
     if (window.__langueML && window.__langueML.ici !== "fr") h["X-Carnet-Langue"] = window.__langueML.ici; // mail du code dans la langue choisie
@@ -59,7 +70,7 @@
         return r.text().then(function (t) {
           var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {}
           if (r.status === 401) return sessionVivante(jeton).then(function (a) {
-            if (a === "oui" && !encore) return api(methode, chemin, corps, brut, true);
+            if (a === "oui" && !encore) return api1(methode, chemin, corps, brut, true);
             if (a === "non") throw err("revoked", "Session expirée");
             throw err("unavailable", "Pas de connexion");
           });
