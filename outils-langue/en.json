@@ -1361,7 +1361,6 @@
 "Tout marquer comme lu":"Mark all as read",
 "en # jours":"in # days",
 "en # jour":"in # day",
-"en # semaines":"in # weeks",
 "en # mois":"in # months",
 "Pas de photo":"No photo",
 "Ton point de départ":"Your starting point",
@@ -1370,8 +1369,17 @@
 "Ton prochain bilan":"Your next review",
 "Force":"Strength",
 "Endurance":"Endurance",
-"Performance":"Performance",
-"De ta première séance à ta meilleure.":"From your first session to your best.",
 "Tes progrès apparaîtront ici à partir de deux séances.":"Your progress will appear here after two sessions.",
-"Avant / après":"Before / after"
+"Avant / après":"Before / after",
+"en 1 mois":"in 1 month",
+"en # an":"in # year",
+"en # ans":"in # years",
+" et # mois":" and # months",
+" et 1 mois":" and 1 month",
+"et # mois":"and # months",
+"et 1 mois":"and 1 month",
+"# au début":"# at the start",
+"Performances":"Performance",
+"Tes 3 meilleures performances : les exercices où tu as le plus progressé depuis ta première séance.":"Your 3 best performances: the exercises where you have improved the most since your first session.",
+"Tes meilleures performances : les exercices où tu as le plus progressé depuis ta première séance.":"Your best performances: the exercises where you have improved the most since your first session."
 }
