@@ -6,7 +6,7 @@
   var SEUIL = 80, x0, y0, d = 0, suit = false, tire = false, rond = null, parti = false;
   var st = document.createElement("style");
   st.textContent = '#tirerML{position:fixed;z-index:8000;top:0;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#1D1D1B;box-shadow:0 4px 18px rgba(0,0,0,.45);display:grid;place-items:center;pointer-events:none;transform:translateY(-60px)}' +
-    '#tirerML span{display:block;width:28px;height:28px;background:conic-gradient(from 90deg,#F6F4EF 0deg,#F6F4EF 25deg,#E3B544 125deg,#A27BFF 225deg,#966EFA 300deg,#F6F4EF 360deg)}#tirerML.lache{transition:transform .25s}#tirerML.va span{animation:tirerML .8s linear infinite}@keyframes tirerML{to{transform:rotate(360deg)}}';
+    '#tirerML span{display:block;width:28px;height:28px;background:conic-gradient(from 90deg,#F6F4EF 0deg,#F6F4EF 25deg,#E3B544 125deg,#A27BFF 225deg,#966EFA 300deg,#F6F4EF 360deg)}#tirerML.lache{transition:transform .25s}#tirerML.va span{animation:tirerML .45s linear infinite}@keyframes tirerML{to{transform:rotate(360deg)}}';
   document.head.appendChild(st);
   function fixe(e) { for (; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true; return false; }
   function possible(e) {
@@ -24,7 +24,7 @@
       document.body.appendChild(rond);
     }
     rond.className = ""; rond.style.transform = "translateY(" + (d - 50) + "px)";
-    rond.firstChild.style.transform = "rotate(" + d * 3 + "deg)"; rond.style.opacity = Math.min(1, d / SEUIL + .25);
+    rond.firstChild.style.transform = "rotate(" + d * 6 + "deg)"; rond.style.opacity = Math.min(1, d / SEUIL + .25);
   }
   function range() { if (rond) { rond.className = "lache"; rond.style.transform = "translateY(-60px)"; } }
   document.addEventListener("touchstart", function (e) {
@@ -42,8 +42,10 @@
   document.addEventListener("touchend", function () {
     if (!suit || !tire) return; suit = tire = false;
     if (d < SEUIL) return range();
-    parti = true; d = SEUIL; pose(); rond.style.opacity = 1; rond.firstChild.style.transform = ""; rond.className = "va";
-    setTimeout(function () { location.reload(); }, 350);
+    parti = true; d = SEUIL; pose(); rond.style.opacity = 1; rond.firstChild.style.transform = ""; rond.className = "va"; try { sessionStorage.setItem("carnet-roue", Date.now()); } catch (_) {}
+    // la roue tourne pendant que la nouvelle version arrive, s'il y en a une (25 s au plus), puis l'app se recharge dessus
+    var fait = false, va = function () { if (!fait) { fait = true; location.reload(); } }, t0 = Date.now();
+    Promise.resolve(window.__majCarnetML && window.__majCarnetML()).then(function () { setTimeout(va, Math.max(0, 350 - (Date.now() - t0))); }, va); setTimeout(va, 25000);
   }, { passive: true });
   document.addEventListener("touchcancel", function () { suit = tire = false; range(); }, { passive: true });
 })();

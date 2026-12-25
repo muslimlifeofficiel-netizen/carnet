@@ -1,13 +1,14 @@
 /* Nouveautés (Sami, 25/12/2026) : onglet NOUVEAUTÉS de la lettre (notifs/notifs.js, clé n:), une page par mise à jour.
    Aucun bandeau (Sami : « c'est pas une bonne idée ») ; la mise à jour se fait seule à l'ouverture (precharge.js).
-   À chaque version qui apporte quelque chose : ajouter une entrée EN HAUT de LISTE (id = date, v = numéro du pied de page),
+   À chaque version qui apporte quelque chose : ajouter une entrée EN HAUT de LISTE (id et v = numéro du pied de page, date), et le même numéro dans menu/grande.json (écran de téléchargement).
+   Un nouvel id = une nouvelle notification avec son point rouge ; ne jamais reprendre un ancien id pour un nouveau contenu,
    textes finalisés par Sami. Seules les grandes mises à jour ont leur page ; une petite correction n'annonce rien (Sami). Ne jamais retirer une entrée ni changer son id.
    Même texte pour tous ; dire « pour les frères » quand c'est le cas. */
 (function () {
   // img : écrans d'exemple dans nouveautes/ (anglais dans nouveautes/en/), TOUJOURS avec un élève inventé, jamais Sami ni un vrai élève (Sami, 25/12)
   // fondu : l'écran continue plus bas ; ou : où le trouver dans l'app
   var LISTE = [
-    { id: "2026-12-25", v: "0.212",
+    { id: "0.212", date: "2026-12-25", v: "0.212",
       intro: "Cette mise à jour te montre le chemin que tu as fait depuis ton premier jour. Elle range aussi tout ce qui te concerne au même endroit. Voilà ce qui change pour toi, une chose après l'autre.",
       points: [
         { t: "D'où tu es parti, où tu en es", img: [["nouveautes/211-parcours.webp", "Avant / après"]], ou: "Tableau de bord, puis Parcours",

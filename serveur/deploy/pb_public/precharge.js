@@ -1,6 +1,8 @@
 /* Pré-téléchargement du Carnet (Sami, 08/12/2026 : « comme les autres apps, un téléchargement avant de jouer, et pareil lors des maj »).
    Premier lancement : tout le Carnet est rangé dans le téléphone, avec une barre de progression.
    Mise à jour : seuls les fichiers changés sont téléchargés, puis l'app redémarre sur la nouvelle version.
+   Écran de téléchargement (Sami, 25/12) : au premier lancement et pour une grande mise à jour seulement (numéro dans menu/grande.json).
+   Les autres se téléchargent en silence pendant que l'app tourne ; sw.js passe dessus à l'ouverture ou au rechargement suivant.
    Ensuite sw.js sert l'app depuis le téléphone. Sans réseau, l'app s'ouvre avec ce qu'elle a. */
 (function () {
   if (!("serviceWorker" in navigator) || !window.caches || !window.fetch) return;
@@ -26,7 +28,7 @@
   var modele = null, copie = null;
   function prendsModele() { // quand la page est lue en entier : servi depuis le téléphone, ce fichier s'exécute avant que l'écran existe
     var e = document.getElementById("ecranDemarrage");
-    if (e && !modele) { modele = e.cloneNode(true); modele.removeAttribute("style"); }
+    if (e && !modele) { modele = e.cloneNode(true); modele.removeAttribute("style"); modele.className = ""; }
   }
   // Barre animée comme celle du coaching (Sami, 08/12 : « mets des petits effets comme pour la barre de coaching ») :
   // les couleurs coulent, un reflet la parcourt, la pointe brille.
@@ -51,6 +53,7 @@
       dem = copie = modele; copie.style.zIndex = "2147483647"; (document.body || document.documentElement).appendChild(copie);
     }
     if (dem && (copie || window.__carnetPrecharge)) {
+      dem.className = ""; // un rechargement (roue seule) devient l'écran complet
       ecran = document.createElement("div");
       ecran.setAttribute("style", "display:flex;flex-direction:column;align-items:center;font-family:Archivo,system-ui,sans-serif;color:#EDEBE5;text-align:center;opacity:0;transition:opacity .3s");
       ecran.innerHTML = '<div id="pcTitre" style="font-size:14px;font-weight:600;margin-bottom:4px"></div>' +
@@ -180,6 +183,43 @@
     }).then(function () { try { localStorage.removeItem(CLE_PRET); } catch (_) {} ecrit(CLE_REPARE, "0912"); repareIci = true; }).catch(function () {});
   }
 
+  var CLE_GRANDE = "carnet-grande", prete = false, enCours = null;
+  function grande() { // numéro de la dernière grande mise à jour
+    return fetch("/menu/grande.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (g) { return String(g.v || ""); }).catch(function () { return ""; });
+  }
+  // App déjà ouverte (geste de recharge, retour après une absence) : prend la nouvelle version en silence. Rend true si elle est prête, ou si c'est une grande (l'écran s'affichera au rechargement).
+  function silence() {
+    if (enCours) return enCours;
+    enCours = fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
+      if (!m || !m.version || !m.fichiers || !m.fichiers.length || !lit(CLE_PRET) || lit(CLE_PRET) === "carnet-" + m.version) return false;
+      return grande().then(function (g) { return g && lit(CLE_GRANDE) && lit(CLE_GRANDE) !== g ? true : prends(m).then(function () { return prete = true; }); });
+    }).catch(function () { return false; }).then(function (x) { enCours = null; return x; });
+    return enCours;
+  }
+  function prends(m) { // l'ancienne version reste servie à la page ouverte ; sw.js l'efface au prochain chargement
+    var nom = "carnet-" + m.version;
+    return complet(nom).then(function (ok) {
+      if (ok) return;
+      return caches.keys().then(function (ks) {
+        var autres = ks.filter(function (k) { return k.indexOf("carnet-") === 0 && k !== nom; });
+        return telecharge(m.fichiers, nom, autres.indexOf(lit(CLE_PRET)) >= 0 ? lit(CLE_PRET) : autres[0] || null);
+      }).then(function () { return cache(nom); }).then(function (c) { return c.put(FINI, new Response("1")); });
+    });
+  }
+  window.__majCarnetML = silence;
+  var cache0 = 0;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { cache0 = Date.now(); return; }
+    if (ecran || !cache0 || Date.now() - cache0 < 6e5) return; // au moins 10 min d'absence
+    silence().then(function (x) { if (x && libre()) location.reload(); });
+  });
+  function libre() { // tableau de bord, sans fenêtre ouverte ni saisie : rien à perdre
+    var a = document.getElementById("vueAccueil"), f = document.activeElement;
+    if (document.hidden || !a || a.hidden || !a.getClientRects().length || (f && /^(INPUT|TEXTAREA)$/.test(f.tagName))) return false;
+    for (var e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return false;
+    return true;
+  }
+
   function verifie() {
     prendsModele();
     return repare().then(function () { return fetch("/api/carnet/fichiers", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
@@ -190,20 +230,26 @@
         var autres = miens.filter(function (k) { return k !== nom; });
         return (miens.indexOf(nom) >= 0 ? complet(nom) : Promise.resolve(false)).then(function (ok) {
         if (ok) {
-          ecrit(CLE_PRET, nom); ferme();
+          ecrit(CLE_PRET, nom); ferme(); if (!lit(CLE_GRANDE)) grande().then(function (g) { if (g) ecrit(CLE_GRANDE, g); });
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }
         // l'ancienne version la plus sûre pour reprendre les fichiers inchangés (chacun est vérifié par sa signature)
         var ancien = autres.indexOf(lit(CLE_PRET)) >= 0 ? lit(CLE_PRET) : autres[autres.length - 1] || null;
         var premier = !ancien;
+        return grande().then(function (g) {
+        if (!premier && !(g && lit(CLE_GRANDE) && lit(CLE_GRANDE) !== g)) { // petite mise à jour : l'app s'ouvre tout de suite
+          if (g) ecrit(CLE_GRANDE, g);
+          ferme(); return prends(m).then(function () { prete = true; });
+        }
         montre(premier ? "Téléchargement des données" : "Mise à jour du Carnet");
         // (Sami, 10/12 : aucune phrase d'explication sur cet écran)
         return telecharge(m.fichiers, nom, ancien).then(function () { return cache(nom); }).then(function (c) { return c.put(FINI, new Response("1")); }).then(function () {
-          ecrit(CLE_PRET, nom);
+          ecrit(CLE_PRET, nom); if (g) ecrit(CLE_GRANDE, g);
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }).then(function () {
           // Fin : bouton pour passer à la suite (Sami, 08/12 : « un bouton fini où tu dois appuyer pour passer à la suite »)
           return pret(premier && !repareIci); // après la réparation : redémarrage sur les fichiers neufs
+        });
         });
         });
       });

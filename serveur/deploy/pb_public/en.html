@@ -24,9 +24,22 @@
 #ecranDemarrage .orw .or{position:absolute;inset:0}
 #ecranDemarrage .orw{position:absolute;inset:0;--p:0%;-webkit-mask:radial-gradient(circle at 50% 45%,#000 calc(var(--p) - 16%),transparent var(--p));mask:radial-gradient(circle at 50% 45%,#000 calc(var(--p) - 16%),transparent var(--p));animation:mkMonte .5s cubic-bezier(.4,0,.2,1) .4s forwards}
 #ecranDemarrage .lueur{--p:0%;background:radial-gradient(circle at 50% 45%,transparent calc(var(--p) - 18%),rgba(255,236,170,.45) calc(var(--p) - 9%),rgba(255,250,225,.85) calc(var(--p) - 4%),transparent var(--p));mix-blend-mode:screen;filter:blur(1.5px);animation:mkMonte .5s cubic-bezier(.4,0,.2,1) .4s forwards,mkLueurOff .2s ease-out .85s forwards}
+/* recharger : ni logo ni slogan, la roue reste en haut le temps de relire les données (Sami, 25/12) */
+#ecranDemarrage .roue{display:none}
+#ecranDemarrage.leger{background:var(--paper,#1A1A18)}#ecranDemarrage.leger .mk,#ecranDemarrage.leger .sl{display:none}
+#ecranDemarrage.leger .roue{display:grid;place-items:center;position:absolute;top:30px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#1D1D1B;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#ecranDemarrage .roue b{display:block;width:28px;height:28px;animation:mkRoue .45s linear infinite}@keyframes mkRoue{to{transform:rotate(360deg)}}
 </style><div class="mk"><span class="blanc"></span><div class="orw"><span class="or"></span></div><span class="lueur"></span><span class="prisme"></span><span class="final"></span></div>
-<div class="sl"> <i>F</i>ITNESS WITHOUT <i>F</i>ITNAH</div></div>
-<script>(function(){var t0=Date.now();function fin(){if(window.__carnetPrecharge){window.__carnetFinDemarrage=fin;return}var r=Math.max(0,1750-(Date.now()-t0));setTimeout(function(){var e=document.getElementById("ecranDemarrage");if(!e)return;var st=e.querySelector("style");if(st)document.head.appendChild(st);e.style.transition="opacity .3s";e.style.opacity="0";setTimeout(function(){e.remove();},320);},r);}
+<div class="sl"> <i>F</i>ITNESS WITHOUT <i>F</i>ITNAH</div><div class="roue"><b></b></div></div>
+<script>(function(){var t0=Date.now(),E=document.getElementById("ecranDemarrage"),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],leger=!!n&&n.type==="reload";
+var R=E.querySelector(".roue b"),M='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M12 4.6A7.4 7.4 0 1 0 19.4 12" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><path d="M11.6 .9v7.4l5.2-3.7z" fill="#000" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>')+'") center/100% 100% no-repeat';
+R.style.background="conic-gradient(from 90deg,#F6F4EF 0deg,#F6F4EF 25deg,#E3B544 125deg,#A27BFF 225deg,#966EFA 300deg,#F6F4EF 360deg)";R.style.webkitMask=M;R.style.mask=M;
+if(leger){E.className="leger";try{var d=+sessionStorage.getItem("carnet-roue");if(d&&t0-d<3e4)R.style.animationDelay=-((t0-d)%450)+"ms";sessionStorage.removeItem("carnet-roue")}catch(_){}} // la roue reprend où elle en était
+function enleve(){var e=document.getElementById("ecranDemarrage");if(!e)return;var st=e.querySelector("style");if(st)document.head.appendChild(st);e.style.transition="opacity .3s";e.style.opacity="0";setTimeout(function(){e.remove();},320);}
+function lu(){var s=window.__etatML&&window.__etatML();return (s&&s.userId)||document.querySelector(".ecran")||Date.now()-t0>6000;}
+function fin(){if(window.__carnetPrecharge){window.__carnetFinDemarrage=fin;return}
+if(E.className==="leger"){if(lu())setTimeout(enleve,150);else setTimeout(fin,120);return}
+setTimeout(enleve,Math.max(0,1750-(Date.now()-t0)));}
 if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(function(){if(window.__carnetPrecharge)return;var e=document.getElementById("ecranDemarrage");if(e){var st=e.querySelector("style");if(st)document.head.appendChild(st);e.remove();}},6000);})();</script>
 
 <title>Carnet de Suivi</title>
@@ -1400,7 +1413,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 
   <footer class="pied">
     <img src="/img/611df10d441c.png" alt="Muslim Life">
-    <span>© 2026 MLCORP · Carnet de Suivi v0.212</span><br>
+    <span>© 2026 MLCORP · Carnet de Suivi v0.213</span><br>
     <button type="button" class="mode" id="modeBtn">Light mode</button><br>
     <button type="button" class="mode" id="btBtn" hidden></button>
     <button type="button" class="mode" id="logoBtn">App logo</button>
@@ -4157,7 +4170,7 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
 <script src="effets/logos.js?v=3"></script>
 <script src="envoi/envoi.en.js?v=26"></script>
 <script src="aides/aides.en.js?v=5"></script>
-<script src="compte/compte.en.js?v=2"></script><script src="menu/nouveautes.en.js?v=4"></script><script src="notifs/notifs.en.js?v=5"></script><script src="menu/menu.en.js?v=14"></script><script src="menu/tirer.js?v=2"></script><link rel="stylesheet" href="calories/calories.css?v=10"><script src="ia/monia.en.js?v=2"></script><script src="calories/calories.en.js?v=20"></script>
+<script src="compte/compte.en.js?v=2"></script><script src="menu/nouveautes.en.js?v=5"></script><script src="notifs/notifs.en.js?v=6"></script><script src="menu/menu.en.js?v=14"></script><script src="menu/tirer.js?v=3"></script><link rel="stylesheet" href="calories/calories.css?v=10"><script src="ia/monia.en.js?v=2"></script><script src="calories/calories.en.js?v=20"></script>
 <link rel="stylesheet" href="etendard/etendard.css?v=18">
 <link rel="stylesheet" href="effets/fer.css?v=1">
 <script src="etendard/etendard.en.js?v=66"></script>

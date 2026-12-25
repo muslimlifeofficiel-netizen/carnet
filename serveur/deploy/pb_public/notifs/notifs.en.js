@@ -96,7 +96,7 @@
       var h = /^[vr]:/.test(k) && r.H[k.slice(2)];
       if (!ici[k] && (INVIT.test(k) || h)) { delete vus.vus[k]; ch[k] = null; }
     });
-    liste = Object.keys(vus.vus).filter(function (k) { return !vus.vus[k].c; }).map(function (k) { return { cle: k, v: vus.vus[k] }; }).sort(function (a, b) { return new Date(b.v.le) - new Date(a.v.le); });
+    liste = Object.keys(vus.vus).filter(function (k) { return !vus.vus[k].c && (k.charAt(0) !== "n" || (window.__nouveautesML && window.__nouveautesML.une(k.slice(2)))); }).map(function (k) { return { cle: k, v: vus.vus[k] }; }).sort(function (a, b) { return new Date(b.v.le) - new Date(a.v.le); });
     if (premier || Object.keys(ch).length) garde(ch);
     pastille();
     if (pan) rend();
@@ -141,7 +141,7 @@
     var sig = onglet + (page || "") + L.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
     if (u) {
-      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><header><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.id + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small><p>' + esc(u.intro) + '</p></header>' +
+      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><header><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small><p>' + esc(u.intro) + '</p></header>' +
         u.points.map(function (p, i) {
           return '<section class="pt"><span class="no">' + ("0" + (i + 1)).slice(-2) + '</span><h4>' + esc(p.t) + '</h4>' +
             p.img.map(function (g) { return '<figure' + (g[2] ? ' class="fo"' : "") + '><div><img src="/' + g[0] + '" alt="' + esc(g[1]) + '"></div></figure>'; }).join("") +
