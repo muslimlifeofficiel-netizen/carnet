@@ -165,7 +165,7 @@
     var sc = document.createElement("script"); sc.src = "classement/classement.en.js?v=26"; document.head.appendChild(sc);
     // pacte (Sami, 25/11)
     var l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = "pacte/pacte.css?v=2"; document.head.appendChild(l2);
-    var s2 = document.createElement("script"); s2.src = "pacte/pacte.en.js?v=5"; document.head.appendChild(s2);
+    var s2 = document.createElement("script"); s2.src = "pacte/pacte.en.js?v=6"; document.head.appendChild(s2);
     // clans (Sami, 25/11)
     var l3 = document.createElement("link"); l3.rel = "stylesheet"; l3.href = "clans/clans.css?v=2"; document.head.appendChild(l3);
     var s3 = document.createElement("script"); s3.src = "clans/clans.en.js?v=7"; document.head.appendChild(s3);

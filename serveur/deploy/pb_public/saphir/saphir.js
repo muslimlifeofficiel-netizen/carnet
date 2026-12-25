@@ -51,7 +51,7 @@ var SaphirFX = (function(){
     function boucle(){
       // WebGL seulement pour les grands logos (couverture, passage) ; l'échelle garde les ailes fixes (évite la limite de contextes du navigateur)
       [].forEach.call(document.querySelectorAll('.sol.saphir'), function(sd){
-        if (sd.__fx || sd.offsetParent===null || sd.closest('.elogo') || sd.classList.contains('fxperdu')) return;
+        if (sd.__fx || sd.closest('.elogo') || sd.classList.contains('fxperdu') || sd.offsetParent===null) return;
         var ca=sd.querySelector('.dau'), cf=sd.querySelector('.dfl'); surveille(sd,ca); surveille(sd,cf);
         var a=cree(ca, FSA, AURA, false), f=cree(cf, FSF, AILES, true);
         if (a && f){ sd.__fx={sd:sd, a:a, f:f}; liste.push(sd.__fx); } else { sd.__fx='non'; sd.classList.add('fxperdu'); }

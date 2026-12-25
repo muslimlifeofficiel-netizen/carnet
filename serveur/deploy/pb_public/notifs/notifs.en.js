@@ -27,6 +27,7 @@
     '.nvPage{--ml:linear-gradient(115deg,#F6F4EF 0%,#E3B544 48%,#A27BFF 100%)}[data-mode=clair] .nvPage{--ml:linear-gradient(115deg,#141414 0%,#A87B12 48%,#7A50E0 100%)}' +
     '.nvPage header{padding:10px 0 26px}.nvPage h3{margin:0;font-family:var(--display);font-weight:400;font-size:46px;line-height:.98;letter-spacing:.02em;background:var(--ml);-webkit-background-clip:text;background-clip:text;color:transparent}' +
     '.nvPage header small{display:block;margin:10px 0 16px;font-size:13px;color:var(--muted)}.nvPage header p{margin:0;font-size:17px;line-height:1.55}' +
+    '.nvPage header .gros{margin:0 0 14px;font-size:23px;line-height:1.25;font-weight:700}' +
     '.nvPage .pt{padding:34px 0 30px;border-top:1px solid var(--rule)}.nvPage .no{display:block;font-family:var(--display);font-size:20px;letter-spacing:.06em;line-height:1;background:var(--ml);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}' +
     '.nvPage h4{margin:6px 0 18px;font-family:var(--display);font-weight:400;font-size:34px;line-height:1.02;letter-spacing:.02em}' +
     '.nvPage figure{margin:0 0 20px;padding:1.5px;border-radius:20px;background:linear-gradient(150deg,rgba(246,244,239,.55),rgba(227,181,68,.5) 45%,rgba(162,123,255,.6));box-shadow:0 18px 50px -14px rgba(162,123,255,.35),0 8px 30px -10px rgba(227,181,68,.22)}.nvPage figure + figure{margin-top:-6px}' +
@@ -141,11 +142,11 @@
     var sig = onglet + (page || "") + L.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
     if (u) {
-      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><header><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small><p>' + esc(u.intro) + '</p></header>' +
+      c.innerHTML = '<button type="button" class="nvRet">‹ Back</button><div class="nvPage"><header><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</small>' + (u.titre ? '<p class="gros">' + esc(u.titre) + '</p>' : "") + '<p>' + esc(u.intro) + '</p></header>' +
         u.points.map(function (p, i) {
           return '<section class="pt"><span class="no">' + ("0" + (i + 1)).slice(-2) + '</span><h4>' + esc(p.t) + '</h4>' +
             p.img.map(function (g) { return '<figure' + (g[2] ? ' class="fo"' : "") + '><div><img src="/' + g[0] + '" alt="' + esc(g[1]) + '"></div></figure>'; }).join("") +
-            p.p.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join("") + (p.n ? '<div class="nb">' + esc(p.n) + '</div>' : "") + '<div class="ou">' + "Where to find it:" + ' <b>' + esc(p.ou) + '</b></div></section>';
+            p.p.map(function (t) { return '<p>' + esc(t).replace(/ ([:?!»])/g, "\u00a0$1") + '</p>'; }).join("") + (p.n ? '<div class="nb">' + esc(p.n) + '</div>' : "") + '<div class="ou">' + "Where to find it:" + ' <b>' + esc(p.ou) + '</b></div></section>';
         }).join("") + '</div>';
       return;
     }

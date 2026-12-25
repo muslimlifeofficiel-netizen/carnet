@@ -1,7 +1,7 @@
 /* Identifiant de l'élève en petit sous le numéro de version (Sami, 25/11).
    Sert au coach pour retrouver et effacer les données d'un élève. Toucher l'identifiant le copie. */
 (function(){
-  var REGEX = /Carnet de Suivi v0\.\d+/;
+  var REGEX = /Carnet de Suivi v\d+\.\d+/;
 
   function trouverPied(){
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;

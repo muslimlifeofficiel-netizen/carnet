@@ -12,7 +12,8 @@
   function finDe(p){ var d = depuis(p.debut); d.setDate(d.getDate() + (+p.duree||1) - 1); return cle(d); }
   function jourN(p){ return Math.round((depuis(auj()) - depuis(p.debut))/864e5) + 1; }
   function moi(){
-    var e = window.__etatML ? window.__etatML() : null, pr = window.__profilML || {};
+    // l'identifiant seul (25/12) : __etatML calcule les points, qui demandent les pactes, qui demandent __etatML… en rond jusqu'à la limite de la pile
+    var e = window.__idML ? {userId: window.__idML()} : window.__etatML ? window.__etatML() : null, pr = window.__profilML || {};
     if (!e || !e.userId) return null;
     var g = String(pr.genre||"").toLowerCase();
     return {id: e.userId, pseudo: String(pr.pseudo||"").slice(0,24), genre: !g ? "" : (/^s/.test(g) ? "soeur" : "frere")};
