@@ -3,9 +3,10 @@
    Les nouveautés se déduisent des données déjà là (clans, pactes, hauts faits), puis chaque notification est gardée
    pour toujours (Sami) dans data/users/<id>/notifs : {type:"notifs", vus:{clé:{le, lu, q:qui, x:quoi, n:points}}}.
    Clés : c: et p: invitations (partent une fois répondues), a: arrivée dans le clan, t: pacte tenu, k: craqué par un autre,
-   m: craqué par moi, v: haut fait validé, r: refusé, n: nouveautés d'une mise à jour (menu/nouveautes.js ; c = 1 : cachée, sortie avant l'arrivée de l'élève). Lue = touchée, ou « Tout marquer comme lu ». */
+   m: craqué par moi, v: haut fait validé, r: refusé, n: nouveautés d'une mise à jour (menu/nouveautes.js ; c = 1 : cachée, sortie avant l'arrivée de l'élève). Lue = touchée, ou « Tout marquer comme lu ».
+   Deux onglets en grand (Sami, 25/12) : NOTIFICATIONS et NOUVEAUTÉS, point rouge sur celui qui a du nouveau ; une nouveauté ouvre sa page. */
 (function () {
-  var JOUR = 864e5, vus = null, db = null, uid = null, liste = [], voile = null, pan = null, occupe = false;
+  var JOUR = 864e5, vus = null, db = null, uid = null, liste = [], voile = null, pan = null, onglet = "notifs", page = null, occupe = false;
   var INVIT = /^[cp]:/;
   var LETTRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5" width="18.4" height="14" rx="2.2"/><path d="m3.6 6.6 8.4 6.6 8.4-6.6"/></svg>';
   var css = document.createElement("style");
@@ -18,7 +19,10 @@
     '.nvR .t{flex:1;min-width:0;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}.nvR.nvLu .t{color:var(--muted)}.nvR.nvLu b{color:var(--ink);font-weight:600}.nvR small{display:block;font-size:12px;color:var(--muted);margin-top:3px}' +
     '.nvR button{font:inherit;font-size:13px;font-weight:700;padding:9px 15px;border-radius:99px;border:0;background:var(--ink);color:var(--paper);align-self:center;cursor:pointer;flex:none}' +
     '.mcPan.nvPan{display:flex;flex-direction:column}.nvC{flex:1 0 auto}.nvBas{position:sticky;bottom:0;padding:10px 0 2px;background:var(--paper)}.nvBas[hidden]{display:none}.nvBas .mcB{margin:0}' +
-    '.nvNouv{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--tex,var(--rule)) border-box}.nvNouv h3{margin:12px 0 -4px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.03em}.nvNouv .nvR{border-top:0}' +
+    '.nvPan .mcHaut{gap:10px}.nvOng{display:flex;gap:18px;min-width:0}.nvOng button{position:relative;border:0;background:none;padding:6px 0;color:var(--muted);font-family:var(--display);font-weight:400;font-size:26px;line-height:1;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}' +
+    '.nvOng button[aria-selected=true]{color:var(--ink);box-shadow:0 2px 0 var(--ink)}.nvOng i{position:absolute;top:0;right:-9px;width:8px;height:8px;border-radius:50%;background:#D92D20}.nvOng i[hidden]{display:none}@media(max-width:350px){.nvOng{gap:14px}.nvOng button{font-size:22px}}' +
+    '.nvR.nvGo{cursor:pointer}.nvGo .f{align-self:center;color:var(--muted);font-size:22px;line-height:1}.nvRet{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 12px 8px 0;margin-bottom:4px;cursor:pointer}' +
+    '.nvPage h3{margin:0;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:.03em}.nvPage > small{display:block;margin:4px 0 8px;font-size:13px;color:var(--muted)}.nvPage .pt{padding:14px 0;border-top:1px solid var(--rule)}.nvPage .pt b{display:block;font-size:16px;margin-bottom:3px}.nvPage .pt span{font-size:14.5px;line-height:1.5;color:var(--muted)}' +
     '.nvVide{text-align:center;color:var(--muted);font-size:14.5px;margin:28px 0}';
   document.head.appendChild(css);
 
@@ -58,10 +62,12 @@
     if (t === "t") return "<b>Pacte tenu</b>\u00a0: " + defi(v.x) + ". " + pts(v.n);
     if (t === "k") return qui + "a craqué\u00a0: " + defi(v.x) + ". " + pts(v.n);
     if (t === "m") return "<b>Tu as craqué</b>\u00a0: " + defi(v.x) + ". " + pts(v.n);
-    if (t === "n") return "<b>Mise à jour installée</b>. Découvre les nouveautés.";
+    if (t === "n") return "<b>" + titreMaj(k.slice(2)) + "</b>";
     if (t === "v") return "<b>Haut fait validé</b>\u00a0: " + esc(v.x) + ". " + pts(v.n);
     return "<b>Haut fait refusé</b>\u00a0: " + esc(v.x);
   }
+
+  function titreMaj(id) { var u = window.__nouveautesML && window.__nouveautesML.une(id); return "Nouveautés de la MAJ #".replace("#", u ? u.v : ""); }
 
   function maj() {
     if (!vus) return;
@@ -108,40 +114,52 @@
   }
 
   function estNouv(x) { return x.cle.charAt(0) === "n"; }
-  function ligne(x, lu) {
-    return '<div class="nvR' + (lu ? " nvLu" : "") + '" data-k="' + esc(x.cle) + '"><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' + (/^[cpn]:/.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">Voir</button>' : "") + '</div>';
+  function ligne(x) {
+    var nv = estNouv(x);
+    return '<div class="nvR' + (x.v.lu ? " nvLu" : "") + (nv ? " nvGo" : "") + '" data-k="' + esc(x.cle) + '"' + (nv ? ' role="button" tabindex="0"' : "") + '><span class="p"></span><span class="t">' + phrase(x.cle, x.v) + '<small>' + quand(x.v.le) + '</small></span>' +
+      (nv ? '<span class="f" aria-hidden="true">›</span>' : INVIT.test(x.cle) ? '<button type="button" data-voir="' + x.cle.charAt(0) + '">Voir</button>' : "") + '</div>';
   }
+  function dansOnglet(x) { return estNouv(x) === (onglet === "nouv"); }
   function rend() {
-    var reste = liste.some(function (x) { return !x.v.lu; }), c = pan.querySelector(".nvC");
-    var sig = liste.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
+    var L = liste.filter(dansOnglet), c = pan.querySelector(".nvC"), u = page && window.__nouveautesML.une(page);
+    [].forEach.call(pan.querySelectorAll(".nvOng button"), function (b) {
+      b.setAttribute("aria-selected", b.dataset.o === onglet);
+      b.querySelector("i").hidden = !liste.some(function (x) { return !x.v.lu && estNouv(x) === (b.dataset.o === "nouv"); });
+    });
+    pan.querySelector(".nvBas").hidden = !!u || !L.some(function (x) { return !x.v.lu; });
+    var sig = onglet + (page || "") + L.map(function (x) { return x.cle + (x.v.lu ? 1 : 0) + quand(x.v.le); }).join("|");
     if (c.dataset.sig === sig && c.firstChild) return; c.dataset.sig = sig;
-    // Nouveautés : une partie à elles, en haut, sur une seule ligne ; « Voir » ouvre toutes les mises à jour
-    var nv = liste.filter(estNouv), autres = liste.filter(function (x) { return !estNouv(x); }), lu = !nv.some(function (x) { return !x.v.lu; });
-    c.innerHTML = (nv.length ? '<div class="mcCarte nvL nvNouv"><h3>Nouveautés</h3>' + ligne(nv[0], lu) + '</div>' : "") +
-      (autres.length ? '<div class="mcCarte nvL">' + autres.map(function (x) { return ligne(x, x.v.lu); }).join("") + '</div>' : nv.length ? "" : '<p class="nvVide">Aucune notification.</p>');
-    pan.querySelector(".nvBas").hidden = !reste;
+    if (u) {
+      c.innerHTML = '<button type="button" class="nvRet">‹ Retour</button><div class="nvPage"><h3>' + titreMaj(u.id) + '</h3><small>' + new Date(u.id + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + '</small>' +
+        u.points.map(function (p) { return '<div class="pt"><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }).join("") + '</div>';
+      return;
+    }
+    c.innerHTML = L.length ? '<div class="mcCarte nvL">' + L.map(ligne).join("") + '</div>' : '<p class="nvVide">' + (onglet === "nouv" ? "Aucune nouveauté." : "Aucune notification.") + '</p>';
   }
   function marque(cle) { // sans clé : toutes
-    var ch = {}; liste.forEach(function (x) { if (!x.v.lu && (!cle || x.cle === cle || (cle.charAt(0) === "n" && estNouv(x)))) { x.v.lu = true; ch[x.cle] = { lu: true }; } });
+    var ch = {}; liste.forEach(function (x) { if (!x.v.lu && (cle ? x.cle === cle : dansOnglet(x))) { x.v.lu = true; ch[x.cle] = { lu: true }; } });
     if (Object.keys(ch).length) { garde(ch); pastille(); if (pan) rend(); }
   }
   function ouvrir() {
-    if (pan) return;
+    if (pan) return; onglet = "notifs"; page = null;
     voile = document.createElement("div"); voile.className = "mcVoile";
     pan = document.createElement("aside"); pan.className = "mcPan nvPan"; pan.setAttribute("role", "dialog"); pan.setAttribute("aria-label", "Notifications");
-    pan.innerHTML = '<div class="mcHaut"><h2>Notifications</h2><button type="button" class="mcX" aria-label="Fermer">×</button></div><div class="nvC"></div><div class="nvBas" hidden><button type="button" class="mcB">Tout marquer comme lu</button></div>';
+    pan.innerHTML = '<div class="mcHaut"><div class="nvOng" role="tablist"><button type="button" role="tab" data-o="notifs">Notifications<i hidden></i></button><button type="button" role="tab" data-o="nouv">Nouveautés<i hidden></i></button></div><button type="button" class="mcX" aria-label="Fermer">×</button></div><div class="nvC"></div><div class="nvBas" hidden><button type="button" class="mcB">Tout marquer comme lu</button></div>';
     document.body.appendChild(voile); document.body.appendChild(pan);
     rend();
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (voile) { voile.classList.add("on"); pan.classList.add("on"); } }); });
     voile.onclick = fermer; pan.querySelector(".mcX").onclick = fermer;
     pan.addEventListener("click", function (ev) { 
       if (ev.target.closest(".nvBas button")) return marque();
+      var o = ev.target.closest(".nvOng button"); if (o) { onglet = o.dataset.o; page = null; pan.scrollTop = 0; return rend(); }
+      if (ev.target.closest(".nvRet")) { page = null; pan.scrollTop = 0; return rend(); }
+      var g = ev.target.closest(".nvGo"); if (g) { page = g.dataset.k.slice(2); marque(g.dataset.k); pan.scrollTop = 0; return rend(); }
       var b = ev.target.closest("[data-voir]"), l = ev.target.closest(".nvR"); if (l) marque(l.dataset.k);
-      if (b) { fermer(); if (b.dataset.voir === "n") window.__nouveautesML.ouvrir(liste.filter(estNouv).map(function (x) { return x.cle.slice(2); })); else voir(b.dataset.voir); }
+      if (b) { fermer(); voir(b.dataset.voir); }
     });
     document.addEventListener("keydown", echap);
   }
-  function echap(ev) { if (ev.key === "Escape") fermer(); }
+  function echap(ev) { if (ev.key === "Escape") return fermer(); var g = ev.key === "Enter" && ev.target.closest && ev.target.closest(".nvGo"); if (g) g.click(); }
   function fermer() {
     if (!pan) return; var v = voile, p = pan; voile = pan = null; document.removeEventListener("keydown", echap);
     v.classList.remove("on"); p.classList.remove("on"); setTimeout(function () { v.remove(); p.remove(); }, 320);
