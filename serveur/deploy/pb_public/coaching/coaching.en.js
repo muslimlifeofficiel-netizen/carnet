@@ -148,7 +148,7 @@
         await p.render({canvasContext:cx,viewport:v}).promise;
         var w=v.width/ech,h=v.height/ech,o=w>h?"l":"p";
         if(!out)out=new jspdf.jsPDF({unit:"pt",format:[w,h],orientation:o,compress:true});else out.addPage([w,h],o);
-        out.addImage(cv.toDataURL("image/jpeg",q),"JPEG",0,0,w,h);
+        out.addImage(cv.toDataURL("image/jpeg",q),"JPEG",0,0,w,h);allege=Math.max(allege||0,n/pdf.numPages);
         
       }
       var b=out.output("blob");if(b.size<=LIMITE)return new File([b],fichier.name,{type:"application/pdf"});
@@ -219,13 +219,17 @@
   function phrase(){var el=$("cPhrase");if(k>=ordre.length)melange();el.classList.remove("in");void el.offsetWidth;el.textContent=PHRASES[ordre[k++]];el.classList.add("in")}
   function attente(on){
     clearInterval(tic);$("cAtt").style.display=on?"block":"none";if(!on)finProgression(false);
-    if(on){barre=0;$("cBarreIn").style.width="0%";$("cEst").textContent="";$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
+    if(on){barre=0;allege=null;suiviEnvoi=null;$("cBarreIn").style.width="0%";$("cEst").textContent="";$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
   }
   function sous(t){$("cSous").textContent=t||""}
   // barre et temps estimé (Sami, 02/12) : estimation d'après la longueur du texte lu par l'IA ; la barre ralentit vers la fin si l'IA dépasse
   // Sami (02/12, redit le 26/12) : on ne dit jamais ce que l'app fait ni combien de temps ; la barre avance, et « Presque fini… » à la fin
   var progT=null,barre=0;
-  function avance(p){barre=Math.max(barre,p);$("cBarreIn").style.width=barre.toFixed(1)+"%";$("cEst").textContent=barre>=75?"Almost done…":""}
+  function avance(p){barre=Math.max(barre,p);$("cBarreIn").style.width=barre.toFixed(1)+"%";$("cEst").textContent=barre>=93?"Almost done…":""}
+  // Avancée réelle, de 0 à 97 : alléger le PDF s'il est lourd (jusqu'à 25), puis l'envoyer. « Presque fini… » n'arrive donc qu'à la toute fin (26/12).
+  var allege=null; // part des pages allégées, null si le PDF part tel quel
+  function reel(){var s=suiviEnvoi,d=allege!=null?25:5;if(!assets)return 97;if(!s)return allege!=null?25*allege:2;
+    return s.fini?97:d+(97-d)*(s.total?s.fait/s.total:0)}
   function duree(s){s=Math.max(0,Math.round(s));return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"")}
   // Estimation à partir des vraies lectures précédentes de l'élève (08/12/2026) : temps de l'IA par caractère
   // et temps d'envoi par Mo, mesurés et gardés dans chaque fiche. Sans mesure : l'ancienne formule.
@@ -240,15 +244,12 @@
   // Après la lecture, si le PDF part encore : la barre suit l'envoi réel, et le temps restant se calcule sur la vitesse mesurée (08/12/2026).
   var suiviEnvoi=null;
   function suivreEnvoi(){
-    var p0=Math.min(barre,60);$("cProg").hidden=false;
-    function maj(){var s=suiviEnvoi;if(!s||s.fini){avance(99);return}
-      var f=s.total?s.fait/s.total:0;
-      avance(p0+(98-p0)*f)}
+    $("cProg").hidden=false;function maj(){avance(reel())}
     maj();progT=setInterval(maj,500)}
   function progression(est){
     clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;barre=0;avance(0);
     function maj(){var e=(performance.now()-t0)/1000,p=e<est?.92*e/est:.92+.07*(1-Math.exp(-(e-est)/Math.max(est,20)));
-      avance(p*(suiviEnvoi&&!suiviEnvoi.fini?60:100))}
+      avance(Math.min(p*100,reel()))} // il faut les deux : la lecture et l'envoi
     maj();progT=setInterval(maj,500)}
   function finProgression(ok){clearInterval(progT);progT=null;if(ok){$("cBarreIn").style.width="100%";$("cEst").textContent="Done"}else $("cProg").hidden=true}
 
@@ -277,7 +278,7 @@
       var LC=window.__lectureCoachingML,lu=null;try{lu=LC&&LC.lire(texte)}catch(e){m.lecture_code_erreur=String(e)}
       // le PDF part sur le serveur pendant que l'IA lit
       var envoi=assets?(async function(){try{var blob=fichier;
-          if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
+          if(fichier.size>LIMITE){allege=0;blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
           var te=performance.now();suiviEnvoi={t0:te,fait:0,total:blob.size,fini:false};var r=await assets.upload(blob,{onProgress:function(f,t){suiviEnvoi.fait=f;suiviEnvoi.total=t}});pdfId=r.id;await gardePdf(r.id,blob);m.envoi_ms=Math.round(performance.now()-te);suiviEnvoi.fini=true;
         }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
       var resume,infos,detailParIA=!lu;
