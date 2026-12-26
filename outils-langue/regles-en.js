@@ -17,7 +17,7 @@ module.exports={
  sautFonctions:{'index.html':['donneesParcours','texteBilan'],'corps/corps.js':['texteCorps'],'pacte/pacte.js':['__pacteTexteML'],'sport/sport.js':['__sportTexteML']},
  // « « », « » » » et « % » sont recollés au mot par la fabrique
  sautVars:{'index.html':['CONSIGNE_IA','CONSIGNE_FLUIDE','SYS','PROMPT'],'sport/sport.js':['LIB','MUSCLES','chips','JL','JOURS','INDEX'],'etendard/etendard.js':['ORDRE']},
- sautFichiers:['coaching/lecture.js','prisme/anim.html','prisme/prisme.js','rangs/bas.js','saphir/saphir.js','effets/logos.js'],
+ sautFichiers:['coaching/pdf/pdf.min.js','coaching/pdf/pdf.worker.min.js','coaching/lecture.js','prisme/anim.html','prisme/prisme.js','rangs/bas.js','saphir/saphir.js','effets/logos.js'],
  // dans envoi.js, seuls les messages affichés à l'élève sont traduits (fiche et mail : français, pour Sami)
  seulement:{'envoi/envoi.js':["Fiche envoyée à ton coach le","Enregistre d'abord ton bilan, puis ta fiche partira.","Le carnet n'est pas encore prêt. Réessaie dans un instant.","Réponds d'abord à la première question du bilan : frère ou sœur.","Envoi de ta fiche à ton coach… photos.","Envoi de ta fiche… image récap.","Envoi du mail…","C'est envoyé. Ton coach a reçu ta fiche.","Ta session a expiré. Reconnecte-toi, puis réessaie.","Pas de connexion pour l'instant. Réessaie dans un instant.","L'envoi n'est pas passé. Réessaie dans un instant.","Réponds à toutes les questions et ajoute tes photos pour enregistrer ton bilan.","Je suis","Un frère","Une sœur","Réessayer l'envoi","Envoyer cette fiche à mon coach"]},
  // textes identiques dans les deux langues, ou gardés exprès

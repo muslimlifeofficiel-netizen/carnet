@@ -193,8 +193,9 @@ function garder(){if(!S.live)return;try{localStorage.setItem(cleLocal(),JSON.str
 function oublierBrouillon(){try{localStorage.removeItem(cleLocal())}catch(e){}clearTimeout(tBrouillon);if(col)effacer("sport-encours").catch(function(){})}
 
 // ───── coaching : séances du coach transformées en séances types (une fois par version) ─────
+function coachings(){var w=window.__coachingsML;return w&&w.length?w:S.coachings} // liste tenue à jour par coaching.js : un coaching déposé à l'instant est vu tout de suite (26/12)
 function coachEnCours(){var v=function(x){var p=String(x.version||"0.0").split(".");return(+p[0]||0)*1000+(+p[1]||0)};
-  return S.coachings.filter(function(c){return c&&c.infos}).sort(function(a,b){return v(b)-v(a)})[0]||null}
+  return coachings().filter(function(c){return c&&c.infos}).sort(function(a,b){return v(b)-v(a)})[0]||null}
 function parseJSON(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("réponse illisible");return JSON.parse(t.slice(a,b+1))}
 var coachEnVol=false,IMPORT_V="v3";
 // Règles de Sami (22/11) : les séances sont celles du planning ; « / » sépare plusieurs séances dans la même journée
@@ -253,12 +254,37 @@ function ligneExo(l){
   else return null;
   var nom=t.replace(/[:;\-–—,.]+\s*$/,"").replace(/^\s*[\-–—•·*\d.)]+\s*/,"").replace(/\s+/g," ").trim();
   e.nom=nom.length<2?"":nom;return e}
+// Page de séance écrite librement (26/12, page MMA du coaching de Sami) : circuit « 100 squat / 100 pompes », durée entre parenthèses, liste de noms.
+// Sans circuit ni liste de noms, rend [] et la lecture d'avant s'applique.
+function exosPage(lignes){var L=(lignes||[]).map(function(l){return String(l||"").replace(/\s*\|\s*/g," ").replace(/\s+/g," ").trim()}).filter(Boolean),K=[],saute=false;
+  for(var i=0;i<L.length;i++){var k=norm(L[i]);
+    if(/^nota bene/.test(k))break;
+    if(ECHAUF_EXCLU.test(k)){saute=true;continue}
+    if(/^(seance|bloc|partie|circuit|retour au calme|etirements?|programme)\b/.test(k)||/^(debutant|intermediaire|avance|confirme)$/.test(k)){saute=false;continue}
+    if(saute)continue;
+    if(!/\//.test(L[i])&&/\b(tu|ta|ton|tes|on|est|fait|faire|vas|les)\b/.test(k)&&k.split(" ").length>4)continue; // phrase du coach
+    K.push(L[i])}
+  var out=[],i2=0,particulier=false;
+  while(i2<K.length){var l=K[i2];
+    if((l.match(/\//g)||[]).length>1){var t=l;while(K[i2+1]&&/\//.test(K[i2+1]))t+=" "+K[++i2];i2++;
+      var att="",der=null,c=[];t.split("/").forEach(function(x){x=x.trim();if(!x)return;if(/^\d+$/.test(x)){att=x;return}
+        if(att){x=att+" "+x;att=""}var m=x.match(/^(\d+)\s+(.*)$/);
+        if(m){der={nom:m[2],type:"pdc",series:1,rmin:+m[1],rmax:+m[1]};c.push(der)}else if(der)der.nom+=" "+x});
+      if(c.length>1){out=out.concat(c);particulier=true}continue}
+    if(/\d/.test(l)){var e=ligneExo(l);if(e&&e.nom){e.nom=e.nom.replace(/\(\s*\)/g,"").trim();if(e.duree&&!infoExo(e.nom))e.type="temps";out.push(e)}i2++;continue}
+    var r=[];while(K[i2]&&!/\d/.test(K[i2])&&!/\//.test(K[i2])&&norm(K[i2]).split(" ").length<6)r.push(K[i2++]);
+    if(!r.length){i2++;continue}
+    if(r.length>2){particulier=true;r.forEach(function(n){out.push({nom:n,type:infoExo(n)?infoExo(n).t:/technique|mma|sparring|shadow|lutte|grappling/i.test(n)?"combat":"temps",series:1})})}
+    else if(!/^\d/.test(K[i2]||""))continue;else return []}
+  return particulier?out.map(function(e){e.nom=e.nom.charAt(0).toUpperCase()+e.nom.slice(1).toLowerCase();return e}):[]}
 function seancesParCode(co,plan){
   var S0=co&&co.infos&&co.infos.sport&&co.infos.sport.seances;if(!S0||!S0.length)return null;
   var res=[];
   for(var i=0;i<plan.seances.length;i++){var n=norm(plan.seances[i].nom);
-    var p=S0.filter(function(x){return x&&norm(x.nom)===n})[0]||S0.filter(function(x){var k=norm(x&&x.nom||"");return k&&(k.indexOf(n)>=0||n.indexOf(k)>=0)})[0];
+    var pp=S0.filter(function(x){return x&&norm(x.nom)===n}),p=pp[0]||S0.filter(function(x){var k=norm(x&&x.nom||"");return k&&(k.indexOf(n)>=0||n.indexOf(k)>=0)})[0];
     if(!p)return null;
+    var libre=[];(pp.length?pp:[p]).forEach(function(x){libre=libre.concat(exosPage(x.exercices))}); // plusieurs pages pour la même séance : à la suite
+    if(libre.length>2){res.push({nom:plan.seances[i].nom,exercices:libre});continue}
     var ex=[],att=null;
     (p.exercices||[]).forEach(function(l){var e=ligneExo(l);
       if(e){if(!e.nom&&att)e.nom=att;if(e.nom)ex.push(e);att=null}
@@ -272,7 +298,7 @@ function importCoach(forcer){
   var plan=planningDe(co);if(!plan.seances.length)return;
   var parCode=null;try{parCode=seancesParCode(co,plan)}catch(_){parCode=null}
   if(!parCode&&!sample){S.coachEtat="L'IA n'est pas disponible pour l'instant : vérifie ta connexion et réessaie.";rendre();return}
-  coachEnVol=true;S.coachEtat="lecture";rendre();
+  coachEnVol=true;S.coachEtat="lecture";rendre();var rate=null;
   var noms=plan.seances.map(function(x){return x.nom}),texte="";
   var lireTexte=parCode?null:(co.pdf&&co.pdf.id&&window.__texteCoachingML)?window.__texteCoachingML(co.pdf.id).catch(function(){return""}):Promise.resolve("");
   (parCode?Promise.resolve(""):lireTexte).then(function(t){if(parCode)return {seances:parCode};texte=t&&t.replace(/=== PAGE \d+ ===/g,"").trim().length>300?pagesSport(t,noms):"";
@@ -291,6 +317,7 @@ function importCoach(forcer){
     // type « seances » nommé (08/12) : la seconde lecture n'était reconnue par aucun type, d'où « Cette demande d'IA n'existe pas dans l'app »
     // une seule lecture (Sami, 08/12 : « prend 10 ans ») : la seconde lecture de vérification relisait tout le PDF une deuxième fois
     return sample(p1,{modelTier:"default",carnetType:"seances"}).then(function(r){return lireJSON(r)})})
+  .catch(function(e){if(!S.routines.some(function(r){return r.source==="coach"&&r.coachVersion!==ver}))throw e;rate=e;return{seances:[]}}) // lecture ratée d'un nouveau coaching : ses séances remplacent quand même celles de l'ancien (26/12)
   .then(function(out){
     var res=out.seances||[];
     var routs=plan.seances.map(function(ps,i){var m=res.filter(function(x){return x&&norm(x.nom)===norm(ps.nom)})[0]||res.filter(function(x){return x&&x.nom&&(norm(x.nom).indexOf(norm(ps.nom))>=0||norm(ps.nom).indexOf(norm(x.nom))>=0)})[0];
@@ -303,7 +330,7 @@ function importCoach(forcer){
     return Promise.all(vieilles.map(function(r){return effacer(r.id).catch(function(){})})).then(function(){
       S.routines=S.routines.filter(function(r){return r.source!=="coach"});
       return Promise.all(routs.map(function(r,i){var id="routine-coach-"+ver.replace(/\W/g,"")+"-"+i;return sauver(id,r).then(function(){r.id=id;S.routines.push(r)})}))})})
-  .then(function(){S.prefs.coachFait=S.prefs.coachFait||{};S.prefs.coachFait[cle]=true;sauverPrefs();
+  .then(function(){if(rate)throw rate;S.prefs.coachFait=S.prefs.coachFait||{};S.prefs.coachFait[cle]=true;sauverPrefs();
     var manq=S.routines.filter(function(r){return r.source==="coach"&&r.aCompleter}).map(function(r){return r.nom});
     S.coachEtat=""})
   .catch(function(e){S.coachEtat="Je n'ai pas pu lire les séances de ton coaching ("+(e&&e.message||"erreur")+")."})
@@ -410,16 +437,21 @@ function vSemaine(){var l0=lundi(new Date()),cles=[],sem=[];for(var i=0;i<7;i++)
     '<p class="spLeg">Zone verte : 10 à 20 séries dures par muscle et par semaine, la plage la plus citée pour la prise de muscle. Un exercice compte 1 pour le muscle principal, ½ pour les muscles secondaires. Repère, pas règle : ton coaching passe avant.</p>'}
   else h+='<p class="spVide">Aucune série validée cette semaine.</p>';
   return h+'</div>'}
+// ✕ sur une progression (Sami, 26/12) : elle disparaît d'ici et de Performances ; les séances restent
+function cachee(k){return!!(S.prefs.caches&&S.prefs.caches[k])}
+function cacher(k){S.prefs.caches=S.prefs.caches||{};S.prefs.caches[k]=1;sauverPrefs()}
+function croixP(k){return'<button type="button" class="spDx" data-a="cacheP" data-k="'+esc(k)+'" aria-label="Retirer">✕</button>'}
+window.__sportCacherML=function(nom){cacher(norm(nom));rendre()};
 function vDurees(){var g={};seancesTri().forEach(function(se){if(!se.chrono||!se.duree)return;var k=se.routine||norm(se.nom);(g[k]=g[k]||{nom:se.nom,pts:[]}).pts.push({d:se.date,v:se.duree})});
-  return Object.keys(g).map(function(k){var x=g[k],a=x.pts[0],z=x.pts[x.pts.length-1],dd=z.v-a.v;
-    return'<div class="spItem spProg" style="cursor:default"><span class="g"><b>'+esc(x.nom)+'</b><small>durée · '+(x.pts.length>1?chrono(a.v)+" → "+chrono(z.v)+" depuis le "+dateC(a.d):"1re fois le "+dateC(a.d))+'</small></span>'+spark(x.pts)+'<span class="d"><b>'+chrono(z.v)+'</b>'+(x.pts.length>1&&dd?'<small>'+(dd>0?"+":"−")+chrono(Math.abs(dd))+'</small>':'')+'</span></div>'}).join("")}
+  return Object.keys(g).filter(function(k){return!cachee("d:"+k)}).map(function(k){var x=g[k],a=x.pts[0],z=x.pts[x.pts.length-1],dd=z.v-a.v;
+    return'<div class="spHl"><div class="spItem spProg" style="cursor:default"><span class="g"><b>'+esc(x.nom)+'</b><small>durée · '+(x.pts.length>1?chrono(a.v)+" → "+chrono(z.v)+" depuis le "+dateC(a.d):"1re fois le "+dateC(a.d))+'</small></span>'+spark(x.pts)+'<span class="d"><b>'+chrono(z.v)+'</b>'+(x.pts.length>1&&dd?'<small>'+(dd>0?"+":"−")+chrono(Math.abs(dd))+'</small>':'')+'</span></div>'+croixP("d:"+k)+'</div>'}).join("")}
 function vExos(){var map={};seancesTri().forEach(function(se){(se.exos||[]).forEach(function(e){if(!travail(e.series).length)return;map[norm(e.nom)]={nom:e.nom,date:se.date}})});
-  var ls=Object.keys(map).map(function(k){var x=map[k];x.ev=evol(x.nom);return x}).filter(function(x){return x.ev}).sort(function(a,b){return b.date.localeCompare(a.date)});
+  var ls=Object.keys(map).map(function(k){var x=map[k];x.ev=evol(x.nom);return x}).filter(function(x){return x.ev&&!cachee(norm(x.nom))}).sort(function(a,b){return b.date.localeCompare(a.date)});
   var dur=vDurees();if(!ls.length&&!dur)return"";
   var monte=ls.filter(function(x){return x.ev.pts.length>1&&x.ev.delta>0}).length,suivis=ls.filter(function(x){return x.ev.pts.length>1}).length;
   return'<div class="spCarte"><h2 class="spT p">Ma progression</h2><p class="spSous">'+(suivis?monte+" exercice"+(monte>1?"s":"")+" sur "+suivis+" en progrès depuis ta première séance. ":"")+'Touche un exercice pour sa courbe et ses records.</p><div class="spListe">'+dur+ls.slice(0,40).map(function(x){var ev=x.ev;
     var de=ev.pts.length>1?txtU(ev.debut.v,ev.u)+" → "+txtU(ev.fin.v,ev.u)+" depuis le "+dateC(ev.debut.d):"1re séance le "+dateC(ev.debut.d);
-    return'<button type="button" class="spItem spProg" data-a="exo" data-n="'+esc(x.nom)+'"><span class="g"><b>'+esc(x.nom)+'</b><small>'+esc(ev.lab)+' · '+esc(de)+'</small></span>'+spark(ev.pts)+'<span class="d"><b>'+esc(txtU(ev.fin.v,ev.u))+'</b><small>'+deltaTxt(ev)+'</small></span></button>'}).join("")+'</div></div>'}
+    return'<div class="spHl"><button type="button" class="spItem spProg" data-a="exo" data-n="'+esc(x.nom)+'"><span class="g"><b>'+esc(x.nom)+'</b><small>'+esc(ev.lab)+' · '+esc(de)+'</small></span>'+spark(ev.pts)+'<span class="d"><b>'+esc(txtU(ev.fin.v,ev.u))+'</b><small>'+deltaTxt(ev)+'</small></span></button>'+croixP(norm(x.nom))+'</div>'}).join("")+'</div></div>'}
 // Historique rangé par coaching (Sami, 22/11 : « chaque mois c'est un coaching », « par coaching, 1.0, 2.0 »).
 // Une séance appartient au dernier coaching déposé avant elle (date de dépôt) ; avant le premier : « Avant le coaching ».
 function vkey(x){var p=String(x.version||"0.0").split(".");return(+p[0]||0)*1000+(+p[1]||0)}
@@ -844,6 +876,7 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"jours":aller("jours");break;
   case"jourDe":changeJour(b.dataset.r,b.dataset.j);break;
   case"nouvRout":S.rout={nom:"",jours:[],source:"moi",exos:[]};aller("rout");break;
+  case"cacheP":if(ouiConf("cp"+b.dataset.k,"Touche encore ✕ pour retirer"))cacher(b.dataset.k),rendre();break;
   case"exo":S.retourExo=S.vue==="detail"?"detailRet":S.vue==="live"?"liveRet":"accueil";S.exo=b.dataset.n;aller("exo");break;
   case"detailRet":aller("detail");break;
   case"liveRet":aller("live");break;
@@ -921,7 +954,7 @@ window.__sportTexteML=function(){if(!S.charge)return"";var L=[],ls=seancesTri(),
 // Page Parcours (Sami, 25/12) : première séance → meilleure séance de chaque exercice, force ou endurance ; seulement ce qui a progressé
 window.__sportPerfML=function(){if(!S.charge)return null;var noms={};
   seancesTri().forEach(function(se){(se.exos||[]).forEach(function(e){if(travail(e.series).length)noms[norm(e.nom)]=e.nom})});
-  return Object.keys(noms).filter(function(k){return!/^(mobilite|etirements?|technique)$/.test(k)}).map(function(k){var ev=evol(noms[k]);if(!ev||ev.pts.length<2)return null;
+  return Object.keys(noms).filter(function(k){return!cachee(k)&&!/^(mobilite|etirements?|technique)$/.test(k)}).map(function(k){var ev=evol(noms[k]);if(!ev||ev.pts.length<2)return null;
     var z=Math.max.apply(null,ev.pts.map(function(p){return p.v})),a=ev.debut.v;if(!(a>0)||z<=a)return null;
     var lit=function(v){return ev.u==="s"&&v>=60?chrono(v):txtU(Math.round(v*100)/100,ev.u)};
     return{nom:noms[k],g:ev.t==="muscu"||ev.t==="pdc"?"force":"endurance",a:a,z:z,debut:lit(a),top:lit(z),gain:lit(z-a),pts:ev.pts.slice(0,ev.pts.findIndex(function(p){return p.v===z})+1).map(function(p){return p.v})}}).filter(Boolean).sort(function(x,y){return y.z/y.a-x.z/x.a})};
@@ -952,7 +985,8 @@ document.addEventListener("click",function(e){if(!visible()||S.vue==="accueil")r
   e.preventDefault();e.stopPropagation();retourSport()},true);
 // ───── entrée dans la page ─────
 var dejaVu=false;
-function entree(){if(!visible())return;if(!dejaVu){dejaVu=true;S.charge=false;rendre();charger().then(function(){rendre();importCoach(false)})}else rendre()}
+function entree(){if(!visible())return;if(!dejaVu){dejaVu=true;S.charge=false;rendre();charger().then(function(){rendre();importCoach(false)})}else{rendre();if(S.charge)importCoach(false)}}
+window.addEventListener("ml:coaching",function(){(S.charge?Promise.resolve():charger()).then(function(){importCoach(true)})}); // nouveau PDF déposé : ses séances remplacent les anciennes
 new MutationObserver(function(){if(visible())entree();else{S.vue=S.vue==="live"||S.vue==="fin"?S.vue:"accueil";var rb=vue.querySelector(".barrehaut .retour");if(rb&&rb.dataset.spOrig!=null)rb.innerHTML=rb.dataset.spOrig;barre.hidden=true;cbar.hidden=true;fermerPick()}}).observe(vue,{attributes:true,attributeFilter:["hidden"]});
 capacites().then(function(){if(!dejaVu)charger().then(function(){if(visible())rendre()})});
 if(visible())entree();

@@ -83,7 +83,7 @@
         });
       }, function () { throw err("unavailable", "Pas de connexion"); });
   }
-  function deconnexion() { session = null; try { localStorage.removeItem(CLE); } catch (e) {} try { if (window.caches) caches.delete("photos-ml").catch(function () {}); } catch (e) {} }
+  function deconnexion() { session = null; try { localStorage.removeItem(CLE); } catch (e) {} try { if (window.caches) { caches.delete("photos-ml").catch(function () {}); caches.delete("coachings-ml").catch(function () {}); } } catch (e) {} }
   // Rester connecté (Sami, 08/12 : « recevoir tout le temps un nouveau code ») : à chaque ouverture, la session repart pour un an (23/12).
   // Aussi au retour dans une app restée ouverte (Android ne recharge pas la page). Sans réseau, rien ne change.
   function prolonge() { if (session && session.token) sessionVivante(session.token); }

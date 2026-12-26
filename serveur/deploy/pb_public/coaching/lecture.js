@@ -93,6 +93,11 @@
           else infos.nutrition.textes.push({ titre: "Menu", texte: l }); });
         return;
       }
+      // page qui porte le nom d'une séance du planning : gardée ligne par ligne, même sans « 3x12 » (26/12 : la page MMA n'était pas reconnue)
+      if (section === "sport" && t0 && infos.sport.planning.some(function (j) { return String(j.contenu).split("/").some(function (n) { return cle(n) === t0; }); })) {
+        infos.sport.seances.push({ nom: L[0], exercices: L.slice(1) });
+        infos.sport.textes.push({ titre: L[0], texte: L.slice(1).join(" ") }); return;
+      }
       if (section === "sport") { // une page de séance : un titre puis des exercices
         var ex = L.slice(1).filter(function (l) { return /\d\s*x\s*\d|\d+\s*(min|sec|reps?)\b|\d{2,}\s*$/i.test(l) || /\d$/.test(l); });
         if (ex.length >= 3) { infos.sport.seances.push({ nom: L[0], exercices: L.slice(1) }); return; }

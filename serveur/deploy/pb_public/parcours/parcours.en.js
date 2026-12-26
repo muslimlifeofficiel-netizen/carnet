@@ -55,7 +55,7 @@
   function perf() {
     var L = window.__sportPerfML && window.__sportPerfML(); if (!L) return "";
     return '<section class="carte pcCarte"><h2>Performance</h2>' + (L.length ? '<p class="pcQuoi">' + (L.length > 2 ? "Your 3 best performances: the exercises where you have improved the most since your first session." : "Your best performances: the exercises where you have improved the most since your first session.") + '</p>' + L.slice(0, 3).map(function (x) {
-      return '<div class="pcPf"><small class="g">' + (x.g === "force" ? "Strength" : "Endurance") + '</small><div class="h"><b>' + esc(x.nom) + '</b><span>+' + esc(x.gain) + '</span></div>' +
+      return '<div class="pcPf"><small class="g">' + (x.g === "force" ? "Strength" : "Endurance") + '</small><div class="h"><b>' + esc(x.nom) + '</b><span>+' + esc(x.gain) + '</span><button type="button" class="pcX" data-n="' + esc(x.nom) + '" aria-label="Remove">✕</button></div>' +
         '<div class="v"><strong>' + esc(x.top) + '</strong><small>' + "# at the start".replace("#", esc(x.debut)) + '</small></div>' + courbe(x) + '</div>';
     }).join("") : '<div class="vide">Your progress will appear here after two sessions.</div>') + '</section>';
   }
@@ -64,6 +64,12 @@
     var h = '<section class="carte pcCarte"><h2>Before / after</h2>' + corps(E) + '</section>' + perf();
     if (h === sig) return; sig = h; haut.innerHTML = h;
   }
+  var arme = "", armeT = 0; // ✕ : deux touches, comme partout dans l'app (Sami, 26/12)
+  haut.addEventListener("click", function (e) {
+    var b = e.target.closest(".pcX"); if (!b || !window.__sportCacherML) return;
+    if (arme === b.dataset.n && Date.now() - armeT < 4000) { arme = ""; window.__sportCacherML(b.dataset.n); rend(); return; }
+    arme = b.dataset.n; armeT = Date.now(); b.classList.add("on"); setTimeout(function () { b.classList.remove("on"); }, 4000);
+  });
   new MutationObserver(rend).observe(vue, { attributes: true, attributeFilter: ["hidden"] });
   setInterval(rend, 2000); // séances et pesées arrivent après l'ouverture ; rien n'est redessiné si rien n'a changé
 })();

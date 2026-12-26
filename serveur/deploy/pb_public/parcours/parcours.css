@@ -48,3 +48,7 @@
 .pcCb i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--surface);border:2px solid var(--sante);box-sizing:border-box}
 .pcCb .t{width:15px;height:15px;margin:-7.5px;background:var(--sante);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--sante)}
 .pcPf .pcCb{margin-left:4px;margin-right:9px}
+
+.pcPf .pcX{flex:none;width:28px;height:28px;margin:0 -6px 0 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:14px;line-height:1;cursor:pointer}
+.pcPf .h b{flex:1}
+.pcPf .pcX.on{background:var(--ko,#E5484D);color:#fff}

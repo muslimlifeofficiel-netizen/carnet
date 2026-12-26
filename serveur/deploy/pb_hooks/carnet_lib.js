@@ -3,7 +3,7 @@
 // ou "claude" (API Claude Haiku 5.5, gardée en réserve : IA_MOTEUR=claude + ANTHROPIC_API_KEY dans /etc/carnet/env).
 const PRIX_ENTREE = 0.10 / 1e6, PRIX_SORTIE = 0.50 / 1e6; // Claude Haiku 5.5, requêtes < 100 000 jetons
 const MODELE = "claude-haiku-5-5";
-const QUOTA_MOIS = { coaching: 3, infos: 3, phrases: 3, seances: 2, point: 1, photo: 10 }; // phrases : l'IA réécrit les phrases du résumé du coaching écrites par le code (08/12) // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12) // photo : 10 par jour (08/12)
+const QUOTA_MOIS = { coaching: Infinity, infos: Infinity, phrases: Infinity, seances: Infinity, point: 1, photo: 10 }; // coaching et séances : aucune limite (Sami, 26/12 : deux coachings peuvent tomber le même mois) ; // phrases : l'IA réécrit les phrases du résumé du coaching écrites par le code (08/12) // seances : une lecture = 2 demandes (lecture puis vérification), 08/12 // point : un résumé par jour, écrit après minuit (Sami, 02/12) // photo : 10 par jour (08/12)
 
 // Photo du plat lue par l'IA du Carnet (Sami, 08/12 : « par défaut c'est l'IA du Carnet »). Consigne fixée ici, jamais par l'app.
 // Aucun poids deviné (Sami, 03/12). La photo n'est pas gardée : effacée dès la réponse.

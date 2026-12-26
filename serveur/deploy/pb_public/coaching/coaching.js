@@ -1,7 +1,7 @@
 /* Mon coaching (Carnet de Suivi v0.25) — l'élève dépose le PDF de son Coaching Premium,
    le lit dans l'app, et l'IA en sort toutes ses infos (doc type:"coaching", un par version : 1.0, 1.1, 2.0…). */
 (function(){
-  var CDN="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var CDN=location.origin+"/coaching/pdf/"; // lecteur PDF rangé dans l'app (26/12)
   var LIMITE=19.5*1048576;
   var MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var $=function(id){return document.getElementById(id)};
@@ -89,6 +89,17 @@
   async function lireFichier(id){
     var a=await claude.use("assets"),r=await fetch(a&&a.urlFichier?await a.urlFichier(id,true):"/_blob/"+id);
     if(!r.ok)throw new Error("fichier introuvable");return r}
+  // PDF du coaching gardé dans le téléphone (Sami, 26/12 : « ça devrait être installé dans l'app ») ; effacé à la déconnexion (runtime.js)
+  function boite(){return window.caches?caches.open("coachings-ml").catch(function(){return null}):Promise.resolve(null)}
+  function gardePdf(id,b){return boite().then(function(c){return c&&id&&uid?c.put("/_blob/"+id,new Response(b,{headers:{"content-type":"application/pdf"}})):null}).catch(function(){})}
+  var pdfEnVol={};
+  function octetsPdf(id){return boite().then(function(c){return c&&c.match("/_blob/"+id)}).catch(function(){return null}).then(function(r){
+    if(r)return r.arrayBuffer();if(pdfEnVol[id])return pdfEnVol[id].then(function(b){return b.arrayBuffer()});
+    pdfEnVol[id]=lireFichier(id).then(function(x){return x.blob()}).then(function(b){return gardePdf(id,b).then(function(){delete pdfEnVol[id];return b})},function(e){delete pdfEnVol[id];throw e});
+    return pdfEnVol[id].then(function(b){return b.arrayBuffer()})})}
+  // après l'ouverture : le dernier coaching est téléchargé d'avance, ceux qui n'existent plus sont retirés
+  function rangePdf(){if(!uid)return;var ids=docs.map(function(d){return d.pdf&&d.pdf.id}).filter(Boolean);
+    boite().then(function(c){if(!c)return;return c.keys().then(function(ks){ks.forEach(function(k){if(ids.indexOf(new URL(k.url).pathname.slice(7))<0)c.delete(k)});if(ids[0])return octetsPdf(ids[0])})}).catch(function(){})}
   function ouvrePdf(data){return pdfPret().then(function(){return pdfjsLib.getDocument({data:data}).promise})}
 
   // texte page par page, lignes reconstruites d'après la position ; " | " sépare les colonnes
@@ -122,7 +133,7 @@
       return "\n=== PAGE "+tete+"\n"+corps}).filter(function(x){return x!==null}).join("")}
 
   // texte brut d'un coaching déjà déposé, pour le carnet de sport (Sami, 22/11)
-  window.__texteCoachingML=async function(pdfId){var r=await lireFichier(pdfId);var pdf=await ouvrePdf(new Uint8Array(await r.arrayBuffer()));return lireTexte(pdf,function(){})};
+  window.__texteCoachingML=async function(pdfId){var pdf=await ouvrePdf(new Uint8Array(await octetsPdf(pdfId)));return lireTexte(pdf,function(){})};
 
   // allège un PDF de plus de 20 Mo (limite du stockage) : chaque page devient une image JPEG
   async function alleger(pdf){
@@ -208,11 +219,13 @@
   function phrase(){var el=$("cPhrase");if(k>=ordre.length)melange();el.classList.remove("in");void el.offsetWidth;el.textContent=PHRASES[ordre[k++]];el.classList.add("in")}
   function attente(on){
     clearInterval(tic);$("cAtt").style.display=on?"block":"none";if(!on)finProgression(false);
-    if(on){$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
+    if(on){barre=0;$("cBarreIn").style.width="0%";$("cEst").textContent="";$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
   }
   function sous(t){$("cSous").textContent=t||""}
   // barre et temps estimé (Sami, 02/12) : estimation d'après la longueur du texte lu par l'IA ; la barre ralentit vers la fin si l'IA dépasse
-  var progT=null;
+  // Sami (02/12, redit le 26/12) : on ne dit jamais ce que l'app fait ni combien de temps ; la barre avance, et « Presque fini… » à la fin
+  var progT=null,barre=0;
+  function avance(p){barre=Math.max(barre,p);$("cBarreIn").style.width=barre.toFixed(1)+"%";$("cEst").textContent=barre>=75?"Presque fini…":""}
   function duree(s){s=Math.max(0,Math.round(s));return s<60?s+" s":Math.floor(s/60)+" min"+(s%60?" "+String(s%60).padStart(2,"0"):"")}
   // Estimation à partir des vraies lectures précédentes de l'élève (08/12/2026) : temps de l'IA par caractère
   // et temps d'envoi par Mo, mesurés et gardés dans chaque fiche. Sans mesure : l'ancienne formule.
@@ -227,16 +240,15 @@
   // Après la lecture, si le PDF part encore : la barre suit l'envoi réel, et le temps restant se calcule sur la vitesse mesurée (08/12/2026).
   var suiviEnvoi=null;
   function suivreEnvoi(){
-    function maj(){var s=suiviEnvoi;if(!s||s.fini){$("cBarreIn").style.width="99%";$("cEst").textContent="Enregistrement de ta fiche…";return}
-      var f=s.total?s.fait/s.total:0,e=(performance.now()-s.t0)/1000,v=e>0?s.fait/e:0,reste=v>0?(s.total-s.fait)/v:null;
-      $("cBarreIn").style.width=(92+7*f).toFixed(1)+"%";
-      $("cEst").innerHTML="Lecture finie. Envoi de ton PDF : "+Math.round(f*100)+" %"+(reste!=null&&f>0.02?"<br>Temps restant : "+duree(Math.max(1,Math.round(reste))):"")}
+    var p0=Math.min(barre,60);$("cProg").hidden=false;
+    function maj(){var s=suiviEnvoi;if(!s||s.fini){avance(99);return}
+      var f=s.total?s.fait/s.total:0;
+      avance(p0+(98-p0)*f)}
     maj();progT=setInterval(maj,500)}
   function progression(est){
-    clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;$("cBarreIn").style.width="0%";
+    clearInterval(progT);var t0=performance.now();$("cProg").hidden=false;barre=0;avance(0);
     function maj(){var e=(performance.now()-t0)/1000,p=e<est?.92*e/est:.92+.07*(1-Math.exp(-(e-est)/Math.max(est,20)));
-      $("cBarreIn").style.width=(p*100).toFixed(1)+"%";
-      $("cEst").innerHTML=e<est?"Estimation du temps : "+duree(est)+"<br>Temps restant : "+duree(est-e):"Presque fini…"}
+      avance(p*(suiviEnvoi&&!suiviEnvoi.fini?60:100))}
     maj();progT=setInterval(maj,500)}
   function finProgression(ok){clearInterval(progT);progT=null;if(ok){$("cBarreIn").style.width="100%";$("cEst").textContent="Fini"}else $("cProg").hidden=true}
 
@@ -266,7 +278,7 @@
       // le PDF part sur le serveur pendant que l'IA lit
       var envoi=assets?(async function(){try{var blob=fichier;
           if(fichier.size>LIMITE){blob=await alleger(pdf);m.allege_mo=+(blob.size/1048576).toFixed(2)}
-          var te=performance.now();suiviEnvoi={t0:te,fait:0,total:blob.size,fini:false};var r=await assets.upload(blob,{onProgress:function(f,t){suiviEnvoi.fait=f;suiviEnvoi.total=t}});pdfId=r.id;m.envoi_ms=Math.round(performance.now()-te);suiviEnvoi.fini=true;
+          var te=performance.now();suiviEnvoi={t0:te,fait:0,total:blob.size,fini:false};var r=await assets.upload(blob,{onProgress:function(f,t){suiviEnvoi.fait=f;suiviEnvoi.total=t}});pdfId=r.id;await gardePdf(r.id,blob);m.envoi_ms=Math.round(performance.now()-te);suiviEnvoi.fini=true;
         }catch(e){m.pdf_erreur=e.message||String(e)}})():Promise.resolve();
       var resume,infos,detailParIA=!lu;
       if(lu){
@@ -285,7 +297,7 @@
         m.ia_ms=Math.round(performance.now()-t);m.tronque=!!rep.truncated;
         var out=parseJSON(rep.text);resume=out.resume||null;infos={objectifs_quotidiens:out.objectifs_quotidiens||null};
       }
-      clearInterval(progT);progT=null;suivreEnvoi();await envoi;clearInterval(progT);progT=null;$("cEst").textContent="Enregistrement de ta fiche…";
+      clearInterval(progT);progT=null;suivreEnvoi();await envoi;clearInterval(progT);progT=null;avance(99);
       var version=versionDe(fichier.name),doc={type:"coaching",version:version,empreinte:lu?hache(LC.pourResume(lu)):null,pdf:{id:pdfId,nom:fichier.name,taille:fichier.size,pages:pdf.numPages},infos:infos,resume:resume,mesures:m,maj:new Date().toISOString()};
       m.total_ms=Math.round(performance.now()-t0);
       if(db&&uid){await db.collection("data/users/"+uid).doc(idDoc(doc)).set(doc)}
@@ -294,7 +306,7 @@
       // PDF hors modèle : le détail complet est écrit ensuite par le serveur dans cette fiche (l'élève n'attend pas)
       if(lu&&ph&&m.phrases_code&&sample)try{sample("TEXTE DU PDF (déjà trié) :\n"+LC.pourResume(lu)+"\n\nBROUILLON écrit par l'app (justes, à rendre plus fluides et plus complets, sans rien inventer) :\n"+JSON.stringify(ph)+"\n\n"+CONSIGNE_PHRASES,{carnetType:"phrases",nuit:true,json:true,maxTokens:700,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
       if(detailParIA)try{sample(base+CONSIGNE_INFOS,{carnetType:"infos",nuit:true,json:true,maxTokens:3000,doc:"data/users/"+uid+"/"+idDoc(doc)}).catch(function(){})}catch(_){}
-      attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";charger();
+      attente(false);$("cOkTxt").textContent="Ta fiche est dans l’onglet « Coachings ».";$("cRes").hidden=false;fichier=null;setTimeout(function(){if(!$("cRes").hidden)fermerModal()},2800);$("cGo").disabled=true;$("cNom").textContent="";suiviEnvoi=null;charger().then(function(){window.dispatchEvent(new CustomEvent("ml:coaching"))}); // le carnet de sport relit ses séances
     }catch(e){attente(false);$("cDepot").hidden=false;$("cNom").innerHTML='<span class="cErr">Ça a bloqué : '+esc(e.message||e.code||e)+"</span>"}
     finally{enCours=false;$("cX").hidden=false;$("cGo").disabled=false}
   });
@@ -355,6 +367,7 @@
   function idDoc(d){return d.version?"coaching-v"+d.version.replace(".","-"):"coaching-"+d.mois}
 
   // ───── carrés ─────
+  var rangeT=null;
   function charger(){
     if(!db||!uid)return Promise.resolve();
     return db.collection("data/users/"+uid).where("type","==","coaching").get().then(function(snap){
@@ -362,25 +375,30 @@
       docs=arr.map(function(x){return x.data?x.data():x}).filter(function(d){return d&&(d.version||d.mois)}).sort(function(a,b){return (b.version?vNum(b.version):-1)-(a.version?vNum(a.version):-1)||String(b.mois||"").localeCompare(String(a.mois||""))});
       $("cListe").innerHTML=docs.length?docs.map(function(d,k){var dt=d.maj?new Date(d.maj):null;
         return '<button type="button" class="cTuile'+(k===choisi?" on":"")+'" data-k="'+k+'"><small>Coaching</small><b>'+esc(d.version||"—")+'</b></button>'}).join(""):'<p class="cNom" style="margin:0">Aucun coaching déposé pour l’instant.</p>';
-      window.__coachingsML=docs;majBouton();
+      window.__coachingsML=docs;majBouton();clearTimeout(rangeT);rangeT=setTimeout(rangePdf,4000);
     }).catch(function(e){$("cListe").innerHTML='<p class="cErr">Lecture impossible : '+esc(e.message)+"</p>"});
   }
   function majBouton(){var t=docs.length?titre(docs[0]):"À déposer";var s=$("sCoaching");if(s){s.textContent=t;s.classList.toggle("etq",!!docs.length);s.classList.toggle("fait",!!docs.length)}var s2=$("sCoachings");if(s2)s2.textContent=docs.length?docs.length+" coaching"+(docs.length>1?"s":"")+" · dernier : "+t.replace("Coaching ",""):"Aucun pour l’instant"}
   $("cListe").addEventListener("click",function(e){var b=e.target.closest(".cTuile");if(b)choisirDoc(+b.dataset.k)});
 
   // ───── liseuse ─────
+  var lecture=0,vueP=null;
   async function lire(d){
     $("cLisT").textContent=titre(d);$("cPages").innerHTML='<p style="color:#fff">Chargement…</p>';lis.style.display="flex";
     try{
-      var data=new Uint8Array(await (await lireFichier(d.pdf.id)).arrayBuffer());var pdf=await ouvrePdf(data);$("cPages").innerHTML="";
-      var w=Math.min(900,innerWidth-20);
-      for(var n=1;n<=pdf.numPages;n++){if(lis.style.display!=="flex")break;
-        var p=await pdf.getPage(n),v0=p.getViewport({scale:1}),v=p.getViewport({scale:w/v0.width*(devicePixelRatio||1)});
-        var cv=document.createElement("canvas");cv.width=v.width;cv.height=v.height;cv.style.width=w+"px";$("cPages").appendChild(cv);
-        await p.render({canvasContext:cv.getContext("2d"),viewport:v}).promise}
+      var moi=++lecture,pdf=await ouvrePdf(new Uint8Array(await octetsPdf(d.pdf.id)));if(moi!==lecture)return;
+      var w=Math.min(900,innerWidth-20),p1=(await pdf.getPage(1)).getViewport({scale:1}),pages=$("cPages");if(moi!==lecture)return;pages.innerHTML="";
+      // 26/12 : seules les pages proches de l'écran sont dessinées (avant : les 48 d'un coup, lourd sur téléphone)
+      async function dessine(cv){if(cv.pris)return;cv.pris=true;
+        try{var p=await pdf.getPage(+cv.dataset.n),v0=p.getViewport({scale:1}),v=p.getViewport({scale:w/v0.width*Math.min(devicePixelRatio||1,2.5)});
+          if(!cv.pris||moi!==lecture)return;cv.width=v.width;cv.height=v.height;cv.style.aspectRatio=v0.width+"/"+v0.height;
+          await p.render({canvasContext:cv.getContext("2d"),viewport:v}).promise}catch(e){cv.pris=false}}
+      if(vueP)vueP.disconnect();
+      vueP=new IntersectionObserver(function(l){l.forEach(function(x){var cv=x.target;if(x.isIntersecting)dessine(cv);else if(cv.pris){cv.pris=false;cv.width=cv.height=1}})},{root:pages,rootMargin:"150% 0px"});
+      for(var n=1;n<=pdf.numPages;n++){var cv=document.createElement("canvas");cv.width=cv.height=1;cv.dataset.n=n;cv.style.width=w+"px";cv.style.aspectRatio=p1.width+"/"+p1.height;pages.appendChild(cv);vueP.observe(cv)}
     }catch(e){$("cPages").innerHTML='<p class="cErr">Lecture impossible : '+esc(e.message)+"</p>"}
   }
-  $("cFermer").addEventListener("click",function(){lis.style.display="none";$("cPages").innerHTML=""});
+  $("cFermer").addEventListener("click",function(){lis.style.display="none";lecture++;if(vueP)vueP.disconnect();$("cPages").innerHTML=""});
 
   // ───── capacités ─────
   var capP=null;

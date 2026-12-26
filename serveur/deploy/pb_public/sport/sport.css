@@ -359,3 +359,6 @@
 
 /* 23/12/2026 : « Changer mes jours » */
 .spJchg{width:100%;margin-top:12px}
+
+/* ✕ des progressions (26/12) */
+.spHl .spDx{flex:none;align-self:center;font-size:14px;padding:0}
