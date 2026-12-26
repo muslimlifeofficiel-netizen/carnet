@@ -624,8 +624,8 @@ function verifRecord(e,s){if(s.k==="e")return;var h=histo(e.nom,S.live.id);if(!h
 function lancerRepos(sec,nom){if(S.chr&&S.chr.ex!=null)return;S.repos={fin:Date.now()+sec*1000,total:sec,nom:nom,sonne:false};natifRepos();majRepos()}
 // App Android (26/12) : la fin de la récup est programmée sur le téléphone ; écran éteint ou app en arrière-plan, il prévient (notification, son, vibration).
 // Appelée aussi deux fois par seconde : dès que la récup change ou s'arrête, l'alarme suit.
-var finNatif=0;function natifRepos(){var N=window.CarnetNatif,r=S.repos,f=r&&!r.sonne?r.fin:0;if(f===finNatif)return;finNatif=f;if(!N||!N.recup)return;
-  try{if(f)N.recup(String(Math.round(f)),r.nom);else N.recupStop()}catch(x){}}
+var finNatif=0;function natifRepos(){var N=window.CarnetNatif,r=S.repos,f=r?r.fin:0,av=finNatif;if(f===av)return;finNatif=f;if(!N||!N.recup)return;
+  try{if(f)N.recup(String(Math.round(f)),r.nom);else if(av>Date.now())N.recupStop()}catch(x){}} // récup finie : on n'annule pas une alarme en train de partir
 // sonne aussi quand l'élève est ailleurs dans l'app ; si le téléphone a déjà prévenu, la page ne sonne pas une deuxième fois
 function sonneRepos(){var r=S.repos,reste=r?(r.fin-Date.now())/1000:1;if(reste>0||r.sonne)return;r.sonne=true;var N=window.CarnetNatif;
   if(N&&N.recup&&(document.hidden||reste<-2))return;son([660,660,990],0.16);if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(x){}}
