@@ -116,6 +116,25 @@
   var FINI = "/__complet";
   function complet(nom) { return cache(nom).then(function (c) { return c.match(FINI); }).then(function (r) { return !!r || lit(CLE_PRET) === nom; }); }
 
+  // Le fichier gardé est-il le bon ? Signature ET taille réelle (Sami, 26/12 : version 1.0 affichée mais menu.js resté ancien, sans la lettre).
+  // Pages .html : signature seulement, un antivirus peut y ajouter son script.
+  function juste(b, f) { return /\.html$/.test(f[0]) || b.size === f[1]; }
+  function bonFichier(r, f) {
+    if (!r || r.headers.get("x-carnet-sig") !== f[1] + ":" + f[2]) return Promise.resolve(false);
+    return r.clone().blob().then(function (b) { return juste(b, f); }).catch(function () { return false; });
+  }
+  // Une fois par version : les fichiers faux déjà gardés sont repris du serveur. Rend le nombre de fichiers réparés.
+  function controle(m, nom) {
+    if (lit("carnet-controle") === nom) return Promise.resolve(0);
+    return cache(nom).then(function (c) {
+      return m.fichiers.reduce(function (p, f) {
+        return p.then(function (faux) { return c.match("/" + f[0]).then(function (r) { return bonFichier(r, f); }).then(function (ok) { if (!ok) faux.push(f); return faux; }); });
+      }, Promise.resolve([])).then(function (faux) {
+        if (!faux.length) return 0;
+        return Promise.all(faux.map(function (f) { return c.delete("/" + f[0]); })).then(function () { return telecharge(faux, nom, null); }).then(function () { return faux.length; });
+      });
+    }).then(function (n) { ecrit("carnet-controle", nom); return n; });
+  }
   function telecharge(liste, nom, ancienNom) {
     var total = 0, fait = 0;
     return Promise.all([cache(nom), ancienNom ? cache(ancienNom) : Promise.resolve(null)]).then(function (cs) {
@@ -144,9 +163,11 @@
               })();
             }).then(function (rb) {
               clearTimeout(garde);
-              var res = rb[0], b = rb[1];
+              var res = rb[0], b = rb[1], vrai = juste(b, f);
+              if (!vrai && n < 3) throw new Error("ancien fichier"); // reçu une autre version : on redemande
               return Promise.resolve().then(function () {
-                var h = new Headers(res.headers); h.set("x-carnet-sig", sig);
+                var h = new Headers(res.headers); h.set("x-carnet-sig", vrai ? sig : ""); // toujours faux : gardé sans signature, donc repris à la prochaine mise à jour
+               
                 return neuf.put(cle, new Response(b, { status: 200, headers: h }));
               }).then(function () { return recu; });
             }).catch(function (x) { clearTimeout(garde); fait -= recu; recu = 0; if (n < 5) return new Promise(function (ok) { setTimeout(ok, 1500 * n); }).then(function () { return essai(n + 1); }); throw x; });
@@ -158,10 +179,9 @@
       var manquants = [];
       return Promise.all(liste.map(function (f) {
         var cle = "/" + f[0];
-        function bon(r) { return r && r.headers.get("x-carnet-sig") === f[1] + ":" + f[2]; }
         return neuf.match(cle).then(function (d) {
-          if (bon(d)) return true; // déjà pris lors d'un essai interrompu (connexion lente, app fermée) : on reprend, on ne refait pas
-          return (vieux ? vieux.match(cle) : Promise.resolve(null)).then(function (r) { return bon(r) ? neuf.put(cle, r).then(function () { return true; }) : false; });
+          return bonFichier(d, f).then(function (okd) { if (okd) return true; // déjà pris lors d'un essai interrompu (connexion lente, app fermée) : on reprend, on ne refait pas
+          return (vieux ? vieux.match(cle) : Promise.resolve(null)).then(function (r) { return bonFichier(r, f).then(function (okr) { return okr ? neuf.put(cle, r).then(function () { return true; }) : false; }); }); });
         }).then(function (deja) {
           if (deja) return;
           manquants.push(f); total += f[1];
@@ -232,6 +252,7 @@
         return (miens.indexOf(nom) >= 0 ? complet(nom) : Promise.resolve(false)).then(function (ok) {
         if (ok) {
           ecrit(CLE_PRET, nom); ferme(); if (!lit(CLE_GRANDE)) grande().then(function (g) { if (g) ecrit(CLE_GRANDE, g); });
+          setTimeout(function () { controle(m, nom).then(function (n) { if (n && libre()) relance(); }).catch(function () {}); }, 3000);
           return Promise.all(autres.map(function (k) { return caches.delete(k); }));
         }
         // l'ancienne version la plus sûre pour reprendre les fichiers inchangés (chacun est vérifié par sa signature)
