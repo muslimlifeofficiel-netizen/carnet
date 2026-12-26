@@ -253,43 +253,65 @@
       return urls[id];
     });
   }
-  // Photos de profil gardées dans le téléphone (Sami, 21/12 : « ça devrait être dans l'app ») : la sienne et celles du classement, rien d'autre.
+  // Photos gardées dans le téléphone : la sienne, celles du classement (Sami, 21/12) et toutes ses photos de bilan (Sami, 26/12 : « elles devraient se télécharger qu'une fois »).
   // Une photo changée a un nouvel identifiant, donc jamais d'ancienne photo affichée. Effacées à la déconnexion.
-  var PHOTOS = "photos-ml", enCours = {};
+  // Copie réduite à 1600 px : l'originale reste sur le serveur.
+  var PHOTOS = "photos-ml", enCours = {}, charge = {}, ajoutees = {};
   function photos() { return window.caches ? caches.open(PHOTOS).catch(function () { return null; }) : Promise.resolve(null); }
   function photoLocale(id) {
-    return photos().then(function (c) { return c && c.match("/_blob/" + id); }).then(function (r) { return r ? r.blob() : null; })
-      .then(function (b) { return b ? (urls[id] = URL.createObjectURL(b)) : null; }).catch(function () { return null; });
+    return photos().then(function (c) { return c && c.match("/_blob/" + id); }).then(function (r) { return r ? r.blob() : null; }).catch(function () { return null; });
   }
-  function garde(id, u) {
-    return photos().then(function (c) {
-      if (!c || !session) return;
-      return fetch(u).then(function (r) { return r.ok && /^image\//.test(r.headers.get("content-type") || "") && session ? c.put("/_blob/" + id, r) : null; });
-    }).catch(function () {});
+  function reduite(b) {
+    if (b.size < 500000 || !window.createImageBitmap) return Promise.resolve(b);
+    return createImageBitmap(b).then(function (im) {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); if (im.close) im.close();
+      return new Promise(function (ok) { cv.toBlob(function (n) { ok(n && n.size < b.size ? n : b); }, "image/jpeg", .9); });
+    }).catch(function () { return b; });
+  }
+  function garde(id, b) {
+    var jeton = session && session.token;
+    if (!jeton || !/^image\//.test(b.type || "")) return Promise.resolve(b);
+    return reduite(b).then(function (n) {
+      return photos().then(function (c) { return c && session ? c.put("/_blob/" + id, new Response(n, { headers: { "content-type": n.type } })) : null; }).catch(function () {}).then(function () { return n; });
+    });
+  }
+  function telechargePhoto(id) { // un seul téléchargement, même si la photo est demandée à deux endroits
+    if (charge[id]) return charge[id];
+    return charge[id] = urlFichier(id, true).then(function (u) { return fetch(u); }).then(function (r) { if (!r.ok) throw err("unavailable"); return r.blob(); })
+      .then(function (b) { return garde(id, b); }).then(function (b) { delete charge[id]; delete urls[id]; return b; }, function (e) { delete charge[id]; delete urls[id]; throw e; });
   }
   function urlImage(id) {
-    if (urls[id]) return Promise.resolve(urls[id]);
+    if (urls[id] && urls[id].indexOf("blob:") === 0) return Promise.resolve(urls[id]);
     if (enCours[id]) return enCours[id];
-    return enCours[id] = photoLocale(id).then(function (l) { return l || urlFichier(id); }).then(function (u) { delete enCours[id]; return u; }, function (e) { delete enCours[id]; throw e; });
+    return enCours[id] = photoLocale(id).then(function (b) { return b || telechargePhoto(id); }).then(function (b) { return urls[id] = URL.createObjectURL(b); }).catch(function () { return urlFichier(id, true); })
+      .then(function (u) { delete enCours[id]; return u; }, function (e) { delete enCours[id]; throw e; });
   }
-  // Après l'ouverture : les photos du classement qui manquent sont téléchargées, celles qui n'y sont plus sont retirées.
+  // Après l'ouverture : les photos qui manquent sont téléchargées, celles qui ne servent plus sont retirées.
   function rangePhotos() {
     if (!session) return;
-    api("GET", "/api/collections/docs/records?perPage=200&filter=" + encodeURIComponent("path~'classement/%'")).then(function (r) {
-      var ids = (r.items || []).map(function (x) { return (x.data || {}).avatar; }).concat([window.__avatarML])
-        .map(function (a) { return String(a || "").replace(/^\/_blob\//, "").split("?")[0]; }).filter(function (a, i, t) { return /^[a-z0-9]{15}$/.test(a) && t.indexOf(a) === i; });
+    var liste = function (filtre, tri) { return api("GET", "/api/collections/docs/records?perPage=500&filter=" + encodeURIComponent(filtre) + (tri || "")).then(function (r) { return (r.items || []).map(function (x) { return x.data || {}; }); }); };
+    Promise.all([liste("path~'data/users/" + session.user.id + "/%' && (data.type='profil' || data.type='bilan')", "&sort=-path"), liste("path~'classement/%'")]).then(function (l) {
+      var ids = [window.__avatarML];
+      l[0].forEach(function (d) { if (d.type === "profil") ids.push(d.avatar); });
+      l[1].forEach(function (d) { ids.push(d.avatar); });
+      l[0].forEach(function (d) { if (d.type === "bilan" && Array.isArray(d.photos)) ids = ids.concat(d.photos); });
+      ids = ids.concat(Object.keys(ajoutees)).map(function (a) { return String(a || "").replace(/^\/_blob\//, "").split("?")[0]; }).filter(function (a, i, t) { return /^[a-z0-9]{15}$/.test(a) && t.indexOf(a) === i; });
       return photos().then(function (c) {
         if (!c) return;
         return c.keys().then(function (ks) {
           var deja = ks.map(function (k) { return new URL(k.url).pathname.slice(7); });
           deja.forEach(function (id) { if (ids.indexOf(id) < 0) c.delete("/_blob/" + id); });
           return ids.filter(function (id) { return deja.indexOf(id) < 0; }).reduce(function (p, id) {
-            return p.then(function () { return urlFichier(id, true).then(function (u) { return garde(id, u); }).catch(function () {}); });
+            return p.then(function () { return session ? telechargePhoto(id).catch(function () {}) : null; });
           }, Promise.resolve());
         });
       });
     }).catch(function () {});
   }
+  // Demande au navigateur de ne pas effacer l'app et les photos quand il manque de place (pas sur Firefox, qui afficherait une question)
+  try { if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist().catch(function () {}); } catch (_) {}
   setTimeout(rangePhotos, 5000); setInterval(function () { if (!document.hidden) rangePhotos(); }, 600000);
   var assets = {
     upload: function (blob, opts) {
@@ -312,6 +334,7 @@
         x.send(f);
       }) : api("POST", "/api/collections/fichiers/records", f, true);
       return envoi.then(function (rec) {
+        if (blob && /^image\//.test(blob.type || "")) { ajoutees[rec.id] = 1; garde(rec.id, blob).catch(function () {}); } // déjà sur le téléphone : on ne la retélécharge pas
         return { id: rec.id, url: "/_blob/" + rec.id, sizeBytes: blob.size, contentType: blob.type };
       });
     },
