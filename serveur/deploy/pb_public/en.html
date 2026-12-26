@@ -2699,6 +2699,8 @@ details.arch .mini img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radiu
         tl.to(q(".ru-flash"), {opacity:0, duration:.9, ease:"power2.out"}, tSlam+.4);
         tl.call(function(){ var c = centre(); gerbe(c.x-30, c.y-20, 26, 380, "255,185,200"); gerbe(c.x+30, c.y-20, 26, 380, "255,185,200"); gerbe(c.x, c.y-20, 18, 260, "255,255,255"); }, null, tSlam+.38);
       }
+      // le téléphone vibre quand le logo claque, à tous les rangs (Sami, 26/12)
+      tl.call(function(){ if (navigator.vibrate) try { navigator.vibrate([60,40,320]); } catch(e){} }, null, tSlam);
       // 4) le message
       var tT = tTexte || (tSlam + 0.6);
       tl.fromTo(el.querySelectorAll(".ru-ab .ch"), {opacity:0, y:14, filter:"blur(4px)"}, {opacity:1, y:0, filter:"blur(0px)", duration:0.45, stagger:0.035}, tT);

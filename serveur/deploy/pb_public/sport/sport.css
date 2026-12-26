@@ -101,7 +101,7 @@
 .spH span:nth-child(2){text-align:left}
 .spSet{margin-bottom:5px;border-radius:8px;padding:2px 0;transition:background .2s}
 .spSet.ok{background:var(--spOk)}
-.spNum{font:inherit;width:30px;height:34px;margin-left:2px;border-radius:7px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
+.spNum{display:flex;align-items:center;justify-content:center;font:inherit;width:30px;height:34px;margin-left:2px;border-radius:7px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:13px}
 .spNum.e{color:#E0AE3E}.spNum.d{color:var(--ko)}
 .spPrec{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-variant-numeric:tabular-nums}
 .spIn{font:inherit;font-size:16px;width:100%;min-width:0;text-align:center;padding:7px 4px;border-radius:7px;border:1px solid var(--rule);
