@@ -89,8 +89,9 @@
     ecran = null;
     clearTimeout(delai); libere();
   }
+  function relance() { try { sessionStorage.setItem("carnet-auto", "1"); } catch (_) {} location.reload(); } // rechargement fait par l'app : écran d'ouverture, pas la roue (index.html)
   function pret(premier) {
-    if (!ecran) { if (premier) ferme(); else location.reload(); return; }
+    if (!ecran) { if (premier) ferme(); else relance(); return; }
     progres(1, 1);
     ecran.querySelector("#pcTitre").textContent = premier ? "Your Carnet is ready" : "Update complete";
     ecran.querySelector("#pcSous").textContent = "";
@@ -105,7 +106,7 @@
     return new Promise(function (ok) {
       b.addEventListener("click", function () {
         b.disabled = true;
-        if (premier) { ferme(); ok(); } else location.reload(); // nouvelle version : on redémarre dessus
+        if (premier) { ferme(); ok(); } else relance(); // nouvelle version : on redémarre dessus
       });
     });
   }
@@ -211,7 +212,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { cache0 = Date.now(); return; }
     if (ecran || !cache0 || Date.now() - cache0 < 6e5) return; // au moins 10 min d'absence
-    silence().then(function (x) { if (x && libre()) location.reload(); });
+    silence().then(function (x) { if (x && libre()) relance(); });
   });
   function libre() { // tableau de bord, sans fenêtre ouverte ni saisie : rien à perdre
     var a = document.getElementById("vueAccueil"), f = document.activeElement;

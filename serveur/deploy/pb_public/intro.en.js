@@ -88,7 +88,7 @@
         var m = $("iMail").value.trim(), p = $("iMdp").value;
         if (!m || !p) { $("eCo").textContent = "Fill in your email and password."; return; }
         $("eCo").textContent = "Signing in…";
-        return C.connexionMdp(m, p).then(function () { ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "compte existant" }); location.reload(); }, function (er) {
+        return C.connexionMdp(m, p).then(function () { ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "compte existant" }); try { sessionStorage.setItem("carnet-auto", "1"); } catch (_) {} location.reload(); }, function (er) {
           $("eCo").textContent = er && er.code === "resource_exhausted" ? er.message
             : "Wrong email or password. Forgot your password: get a code.";
         });
@@ -98,7 +98,7 @@
         // après un code : l'élève choisit son mot de passe (première fois ou oubli)
         // un compte qui avait déjà un mot de passe (oubli) n'est pas nouveau : pas de visite (Sami, 09/12 : « la visite, que pour les nouveaux »)
         if (u && u.mdp) ecrire("carnet_tuto_vu", { date: new Date().toISOString(), via: "compte existant" });
-        e.remove(); ecranMdp(!(u && u.mdp), function () { location.reload(); });
+        e.remove(); ecranMdp(!(u && u.mdp), function () { try { sessionStorage.setItem("carnet-auto", "1"); } catch (_) {} location.reload(); });
       }, function () { $("eCo").textContent = "Wrong or expired code."; });
     };
     $("iMdp").onkeydown = function (ev) { if (ev.key === "Enter") $("bCo").click(); };
