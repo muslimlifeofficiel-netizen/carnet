@@ -85,7 +85,8 @@ module.exports={
   ['sport/sport.js',"' ne ser'+(nv>1?\"ont\":\"a\")+' pas gardée'+(nv>1?\"s\":\"\")","' won\\'t be kept'"],
   ['sport/sport.js',"' non validée'+(nv>1?\"s\":\"\")+' : elle'+(nv>1?\"s\":\"\")","' not completed:'+(nv>1?' they':' it')"],
   // sport : ce qui est enregistré (noms, muscles, filtres) reste en français, seul l'affichage passe par tr()
-  ['sport/sport.js','m:"Tous",cb:','m:"To"+"us",cb:'],
+  ['sport/sport.js','" tours"','" rounds"','*'],['sport/sport.js','" tour"','" round"','*'],['sport/sport.js','" tenues"','" held"','*'],['sport/sport.js','" tenue"','" held"','*'],['sport/sport.js','(c>1?"Tour "','(c>1?"Round "'],['sport/sport.js','["Effort","Repos"]','["Work","Rest"]'],['sport/sport.js','l:"Repos · "','l:"Rest · "'],
+  ['sport/sport.js','m:"Tous",cbF:','m:"To"+"us",cbF:'],
   ['sport/sport.js','data-n="\'+esc(','data-n="\'+brut(','*'],['sport/sport.js','data-m="\'+esc(','data-m="\'+brut(','*'],['sport/sport.js','data-sug="\'+esc(','data-sug="\'+brut(','*'],
   ['sport/sport.js',"return'<option>'+m+'</option>'","return'<option value=\"'+brut(m)+'\">'+tr(m)+'</option>'"],
   ['sport/sport.js','inf.s.join(", ")','inf.s.map(tr).join(", ")'],
@@ -122,7 +123,7 @@ module.exports={
  invariables:["added","logged","approved","checked in","completed","planned","read","close","declined","kept"],
  milliers:",",
  // même mot français, sens différent selon l'écran
- parFichier:{'coaching/coaching.js':{"non indiqué":"N/A"},'menu/menu.js':{"Taille":"Height"},'sport/sport.js':{"Série":"Set"}},
+ parFichier:{'coaching/coaching.js':{"non indiqué":"N/A"},'menu/menu.js':{"Taille":"Height"},'sport/sport.js':{"Série": "Set", "Vélo": "Bike", "Fractionné": "Intervals", "Footing": "Easy run", "Marche": "Walk", "Natation": "Swimming", "Demi-Cooper": "Half Cooper", "Sport loisir": "Leisure sport", "Course / marche": "Run / walk", "Durée (min)": "Duration (min)", "Toutes les (min)": "Every (min)", "Répétitions": "Repetitions", "Limite (min)": "Time cap (min)", "Effort (s)": "Work (s)", "Repos (s)": "Rest (s)", "Ou distance (m)": "Or distance (m)", "ex. 400": "e.g. 400", "facultatif": "optional", "Prévu :": "Planned:", "Limite :": "Time cap:", "C'est reparti ·": "Go again ·", "Mètres": "Meters", "Tes temps :": "Your times:", "Régler": "Set up", "Répétition finie": "Repetition done", "Arrêter": "Stop", "Répétitions tenues": "Repetitions held", "Minutes tenues": "Minutes held", "Note ton score": "Enter your score", "12 calories vélo": "12 calories bike", "Écris la durée": "Enter the duration", "Écris l'exercice": "Enter the exercise", "Fini": "Done", "Temps restant": "Time left", "Temps écoulé": "Time's up", "Allure :": "Pace:", "Meilleur temps": "Best time", "Tours": "Rounds", "Tenues": "Held", "tenues": "held", "J'ai fini": "I'm done", "+1 tour": "+1 round", "Montre :": "Watch:", "Montre indisponible": "Watch unavailable", "Ensuite :": "Next:", "· ensuite": "· next", "Quel sport ?": "Which sport?", "limite atteinte": "time cap reached", "nombre de tours": "rounds", "score tenu": "held", "Cours": "Run", "Vite": "Fast", "Lent": "Easy", "Effort": "Work"}},
  // virgule décimale -> point (jamais dans la fiche de Sami)
  virgule:true
 };
