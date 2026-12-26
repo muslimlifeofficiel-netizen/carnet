@@ -517,6 +517,8 @@ function vExoLive(e,i,plein){if(!TYPES[e.t])e.t="muscu";
     '<label>Rest <select data-o="recup" data-ex="'+i+'">'+[0,30,45,60,75,90,120,150,180,240,300].map(function(s){return'<option value="'+s+'"'+(s===e.recup?" selected":"")+'>'+(s?chrono(s):"none")+'</option>'}).join("")+'</select></label>'+
     (t==="pdc"?'<label><input type="checkbox" data-o="lest" data-ex="'+i+'"'+(cs.length>1?" checked":"")+' style="width:18px;height:18px"> With added weight</label>':'')+
     '<label>Type <select data-o="t" data-ex="'+i+'">'+Object.keys(TYPES).map(function(k){return'<option value="'+k+'"'+(k===t?" selected":"")+'>'+TYPES[k]+'</option>'}).join("")+'</select></label>'+
+    // type de chaque série (Sami, 26/12 : le numéro se touchait par erreur, É et D n'étaient expliqués nulle part)
+    e.series.map(function(s,j){return'<label class="spTypeS">Set '+(j+1)+' <select data-o="k" data-ex="'+i+'" data-se="'+j+'">'+[["n","Normal"],["e","Warm-up"],["d","Drop set"]].map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(s.k||"n")?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'}).join("")+
     '<label style="width:100%">Name <input type="text" style="flex:1;width:auto" data-o="nom" data-ex="'+i+'" value="'+esc(e.nom)+'"></label>'+
     '<textarea data-o="note" data-ex="'+i+'" placeholder="Note on this exercise (settings, how it felt…)">'+esc(e.note||"")+'</textarea>'+
     '<div class="spRang" style="width:100%;margin:0"><button type="button" class="spBtn2 mini" data-a="monter" data-ex="'+i+'">↑ Move up</button><button type="button" class="spBtn2 mini" data-a="descendre" data-ex="'+i+'">↓ Move down</button><button type="button" class="spBtn2 mini" data-a="remplacer" data-ex="'+i+'">Replace</button><button type="button" class="spBtn2 mini ko" data-a="retirerExo" data-ex="'+i+'">Remove</button></div></div>';
@@ -525,7 +527,7 @@ function vExoLive(e,i,plein){if(!TYPES[e.t])e.t="muscu";
   o+='<div class="spGrid '+g+' spH"><span>Set</span>'+cs.map(function(k){return'<span>'+(t==="pdc"&&k==="kg"?"+kg":LIBC[k])+'</span>'}).join("")+'<span></span></div>';
   var w=der?der.series.filter(function(s){return s.ok}):[],nN=0;
   e.series.forEach(function(s,j){var lab=s.k==="e"?"W":s.k==="d"?"D":String(++nN),p=w[j];
-    o+='<div class="spGrid '+g+' spSet'+(s.ok?" ok":"")+'"><button type="button" class="spNum '+(s.k||"n")+'" data-a="kind" data-ex="'+i+'" data-se="'+j+'" title="Normal · Warm-up · Drop set">'+lab+'</button>'+
+    o+='<div class="spGrid '+g+' spSet'+(s.ok?" ok":"")+'"><span class="spNum '+(s.k||"n")+'">'+lab+'</span>'+
       cs.map(function(k){var mk=function(d,tx){return'<button type="button" class="spPb" data-a="pas" data-d="'+d+'" data-ex="'+i+'" data-se="'+j+'" data-k="'+k+'" aria-label="'+(d>0?"More":"Less")+'"'+(s.ok?" disabled":"")+'>'+tx+'</button>'};
         return'<span class="spPas">'+mk(-1,"−")+'<input class="spIn" inputmode="decimal" data-ex="'+i+'" data-se="'+j+'" data-k="'+k+'" value="'+(s[k]!=null?fx(s[k]):"")+'" placeholder="'+(p&&p[k]!=null?fx(p[k]):k==="kg"&&t==="pdc"?"0":"—")+'">'+mk(1,"+")+'</span>'}).join("")+
       '<span class="spAct">'+(L_tempo(t)&&S.live.mode==="direct"?'<button type="button" class="spGo" data-a="chronoSerie" data-ex="'+i+'" data-se="'+j+'" aria-label="Time this set"'+(s.ok?' style="visibility:hidden"':'')+'>▶</button>':'')+
@@ -602,8 +604,8 @@ function valider(i,j){var e=S.live.exos[i],s=e.series[j];if(!e||!s)return;
     if(vide){var c=cible(e,S.live.id),p=c&&c.sets[Math.min(j,c.sets.length-1)];if(p)Object.keys(p).forEach(function(k){if(p[k]!=null)s[k]=p[k]});}
     if(cs.every(function(k){return s[k]==null})){dire("Log at least one number");return}
     s.ok=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}
-    // la série suivante reprend ces chiffres si elle est vide
-    var n=e.series[j+1];if(n&&!n.ok&&cs.every(function(k){return n[k]==null}))cs.forEach(function(k){n[k]=s[k]});
+    // la série suivante reprend ces chiffres, case par case (26/12 : les reps du plan déjà remplies empêchaient de reprendre le poids)
+    var n=e.series[j+1];if(n&&!n.ok)cs.forEach(function(k){if(n[k]==null)n[k]=s[k]});
     verifRecord(e,s);
     if(S.live.mode==="direct"&&e.recup)lancerRepos(e.recup,e.nom)}
   else s.ok=false;
@@ -619,19 +621,26 @@ function verifRecord(e,s){if(s.k==="e")return;var h=histo(e.nom,S.live.id);if(!h
   else if(t==="temps"&&s.sec&&a.sec&&s.sec>a.sec.v&&!(S.live.prs[cle]>=s.sec)){S.live.prs[cle]=s.sec;msg="Record · "+tr(e.nom)+" · "+s.sec+" s"}
   if(msg){dire(msg);son([880,1175,1568],0.09)}}
 // chrono de récupération
-function lancerRepos(sec,nom){if(S.chr&&S.chr.ex!=null)return;S.repos={fin:Date.now()+sec*1000,total:sec,nom:nom,sonne:false};majRepos()}
+function lancerRepos(sec,nom){if(S.chr&&S.chr.ex!=null)return;S.repos={fin:Date.now()+sec*1000,total:sec,nom:nom,sonne:false};natifRepos();majRepos()}
+// App Android (26/12) : la fin de la récup est programmée sur le téléphone ; écran éteint ou app en arrière-plan, il prévient (notification, son, vibration).
+// Appelée aussi deux fois par seconde : dès que la récup change ou s'arrête, l'alarme suit.
+var finNatif=0;function natifRepos(){var N=window.CarnetNatif,r=S.repos,f=r?r.fin:0,av=finNatif;if(f===av)return;finNatif=f;if(!N||!N.recup)return;
+  try{if(f)N.recup(String(Math.round(f)),r.nom);else if(av>Date.now())N.recupStop()}catch(x){}} // récup finie : on n'annule pas une alarme en train de partir
+// sonne aussi quand l'élève est ailleurs dans l'app ; si le téléphone a déjà prévenu, la page ne sonne pas une deuxième fois
+function sonneRepos(){var r=S.repos,reste=r?(r.fin-Date.now())/1000:1;if(reste>0||r.sonne)return;r.sonne=true;var N=window.CarnetNatif;
+  if(N&&N.recup&&(document.hidden||reste<-2))return;son([660,660,990],0.16);if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(x){}}
 function majRepos(){var r=S.repos;if(!r||S.vue!=="live"||!visible()){barre.hidden=true;return}
   var reste=(r.fin-Date.now())/1000;barre.hidden=false;
-  if(reste<=0){if(!r.sonne){r.sonne=true;son([660,660,990],0.16);if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(x){}barre.classList.add("fini")}
+  if(reste<=0){sonneRepos();barre.classList.add("fini");
     if(reste<-6){S.repos=null;barre.hidden=true;barre.classList.remove("fini");return}}
   if(!barre.firstChild||!barre.querySelector(".t"))barre.innerHTML='<span class="t"></span><span class="l"></span><button type="button" data-r="-15">−15</button><button type="button" data-r="15">+15</button><button type="button" data-r="x">Skip</button>';
   barre.querySelector(".t").textContent=reste>0?chrono(reste):"Go";
   barre.querySelector(".l").textContent=reste>0?"Rest · "+tr(r.nom):"Next set";
   barre.style.setProperty("--p",Math.max(0,Math.min(100,(1-reste/r.total)*100))+"%")}
 barre.addEventListener("click",function(e){var b=e.target.closest("[data-r]");if(!b||!S.repos)return;var v=b.dataset.r;
-  if(v==="x"){S.repos=null;barre.hidden=true;barre.classList.remove("fini");return}
-  S.repos.fin+=(+v)*1000;S.repos.total=Math.max(S.repos.total+(+v),1);S.repos.sonne=false;barre.classList.remove("fini");majRepos()});
-setInterval(function(){if(S.chr&&visible())chrRendre();if(S.vue==="live"&&S.live&&visible()){var c=$("spChrono");if(c&&S.live.debut)c.textContent=chrono((Date.now()-new Date(S.live.debut))/1000);majRepos();chrRendre()}},500);
+  if(v==="x"){S.repos=null;natifRepos();barre.hidden=true;barre.classList.remove("fini");return}
+  S.repos.fin+=(+v)*1000;S.repos.total=Math.max(S.repos.total+(+v),1);S.repos.sonne=false;barre.classList.remove("fini");natifRepos();majRepos()});
+setInterval(function(){sonneRepos();natifRepos();if(S.chr&&visible())chrRendre();if(S.vue==="live"&&S.live&&visible()){var c=$("spChrono");if(c&&S.live.debut)c.textContent=chrono((Date.now()-new Date(S.live.debut))/1000);majRepos();chrRendre()}},500);
 var actx=null;function son(fr,dur){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var t=actx.currentTime;
   fr.forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(0.0001,t+i*(dur+0.05));
     g.gain.exponentialRampToValueAtTime(0.25,t+i*(dur+0.05)+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+i*(dur+0.05)+dur);o.connect(g);g.connect(actx.destination);o.start(t+i*(dur+0.05));o.stop(t+i*(dur+0.05)+dur+0.02)})}catch(e){}}
@@ -823,7 +832,7 @@ app.addEventListener("input",function(e){var el=e.target,d=el.dataset;
     if(d.f==="nom")S.live.nom=el.value;else if(d.f==="date"){S.live.date=el.value&&el.value<=auj()?el.value:auj()}else if(d.f==="dureeMin")S.live.dureeMin=el.value;garder();return}
   if(S.vue==="fin"&&S.live){if(d.f==="note")S.live.note=el.value;else if(d.f==="garderType")S.live.garderType=el.checked;else if(d.f==="majType")S.live.majType=el.checked;garder();return}
   if(S.vue==="rout"&&S.rout){if(d.rf==="nom")S.rout.nom=el.value;else if(d.ri!=null){var re=S.rout.exos[+d.ri];if(d.rk)re[d.rk]=num(el.value);else if(d.rt==="nom")re.nom=nomFr(el.value);else if(d.rt==="reps")lireReps(el.value,re);else if(d.rt==="note")re.note=el.value;else if(d.rt==="t"){re.t=el.value;rendre()}}}});
-app.addEventListener("change",function(e){var d=e.target.dataset;if(d.o==="lest"&&S.live){var lx=S.live.exos[+d.ex];lx.lest=e.target.checked;if(!lx.lest)lx.series.forEach(function(x){delete x.kg});garder();rendre();return}if(d.cmp){S.cmpRef=e.target.value?{pour:S.detail,id:e.target.value}:null;rendre();return}if(S.vue==="live"&&d.o==="recup"){rendre()}if(S.vue==="fin"&&(d.f==="garderType"||d.f==="majType")){S.live[d.f]=e.target.checked;garder()}});
+app.addEventListener("change",function(e){var d=e.target.dataset;if(d.o==="k"&&S.live){S.live.exos[+d.ex].series[+d.se].k=e.target.value;garder();rendre();return}if(d.o==="lest"&&S.live){var lx=S.live.exos[+d.ex];lx.lest=e.target.checked;if(!lx.lest)lx.series.forEach(function(x){delete x.kg});garder();rendre();return}if(d.cmp){S.cmpRef=e.target.value?{pour:S.detail,id:e.target.value}:null;rendre();return}if(S.vue==="live"&&d.o==="recup"){rendre()}if(S.vue==="fin"&&(d.f==="garderType"||d.f==="majType")){S.live[d.f]=e.target.checked;garder()}});
 app.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.defi){e.preventDefault();var bt=app.querySelector('[data-a="defiOk"]');if(bt)bt.click()}});
 app.addEventListener("focusin",function(e){if(e.target.classList.contains("spIn"))try{e.target.select()}catch(x){}});
 app.addEventListener("click",function(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(x){}},true);
@@ -861,7 +870,6 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"defiOk":var din=app.querySelector("[data-defi]"),dt=din?String(din.value).trim().slice(0,80):"";if(!dt){S.defiOuvert=false;rendre();return}defisBrut().push({txt:dt,ok:false});S.defiOuvert=false;sauverPrefs();rendre();dire("Challenge added");break;
   case"defiCoche":var dc=defisMois()[+b.dataset.i];if(!dc)return;dc.ok=!dc.ok;sauverPrefs();rendre();if(dc.ok){dire("Challenge completed.");son([880,1175,1568],0.09)}break;
   case"defiRetirer":var dl=defisMois()[+b.dataset.i];if(!dl)return;if(!ouiConf("defi"+b.dataset.i,"Tap × again to remove this challenge"))return;var db0=defisBrut();db0.splice(db0.indexOf(dl),1);sauverPrefs();rendre();break;
-  case"kind":var s=S.live.exos[i].series[j];s.k=s.k==="e"?"d":s.k==="d"?"n":"e";garder();rendre();break;
   case"copie":var ex=S.live.exos[i],h=histo(ex.nom,S.live.id),p=h.length?h[h.length-1].series.filter(function(x){return x.ok})[j]:null;if(p){colsDe(ex.t,ex).forEach(function(k){if(p[k]!=null)ex.series[j][k]=p[k]});garder();rendre()}break;
   case"chronoLibre":if(S.chr&&S.chr.ex==null){S.chr=null;chrRendre()}else chrLancer(null,null);break;
   case"chronoSerie":chrLancer(i,j);break;
