@@ -18,6 +18,7 @@ object Recup {
     private const val CANAL = "recup"
     private const val ID = 3
     @Volatile var appVisible = false
+    @Volatile var finPrevue = 0L
 
     private fun intention(c: Context, exercice: String) = PendingIntent.getBroadcast(c, ID,
         Intent(c, RecupRecepteur::class.java).putExtra("exercice", exercice), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -25,6 +26,7 @@ object Recup {
     fun programmer(c: Context, fin: Long, exercice: String) {
         effacer(c)
         if (fin <= System.currentTimeMillis()) return
+        finPrevue = fin
         val am = c.getSystemService(AlarmManager::class.java) ?: return
         val pi = intention(c, exercice)
         try {
@@ -33,7 +35,7 @@ object Recup {
         } catch (_: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, fin, pi) }
     }
 
-    fun annuler(c: Context) { c.getSystemService(AlarmManager::class.java)?.cancel(intention(c, "")) }
+    fun annuler(c: Context) { finPrevue = 0L; c.getSystemService(AlarmManager::class.java)?.cancel(intention(c, "")) }
     fun effacer(c: Context) { c.getSystemService(NotificationManager::class.java)?.cancel(ID) }
 
     fun notifier(c: Context, exercice: String) {

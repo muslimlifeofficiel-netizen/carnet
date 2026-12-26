@@ -10,7 +10,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 10
-        versionName = "0.10"
+        versionName = "1.0" // même version que le Carnet (Sami, 26/12) ; seul versionCode augmente, il ne se voit pas
     }
     // Clé de signature fixe (09/12/2026) : chaque nouvelle APK s'installe par-dessus l'ancienne, sans désinstaller.
     // La clé vit dans les secrets GitHub (CARNET_CLE_*), jamais dans le dépôt. Sans elle : clé de débogage, comme avant.

@@ -15,13 +15,13 @@ import java.net.URL
 /* Mise à jour de l'app dans l'app (Sami, 09/12/2026 : « comme sur l'App Store, les mises à jour se font dans l'app »).
    À l'ouverture, l'app lit version.json publié avec l'APK sur GitHub. Si une version plus récente existe, elle propose
    « Mettre à jour », télécharge l'APK et ouvre l'installateur d'Android (un seul appui, données gardées).
-   Hors Play Store, Android impose cet appui : une installation 100 % silencieuse n'est pas permise. */
+   Android 12 et plus : MajFond s'en charge en arrière-plan (26/12/2026). Cette fenêtre reste pour les téléphones plus anciens. */
 object MiseAJour {
-    private const val BASE = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/"
+    internal const val BASE = "https://github.com/muslimlifeofficiel-netizen/carnet/releases/download/carnet-android/"
     private var dejaVu = false
     private var enAttente: Pair<String, Int>? = null // si l'élève doit d'abord autoriser l'installation
 
-    private fun lire(url: String, versFichier: File? = null, progres: ((Int) -> Unit)? = null): String? {
+    internal fun lire(url: String, versFichier: File? = null, progres: ((Int) -> Unit)? = null): String? {
         var u = URL(url); var c: HttpURLConnection
         var sauts = 0
         while (true) {
@@ -55,6 +55,7 @@ object MiseAJour {
                 val j = JSONObject(lire(BASE + "version.json?t=" + System.currentTimeMillis()) ?: return@Thread)
                 val code = j.optInt("code", 0); val nom = j.optString("nom", "")
                 if (code <= versionActuelle(a)) return@Thread
+                if (MajFond.possible(a, code)) { MajFond.telecharger(a, code); return@Thread } // en arrière-plan, sans rien demander
                 a.runOnUiThread {
                     if (a.isFinishing) return@runOnUiThread
                     AlertDialog.Builder(a).setTitle("Mise à jour du Carnet")

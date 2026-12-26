@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.10")
+            .put("app", "Carnet Android").put("version", "1.0")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -222,8 +222,8 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onResume() { super.onResume(); MiseAJour.reprendre(this) }
-    override fun onStart() { super.onStart(); Recup.appVisible = true; Recup.effacer(this) }
-    override fun onStop() { Recup.appVisible = false; super.onStop() }
+    override fun onStart() { super.onStart(); Recup.appVisible = true; Recup.effacer(this); MajFond.attendre(this) }
+    override fun onStop() { Recup.appVisible = false; MajFond.prevoir(this); super.onStop() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
