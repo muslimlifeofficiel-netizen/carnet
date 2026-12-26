@@ -9,7 +9,7 @@ android {
         applicationId = "com.muslimlife.carnet"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
+        versionCode = 11
         versionName = "1.0" // même version que le Carnet (Sami, 26/12) ; seul versionCode augmente, il ne se voit pas
     }
     // Clé de signature fixe (09/12/2026) : chaque nouvelle APK s'installe par-dessus l'ancienne, sans désinstaller.

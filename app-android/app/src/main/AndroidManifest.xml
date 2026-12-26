@@ -50,6 +50,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".RecupRecepteur" android:exported="false"/>
+        <receiver android:name=".ChronoRecepteur" android:exported="false"/>
         <receiver android:name=".MajRecepteur" android:exported="false"/>
         <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true"
             android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

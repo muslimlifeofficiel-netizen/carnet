@@ -29,6 +29,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.*
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.lifecycleScope
@@ -143,6 +144,18 @@ class MainActivity : ComponentActivity() {
                 client.readRecords(ReadRecordsRequest(BodyFatRecord::class, plage)).records.lastOrNull()?.let { res.put("masseGrasse", it.percentage.value) }
                 val sources = (nuits.map { it.metadata.dataOrigin.packageName } + seances.map { it.metadata.dataOrigin.packageName }).distinct()
                 res.put("sources", JSONArray(sources))
+                // distance de chaque séance, pour le footing, la marche, le vélo et la natation du carnet de sport (26/12/2026)
+                val detail = JSONArray()
+                for (x in seances.sortedByDescending { it.startTime }.take(5)) {
+                    val o = JSONObject().put("debut", x.startTime.toEpochMilli()).put("fin", x.endTime.toEpochMilli()).put("type", x.exerciseType)
+                    try {
+                        client.aggregate(AggregateRequest(metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                            timeRangeFilter = TimeRangeFilter.between(x.startTime, x.endTime)))[DistanceRecord.DISTANCE_TOTAL]
+                            ?.let { o.put("km", Math.round(it.inKilometers * 100) / 100.0) }
+                    } catch (_: Exception) {}
+                    detail.put(o)
+                }
+                res.put("seances", detail)
                 retour("montre-donnees", res)
             } catch (e: Exception) { erreur("montre-donnees", "${e.javaClass.simpleName} : ${e.message}") }
         }
@@ -181,6 +194,8 @@ class MainActivity : ComponentActivity() {
         // Fin de la récup (26/12/2026) : programmée par le carnet de sport
         @JavascriptInterface fun recup(fin: String, exercice: String) { fin.toLongOrNull()?.let { Recup.programmer(this@MainActivity, it, exercice) } }
         @JavascriptInterface fun recupStop() { Recup.annuler(this@MainActivity) }
+        @JavascriptInterface fun chronoPlan(json: String) { Chrono.plan(this@MainActivity, json) }
+        @JavascriptInterface fun chronoStop() { Chrono.arreter(this@MainActivity) }
         // Notifications : réglées dans Menu › Paramètres (08/12/2026)
         @JavascriptInterface fun notifs(): String = JSONObject()
             .put("point", Rappels.actif(this@MainActivity, Rappels.POINT)).put("bilan", Rappels.actif(this@MainActivity, Rappels.BILAN))
@@ -222,7 +237,7 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onResume() { super.onResume(); MiseAJour.reprendre(this) }
-    override fun onStart() { super.onStart(); Recup.appVisible = true; Recup.effacer(this); MajFond.attendre(this) }
+    override fun onStart() { super.onStart(); Recup.appVisible = true; Recup.effacer(this); Chrono.effacer(this); MajFond.attendre(this) }
     override fun onStop() { Recup.appVisible = false; MajFond.prevoir(this); super.onStop() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
