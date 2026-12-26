@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
     // ---------- Pont JavaScript ----------
     inner class Pont {
         @JavascriptInterface fun info(): String = JSONObject()
-            .put("app", "Carnet Android").put("version", "0.9")
+            .put("app", "Carnet Android").put("version", "1.0")
             .put("healthConnect", HealthConnectClient.getSdkStatus(this@MainActivity) == HealthConnectClient.SDK_AVAILABLE)
             .put("bluetooth", packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)).toString()
         @JavascriptInterface fun montreConnecte(jours: Int) { ui.post { connecterMontre(jours) } }
@@ -178,6 +178,9 @@ class MainActivity : ComponentActivity() {
         // Rappels : la page dit ce qui est fait, pour ne pas rappeler pour rien
         @JavascriptInterface fun pointe(date: String) { Rappels.marque(this@MainActivity, "pointe", date) }
         @JavascriptInterface fun bilanFait(date: String) { Rappels.marque(this@MainActivity, "bilan", date) }
+        // Fin de la récup (26/12/2026) : programmée par le carnet de sport
+        @JavascriptInterface fun recup(fin: String, exercice: String) { fin.toLongOrNull()?.let { Recup.programmer(this@MainActivity, it, exercice) } }
+        @JavascriptInterface fun recupStop() { Recup.annuler(this@MainActivity) }
         // Notifications : réglées dans Menu › Paramètres (08/12/2026)
         @JavascriptInterface fun notifs(): String = JSONObject()
             .put("point", Rappels.actif(this@MainActivity, Rappels.POINT)).put("bilan", Rappels.actif(this@MainActivity, Rappels.BILAN))
@@ -219,6 +222,8 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onResume() { super.onResume(); MiseAJour.reprendre(this) }
+    override fun onStart() { super.onStart(); Recup.appVisible = true; Recup.effacer(this); MajFond.attendre(this) }
+    override fun onStop() { Recup.appVisible = false; MajFond.prevoir(this); super.onStop() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

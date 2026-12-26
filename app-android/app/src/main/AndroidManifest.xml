@@ -3,9 +3,15 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- mise à jour de l'app dans l'app (09/12/2026) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- mise à jour en arrière-plan, sans rien demander (Android 12 et plus, 26/12/2026) -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <!-- Rappels : pointer (21 h) et bilan du vendredi (18 h), programmés sur le téléphone -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Vibration (sans elle, la page ne peut pas faire vibrer le téléphone) et alarme à la seconde pour la fin de la récup (26/12/2026) -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <!-- Balance : Bluetooth -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
@@ -43,6 +49,8 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <receiver android:name=".RecupRecepteur" android:exported="false"/>
+        <receiver android:name=".MajRecepteur" android:exported="false"/>
         <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true"
             android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
             <intent-filter>
