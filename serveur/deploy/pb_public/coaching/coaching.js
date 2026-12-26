@@ -219,13 +219,13 @@
   function phrase(){var el=$("cPhrase");if(k>=ordre.length)melange();el.classList.remove("in");void el.offsetWidth;el.textContent=PHRASES[ordre[k++]];el.classList.add("in")}
   function attente(on){
     clearInterval(tic);$("cAtt").style.display=on?"block":"none";if(!on)finProgression(false);
-    if(on){barre=0;allege=null;suiviEnvoi=null;$("cBarreIn").style.width="0%";$("cEst").textContent="";$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
+    if(on){barre=0;allege=null;suiviEnvoi=null;$("cProg").hidden=false;avance(0);$("cDepot").hidden=true;$("cRes").hidden=true;$("cSous").textContent="";melange();phrase();tic=setInterval(phrase,2600)}
   }
   function sous(t){$("cSous").textContent=t||""}
   // barre et temps estimé (Sami, 02/12) : estimation d'après la longueur du texte lu par l'IA ; la barre ralentit vers la fin si l'IA dépasse
   // Sami (02/12, redit le 26/12) : on ne dit jamais ce que l'app fait ni combien de temps ; la barre avance, et « Presque fini… » à la fin
   var progT=null,barre=0;
-  function avance(p){barre=Math.max(barre,p);$("cBarreIn").style.width=barre.toFixed(1)+"%";$("cEst").textContent=barre>=93?"Presque fini…":""}
+  function avance(p){barre=Math.max(barre,p);$("cBarreIn").style.width=barre.toFixed(1)+"%";$("cEst").textContent=barre>=93?"Presque fini…":barre>=50?"Patience, on est à la moitié…":"Ton coaching s'infuse dans l'application…"} // 3 phases, textes de Sami (26/12)
   // Avancée réelle, de 0 à 97 : alléger le PDF s'il est lourd (jusqu'à 25), puis l'envoyer. « Presque fini… » n'arrive donc qu'à la toute fin (26/12).
   var allege=null; // part des pages allégées, null si le PDF part tel quel
   function reel(){var s=suiviEnvoi,d=allege!=null?25:5;if(!assets)return 97;if(!s)return allege!=null?25*allege:2;
