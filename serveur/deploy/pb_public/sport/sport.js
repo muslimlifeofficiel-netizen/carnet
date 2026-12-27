@@ -706,7 +706,7 @@ function vAccueil(){var h="";
   if(rs.length)h+='<div class="spListe">'+rj.concat(ra).map(ligne).join("")+'</div>';
   if(!rs.length&&S.coachEtat!=="lecture")h+='<p class="spVide">'+(coachEnCours()?"Aucune séance type pour l'instant.":"Dépose ton coaching dans « Mon coaching » et ses séances arrivent ici, prêtes.")+'</p>';
   h+='<div class="spRang"><button type="button" class="spBtn2" data-a="libre">Séance libre</button><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Chrono</button></div>'+
-    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">✓ Valider une séance déjà faite</button></div>'+
+    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">+ Ajouter une séance libre</button></div>'+
     '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ Nouvelle séance type</button>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spBtn2" data-a="coach">Relire mon coaching</button>':'')+'</div></div>';
   h+=vExos();h+=vSemaine();
   // records
@@ -819,8 +819,7 @@ function validerFait(){if(enreg)return;var f=S.fait,quoi=f.quoi.trim(),mn=num(f.
   sauver(id,clone(se)).then(function(){enreg=false;se.id=id;S.seances.push(se);S.fait=null;majJournees();dire("Séance validée");aller("accueil")}).catch(function(){enreg=false;var z=$("spEtat");if(z)z.textContent="L'enregistrement n'est pas passé. Réessaie."})}
 function vHistorique(){var ps=periodes().reverse();
   var h='<div class="spCarte"><h2 class="spT p">Historique</h2>';
-  var ajout='<div class="spRang"><button type="button" class="spBtn2" data-a="passee">+ Ajouter une séance passée</button></div>';
-  if(!ps.some(function(p){return p.seances.length}))return h+'<p class="spVide">Tes séances apparaîtront ici, rangées par coaching.</p>'+ajout+'</div>';
+  if(!ps.some(function(p){return p.seances.length}))return h+'<p class="spVide">Tes séances apparaîtront ici, rangées par coaching.</p></div>';
   h+='<p class="spSous">Un carnet par coaching. Touche un coaching pour voir toutes ses séances et la différence avec le précédent.</p><div class="spListe">';
   ps.forEach(function(p,i){var ouv=S.perOuv===p.cle||(S.perOuv==null&&i===0),vol=0,nbPr=0;p.seances.forEach(function(se){vol+=volumeSeance(se);nbPr+=recordsDe(se).length});
     h+='<button type="button" class="spItem spPer'+(ouv?" on":"")+'" data-a="periode" data-k="'+esc(p.cle)+'"><span class="g"><b>'+esc(p.titre)+(nbPr?'<span class="spTag pr">'+nbPr+' record'+(nbPr>1?"s":"")+'</span>':'')+'</b><small>'+(p.cle==="avant"?"jusqu'au "+dateC(ps[i-1]?ps[i-1].debut:p.debut):"du "+dateC(p.debut)+(p.fin?" au "+dateC(p.fin):" à aujourd'hui"))+' · '+p.seances.length+' séance'+(p.seances.length>1?"s":"")+(vol?" · "+(vol>=1000?fx(Math.round(vol/100)/10)+" t":Math.round(vol)+" kg"):"")+'</small></span><span class="fl">'+(ouv?"▾":"›")+'</span></button>';
@@ -836,7 +835,7 @@ function vHistorique(){var ps=periodes().reverse();
       return'<div class="spHl"><button type="button" class="spItem" data-a="detail" data-id="'+esc(se.id)+'"><span class="g"><b>'+esc(se.nom||"Séance")+(pr?'<span class="spTag pr">'+pr+' record'+(pr>1?"s":"")+'</span>':'')+'</b><small>'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+txtNb(se)+(v?" · "+Math.round(v)+" kg":"")+'</small></span><span class="fl">›</span></button>'+
         '<button type="button" class="spIco spSup" data-a="supprL" data-id="'+esc(se.id)+'" aria-label="Supprimer cette séance">✕</button></div>'}).join(""):'<p class="spVide">Aucune séance notée pendant ce coaching.</p>';
     h+='</div>'});
-  return h+'</div>'+ajout+'</div>'}
+  return h+'</div></div>'}
 function semaines(p){var a=new Date(p.debut+"T12:00:00"),b=p.fin?new Date(p.fin+"T12:00:00"):new Date();return Math.max(1,(b-a)/(7*864e5))}
 
 // ───── séance en direct ─────
@@ -1256,7 +1255,6 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"faitNom":S.fait.quoi=b.dataset.n;S.fait.rid=null;rendre();break;
   case"faitOk":validerFait();break;
   case"faitDetail":var rf=routFait(),fa=S.fait;if(!rf)return;if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(rf,"passe");S.live.date=fa.date;S.live.dureeMin=fa.min;garder();rendre();break;
-  case"passee":if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(null,"passe");break;
   case"coach":importCoach(true);break;
   case"jours":aller("jours");break;
   case"jourDe":changeJour(b.dataset.r,b.dataset.j);break;

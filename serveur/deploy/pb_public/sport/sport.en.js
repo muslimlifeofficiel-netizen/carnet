@@ -711,7 +711,7 @@ function vAccueil(){var h="";
   if(rs.length)h+='<div class="spListe">'+rj.concat(ra).map(ligne).join("")+'</div>';
   if(!rs.length&&S.coachEtat!=="lecture")h+='<p class="spVide">'+(coachEnCours()?"No workout templates yet.":"Upload your coaching in “My coaching” and its workouts show up here, ready to go.")+'</p>';
   h+='<div class="spRang"><button type="button" class="spBtn2" data-a="libre">Free workout</button><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Timer</button></div>'+
-    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">✓ Log a workout I already did</button></div>'+
+    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">+ Add a free workout</button></div>'+
     '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ New workout template</button>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spBtn2" data-a="coach">Re-read my coaching</button>':'')+'</div></div>';
   h+=vExos();h+=vSemaine();
   // records
@@ -824,8 +824,7 @@ function validerFait(){if(enreg)return;var f=S.fait,quoi=f.quoi.trim(),mn=num(f.
   sauver(id,clone(se)).then(function(){enreg=false;se.id=id;S.seances.push(se);S.fait=null;majJournees();dire("Workout logged");aller("accueil")}).catch(function(){enreg=false;var z=$("spEtat");if(z)z.textContent="It wasn't saved. Try again."})}
 function vHistorique(){var ps=periodes().reverse();
   var h='<div class="spCarte"><h2 class="spT p">History</h2>';
-  var ajout='<div class="spRang"><button type="button" class="spBtn2" data-a="passee">+ Add a past workout</button></div>';
-  if(!ps.some(function(p){return p.seances.length}))return h+'<p class="spVide">Your workouts will show up here, sorted by coaching.</p>'+ajout+'</div>';
+  if(!ps.some(function(p){return p.seances.length}))return h+'<p class="spVide">Your workouts will show up here, sorted by coaching.</p></div>';
   h+='<p class="spSous">One log per coaching. Tap a coaching to see all its workouts and the difference with the previous one.</p><div class="spListe">';
   ps.forEach(function(p,i){var ouv=S.perOuv===p.cle||(S.perOuv==null&&i===0),vol=0,nbPr=0;p.seances.forEach(function(se){vol+=volumeSeance(se);nbPr+=recordsDe(se).length});
     h+='<button type="button" class="spItem spPer'+(ouv?" on":"")+'" data-a="periode" data-k="'+esc(p.cle)+'"><span class="g"><b>'+esc(p.titre)+(nbPr?'<span class="spTag pr">'+nbPr+' record'+(nbPr>1?"s":"")+'</span>':'')+'</b><small>'+(p.cle==="avant"?"until "+dateC(ps[i-1]?ps[i-1].debut:p.debut):"from "+dateC(p.debut)+(p.fin?" to "+dateC(p.fin):" to today"))+' · '+p.seances.length+' workout'+(p.seances.length>1?"s":"")+(vol?" · "+(vol>=1000?fx(Math.round(vol/100)/10)+" t":Math.round(vol)+" kg"):"")+'</small></span><span class="fl">'+(ouv?"▾":"›")+'</span></button>';
@@ -841,7 +840,7 @@ function vHistorique(){var ps=periodes().reverse();
       return'<div class="spHl"><button type="button" class="spItem" data-a="detail" data-id="'+esc(se.id)+'"><span class="g"><b>'+esc(se.nom||"Workout")+(pr?'<span class="spTag pr">'+pr+' record'+(pr>1?"s":"")+'</span>':'')+'</b><small>'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+txtNb(se)+(v?" · "+Math.round(v)+" kg":"")+'</small></span><span class="fl">›</span></button>'+
         '<button type="button" class="spIco spSup" data-a="supprL" data-id="'+esc(se.id)+'" aria-label="Delete this workout">✕</button></div>'}).join(""):'<p class="spVide">No workouts logged during this coaching.</p>';
     h+='</div>'});
-  return h+'</div>'+ajout+'</div>'}
+  return h+'</div></div>'}
 function semaines(p){var a=new Date(p.debut+"T12:00:00"),b=p.fin?new Date(p.fin+"T12:00:00"):new Date();return Math.max(1,(b-a)/(7*864e5))}
 
 // ───── séance en direct ─────
@@ -1261,7 +1260,6 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"faitNom":S.fait.quoi=b.dataset.n;S.fait.rid=null;rendre();break;
   case"faitOk":validerFait();break;
   case"faitDetail":var rf=routFait(),fa=S.fait;if(!rf)return;if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(rf,"passe");S.live.date=fa.date;S.live.dureeMin=fa.min;garder();rendre();break;
-  case"passee":if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(null,"passe");break;
   case"coach":importCoach(true);break;
   case"jours":aller("jours");break;
   case"jourDe":changeJour(b.dataset.r,b.dataset.j);break;
