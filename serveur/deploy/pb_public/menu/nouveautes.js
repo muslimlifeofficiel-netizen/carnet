@@ -13,7 +13,7 @@
       intro: "Ton carnet de sport devient complet, ta montre fait une partie du travail, et l'app est plus rapide sur plein de détails. Voilà ce qui change pour toi.",
       points: [
         { t: "Entraînements", img: [["nouveautes/11-chrono.webp", "Un EMOM en cours"]], ou: "Carnet de sport",
-          p: ["Avant, le carnet était surtout fait pour la musculation. Tu y trouves maintenant le CrossTraining, le footing, le fractionné, le vélo, la natation, les rounds de combat et la mobilité.",
+          p: ["Le carnet était déjà bien travaillé pour la musculation, mais pas assez pour le reste. Maintenant, le CrossTraining, le footing, le fractionné, le vélo, la natation, les rounds de combat et la mobilité ont eux aussi leur vraie place.",
             "Chacun a son chrono et son score. Tu travailles, et l'app sonne quand il faut changer."] },
         { t: "Montre", img: [["nouveautes/11-montre.webp", "La distance et l'allure d'un footing"]], ou: "Dans ton footing, ta marche, ton vélo ou ta natation",
           p: ["Ta montre compte pour toi. Quand tu finis un footing, une marche ou une sortie vélo, touche « Prendre la distance de ma montre ». L'app récupère ta distance et calcule ton allure."],

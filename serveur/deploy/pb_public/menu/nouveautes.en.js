@@ -13,7 +13,7 @@
       intro: "Your workout log is now complete, your watch does part of the work, and the app is faster in lots of little ways. Here's what changes for you.",
       points: [
         { t: "Workouts", img: [["nouveautes/en/11-chrono.webp", "An EMOM in progress"]], ou: "Workout log",
-          p: ["Before, the log was mostly made for strength training. Now you'll also find CrossTraining, easy runs, intervals, cycling, swimming, combat rounds and mobility.",
+          p: ["The log was already solid for strength training, but not enough for everything else. Now CrossTraining, easy runs, intervals, cycling, swimming, combat rounds and mobility have their proper place too.",
             "Each one has its own timer and its own score. You work, and the app rings when it's time to change."] },
         { t: "Watch", img: [["nouveautes/en/11-montre.webp", "The distance and pace of an easy run"]], ou: "In your run, walk, bike ride or swim",
           p: ["Your watch does the counting. When you finish a run, a walk or a bike ride, tap “Get the distance from my watch”. The app gets your distance and works out your pace."],
