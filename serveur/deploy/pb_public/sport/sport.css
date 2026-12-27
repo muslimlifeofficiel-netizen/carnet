@@ -411,3 +411,4 @@
 .spFaitC [hidden]{display:none!important}
 /* trois boutons par séance : le nom prend sa ligne, les boutons dessous */
 .spJx{flex-wrap:wrap}.spJx .g{flex:1 1 calc(100% - 50px)}.spJx .spX{order:1}.spJx .spBtn,.spJx .spBtn2{order:2}
+.spFaitB{order:2;flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:99px;border:1px solid var(--sante);background:none;color:var(--sante);cursor:pointer;padding:0}.spFaitB svg{width:17px;height:17px}

@@ -356,6 +356,8 @@ function seancesParCode(co,plan){
     if(ex.length<2)return null;
     res.push({nom:plan.seances[i].nom,exercices:ex})}
   return res}
+// « Footing 45 min » dans le planning : la séance s'appelle Footing, la durée est déjà à l'intérieur (Sami, 27/12)
+function nomSeance(n){var q=litTitre(n);return q&&q.e&&FORMATS[q.e.f].g==="endu"&&q.e.f!=="loisir"?FORMATS[q.e.f].n:n}
 function importCoach(forcer){
   var co=coachEnCours();if(!co||coachEnVol)return;var ver=String(co.version||"1.0"),cle=ver+"|"+IMPORT_V;
   if(!forcer&&(S.prefs.coachFait||{})[cle])return;
@@ -386,7 +388,7 @@ function importCoach(forcer){
     var res=out.seances||[];
     var routs=plan.seances.map(function(ps,i){var m=res.filter(function(x){return x&&norm(x.nom)===norm(ps.nom)})[0]||res.filter(function(x){return x&&x.nom&&(norm(x.nom).indexOf(norm(ps.nom))>=0||norm(ps.nom).indexOf(norm(x.nom))>=0)})[0];
       var ex=m&&m.trouve!==false?(m.exercices||[]).map(propreExo).filter(Boolean):[];
-      return{type:"routine",nom:ps.nom.slice(0,60),jours:ps.jours,source:"coach",coachVersion:ver,ordre:i,consigne:m&&m.consigne?String(m.consigne).slice(0,300):"",page:m&&m.page||null,
+      return{type:"routine",nom:nomSeance(ps.nom).slice(0,60),jours:ps.jours,source:"coach",coachVersion:ver,ordre:i,consigne:m&&m.consigne?String(m.consigne).slice(0,300):"",page:m&&m.page||null,
         aCompleter:!ex.length,exos:ex.map(function(e){return e.f?e:Object.assign(drapeaux(e),{nom:e.nom,t:e.t,series:e.series||(e.t==="muscu"||e.t==="pdc"?3:1),rmin:e.rmin,rmax:e.rmax,duree:e.duree,recup:e.recup,note:e.note})}),maj:new Date().toISOString()}});
     var vieilles=S.routines.filter(function(r){return r.source==="coach"});
     // « Relire mon coaching » : les jours changés par l'élève restent ; un nouveau coaching apporte les siens
@@ -667,7 +669,7 @@ function vAccueil(){var h="";
     if((r.jours||[]).length&&rj.indexOf(r)<0)info+=" · "+r.jours.map(function(j){return j.slice(0,3).toLowerCase()}).join(", ");
     if(d&&!ok)info+=" · dernière : "+dateC(d.date);
     return'<div class="spJx'+(ok?" ok":"")+'"><span class="g"><b>'+(ok?"✓ ":"")+esc(r.nom)+'</b><small>'+esc(info)+'</small></span>'+
-      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button>'+(ok?'':'<button type="button" class="spBtn2 mini" data-a="fait" data-r="'+esc(r.id)+'">Déjà faite</button>')+
+      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button>'+(ok?'':'<button type="button" class="spFaitB" data-a="fait" data-r="'+esc(r.id)+'" aria-label="Valider une séance déjà faite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>')+
       '<button type="button" class="spX" data-a="rsupL" data-r="'+esc(r.id)+'" aria-label="Supprimer cette séance">✕</button></div>'};
   h+=vHaut(rj,fr);
   h+='<div class="spCarte"><h2 class="spT p">Toutes mes séances</h2>';
@@ -773,7 +775,7 @@ function exoFait(){var f=S.fait,r=routFait(),q=null;if(r){var c=(r.exos||[]).fil
 function kmFait(){if(!S.fait.quoi.trim())return false;var e=exoFait();return!!(e&&e.f!=="loisir")}
 function vFait(){var f=S.fait,r=routFait(),vus={},noms=[],aj=function(n){var k=norm(n);if(k&&!vus[k]){vus[k]=1;noms.push(n)}};
   routinesTri().forEach(function(x){aj(x.nom)});seancesTri().slice().reverse().forEach(function(se){(se.exos||[]).forEach(function(e){if(e.f==="loisir")aj(e.nom)})});["footing","marche","velo","natation"].forEach(function(x){aj(FORMATS[x].n)});
-  return'<div class="spCarte spFaitC"><h2 class="spT">T\'as fait quoi ?</h2><input class="spFaitI" type="text" data-w="quoi" value="'+esc(f.quoi)+'" placeholder="Tennis" maxlength="60" aria-label="T\'as fait quoi ?">'+
+  return'<div class="spCarte spFaitC"><h2 class="spT">Décris ta séance</h2><input class="spFaitI" type="text" data-w="quoi" value="'+esc(f.quoi)+'" placeholder="Tennis" maxlength="60" aria-label="Décris ta séance">'+
     '<div class="spFaitS">'+noms.slice(0,12).map(function(n){return'<button type="button" class="'+(norm(n)===norm(f.quoi)?"on":"")+'" data-a="faitNom" data-n="'+esc(n)+'">'+esc(n)+'</button>'}).join("")+'</div>'+
     '<div class="spFr"><label><span>Combien de temps ? (min)</span><input class="spIn" inputmode="numeric" data-w="min" value="'+esc(f.min)+'" placeholder="0"></label><label id="spFaitK"'+(kmFait()?"":" hidden")+'><span>Distance (km)</span><input class="spIn" inputmode="decimal" data-w="km" value="'+esc(f.km)+'" placeholder="0"></label></div>'+
     '<label class="spFaitD"><span>Quand ?</span><input type="date" data-w="date" value="'+esc(f.date)+'" max="'+auj()+'"></label>'+
