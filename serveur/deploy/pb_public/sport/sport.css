@@ -412,3 +412,19 @@
 /* trois boutons par séance : le nom prend sa ligne, les boutons dessous */
 .spJx{flex-wrap:wrap}.spJx .g{flex:1 1 calc(100% - 50px)}.spJx .spX{order:1}.spJx .spBtn,.spJx .spBtn2{order:2}
 .spFaitB{order:2;flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:99px;border:1px solid var(--sante);background:none;color:var(--sante);cursor:pointer;padding:0}.spFaitB svg{width:17px;height:17px}
+
+/* 27/12 : Relire en petit à côté du titre, tout voir, lexique */
+.spTitL{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.spRelire{font:inherit;font-size:11.5px;background:none;border:0;padding:6px 0 6px 6px;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
+.spOutils{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}.spOutils>*{flex:1 1 0}
+.spTout{font:inherit;font-size:13px;font-weight:700;display:block;margin:10px 0 0 auto;padding:6px 0 4px 10px;background:none;border:0;color:var(--rang);cursor:pointer}
+.spLexT{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 4px}
+.spLex{border-top:1px solid var(--rule)}
+.spLex button{font:inherit;font-size:15px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer}
+.spLex i{font-style:normal;font-size:18px;line-height:1;color:var(--rang)}
+.spLex button small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.spLexD{padding:2px 2px 16px;font-size:14px;line-height:1.55}
+.spLexD .p{margin-top:12px}.spLexD .p:first-child{margin-top:0}.spLexD .p>b{display:block;font-size:12.5px;color:var(--rang);margin-bottom:3px}.spLexD p{margin:0}
+.spLexD ol{margin:0;padding-left:20px}.spLexD li{margin:0 0 4px}
+.spLexD .ex,.spLexD .att{padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--rang) 9%,transparent)}
+.spLexD .att{background:color-mix(in srgb,var(--ko) 11%,transparent)}.spLexD .att>b{color:var(--ko)}

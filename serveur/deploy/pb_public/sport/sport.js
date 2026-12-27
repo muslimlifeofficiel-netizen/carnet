@@ -679,6 +679,7 @@ function rendre(){if(!visible())return;var y=window.scrollY;
   else if(S.vue==="rout"&&S.rout)app.innerHTML=vRout();
   else if(S.vue==="fait"&&S.fait)app.innerHTML=vFait();
   else if(S.vue==="jours")app.innerHTML=vJours();
+  else if(S.vue==="lexique")app.innerHTML=vLexique();
   else{S.vue="accueil";app.innerHTML=vAccueil()}
   var bh=vue.querySelector(".barrehaut");if(bh){bh.style.display=(S.vue==="live"||S.vue==="fin")?"none":"";
     // Sami (22/11) : dans une sous-page du carnet de sport, le bouton du haut revient à la page d'avant
@@ -699,15 +700,16 @@ function vAccueil(){var h="";
       '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">Voir</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Refaire":"Démarrer")+'</button>'+(ok?'':'<button type="button" class="spFaitB" data-a="fait" data-r="'+esc(r.id)+'" aria-label="Valider une séance déjà faite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>')+
       '<button type="button" class="spX" data-a="rsupL" data-r="'+esc(r.id)+'" aria-label="Supprimer cette séance">✕</button></div>'};
   h+=vHaut(rj,fr);
-  h+='<div class="spCarte"><h2 class="spT p">Toutes mes séances</h2>';
+  // Sami (27/12) : « Relire » en petit à côté du titre ; Chrono et Lexique ensemble en bas, ce sont deux outils en plus
+  h+='<div class="spCarte"><div class="spTitL"><h2 class="spT p">Toutes mes séances</h2>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spRelire" data-a="coach" aria-label="Relire mon coaching">↻ Relire</button>':'')+'</div>';
   if(S.coachEtat==="lecture")h+='<div class="spAtt" style="margin-bottom:10px"><span class="spRoue"></span>Je lis les séances de ton coaching…</div>';
   else if(S.coachEtat)h+='<p class="spSous">'+esc(S.coachEtat)+' <button type="button" class="spLien" data-a="coach">Réessayer</button></p>';
   // 03/12 : la séance du jour est en grand en haut ; ici, toutes les séances types à la suite
   if(rs.length)h+='<div class="spListe">'+rj.concat(ra).map(ligne).join("")+'</div>';
   if(!rs.length&&S.coachEtat!=="lecture")h+='<p class="spVide">'+(coachEnCours()?"Aucune séance type pour l'instant.":"Dépose ton coaching dans « Mon coaching » et ses séances arrivent ici, prêtes.")+'</p>';
-  h+='<div class="spRang"><button type="button" class="spBtn2" data-a="libre">Séance libre</button><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Chrono</button></div>'+
-    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">+ Ajouter une séance libre</button></div>'+
-    '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ Nouvelle séance type</button>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spBtn2" data-a="coach">Relire mon coaching</button>':'')+'</div></div>';
+  h+='<div class="spRang"><button type="button" class="spBtn2" data-a="fait">+ Ajouter une séance libre</button></div>'+
+    '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ Nouvelle séance type</button></div>'+
+    '<div class="spRang spOutils"><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Chrono</button><button type="button" class="spBtn2" data-a="lexique">Lexique</button></div></div>';
   h+=vExos();h+=vSemaine();
   // records
   var recs=[];seancesTri().slice(-30).forEach(function(se){recordsDe(se).forEach(function(r){if(r.quoi==="Volume")return;r.date=se.date;recs.push(r)})});recs=recs.reverse().slice(0,6);
@@ -728,7 +730,7 @@ function vHaut(rj,fr){var l0=lundi(new Date()),h='',faites=0,prevues=0,a=auj();
     if(aFaire.length){var r=aFaire[0],ex=r.exos||[];
       h+='<div class="spCarte spJourC"><span class="lb">Aujourd\'hui</span><b class="nm">'+esc(r.nom)+'</b><span class="sb">'+(ex.length?ex.length+" exercice"+(ex.length>1?"s":""):"exercices au choix")+(r.source==="coach"?" · de ton coaching":"")+'</span>'+
         (ex.length?'<div class="spJx2">'+ex.slice(0,4).map(function(e){return'<span>'+esc(e.nom)+'</span>'}).join("")+(ex.length>4?'<span>+'+(ex.length-4)+'</span>':'')+'</div>':'')+
-        '<button type="button" class="spGo2" data-a="demarrer" data-r="'+esc(r.id)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Démarrer</button><button type="button" class="spLien spFl" data-a="fait" data-r="'+esc(r.id)+'">Je l\'ai déjà faite</button>'+
+        '<button type="button" class="spGo2" data-a="demarrer" data-r="'+esc(r.id)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Démarrer</button>'+
         (aFaire.length>1?'<p class="sb2">Aussi aujourd\'hui : '+aFaire.slice(1).map(function(x){return esc(x.nom)}).join(", ")+'</p>':'')+'</div>'}
     else if(rj.length)h+='<div class="spCarte spJourC ok"><span class="lb">Aujourd\'hui</span><b class="nm">Séance du jour faite</b><span class="sb">'+rj.map(function(x){return esc(x.nom)}).join(", ")+'</span><button type="button" class="spGo2 b2" data-a="libre">Séance libre</button></div>';
     else h+='<div class="spCarte spJourC repos"><span class="lb">Aujourd\'hui</span><b class="nm">Jour de repos</b><span class="sb">Rien de prévu dans ton planning.</span><button type="button" class="spGo2 b2" data-a="libre">Séance libre</button></div>'}
@@ -772,14 +774,23 @@ function croixP(k){return'<button type="button" class="spDx" data-a="cacheP" dat
 window.__sportCacherML=function(nom){cacher(norm(nom));rendre()};
 function vDurees(){var g={};seancesTri().forEach(function(se){if(!se.chrono||!se.duree)return;var k=se.routine||norm(se.nom);(g[k]=g[k]||{nom:se.nom,pts:[]}).pts.push({d:se.date,v:se.duree})});
   return Object.keys(g).filter(function(k){return!cachee("d:"+k)}).map(function(k){var x=g[k],a=x.pts[0],z=x.pts[x.pts.length-1],dd=z.v-a.v;
-    return'<div class="spHl"><div class="spItem spProg" style="cursor:default"><span class="g"><b>'+esc(x.nom)+'</b><small>durée · '+(x.pts.length>1?chrono(a.v)+" → "+chrono(z.v)+" depuis le "+dateC(a.d):"1re fois le "+dateC(a.d))+'</small></span>'+spark(x.pts)+'<span class="d"><b>'+chrono(z.v)+'</b>'+(x.pts.length>1&&dd?'<small>'+(dd>0?"+":"−")+chrono(Math.abs(dd))+'</small>':'')+'</span></div>'+croixP("d:"+k)+'</div>'}).join("")}
+    return'<div class="spHl"><div class="spItem spProg" style="cursor:default"><span class="g"><b>'+esc(x.nom)+'</b><small>durée · '+(x.pts.length>1?chrono(a.v)+" → "+chrono(z.v)+" depuis le "+dateC(a.d):"1re fois le "+dateC(a.d))+'</small></span>'+spark(x.pts)+'<span class="d"><b>'+chrono(z.v)+'</b>'+(x.pts.length>1&&dd?'<small>'+(dd>0?"+":"−")+chrono(Math.abs(dd))+'</small>':'')+'</span></div>'+croixP("d:"+k)+'</div>'})}
 function vExos(){var map={};seancesTri().forEach(function(se){(se.exos||[]).forEach(function(e){if(!travail(e.series).length)return;map[norm(e.nom)]={nom:e.nom,date:se.date}})});
   var ls=Object.keys(map).map(function(k){var x=map[k];x.ev=evol(x.nom);return x}).filter(function(x){return x.ev&&!cachee(norm(x.nom))}).sort(function(a,b){return b.date.localeCompare(a.date)});
-  var dur=vDurees();if(!ls.length&&!dur)return"";
+  var dur=vDurees();if(!ls.length&&!dur.length)return"";
   var monte=ls.filter(function(x){return x.ev.pts.length>1&&(x.ev.u==="t"?x.ev.delta<0:x.ev.delta>0)}).length,suivis=ls.filter(function(x){return x.ev.pts.length>1}).length;
-  return'<div class="spCarte"><h2 class="spT p">Ma progression</h2><p class="spSous">'+(suivis?monte+" exercice"+(monte>1?"s":"")+" sur "+suivis+" en progrès depuis ta première séance. ":"")+'Touche un exercice pour sa courbe et ses records.</p><div class="spListe">'+dur+ls.slice(0,40).map(function(x){var ev=x.ev;
+  return'<div class="spCarte"><h2 class="spT p">Ma progression</h2><p class="spSous">'+(suivis?monte+" exercice"+(monte>1?"s":"")+" sur "+suivis+" en progrès depuis ta première séance. ":"")+'Touche un exercice pour sa courbe et ses records.</p><div class="spListe">'+dur.concat(ls.slice(0,40).map(function(x){var ev=x.ev;
     var de=ev.pts.length>1?txtU(ev.debut.v,ev.u)+" → "+txtU(ev.fin.v,ev.u)+" depuis le "+dateC(ev.debut.d):"1re séance le "+dateC(ev.debut.d);
-    return'<div class="spHl"><button type="button" class="spItem spProg" data-a="exo" data-n="'+esc(x.nom)+'"><span class="g"><b>'+esc(x.nom)+'</b><small>'+esc(ev.lab)+' · '+esc(de)+'</small></span>'+spark(ev.pts)+'<span class="d"><b>'+esc(txtU(ev.fin.v,ev.u))+'</b><small>'+deltaTxt(ev)+'</small></span></button>'+croixP(norm(x.nom))+'</div>'}).join("")+'</div></div>'}
+    return'<div class="spHl"><button type="button" class="spItem spProg" data-a="exo" data-n="'+esc(x.nom)+'"><span class="g"><b>'+esc(x.nom)+'</b><small>'+esc(ev.lab)+' · '+esc(de)+'</small></span>'+spark(ev.pts)+'<span class="d"><b>'+esc(txtU(ev.fin.v,ev.u))+'</b><small>'+deltaTxt(ev)+'</small></span></button>'+croixP(norm(x.nom))+'</div>'})).slice(0,S.progTout?99:3).join("")+'</div>'+
+    (dur.length+ls.length>3?'<button type="button" class="spTout" data-a="progTout" aria-expanded="'+!!S.progTout+'">'+(S.progTout?"Réduire ↑":"Tout voir →")+'</button>':'')+'</div>'}
+// ───── lexique (Sami, 27/12) : version complète, textes dans lexique.js ; pendant la séance, la version courte reste ─────
+function vLexique(){var L=window.__lexiqueML||{},bloc=function(t,o,ks,pre){return'<h3 class="spLexT">'+esc(t)+'</h3>'+ks.map(function(k){var m=o[k],c=pre+k,x=L[c],on=S.lex===c;
+    var p=function(lab,txt,cl){return txt?'<div class="p '+(cl||"")+'"><b>'+esc(lab)+'</b><p>'+esc(txt)+'</p></div>':""};
+    return'<div class="spLex'+(on?" on":"")+'"><button type="button" data-a="lex" data-k="'+c+'" aria-expanded="'+on+'"><span><b>'+esc(m.n)+'</b>'+(x?'<small>'+esc(x.r)+'</small>':'')+'</span><i>'+(on?"−":"+")+'</i></button>'+
+      (on?(x?'<div class="spLexD">'+p("C'est quoi ?",x.q)+'<div class="p"><b>Comment faire</b><ol>'+x.c.map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ol></div>'+p("Exemple",x.e,"ex")+p("Ton score",x.s)+p("Bon à savoir",x.b)+p("Attention",x.a,"att")+'</div>':'<div class="spCible spFd">'+esc(m.d)+'</div>'):'')+'</div>'}).join("")};
+  var g=function(x){return Object.keys(FORMATS).filter(function(k){return FORMATS[k].g===x})};
+  return'<div class="spCarte"><h2 class="spT p">Lexique</h2><p class="spSous">Touche un nom pour tout savoir dessus.</p>'+
+    bloc("Musculation",METHODES,Object.keys(METHODES),"m-")+bloc("CrossTraining",FORMATS,g("cross"),"f-")+bloc("Endurance",FORMATS,g("endu"),"f-")+bloc("Combat",FORMATS,g("combat"),"f-")+bloc("Mobilité",FORMATS,g("mobi"),"f-")+'</div>'}
 // Historique rangé par coaching (Sami, 22/11 : « chaque mois c'est un coaching », « par coaching, 1.0, 2.0 »).
 // Une séance appartient au dernier coaching déposé avant elle (date de dépôt) ; avant le premier : « Avant le coaching ».
 function vkey(x){var p=String(x.version||"0.0").split(".");return(+p[0]||0)*1000+(+p[1]||0)}
@@ -1256,6 +1267,9 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"faitOk":validerFait();break;
   case"faitDetail":var rf=routFait(),fa=S.fait;if(!rf)return;if(S.live&&!ouiConf("rempl"+a,"Une séance est en cours : touche encore pour la remplacer"))return;demarrer(rf,"passe");S.live.date=fa.date;S.live.dureeMin=fa.min;garder();rendre();break;
   case"coach":importCoach(true);break;
+  case"lexique":S.lex=null;aller("lexique");break;
+  case"lex":S.lex=S.lex===b.dataset.k?null:b.dataset.k;rendre();break;
+  case"progTout":S.progTout=!S.progTout;rendre();break;
   case"jours":aller("jours");break;
   case"jourDe":changeJour(b.dataset.r,b.dataset.j);break;
   case"nouvRout":S.rout={nom:"",jours:[],source:"moi",exos:[]};aller("rout");break;
@@ -1378,9 +1392,16 @@ document.addEventListener("click",function(e){if(!visible()||S.vue==="accueil")r
   e.preventDefault();e.stopPropagation();retourSport()},true);
 // ───── entrée dans la page ─────
 var dejaVu=false;
-function entree(){if(!visible())return;if(!dejaVu){dejaVu=true;S.charge=false;rendre();charger().then(function(){rendre();importCoach(false)})}else{rendre();if(S.charge)importCoach(false)}}
+// Sami (27/12) : plus d'écran de chargement. Les séances sont lues en silence dès que l'app est ouverte (avant, la première entrée les relisait) ;
+// à la première entrée, la page s'affiche tout de suite et se remet à jour derrière si la lecture date.
+var prep=null,prepA=0;
+function preparer(){if(!prep)prep=charger().then(function(){prepA=Date.now();if(S.erreur)prep=null});return prep}
+function entree(){if(!visible())return;if(dejaVu){rendre();if(S.charge)importCoach(false);return}
+  dejaVu=true;if(S.charge&&S.erreur)S.charge=false;rendre();
+  if(!S.charge){preparer().then(function(){rendre();importCoach(false)});return}
+  importCoach(false);if(Date.now()-prepA>60000)charger().then(function(){if(S.vue==="accueil")rendre()})}
 window.addEventListener("ml:coaching",function(){(S.charge?Promise.resolve():charger()).then(function(){importCoach(true)})}); // nouveau PDF déposé : ses séances remplacent les anciennes
 new MutationObserver(function(){if(visible())entree();else{S.vue=S.vue==="live"||S.vue==="fin"?S.vue:"accueil";var rb=vue.querySelector(".barrehaut .retour");if(rb&&rb.dataset.spOrig!=null)rb.innerHTML=rb.dataset.spOrig;barre.hidden=true;cbar.hidden=true;fermerPick()}}).observe(vue,{attributes:true,attributeFilter:["hidden"]});
-capacites().then(function(){if(!dejaVu)charger().then(function(){if(visible())rendre()})});
+capacites().then(function(){if(!dejaVu)preparer().then(function(){if(visible())rendre()})});
 if(visible())entree();
 })();
