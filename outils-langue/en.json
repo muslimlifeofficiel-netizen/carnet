@@ -1495,5 +1495,20 @@
 "Dégressive à la fin": "Drop set at the end",
 "Rest-pause à la fin": "Rest-pause at the end",
 "Triset": "Tri-set",
-"Pyramide": "Pyramid"
+"Pyramide": "Pyramid",
+"Tu enchaînes les rounds, avec un temps de repos entre chaque. Ton score : tes rounds tenus.": "You go round after round, with a rest between each one. Your score: the rounds you held.",
+"Durée d'un round (min)": "Round length (min)",
+"Quoi ? (un par ligne)": "What? (one per line)",
+"Sac de frappe": "Heavy bag",
+"Écris le nombre de rounds": "Enter the number of rounds",
+"Déjà faite": "Already done",
+"✓ Valider une séance déjà faite": "✓ Log a workout I already did",
+"Je l'ai déjà faite": "I already did it",
+"Combien de temps ? (min)": "How long? (min)",
+"Valider la séance": "Log the workout",
+"Noter aussi mes exercices": "Enter my exercises too",
+"Écris ce que tu as fait": "Enter what you did",
+"Écris combien de temps": "Enter how long",
+"Séance validée": "Workout logged",
+"T'as fait quoi ?": "What did you do?"
 }

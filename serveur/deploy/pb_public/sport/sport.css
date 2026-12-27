@@ -401,3 +401,13 @@
 .spMt em{font-style:normal;font-weight:400}
 .spMt i{flex:none;font:700 11px/16px system-ui,sans-serif;width:18px;height:18px;border-radius:99px;border:1px solid currentColor;text-align:center}
 .spRm{display:flex;flex-wrap:wrap;gap:6px 14px}.spRm label{display:inline-flex;align-items:center;gap:6px;font-size:13px}.spRm input{width:18px!important;height:18px}
+
+/* « T'as fait quoi ? » (Sami, 27/12) */
+.spFaitI,.spFaitD input{font:inherit;font-size:18px;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.spFaitS{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+.spFaitS button{font:inherit;font-size:13.5px;font-weight:600;padding:8px 13px;border-radius:99px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer}
+.spFaitS button.on{border-color:var(--rang);color:var(--rang)}
+.spFaitD{display:block;margin:12px 0 18px}.spFaitD span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.spFaitC [hidden]{display:none!important}
+/* trois boutons par séance : le nom prend sa ligne, les boutons dessous */
+.spJx{flex-wrap:wrap}.spJx .g{flex:1 1 calc(100% - 50px)}.spJx .spX{order:1}.spJx .spBtn,.spJx .spBtn2{order:2}

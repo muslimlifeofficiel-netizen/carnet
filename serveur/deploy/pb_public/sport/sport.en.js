@@ -118,14 +118,14 @@ function meilleurs(h,t){ // records sur un historique
     if(vol&&(!r.vol||vol>r.vol.v))r.vol={v:vol,date:x.date}});
   return r}
 // évolution d'un exercice, séance après séance, sur la mesure qui parle : charge, reps, temps, distance, durée
-function mesure(t,km){return t==="fct"?{k:"sec",u:"t",lab:"temps",max:-1}:t==="amrap"?{k:"tot",u:"reps",lab:"total reps",max:1}:t==="amrapt"?{k:"tours",u:"tours",lab:"rounds",max:1}:t==="tenu"?{k:"tenu",u:"held",lab:"held",max:1}:t==="muscu"?{k:"kg",u:"kg",lab:"max load",max:1}:t==="pdc"?{k:"reps",u:"reps",lab:"best set",max:1}:t==="temps"?{k:"sec",u:"s",lab:"best time",max:1}:km?{k:"km",u:"km",lab:"distance",max:0}:{k:"min",u:"min",lab:"duration",max:0}}
+function mesure(t,km){return t==="fct"?{k:"sec",u:"t",lab:"temps",max:-1}:t==="amrap"?{k:"tot",u:"reps",lab:"total reps",max:1}:t==="amrapt"?{k:"tours",u:"tours",lab:"rounds",max:1}:t==="rounds"?{k:"tenu",u:"rounds",lab:"rounds held",max:1}:t==="tenu"?{k:"tenu",u:"held",lab:"held",max:1}:t==="muscu"?{k:"kg",u:"kg",lab:"max load",max:1}:t==="pdc"?{k:"reps",u:"reps",lab:"best set",max:1}:t==="temps"?{k:"sec",u:"s",lab:"best time",max:1}:km?{k:"km",u:"km",lab:"distance",max:0}:{k:"min",u:"min",lab:"duration",max:0}}
 function valeur(w,m){var v=null;w.forEach(function(s){var x=s[m.k];if(x==null||s.cap)return;if(m.max){if(v==null||(m.max<0?x<v:x>v))v=x}else v=(v||0)+x});return v}
 function evol(nom){var h=histo(nom);if(!h.length)return null;var t=h[h.length-1].exo.t||typeDe(nom);
   var m=mesure(t,t==="cardio"&&h.some(function(x){return travail(x.series).some(function(s){return s.km})}));
   var pts=h.map(function(x){return{d:x.date,v:valeur(travail(x.series),m)}}).filter(function(p){return p.v!=null});if(!pts.length)return null;
   var a=pts[0],z=pts[pts.length-1];
   return{t:t,u:m.u,lab:m.lab,m:m,pts:pts,debut:a,fin:z,delta:Math.round((z.v-a.v)*100)/100}}
-function txtU(v,u){return u==="t"?chrono(v):u==="tours"?fx(v)+" rounds":u==="tenues"?fx(v)+" held":u==="s"?fx(v)+" s":u==="reps"?fx(v)+" reps":fx(v)+" "+u}
+function txtU(v,u){return u==="t"?chrono(v):u==="tours"?fx(v)+" rounds":u==="tenues"?fx(v)+" held":u==="rounds"?fx(v)+" round"+(v>1?"s":""):u==="s"?fx(v)+" s":u==="reps"?fx(v)+" reps":fx(v)+" "+u}
 function deltaTxt(ev){if(!ev||ev.pts.length<2)return"";var d=ev.delta;if(Math.abs(d)<1e-9)return'<span>stable</span>';
   return'<span class="'+((ev.u==="t"?d<0:d>0)?"up":"down")+'">'+(d>0?"▲ +":"▼ ")+txtU(Math.abs(d),ev.u)+'</span>'}
 function spark(pts){if(pts.length<2)return"";var W=90,H=28,vs=pts.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);if(mx===mn){mx+=1;mn-=1}
@@ -152,6 +152,7 @@ function txtSerie(s,t){t=t||"muscu";
   if(s.txt&&!s.kg&&!s.reps&&!s.sec&&!s.km)return s.txt;
   if(t==="fct")return s.cap?"time cap reached"+(s.reps?" · "+s.reps+" reps":""):s.sec!=null?chrono(s.sec):"—";
   if(t==="amrap"||t==="amrapt")return(s.tours||0)+(s.tours>1?" rounds":" round")+(s.reps?" + "+s.reps+" reps":"")+(s.tot?" ("+s.tot+" reps)":"");
+  if(t==="rounds")return(s.tenu||0)+(s.sur?"/"+s.sur:"")+" round"+((s.sur||s.tenu)>1?"s":"");
   if(t==="tenu")return(s.tenu||0)+(s.sur?"/"+s.sur:"")+(s.tenu>1?" held":" held")+(s.tps&&s.tps.length?" ("+s.tps.map(chrono).join(", ")+")":"");
   if(s.co&&s.km)return Math.round(s.km*1000)+" m · MAS (Maximal Aerobic Speed) "+fx(Math.round(s.km*100)/10)+" km/h";
   if(t==="muscu")return(s.kg!=null?fx(s.kg):"—")+"×"+(s.reps!=null?s.reps:"—");
@@ -163,9 +164,12 @@ function resumeSeries(series,t){var g=[];series.forEach(function(s){var x=(s.k==
     if(g.length&&g[g.length-1].x===x)g[g.length-1].n++;else g.push({x:x,n:1})});return g.map(function(y){return y.n>1?y.x+" (×"+y.n+")":y.x}).join(" · ")}
 function volumeSeance(se){var v=0;(se.exos||[]).forEach(function(e){travail(e.series).forEach(function(s){if(s.kg&&s.reps)v+=s.kg*s.reps})});return v}
 function totReps(se){var n=0;(se.exos||[]).forEach(function(e){travail(e.series).forEach(function(s){n+=s.reps||0})});return n||"—"}
-function nbSeries(se){var n=0;(se.exos||[]).forEach(function(e){n+=travail(e.series).length});return n}
+// dégressive et rest-pause = la suite de la série d'avant : notées sur leur ligne, jamais comptées en plus (Sami, 27/12 : « pourquoi tu ajouterais une série ? »)
+function comptees(l){return l.filter(function(s){return s.k!=="d"&&s.k!=="r"})}
+function nbSeries(se){var n=0;(se.exos||[]).forEach(function(e){n+=comptees(travail(e.series)).length});return n}
+function txtNb(se){var n=(se.exos||[]).some(function(e){return!e.f})?nbSeries(se):0;return n?" · "+n+(n>1?" sets":" set"):""}
 function lundi(d){d=new Date(d);d.setHours(12,0,0,0);var j=(d.getDay()+6)%7;d.setDate(d.getDate()-j);return d}
-function seriesMuscles(liste){var m={};liste.forEach(function(se){(se.exos||[]).forEach(function(e){var i=infoExo(e.nom);if(!i||!i.m)return;var n=travail(e.series).length;if(!n)return;
+function seriesMuscles(liste){var m={};liste.forEach(function(se){(se.exos||[]).forEach(function(e){var i=infoExo(e.nom);if(!i||!i.m)return;var n=comptees(travail(e.series)).length;if(!n)return;
   m[i.m]=(m[i.m]||0)+n;i.s.forEach(function(x){m[x]=(m[x]||0)+n/2})})});return m}
 // records battus par une séance (comparée à tout ce qui précède)
 function recordsDe(se){var out=[];(se.exos||[]).forEach(function(e){var t=e.t||typeDe(e.nom);
@@ -179,6 +183,7 @@ function recordsDe(se){var out=[];(se.exos||[]).forEach(function(e){var t=e.t||t
   else if(t==="fct"){if(n.smin&&a.smin&&n.smin.v<a.smin.v)out.push({nom:e.nom,quoi:"Best time",val:chrono(n.smin.v),det:""})}
   else if(t==="amrap"){if(n.tot&&a.tot&&n.tot.v>a.tot.v)out.push({nom:e.nom,quoi:"Total reps",val:n.tot.v+" reps",det:""})}
   else if(t==="amrapt"){if(n.tours&&a.tours&&n.tours.v>a.tours.v)out.push({nom:e.nom,quoi:"Rounds",val:n.tours.v+" rounds",det:""})}
+  else if(t==="rounds"){if(n.tenu&&a.tenu&&n.tenu.v>a.tenu.v)out.push({nom:e.nom,quoi:"Rounds held",val:n.tenu.v+" rounds",det:""})}
   else if(t==="tenu"){if(n.tenu&&a.tenu&&n.tenu.v>a.tenu.v)out.push({nom:e.nom,quoi:"Held",val:n.tenu.v+" held",det:""})}
   else if(t==="cardio"){if(n.km&&a.km&&n.km.v>a.km.v)out.push({nom:e.nom,quoi:"Max distance",val:fx(n.km.v)+" km",det:""})}
 });return out}
@@ -415,6 +420,7 @@ deathby:{n:"Death by",s:"until you fail",d:"1 rep the first minute, 2 the second
 tabata:{n:"Tabata",s:"20 s all out, 10 s rest",d:"8 times in a row, 4 minutes in total. Your score: your reps.",g:"cross",p:["tours","effort","repos"]},
 circuit:{n:"Circuit training",s:"work and rest",d:"You go from one exercise to the next with set work and rest times. Your score: your reps.",g:"cross",p:["tours","effort","repos"]},
 rm1:{n:"1RM",s:"One Rep Max, your heaviest single rep",d:"The heaviest load you can lift once, with clean form. Warm up well and have someone spot you. Your score: the kilos.",g:"cross",p:[]},
+rounds:{n:"Rounds",s:"",d:"You go round after round, with a rest between each one. Your score: the rounds you held.",g:"combat",p:["tours","round","repos"]},
 footing:{n:"Easy run",s:"",d:"Run at a pace where you can still talk. Your score: your distance and your pace.",g:"endu",p:["duree","km"]},
 marche:{n:"Walk",s:"",d:"Walk briskly, without stopping. Your score: your distance and your time.",g:"endu",p:["duree","km"]},
 velo:{n:"Bike",s:"",d:"Ride at a steady pace. Your score: your distance and your time.",g:"endu",p:["duree","km"]},
@@ -422,10 +428,11 @@ natation:{n:"Swimming",s:"",d:"Swim at your own pace. Your score: your distance 
 frac:{n:"Intervals",s:"",d:"You alternate fast and easy, several times. Your score: the repetitions you held.",g:"endu",p:["tours","effort","metres","repos"]},
 cooper:{n:"Half Cooper",s:"6-minute test",d:"Run as far as you can in 6 minutes. Your score: your distance.",g:"endu",p:[]},
 loisir:{n:"Leisure sport",s:"",d:"The sport you enjoy, at your own pace. Your score: your time.",g:"endu",p:["duree"]}};
-var REGL={limite:["Time cap (min)","optional"],duree:["Duration (min)",""],chaque:["Every (min)","1"],tours:["Repetitions",""],effort:["Work (s)",""],repos:["Rest (s)",""],metres:["Or distance (m)","e.g. 400"],km:["Distance (km)","optional"]};
+var REGL={round:["Round length (min)",""],limite:["Time cap (min)","optional"],duree:["Duration (min)",""],chaque:["Every (min)","1"],tours:["Repetitions",""],effort:["Work (s)",""],repos:["Rest (s)",""],metres:["Or distance (m)","e.g. 400"],km:["Distance (km)","optional"]};
 function nomFmt(f){var F=FORMATS[f];return F.n+(F.s?" ("+F.s+")":"")}
 function sTxt(s){return s>=60&&s%60===0?s/60+" min":s>60?chrono(s):s+" s"}
 function titreF(e){var p=e.p||{},f=e.f,n=FORMATS[f].n,m=p.duree?" "+fx(p.duree)+" min":"";
+  if(f==="rounds")return n+(p.round?" "+(p.tours||1)+" x "+fx(p.round)+" min":p.tours?" x "+p.tours:"");
   if(f==="rft")return(p.tours?p.tours+" ":"")+n;
   if(f==="emom")return(p.chaque>1?"E"+fx(p.chaque)+"MOM":n)+m;
   if(f==="amrap"||f==="ladder")return n+m;
@@ -435,10 +442,10 @@ function titreF(e){var p=e.p||{},f=e.f,n=FORMATS[f].n,m=p.duree?" "+fx(p.duree)+
 function nomExoF(e){var F=FORMATS[e.f],m=(e.mvts||[]).join(", ");
   if(e.f==="loisir")return(m?m.charAt(0).toUpperCase()+m.slice(1):F.n).slice(0,70);
   if(e.f==="rm1")return("1RM"+(m?" "+m:"")).slice(0,70);
-  return(titreF(e)+(F.g==="cross"&&m?(e.f==="deathby"?" ":": ")+m:"")).slice(0,70)}
+  return(titreF(e)+(F.g!=="endu"&&m?(e.f==="deathby"?" ":": ")+m:"")).slice(0,70)}
 function repsTour(e){var n=0,ok=(e.mvts||[]).length>0;(e.mvts||[]).forEach(function(m){var x=/^(\d+)\s+(?!min|sec|s\b|m\b|km|x\b)/i.exec(m);if(x)n+=+x[1];else ok=false});return ok?n:0}
 function typeF(e){var f=e.f,p=e.p||{};
-  return f==="fortime"||f==="rft"||f==="chipper"?"fct":f==="ladder"?(p.duree?"pdc":"fct"):f==="amrap"?(repsTour(e)?"amrap":"amrapt"):f==="emom"||f==="deathby"?"tenu":f==="tabata"||f==="circuit"?"pdc":f==="rm1"?"muscu":f==="frac"&&(p.metres||p.effort)?"tenu":"cardio"}
+  return f==="fortime"||f==="rft"||f==="chipper"?"fct":f==="ladder"?(p.duree?"pdc":"fct"):f==="amrap"?(repsTour(e)?"amrap":"amrapt"):f==="emom"||f==="deathby"?"tenu":f==="tabata"||f==="circuit"?"pdc":f==="rounds"?"rounds":f==="rm1"?"muscu":f==="frac"&&(p.metres||p.effort)?"tenu":"cardio"}
 function baseF(f,p,mvts){var e={f:f,p:p||{},mvts:mvts||[]};if(f==="tabata"){e.p.tours=e.p.tours||8;e.p.effort=e.p.effort||20;if(e.p.repos==null)e.p.repos=10}
   e.t=typeF(e);e.nom=nomExoF(e);e.series=1;return e}
 function nouvelF(b){var e=baseF(b.f,clone(b.p||{}),(b.mvts||[]).slice());e.note=b.note||"";e.recup=null;e.series=[{k:"n",ok:false}];return e}
@@ -449,6 +456,9 @@ function enSec(n,u){u=String(u||"");return Math.round(num(n)*(u==="h"?3600:/^(m|
 function reglages(f,k){var p={},m,reste=k,ote=function(x){reste=reste.replace(x," ")};
   if(m=/limite\s*(?:de\s*|:\s*)?(\d+)\s*(?:min|mn|')?/.exec(reste)||/time ?cap\s*:?\s*(\d+)\s*(?:min|mn|')?/.exec(reste)){p.limite=+m[1];ote(m[0])}
   if(m=/(?:repos|recup\w*)\s*:?\s*(?:de\s*)?(\d+)\s*(min|mn|sec|secondes?|s\b|')?\s*(\d{1,2}(?!\d))?/.exec(reste)){p.repos=enSec(m[1],m[2])+(m[3]&&/^(m|')/.test(m[2]||"")?+m[3]:0);ote(m[0])}
+  if(f==="rounds"){if(m=new RegExp("(\\d+)\\s*(?:x|rounds?(?:\\s*(?:de|x))?)\\s*(\\d+(?:[.,]\\d+)?)\\s*"+U_+"?").exec(reste)){p.tours=+m[1];p.round=/^(s|")/.test(m[3]||"")?num(m[2])/60:num(m[2]);ote(m[0])}
+    else if(m=/(\d+)\s*(?:rounds?|x)?/.exec(reste)){p.tours=+m[1];ote(m[0])}
+    reste=reste.replace(/\brounds?\b/g," ");return{p:p,reste:reste}}
   if(f==="tabata"||f==="circuit"||f==="frac"){
     if(m=new RegExp("(?:(\\d+)\\s*(?:x|fois|tours?|rounds?|series?)\\s*(?:de\\s*)?)?(\\d+)\\s*"+U_+"?\\s*(?:d'effort\\s*|vite\\s*|course\\s*)?/\\s*(\\d+)\\s*"+U_+"?(?:\\s*(?:x|pendant)\\s*(\\d+))?").exec(reste)){
       var t=m[1]||m[6];if(t)p.tours=+t;p.effort=enSec(m[2],m[3]||m[5]);p.repos=enSec(m[4],m[5]||m[3]);ote(m[0])}
@@ -463,7 +473,7 @@ function reglages(f,k){var p={},m,reste=k,ote=function(x){reste=reste.replace(x,
     else if(m=/(\d+(?:[.,]\d+)?)\s*(min(?:utes?)?|mn|')/.exec(reste)){p.duree=num(m[1]);ote(m[0])}}
   if(FORMATS[f].p.indexOf("km")>=0&&(m=/(\d+(?:[.,]\d+)?)\s*(km|m)(?![a-z])/.exec(reste))){p.km=num(m[1])/(m[2]==="m"?1000:1);ote(m[0])}
   return{p:p,reste:reste}}
-var MOTS_F=[["deathby",/death ?by/],["emom",/\be(\d*)mom\b/],["amrap",/\bamrap\b/],["tabata",/\btabata\b/],["chipper",/\bchipper\b/],["rft",/\brft\b|(?:rounds?|tours?) (?:for time|contre la montre)/],["ladder",/\bladder\b|\bechelle\b/],["rm1",/\b1 ?rm\b|one rep max/],["fortime",/\bfor time\b|contre la montre/],["circuit",/circuit training|\bcircuit(?=.*\d+\s*(?:s|sec)?\s*\/\s*\d)/]];
+var MOTS_F=[["deathby",/death ?by/],["emom",/\be(\d*)mom\b/],["amrap",/\bamrap\b/],["tabata",/\btabata\b/],["chipper",/\bchipper\b/],["rft",/\brft\b|(?:rounds?|tours?) (?:for time|contre la montre)/],["ladder",/\bladder\b|\bechelle\b/],["rm1",/\b1 ?rm\b|one rep max/],["fortime",/\bfor time\b|contre la montre/],["rounds",/^rounds?\b|^(?=\d+\s*rounds?\s*(?:de|x)?\s*\d+\s*(?:min|mn|'))|^(?=(?:shadow|sac\b|pattes? d'ours|paos?\b|sparring|lutte|grappling|jjb|clinch|boxe|mma|randori|technique).*\d+\s*(?:x|rounds?(?:\s*de)?)\s*\d+\s*(?:min|mn|'))/],["circuit",/circuit training|\bcircuit(?=.*\d+\s*(?:s|sec)?\s*\/\s*\d)/]];
 var MOTS_E=[["cooper",/^(?:test )?demi ?-?cooper/],["frac",/^(?:fractionne|fartlek|alternance (?:de )?(?:course|marche))/],["loisir",/^sport loisir/],["footing",/^(?:footing|sortie longue|course progressive|course a pied|cotes\b|seuil\b)/]];
 var MOTS_M=[["marche",/^marche(?= *$| *[:\d(]| rapide)/],["velo",/^velo(?= *$| *[:\d(])/],["natation",/^natation/],["footing",/^course(?= *$| *[:\d(])/]];
 // dans : on est à l'intérieur d'un bloc CrossTraining, où « Vélo 500 m » est un mouvement et pas une séance
@@ -490,7 +500,7 @@ function exosFormats(L,nomSeance){var out=[],cur=null,saute=false,vu=false,slash
   if(t0&&t0.e&&!Object.keys(t0.e.p).length&&L[0]&&!litTitre(L[0])){var r0=reglages(t0.e.f,sansAcc(L[0]));if(Object.keys(r0.p).length&&r0.reste.replace(/[\s:,.()\-–]/g,"").length<2)return exosFormats([nomSeance].concat(L))} // séance « Fractionné », page « 10 x 30/30 »
   for(var i=0;i<L.length;i++){var l=L[i],k=norm(l);if(/^nota bene/.test(k))break;
     if(ECHAUF_EXCLU.test(k)){vide();cur=null;saute=true;continue}
-    var q=litTitre(l,cur&&FORMATS[cur.f].g==="cross");
+    var q=litTitre(l,cur&&FORMATS[cur.f].g!=="endu");
     if(q&&saute&&q.e&&FORMATS[q.e.f].g==="endu"&&!q.aBloc)continue; // échauffement cardio : jamais noté
     if(q){vide();saute=false;if(q.e){cur=q.e;vu=true;out.push(cur);continue}
       cur=null;var b=ligneExo(q.bloc);if(b&&b.nom)out.push(b);continue}
@@ -499,7 +509,7 @@ function exosFormats(L,nomSeance){var out=[],cur=null,saute=false,vu=false,slash
     if(cur){if(!/\//.test(l)&&/\b(tu|ta|ton|tes|on|est|fait|faire|vas)\b/.test(k)&&k.split(" ").length>4)continue; // phrase du coach
       var vP=!Object.keys(cur.p).filter(function(x){return x!=="alt"}).length||cur.f==="tabata"&&!cur.mvts.length;
       if(vP&&/\d/.test(l)){var r=reglages(cur.f,sansAcc(l));if(Object.keys(r.p).length&&r.reste.replace(/[\s:,.()\-–]/g,"").length<2){Object.assign(cur.p,r.p);continue}}
-      if(/\//.test(l)||/\/\s*\d+\s*$/.test(slash)){slash+=" "+l;continue}vide();if(FORMATS[cur.f].g==="cross"||cur.f==="loisir")cur.mvts=cur.mvts.concat(mvtsDe(l));else cur.note=((cur.note?cur.note+" ":"")+l).slice(0,240);continue}
+      if(/\//.test(l)||/\/\s*\d+\s*$/.test(slash)){slash+=" "+l;continue}vide();if(FORMATS[cur.f].g!=="endu"||cur.f==="loisir")cur.mvts=cur.mvts.concat(mvtsDe(l));else cur.note=((cur.note?cur.note+" ":"")+l).slice(0,240);continue}
     var e=ligneExo(l);if(e&&e.nom)out.push(e)}
   vide();
   if(!vu&&t0&&t0.e){var b0=exosFormats([nomSeance].concat(L));return b0.length===1?b0:[]} // séance « Footing » dont la page ne redit pas le mot
@@ -510,6 +520,7 @@ function ecoule(e){var r=e.run;return r?r.cumul+(r.on?(Date.now()-r.t0)/1000:0):
 function segsF(e){var p=e.p||{},s=[],i,j,n;
   if(e.f==="emom"){var c=p.chaque||1;n=p.duree?Math.max(1,Math.floor(p.duree/c)):60;for(i=1;i<=n;i++)s.push({d:c*60,w:1,l:(c>1?"Round ":"Minute ")+i+(p.duree?" of "+n:"")});return s}
   if(e.f==="deathby"){for(i=1;i<=60;i++)s.push({d:60,w:1,l:"Minute "+i+": "+i+" rep"+(i>1?"s":"")});return s}
+  if(e.f==="rounds"&&p.round){n=p.tours||1;for(i=1;i<=n;i++){s.push({d:Math.round(p.round*60),w:1,l:"Round "+i+" of "+n});if(p.repos&&i<n)s.push({d:p.repos,w:0,l:"Rest · "+i+" of "+n})}return s}
   if(!p.effort||["tabata","circuit","frac"].indexOf(e.f)<0)return null;
   var st=e.f==="circuit"&&e.mvts.length?e.mvts:[""],W=e.f==="frac"?(p.alt?["Run","Walk"]:["Fast","Easy"]):["Work","Rest"];n=(p.tours||1)*st.length;
   for(i=0;i<(p.tours||1);i++)for(j=0;j<st.length;j++){var c2=i*st.length+j+1;s.push({d:p.effort,w:1,l:(st[j]||W[0])+" · "+c2+" of "+n});if(p.repos&&(c2<n||e.f==="tabata"))s.push({d:p.repos,w:0,l:W[1]+(st[j]&&c2<n?" · next "+st[(j+1)%st.length]:" · "+c2+" of "+n)})}
@@ -535,14 +546,14 @@ function planNatif(e){var N=window.CarnetNatif;if(!N||!N.chronoPlan)return;
     if(P.length)N.chronoPlan(JSON.stringify(P));else N.chronoStop()}catch(x2){}}
 var bipF=null;
 function lancerF(i){var e=S.live.exos[i],r=runF();if(r>=0&&r!==i){dire("A timer is already running: "+S.live.exos[r].nom);return}
-  if(e.f==="amrap"&&!e.p.duree){feuilleF(e,function(b){remplaceF(i,b)});return}
+  if(e.f==="amrap"&&!e.p.duree||e.f==="rounds"&&!e.p.round){feuilleF(e,function(b){remplaceF(i,b)});return}
   S.repos=null;S.chr=null;if(!e.run)e.run={cumul:0,laps:[]};e.run.t0=Date.now();e.run.on=true;e.res=false;bipF={e:e.nom,i:phaseF(e).i};eveil(true);planNatif(e);garder();rendre()}
 function pauseF(i){var e=S.live.exos[i];if(!e.run)return;if(e.run.on){e.run.cumul=ecoule(e);e.run.on=false}else{e.run.t0=Date.now();e.run.on=true}planNatif(e);garder();rendre()}
 function finirF(i,cap){var e=S.live.exos[i],s=e.series[0]||(e.series[0]={k:"n"}),x=Math.round(ecoule(e)),p=e.p||{},sg=segsF(e);
   ["sec","reps","cap","tenu","sur","min","tps"].forEach(function(k){delete s[k]});
   if(e.t==="fct"){if(cap)s.cap=1;else s.sec=x}
   else if(e.t==="amrap"||e.t==="amrapt"){s.tours=(e.run.laps||[]).length}
-  else if(e.t==="tenu"){if(p.metres){s.tenu=(e.run.laps||[]).length;s.sur=p.tours||null;s.tps=(e.run.laps||[]).map(function(l){return Math.round(l.b-l.a)})}
+  else if(e.t==="tenu"||e.t==="rounds"){if(!sg&&!p.metres){}else if(p.metres){s.tenu=(e.run.laps||[]).length;s.sur=p.tours||null;s.tps=(e.run.laps||[]).map(function(l){return Math.round(l.b-l.a)})}
     else{var n=0,a=0,tot=0;sg.forEach(function(g){a+=g.d;if(g.w){tot++;if(x>=a-0.5)n++}});s.tenu=n;if(e.f!=="deathby"&&(e.f!=="emom"||p.duree))s.sur=tot}}
   else if(e.t==="cardio")s.min=e.f==="cooper"?6:Math.max(0.1,Math.round(x/6)/10);
   e.run=null;e.res=true;planNatif(null);garder();rendre()}
@@ -563,7 +574,7 @@ function ticF(){var i=runF();if(i<0)return;var e=S.live.exos[i],h=phaseF(e),cach
 setInterval(ticF,200);
 // ───── la carte pendant la séance ─────
 var CH={tours:"Rounds",reps:"Reps",sec:"Time",tenu:"Held",kg:"Kilos",min:"Minutes",km:"Km",m:"Meters"};
-function champsF(e){return e.t==="fct"?(e.series[0]&&e.series[0].cap?["reps"]:["mm","ss"]):e.t==="amrap"||e.t==="amrapt"?["tours","reps"]:e.t==="tenu"?["tenu"]:e.t==="pdc"?["reps"]:e.t==="muscu"?["kg"]:e.f==="cooper"?["m"]:e.f==="loisir"?["min"]:["km","min"]}
+function champsF(e){return e.t==="fct"?(e.series[0]&&e.series[0].cap?["reps"]:["mm","ss"]):e.t==="amrap"||e.t==="amrapt"?["tours","reps"]:e.t==="tenu"||e.t==="rounds"?["tenu"]:e.t==="pdc"?["reps"]:e.t==="muscu"?["kg"]:e.f==="cooper"?["m"]:e.f==="loisir"?["min"]:["km","min"]}
 function valF(s,c){return c==="mm"?(s.sec!=null?Math.floor(s.sec/60):null):c==="ss"?(s.sec!=null?s.sec%60:null):c==="m"?(s.km!=null?Math.round(s.km*1000):null):s[c]}
 function poseF(e,c,v){var s=e.series[0];if(c==="mm"||c==="ss"){var a=s.sec||0;s.sec=c==="mm"?(v||0)*60+a%60:Math.floor(a/60)*60+Math.min(59,v||0)}else if(c==="m"){s.km=v?v/1000:null;s.min=6}else if(v==null)delete s[c];else s[c]=v}
 function allure(s){if(!s.km||!s.min)return"";var a=Math.round(s.min*60/s.km);return chrono(a)+" /km"}
@@ -576,7 +587,7 @@ function vFormat(e,i,plein){var F=FORMATS[e.f],s=e.series[0]||(e.series[0]={k:"n
     '<button type="button" class="spIco" data-a="opts" data-ex="'+i+'" aria-label="Settings">⋯</button></div>';
   if(S.fdesc===i)o+='<div class="spCible spFd">'+esc(F.d)+'</div>';
   o+='<div class="spOpts'+(S.optsOuv===i?" on":"")+'"><div class="spRang" style="width:100%;margin:0"><button type="button" class="spBtn2 mini" data-a="fRegl" data-ex="'+i+'">Set up</button><button type="button" class="spBtn2 mini" data-a="monter" data-ex="'+i+'">↑ Move up</button><button type="button" class="spBtn2 mini" data-a="descendre" data-ex="'+i+'">↓ Move down</button><button type="button" class="spBtn2 mini ko" data-a="retirerExo" data-ex="'+i+'">Remove</button></div></div>';
-  if(F.g==="cross"&&e.f!=="rm1"&&e.mvts.length)o+='<ul class="spMv">'+e.mvts.map(function(m){return'<li>'+esc(m)+'</li>'}).join("")+'</ul>';
+  if(F.g!=="endu"&&e.f!=="rm1"&&e.mvts.length)o+='<ul class="spMv">'+e.mvts.map(function(m){return'<li>'+esc(m)+'</li>'}).join("")+'</ul>';
   if(e.p.km)o+='<p class="spSous spFs">Planned: '+fx(e.p.km)+' km</p>';
   if(e.note)o+='<p class="spSous spFs">'+esc(e.note)+'</p>';
   if(der)o+='<div class="spCible"><span class="der" style="margin:0">Last time ('+dateC(der.date)+') : '+esc(resumeSeries(travail(der.series),e.t))+'</span></div>';
@@ -586,7 +597,7 @@ function vFormat(e,i,plein){var F=FORMATS[e.f],s=e.series[0]||(e.series[0]={k:"n
     else if(e.f==="amrap"||e.f==="rft")o+='<button type="button" class="spBtn spFt" data-a="fTour" data-ex="'+i+'"'+(e.run.on?"":" disabled")+'>+1 round<small>'+n+(e.f==="rft"&&e.p.tours?" of "+e.p.tours:"")+'</small></button>';
     o+='<div class="spRang"><button type="button" class="spBtn2" data-a="fPause" data-ex="'+i+'">'+(e.run.on?"Pause":"Resume")+'</button><button type="button" class="spBtn2 fort" data-a="fFin" data-ex="'+i+'">'+(e.t==="fct"||F.g==="endu"&&e.t==="cardio"?"I'm done":"Stop")+'</button></div></div>';return o}
   if(e.res||s.ok||!direct||e.f==="rm1"){var cs=champsF(e);
-    o+='<div class="spFr">'+cs.map(function(c){var v=valF(s,c);return'<label><span>'+(c==="mm"?"Min":c==="ss"?"Sec":c==="tenu"?(e.f==="emom"||e.f==="deathby"?"Minutes held":"Repetitions held"):CH[c])+'</span><input class="spIn" inputmode="decimal" data-fs="'+c+'" data-ex="'+i+'" value="'+(v!=null?fx(v):"")+'" placeholder="0"'+(s.ok?" disabled":"")+'></label>'}).join("")+(e.t==="tenu"&&s.sur?'<em>of '+s.sur+'</em>':'')+'</div>';
+    o+='<div class="spFr">'+cs.map(function(c){var v=valF(s,c);return'<label><span>'+(c==="mm"?"Min":c==="ss"?"Sec":c==="tenu"?(e.f==="rounds"?"Rounds held":e.f==="emom"||e.f==="deathby"?"Minutes held":"Repetitions held"):CH[c])+'</span><input class="spIn" inputmode="decimal" data-fs="'+c+'" data-ex="'+i+'" value="'+(v!=null?fx(v):"")+'" placeholder="0"'+(s.ok?" disabled":"")+'></label>'}).join("")+((e.t==="tenu"||e.t==="rounds")&&s.sur?'<em>of '+s.sur+'</em>':'')+'</div>';
     if(s.cap&&!s.ok)o+='<p class="spSous spFs">Time\'s up: enter the reps you did.</p>';
     o+='<p class="spFi" id="spFi'+i+'">'+esc(infoResF(e))+'</p>';
     if(!s.ok&&direct&&["footing","marche","velo","natation"].indexOf(e.f)>=0&&window.CarnetNatif&&window.CarnetNatif.chronoPlan&&window.__montreML)o+='<button type="button" class="spBtn2" style="width:100%;margin-bottom:8px" data-a="fMontre" data-ex="'+i+'">Get the distance from my watch</button>';
@@ -595,7 +606,7 @@ function vFormat(e,i,plein){var F=FORMATS[e.f],s=e.series[0]||(e.series[0]={k:"n
     return o+'</div>'}
   return o+'<button type="button" class="spGo2 spFgo" data-a="fGo" data-ex="'+i+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Start the timer</button><button type="button" class="spLien spFl" data-a="fSans" data-ex="'+i+'">Enter my score without the timer</button></div>'}
 function validerF(i){var e=S.live.exos[i],s=e.series[0],vide=champsF(e).every(function(c){return!valF(s,c)});
-  if(e.t==="tenu"&&s.tenu!=null)vide=false;if(vide){dire("Enter your score");return}
+  if((e.t==="tenu"||e.t==="rounds")&&s.tenu!=null)vide=false;if(vide){dire("Enter your score");return}
   if((e.t==="amrap"||e.t==="amrapt")&&s.tours==null)s.tours=0;
   complete(e);s.ok=true;e.res=false;S.deplie=null;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}
   var r=recordsDe(seanceDuLive()).filter(function(x){return x.nom===e.nom})[0];
@@ -611,15 +622,16 @@ function montreF(i){var e=S.live.exos[i];dire("Looking for your workout on your 
 function remplaceF(i,b){var n=nouvelF(b);n.note=S.live.exos[i].note||"";S.live.exos[i]=n;S.optsOuv=null;planNatif(null);garder();rendre()}
 // ───── réglages d'un format (ajout, modification, séance type) ─────
 function feuilleF(b,cb){var F=FORMATS[b.f],p=b.p||{},d=document.createElement("div");d.className="spPick";d.id="spFeu";
-  var lab=b.f==="rm1"?"Exercise":b.f==="loisir"?"Which sport?":"Movements (one per line)";
+  var lab=b.f==="rm1"?"Exercise":b.f==="loisir"?"Which sport?":b.f==="rounds"?"What? (one per line)":"Movements (one per line)";
   d.innerHTML='<div class="spPickIn" role="dialog"><div class="spPickH"><b class="spFeuT">'+esc(F.n)+'</b><button type="button" class="spBtn2" data-fe="x">Close</button></div>'+(F.s?'<p class="spSous spFs">('+esc(F.s)+')</p>':'')+'<p class="spFeuD">'+esc(F.d)+'</p>'+
-    (F.p.length?'<div class="spFeuP">'+F.p.map(function(k){var r=REGL[k];return'<label><span>'+(k==="tours"&&b.f!=="frac"?"Rounds":r[0])+'</span><input inputmode="decimal" data-fp="'+k+'" value="'+(p[k]!=null?fx(p[k]):"")+'" placeholder="'+r[1]+'"></label>'}).join("")+'</div>':'')+
-    (F.g==="cross"||b.f==="loisir"?'<label class="spFeuM"><span>'+lab+'</span>'+(b.f==="rm1"||b.f==="loisir"?'<input data-fm="1" value="'+esc((b.mvts||[]).join(", "))+'" placeholder="'+(b.f==="rm1"?"Squat":"Tennis")+'">':'<textarea data-fm="1" rows="4" placeholder="12 calories bike">'+esc((b.mvts||[]).join("\n"))+'</textarea>')+'</label>':'')+
+    (F.p.length?'<div class="spFeuP">'+F.p.map(function(k){var r=REGL[k];return'<label><span>'+(k==="tours"&&b.f!=="frac"?(b.f==="rounds"?"Rounds":"Rounds"):r[0])+'</span><input inputmode="decimal" data-fp="'+k+'" value="'+(p[k]!=null?fx(p[k]):"")+'" placeholder="'+r[1]+'"></label>'}).join("")+'</div>':'')+
+    (F.g!=="endu"||b.f==="loisir"?'<label class="spFeuM"><span>'+lab+'</span>'+(b.f==="rm1"||b.f==="loisir"?'<input data-fm="1" value="'+esc((b.mvts||[]).join(", "))+'" placeholder="'+(b.f==="rm1"?"Squat":"Tennis")+'">':'<textarea data-fm="1" rows="4" placeholder="'+(b.f==="rounds"?"Heavy bag":"12 calories bike")+'">'+esc((b.mvts||[]).join("\n"))+'</textarea>')+'</label>':'')+
     '<button type="button" class="spBtn" data-fe="ok">Save</button></div>';
   document.body.appendChild(d);
   d.addEventListener("click",function(ev){if(ev.target===d){d.remove();return}var x=ev.target.closest("[data-fe]");if(!x)return;if(x.dataset.fe==="x"){d.remove();return}
     var q={};if(p.alt)q.alt=1;[].forEach.call(d.querySelectorAll("[data-fp]"),function(n){var v=num(n.value);if(v!=null&&v>=0&&(v>0||n.dataset.fp==="repos"))q[n.dataset.fp]=v});
     ["tours","effort","repos"].forEach(function(k){if(q[k]!=null)q[k]=Math.min(k==="tours"?100:3600,Math.round(q[k]))});if(q.duree)q.duree=Math.min(600,q.duree);
+    if(b.f==="rounds"&&(!q.tours||!q.round)){dire(q.tours?"Enter the duration":"Enter the number of rounds");return}
     if(b.f==="amrap"&&!q.duree){dire("Enter the duration");return}
     if(q.metres)delete q.effort;if((q.effort||q.metres)&&!q.tours){dire("Enter the number of repetitions");return}
     var m=d.querySelector("[data-fm]"),mv=m?m.value.split(/\n/).map(function(t){return t.trim().slice(0,60)}).filter(Boolean).slice(0,20):b.mvts||[];
@@ -641,6 +653,7 @@ function rendre(){if(!visible())return;var y=window.scrollY;
   else if(S.vue==="exo"&&S.exo)app.innerHTML=vExo();
   else if(S.vue==="detail"&&S.detail)app.innerHTML=vDetail();
   else if(S.vue==="rout"&&S.rout)app.innerHTML=vRout();
+  else if(S.vue==="fait"&&S.fait)app.innerHTML=vFait();
   else if(S.vue==="jours")app.innerHTML=vJours();
   else{S.vue="accueil";app.innerHTML=vAccueil()}
   var bh=vue.querySelector(".barrehaut");if(bh){bh.style.display=(S.vue==="live"||S.vue==="fin")?"none":"";
@@ -659,7 +672,7 @@ function vAccueil(){var h="";
     if((r.jours||[]).length&&rj.indexOf(r)<0)info+=" · "+r.jours.map(function(j){return j.slice(0,3).toLowerCase()}).join(", ");
     if(d&&!ok)info+=" · last: "+dateC(d.date);
     return'<div class="spJx'+(ok?" ok":"")+'"><span class="g"><b>'+(ok?"✓ ":"")+esc(r.nom)+'</b><small>'+esc(info)+'</small></span>'+
-      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">View</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Repeat":"Start")+'</button>'+
+      '<button type="button" class="spBtn2 mini" data-a="routine" data-r="'+esc(r.id)+'">View</button><button type="button" class="'+(ok||!jour?"spBtn2":"spBtn")+' mini" data-a="demarrer" data-r="'+esc(r.id)+'">'+(ok?"Repeat":"Start")+'</button>'+(ok?'':'<button type="button" class="spBtn2 mini" data-a="fait" data-r="'+esc(r.id)+'">Already done</button>')+
       '<button type="button" class="spX" data-a="rsupL" data-r="'+esc(r.id)+'" aria-label="Delete this workout">✕</button></div>'};
   h+=vHaut(rj,fr);
   h+='<div class="spCarte"><h2 class="spT p">All my workouts</h2>';
@@ -669,6 +682,7 @@ function vAccueil(){var h="";
   if(rs.length)h+='<div class="spListe">'+rj.concat(ra).map(ligne).join("")+'</div>';
   if(!rs.length&&S.coachEtat!=="lecture")h+='<p class="spVide">'+(coachEnCours()?"No workout templates yet.":"Upload your coaching in “My coaching” and its workouts show up here, ready to go.")+'</p>';
   h+='<div class="spRang"><button type="button" class="spBtn2" data-a="libre">Free workout</button><button type="button" class="spBtn2" data-a="chronoLibre">⏱ Timer</button></div>'+
+    '<div class="spRang"><button type="button" class="spBtn2" data-a="fait">✓ Log a workout I already did</button></div>'+
     '<div class="spRang"><button type="button" class="spBtn2" data-a="nouvRout">+ New workout template</button>'+(coachEnCours()&&S.coachEtat!=="lecture"?'<button type="button" class="spBtn2" data-a="coach">Re-read my coaching</button>':'')+'</div></div>';
   h+=vExos();h+=vSemaine();
   // records
@@ -683,14 +697,14 @@ function vHaut(rj,fr){var l0=lundi(new Date()),h='',faites=0,prevues=0,a=auj();
     if(n)faites++;if(pv)prevues++;jours.push({c:c,j:JC[i],d:d.getDate(),n:n,pv:pv})}
   h+='<div class="spCarte spSem"><div class="spSemH"><b>This week</b><span>'+faites+' workout'+(faites>1?"s":"")+(prevues?' · '+prevues+' day'+(prevues>1?"s":"")+' planned':'')+'</span></div><div class="spSemJ">'+
     jours.map(function(x){return'<div class="'+(x.c===a?"auj ":"")+(x.n?"fait ":"")+(x.pv&&!x.n?"prevu":"")+'"><small>'+x.j+'</small><b>'+x.d+'</b><i></i></div>'}).join("")+'</div>'+(S.routines.length?'<button type="button" class="spBtn2 spJchg" data-a="jours">Change my days</button>':'')+'</div>';
-  if(S.live){var el=S.live.debut?(Date.now()-new Date(S.live.debut))/1000:0,tot=0,ok=0;S.live.exos.forEach(function(e){e.series.forEach(function(x){tot++;if(x.ok)ok++})});
+  if(S.live){var el=S.live.debut?(Date.now()-new Date(S.live.debut))/1000:0,tot=0,ok=0;S.live.exos.forEach(function(e){comptees(e.series).forEach(function(x){tot++;if(x.ok)ok++})});
     h+='<div class="spCarte spJourC live"><span class="lb"><span class="spPouls"></span> Workout in progress</span><b class="nm">'+esc(S.live.nom||"Workout")+'</b><span class="sb">'+(S.live.mode==="passe"?"workout of "+dateC(S.live.date)+" to finish":"for "+duree(el))+' · '+ok+'/'+tot+' sets</span>'+
       '<button type="button" class="spGo2" data-a="reprendre">Resume</button></div>'}
   else{var aFaire=rj.filter(function(r){return fr.indexOf(r.id)<0});
     if(aFaire.length){var r=aFaire[0],ex=r.exos||[];
       h+='<div class="spCarte spJourC"><span class="lb">Today</span><b class="nm">'+esc(r.nom)+'</b><span class="sb">'+(ex.length?ex.length+" exercise"+(ex.length>1?"s":""):"exercises of your choice")+(r.source==="coach"?" · from your coaching":"")+'</span>'+
         (ex.length?'<div class="spJx2">'+ex.slice(0,4).map(function(e){return'<span>'+esc(e.nom)+'</span>'}).join("")+(ex.length>4?'<span>+'+(ex.length-4)+'</span>':'')+'</div>':'')+
-        '<button type="button" class="spGo2" data-a="demarrer" data-r="'+esc(r.id)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Start</button>'+
+        '<button type="button" class="spGo2" data-a="demarrer" data-r="'+esc(r.id)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Start</button><button type="button" class="spLien spFl" data-a="fait" data-r="'+esc(r.id)+'">I already did it</button>'+
         (aFaire.length>1?'<p class="sb2">Also today: '+aFaire.slice(1).map(function(x){return esc(x.nom)}).join(", ")+'</p>':'')+'</div>'}
     else if(rj.length)h+='<div class="spCarte spJourC ok"><span class="lb">Today</span><b class="nm">Today\'s workout is done</b><span class="sb">'+rj.map(function(x){return esc(x.nom)}).join(", ")+'</span><button type="button" class="spGo2 b2" data-a="libre">Free workout</button></div>';
     else h+='<div class="spCarte spJourC repos"><span class="lb">Today</span><b class="nm">Rest day</b><span class="sb">Nothing planned in your schedule.</span><button type="button" class="spGo2 b2" data-a="libre">Free workout</button></div>'}
@@ -754,6 +768,31 @@ function periodes(){var cos=S.coachings.filter(function(c){return c&&c.version})
   return out}
 function meilleurPeriode(l,nom){var m=null,t=null;l.forEach(function(se){(se.exos||[]).forEach(function(e){if(norm(e.nom)!==norm(nom))return;t=t||e.t||typeDe(e.nom);
   var me=mesure(t,false),v=valeur(travail(e.series),me);if(v!=null&&(m==null||(me.max<0?v<m:v>m)))m=v})});return m==null?null:{v:m,u:mesure(t,false).u}}
+// ───── « T'as fait quoi ? » (Sami, 27/12) : valider une séance faite sans l'avoir notée ─────
+function ouvreFait(r){S.fait={rid:r?r.id:null,quoi:r?r.nom:"",min:"",km:"",date:auj()};aller("fait")}
+function routFait(){var f=S.fait,k=norm(f.quoi);return k&&(S.routines.filter(function(x){return x.id===f.rid&&norm(x.nom)===k})[0]||S.routines.filter(function(x){return norm(x.nom)===k})[0])||null}
+function exoFait(){var f=S.fait,r=routFait(),q=null;if(r){var c=(r.exos||[]).filter(function(e){return e.f&&e.t==="cardio"});return r.exos.length===1&&c.length?baseF(c[0].f,clone(c[0].p||{}),(c[0].mvts||[]).slice()):null}
+  var fx0=Object.keys(FORMATS).filter(function(x){return FORMATS[x].g==="endu"&&x!=="frac"&&x!=="loisir"&&norm(FORMATS[x].n)===norm(f.quoi)})[0];if(fx0)return baseF(fx0,{},[]); // nom touché dans la liste, dans les deux langues
+  q=litTitre(f.quoi);if(q&&q.e)return q.e.t==="cardio"?q.e:null;
+  return/^(muscu|musculation|mma|cross|crosstraining|crossfit|rushfit|mobilite|haut du corps|bas du corps|full ?body|jambes)/.test(norm(f.quoi))?null:baseF("loisir",{},[f.quoi.trim()])}
+function kmFait(){if(!S.fait.quoi.trim())return false;var e=exoFait();return!!(e&&e.f!=="loisir")}
+function vFait(){var f=S.fait,r=routFait(),vus={},noms=[],aj=function(n){var k=norm(n);if(k&&!vus[k]){vus[k]=1;noms.push(n)}};
+  routinesTri().forEach(function(x){aj(x.nom)});seancesTri().slice().reverse().forEach(function(se){(se.exos||[]).forEach(function(e){if(e.f==="loisir")aj(e.nom)})});["footing","marche","velo","natation"].forEach(function(x){aj(FORMATS[x].n)});
+  return'<div class="spCarte spFaitC"><h2 class="spT">What did you do?</h2><input class="spFaitI" type="text" data-w="quoi" value="'+esc(f.quoi)+'" placeholder="Tennis" maxlength="60" aria-label="What did you do?">'+
+    '<div class="spFaitS">'+noms.slice(0,12).map(function(n){return'<button type="button" class="'+(norm(n)===norm(f.quoi)?"on":"")+'" data-a="faitNom" data-n="'+brut(n)+'">'+esc(n)+'</button>'}).join("")+'</div>'+
+    '<div class="spFr"><label><span>How long? (min)</span><input class="spIn" inputmode="numeric" data-w="min" value="'+esc(f.min)+'" placeholder="0"></label><label id="spFaitK"'+(kmFait()?"":" hidden")+'><span>Distance (km)</span><input class="spIn" inputmode="decimal" data-w="km" value="'+esc(f.km)+'" placeholder="0"></label></div>'+
+    '<label class="spFaitD"><span>When?</span><input type="date" data-w="date" value="'+esc(f.date)+'" max="'+auj()+'"></label>'+
+    '<button type="button" class="spBtn" data-a="faitOk">Log the workout</button>'+
+    '<button type="button" class="spLien spFl" id="spFaitX" data-a="faitDetail"'+(r&&r.exos.length?"":" hidden")+'>Enter my exercises too</button><div class="spEtat" id="spEtat"></div></div>'}
+function majFait(){var k=$("spFaitK"),x=$("spFaitX"),r=routFait();if(k)k.hidden=!kmFait();if(x)x.hidden=!(r&&r.exos.length);[].forEach.call(app.querySelectorAll(".spFaitS button"),function(b){b.classList.toggle("on",norm(b.dataset.n)===norm(S.fait.quoi))})}
+function validerFait(){if(enreg)return;var f=S.fait,quoi=f.quoi.trim(),mn=num(f.min),km=kmFait()?num(f.km):null;
+  if(!quoi){dire("Enter what you did");return}if(!(mn>0)&&!(km>0)){dire("Enter how long");return}
+  if(!col){$("spEtat").textContent="Carnet offline: nothing could be saved.";return}
+  mn=mn>0?Math.min(1440,mn):null;var r=routFait(),e=exoFait(),d=/^\d{4}-\d\d-\d\d$/.test(f.date)&&f.date<=auj()?f.date:auj(),id="seance-"+d+"-"+Date.now().toString(36),ex=[];
+  if(e){var s={k:"n",ok:true};if(mn)s.min=mn;if(km>0)s.km=km;e.series=[s];complete(e);ex=[{f:e.f,p:e.p,mvts:e.mvts,nom:e.nom,t:e.t,series:e.series,note:""}]}
+  var se={type:"seance",v:2,date:d,nom:(r?r.nom:quoi.charAt(0).toUpperCase()+quoi.slice(1)).slice(0,60),routine:r?r.id:null,exos:ex,duree:mn?Math.round(mn*60):null,note:"",ressenti:null,maj:new Date().toISOString()};
+  enreg=true;$("spEtat").textContent="Saving…";
+  sauver(id,clone(se)).then(function(){enreg=false;se.id=id;S.seances.push(se);S.fait=null;majJournees();dire("Workout logged");aller("accueil")}).catch(function(){enreg=false;var z=$("spEtat");if(z)z.textContent="It wasn't saved. Try again."})}
 function vHistorique(){var ps=periodes().reverse();
   var h='<div class="spCarte"><h2 class="spT p">History</h2>';
   var ajout='<div class="spRang"><button type="button" class="spBtn2" data-a="passee">+ Add a past workout</button></div>';
@@ -770,7 +809,7 @@ function vHistorique(){var ps=periodes().reverse();
       if(lignes)h+='<div class="lbl">Best performances: '+esc(prec.titre)+' → '+esc(p.titre)+'</div><div class="spCmp">'+lignes+'</div>';
       h+='<div class="spKpi"><div><b>'+p.seances.length+'</b><span>Workouts</span></div><div><b>'+fx(Math.round(p.seances.length/Math.max(1,semaines(p))*10)/10)+'</b><span>Per week</span></div><div><b>'+(prec.seances.length?(p.seances.length>=prec.seances.length?"+":"")+(p.seances.length-prec.seances.length):"—")+'</b><span>vs '+esc(prec.titre.replace("Coaching ",""))+'</span></div></div>'}
     h+=p.seances.length?p.seances.slice().reverse().map(function(se){var v=volumeSeance(se),pr=recordsDe(se).length;
-      return'<div class="spHl"><button type="button" class="spItem" data-a="detail" data-id="'+esc(se.id)+'"><span class="g"><b>'+esc(se.nom||"Workout")+(pr?'<span class="spTag pr">'+pr+' record'+(pr>1?"s":"")+'</span>':'')+'</b><small>'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+' · '+nbSeries(se)+(nbSeries(se)>1?' sets':' set')+(v?" · "+Math.round(v)+" kg":"")+'</small></span><span class="fl">›</span></button>'+
+      return'<div class="spHl"><button type="button" class="spItem" data-a="detail" data-id="'+esc(se.id)+'"><span class="g"><b>'+esc(se.nom||"Workout")+(pr?'<span class="spTag pr">'+pr+' record'+(pr>1?"s":"")+'</span>':'')+'</b><small>'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+txtNb(se)+(v?" · "+Math.round(v)+" kg":"")+'</small></span><span class="fl">›</span></button>'+
         '<button type="button" class="spIco spSup" data-a="supprL" data-id="'+esc(se.id)+'" aria-label="Delete this workout">✕</button></div>'}).join(""):'<p class="spVide">No workouts logged during this coaching.</p>';
     h+='</div>'});
   return h+'</div>'+ajout+'</div>'}
@@ -796,7 +835,7 @@ function demarrer(r,mode){var d=new Date();
   S.live.ref=r?JSON.stringify(r.exos.map(function(e){return norm(e.nom)})):null;
   S.focus=null;S.liste=false;planNatif(null);garder();eveil(true);aller("live")}
 function focusDe(L){if(S.focus==null||S.focus>=L.exos.length){var k=L.exos.findIndex(function(e){return!e.series.length||e.series.some(function(x){return!x.ok})});S.focus=k<0?0:k}return S.focus}
-function vLive(){var L=S.live,tot=0,ok=0;L.exos.forEach(function(e){e.series.forEach(function(x){tot++;if(x.ok)ok++})});var f=focusDe(L);
+function vLive(){var L=S.live,tot=0,ok=0;L.exos.forEach(function(e){comptees(e.series).forEach(function(x){tot++;if(x.ok)ok++})});var f=focusDe(L);
   var h='<div class="spLvH"><button type="button" class="spLvX" data-a="quitterLive" aria-label="Back to the log\'s home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>'+
     '<div class="g"><input class="nom" data-f="nom" value="'+esc(L.nom)+'" aria-label="Workout name"><span class="sb">'+(L.mode==="direct"?'<span id="spChrono">'+chrono(L.debut?(Date.now()-new Date(L.debut))/1000:0)+'</span> · ':'')+ok+'/'+tot+' sets</span></div>'+
     '<button type="button" class="spFinir" data-a="terminer">'+(L.mode==="edit"?"Save":"Finish")+'</button></div>'+
@@ -841,7 +880,7 @@ function vExoLive(e,i,plein){if(e.f&&FORMATS[e.f])return vFormat(e,i,plein);if(!
     (t==="pdc"?'<label><input type="checkbox" data-o="lest" data-ex="'+i+'"'+(cs.length>1?" checked":"")+' style="width:18px;height:18px"> With added weight</label>':'')+
     '<label>Type <select data-o="t" data-ex="'+i+'">'+Object.keys(TYPES).map(function(k){return'<option value="'+k+'"'+(k===t?" selected":"")+'>'+TYPES[k]+'</option>'}).join("")+'</select></label>'+
     // type de chaque série (Sami, 26/12 : le numéro se touchait par erreur, É et D n'étaient expliqués nulle part)
-    e.series.map(function(s,j){return'<label class="spTypeS">Set '+(j+1)+' <select data-o="k" data-ex="'+i+'" data-se="'+j+'">'+[["n","Normal"],["e","Warm-up"],["d","Drop set"],["r","Rest-pause (very short rest)"]].map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(s.k||"n")?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'}).join("")+
+    e.series.map(function(s,j){return'<label class="spTypeS">'+(s.k==="d"||s.k==="r"?"Continued":"Set "+(comptees(e.series.slice(0,j)).length+1))+' <select data-o="k" data-ex="'+i+'" data-se="'+j+'">'+[["n","Normal"],["e","Warm-up"],["d","Drop set"],["r","Rest-pause (very short rest)"]].map(function(x){return'<option value="'+x[0]+'"'+(x[0]===(s.k||"n")?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'}).join("")+
     (i<S.live.exos.length-1?'<label style="width:100%"><input type="checkbox" data-o="sup" data-ex="'+i+'"'+(e.sup?" checked":"")+' style="width:18px;height:18px"> Superset with the next exercise</label>':'')+
     (MUSC(t)?'<label style="width:100%"><input type="checkbox" data-o="pyr" data-ex="'+i+'"'+(e.pyr?" checked":"")+' style="width:18px;height:18px"> Pyramid (target reps: 12-10-8-6)</label>':'')+
     '<label style="width:100%">Name <input type="text" style="flex:1;width:auto" data-o="nom" data-ex="'+i+'" value="'+esc(e.nom)+'"></label>'+
@@ -1042,12 +1081,13 @@ function vExo(){var nom=S.exo,h=histo(nom),t=(h.length&&h[h.length-1].exo.t)||ty
   else if(t==="fct"){if(r.smin)st.push(["Best time",chrono(r.smin.v),dateC(r.smin.date)])}
   else if(t==="amrap"){if(r.tot)st.push(["Total reps",r.tot.v,dateC(r.tot.date)])}
   else if(t==="amrapt"){if(r.tours)st.push(["Rounds",r.tours.v,dateC(r.tours.date)])}
+  else if(t==="rounds"){if(r.tenu)st.push(["Rounds held",r.tenu.v,dateC(r.tenu.date)])}
   else if(t==="tenu"){if(r.tenu)st.push(["Held",r.tenu.v,dateC(r.tenu.date)])}
   else if(t==="temps"){if(r.sec)st.push(["Max time",r.sec.v+" s",dateC(r.sec.date)])}
   else{if(r.km)st.push(["Max distance",fx(r.km.v)+" km",dateC(r.km.date)]);if(r.min)st.push(["Max duration",fx(r.min.v)+" min",dateC(r.min.date)])}
   st.push(["Workouts",h.length,"since "+dateC(h[0].date)]);
   o+='<div class="spStats">'+st.map(function(x){return'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>'}).join("")+'</div>';
-  var ch=t==="muscu"?[["kg","Max load"],["e1rm","Estimated 1RM"],["vol","Volume"]]:t==="pdc"?[["reps","Max reps"],["tot","Total reps"]]:t==="temps"?[["sec","Max time"]]:t==="fct"?[["smin","Time"]]:t==="amrap"?[["tot","Total reps"]]:t==="amrapt"?[["tours","Rounds"]]:t==="tenu"?[["tenu","Held"]]:[["km","Distance"],["min","Duration"]];
+  var ch=t==="muscu"?[["kg","Max load"],["e1rm","Estimated 1RM"],["vol","Volume"]]:t==="pdc"?[["reps","Max reps"],["tot","Total reps"]]:t==="temps"?[["sec","Max time"]]:t==="fct"?[["smin","Time"]]:t==="amrap"?[["tot","Total reps"]]:t==="amrapt"?[["tours","Rounds"]]:t==="rounds"?[["tenu","Rounds held"]]:t==="tenu"?[["tenu","Held"]]:[["km","Distance"],["min","Duration"]];
   if(!ch.some(function(c){return c[0]===S.graphe}))S.graphe=ch[0][0];
   o+='<div class="spSel">'+ch.map(function(c){return'<button type="button" class="spChip'+(c[0]===S.graphe?" on":"")+'" data-a="graphe" data-g="'+c[0]+'">'+c[1]+'</button>'}).join("")+'</div>';
   var pts=h.map(function(x){var w=travail(x.series),v=null;
@@ -1078,7 +1118,7 @@ function courbe(pts,inv){if(pts.length<2)return'<p class="spVide">'+(pts.length?
 // ───── détail d'une séance passée ─────
 function vDetail(){var se=S.seances.filter(function(x){return x.id===S.detail})[0];if(!se){S.vue="accueil";return vAccueil()}
   var prs=recordsDe(se),v=volumeSeance(se);
-  var o='<div class="spCarte"><h2 class="spT">'+esc(se.nom||"Workout")+'</h2><p class="spSous">'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+' · '+nbSeries(se)+(nbSeries(se)>1?' sets':' set')+(v?" · "+Math.round(v)+" kg lifted":"")+(se.ressenti?" · "+["Very easy","Easy","Fair","Hard","Very hard"][se.ressenti-1].toLowerCase():"")+'</p>';
+  var o='<div class="spCarte"><h2 class="spT">'+esc(se.nom||"Workout")+'</h2><p class="spSous">'+dateL(se.date)+(se.duree?" · "+duree(se.duree):"")+txtNb(se)+(v?" · "+Math.round(v)+" kg lifted":"")+(se.ressenti?" · "+["Very easy","Easy","Fair","Hard","Very hard"][se.ressenti-1].toLowerCase():"")+'</p>';
   if(prs.length)o+='<div class="spPrL">'+prs.map(function(r){return'<div><span>'+esc(r.nom)+' · '+esc(r.quoi)+'</span><b>'+esc(r.val)+'</b></div>'}).join("")+'</div>';
   var mesNoms=(se.exos||[]).map(function(e){return norm(e.nom)});
   var anc=seancesTri().filter(function(x){return x.id!==se.id&&(x.date<se.date||(x.date===se.date&&(x.debut||"")<(se.debut||"")))&&(x.exos||[]).some(function(e){return mesNoms.indexOf(norm(e.nom))>=0&&travail(e.series).length})}).reverse();
@@ -1140,7 +1180,7 @@ function rendPick(){var d=$("spPick");if(!d||!pick)return;var q=norm0(pick.q),ch
   if(pick.m==="Récents")ls.sort(function(a,b){return recents.indexOf(a)-recents.indexOf(b)});
   var exact=tous.some(function(n){return norm(n)===norm(pick.q)});
   var chips=["Tous","Récents","CrossTraining","Endurance"].concat(MUSCLES).concat(["Cardio","Combat"]);
-  var grp=pick.m==="CrossTraining"?"cross":pick.m==="Endurance"?"endu":"",fs=Object.keys(FORMATS).filter(function(f){return grp?FORMATS[f].g===grp&&(!q||norm(nomFmt(f)).indexOf(q)>=0):!grp&&q&&norm(nomFmt(f)).indexOf(q)>=0});if(grp)ls=[];
+  var grp=pick.m==="CrossTraining"?"cross":pick.m==="Endurance"?"endu":pick.m==="Combat"?"combat":"",fs=Object.keys(FORMATS).filter(function(f){return grp?FORMATS[f].g===grp&&(!q||norm(nomFmt(f)).indexOf(q)>=0):!grp&&q&&norm(nomFmt(f)).indexOf(q)>=0});if(grp&&grp!=="combat")ls=[];
   var foc=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pq;
   d.innerHTML='<div class="spPickIn" role="dialog" aria-label="Choose an exercise"><div class="spPickH"><input type="search" data-pq="1" value="'+esc(pick.q)+'" placeholder="Search (e.g. squat, curl…)"><button type="button" class="spBtn2" data-p="x">Close</button></div>'+
     '<div class="spChips">'+chips.map(function(c){return'<button type="button" class="spChip'+(c===pick.m?" on":"")+'" data-p="m" data-m="'+brut(c)+'">'+esc(c)+'</button>'}).join("")+'</div>'+
@@ -1172,6 +1212,7 @@ app.addEventListener("input",function(e){var el=e.target,d=el.dataset;
     if(d.o){var ex=S.live.exos[+d.ex];if(d.o==="lest"||d.o==="sup"||d.o==="pyr")return;if(d.o==="reps"){lireReps(el.value,ex);garder();clearTimeout(el._t);el._t=setTimeout(rendre,900);return}if(d.o==="note")ex.note=el.value;else if(d.o==="nom"){ex.nom=nomFr(el.value);garder();return}else if(d.o==="t"){ex.t=el.value;garder();rendre();return}else ex[d.o]=num(el.value);garder();
       if(d.o==="recup"||d.o==="rmin"||d.o==="rmax"){clearTimeout(el._t);el._t=setTimeout(rendre,700)}return}
     if(d.f==="nom")S.live.nom=el.value;else if(d.f==="date"){S.live.date=el.value&&el.value<=auj()?el.value:auj()}else if(d.f==="dureeMin")S.live.dureeMin=el.value;garder();return}
+  if(S.vue==="fait"&&S.fait&&d.w){S.fait[d.w]=el.value;if(d.w==="quoi"){S.fait.rid=null;majFait()}return}
   if(S.vue==="fin"&&S.live){if(d.f==="note")S.live.note=el.value;else if(d.f==="garderType")S.live.garderType=el.checked;else if(d.f==="majType")S.live.majType=el.checked;garder();return}
   if(S.vue==="rout"&&S.rout){if(d.rf==="nom")S.rout.nom=el.value;else if(d.ri!=null){var re=S.rout.exos[+d.ri];if(d.rc){var on=el.checked;if(d.rc==="d"||d.rc==="r"){if(on)re.fin=d.rc;else delete re.fin}else if(on)re[d.rc]=true;else delete re[d.rc];rendre()}else if(d.rk)re[d.rk]=num(el.value);else if(d.rt==="nom")re.nom=nomFr(el.value);else if(d.rt==="reps")lireReps(el.value,re);else if(d.rt==="note")re.note=el.value;else if(d.rt==="t"){re.t=el.value;rendre()}}}});
 app.addEventListener("change",function(e){var d=e.target.dataset;if(d.o==="k"&&S.live){S.live.exos[+d.ex].series[+d.se].k=e.target.value;garder();rendre();return}if((d.o==="sup"||d.o==="pyr")&&S.live){var mx=S.live.exos[+d.ex];if(e.target.checked)mx[d.o]=true;else delete mx[d.o];garder();rendre();return}if(d.o==="lest"&&S.live){var lx=S.live.exos[+d.ex];lx.lest=e.target.checked;if(!lx.lest)lx.series.forEach(function(x){delete x.kg});garder();rendre();return}if(d.cmp){S.cmpRef=e.target.value?{pour:S.detail,id:e.target.value}:null;rendre();return}if(S.vue==="live"&&d.o==="recup"){rendre()}if(S.vue==="fin"&&(d.f==="garderType"||d.f==="majType")){S.live[d.f]=e.target.checked;garder()}});
@@ -1186,6 +1227,10 @@ app.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!
   case"demarrer":case"routine":var r=S.routines.filter(function(x){return x.id===b.dataset.r})[0];if(!r)return;
     if(a==="routine"){S.rout=clone(r);S.rout.id=r.id;aller("rout")}else{if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(r)}break;
   case"libre":if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(null);break;
+  case"fait":ouvreFait(S.routines.filter(function(x){return x.id===b.dataset.r})[0]);break;
+  case"faitNom":S.fait.quoi=b.dataset.n;S.fait.rid=null;rendre();break;
+  case"faitOk":validerFait();break;
+  case"faitDetail":var rf=routFait(),fa=S.fait;if(!rf)return;if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(rf,"passe");S.live.date=fa.date;S.live.dureeMin=fa.min;garder();rendre();break;
   case"passee":if(S.live&&!ouiConf("rempl"+a,"A workout is in progress: tap again to replace it"))return;demarrer(null,"passe");break;
   case"coach":importCoach(true);break;
   case"jours":aller("jours");break;
