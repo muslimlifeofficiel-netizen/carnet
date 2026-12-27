@@ -392,3 +392,12 @@
 .spFeuP{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .spFeuP input,.spFeuM input,.spFeuM textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 .spFeuM{display:block;margin-bottom:14px}
+
+/* méthodes de musculation (Sami, 27/12) */
+.spNum.r{color:var(--sport)}
+.spMt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.spMt button{font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:99px;border:1px solid var(--rule);background:none;color:var(--muted);cursor:pointer;text-align:left}
+.spMt button.fort{border-color:var(--rang);color:var(--ink)}
+.spMt em{font-style:normal;font-weight:400}
+.spMt i{flex:none;font:700 11px/16px system-ui,sans-serif;width:18px;height:18px;border-radius:99px;border:1px solid currentColor;text-align:center}
+.spRm{display:flex;flex-wrap:wrap;gap:6px 14px}.spRm label{display:inline-flex;align-items:center;gap:6px;font-size:13px}.spRm input{width:18px!important;height:18px}
