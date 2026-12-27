@@ -1512,5 +1512,10 @@
 "Séance validée": "Workout logged",
 "T'as fait quoi ?": "What did you do?",
 "Décris ta séance": "Describe your workout",
-"Valider une séance déjà faite": "Log a workout I already did"
+"Valider une séance déjà faite": "Log a workout I already did",
+"Tu enchaînes les positions, sans forcer et en respirant. Ton score : ton temps de mobilité.": "You move from one position to the next, without forcing and while breathing. Your score: your mobility time.",
+"Tu enchaînes les positions, sans forcer et en respirant. Ton score : tes exos tenus.": "You move from one position to the next, without forcing and while breathing. Your score: the exercises you held.",
+"Changement toutes les (s)": "Change every (s)",
+"Exos (un par ligne)": "Exercises (one per line)",
+"Pigeon 2 x 45 s par côté": "Pigeon 2 x 45 s per side"
 }
